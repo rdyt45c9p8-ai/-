@@ -269,3 +269,52 @@ test('badminton_referee.html に埋め込んだロジックが scoring.js と同
   assert.ok(m, 'HTML に <script id="scoring"> がありません');
   assert.equal(m[1], src, 'npm run build で HTML を更新してください');
 });
+
+// ---- フェーズ2-1: 選手名の登録・編集 ----
+test('[2-1] 選手名: 未登録なら A1 / Aチーム、登録すると実名で表示・コール', () => {
+  let s = doubles();
+  assert.equal(S.teamName(s, 0), 'Aチーム');
+  assert.deepEqual(serve(s), ['A1', '右', 'B1']);
+  s = doubles({ teams: [{ players: ['山田', '佐藤'] }, { players: ['鈴木', ''] }] });
+  assert.equal(S.teamName(s, 0), '山田・佐藤');
+  assert.equal(S.teamName(s, 1), '鈴木・B2');            // 片方だけ登録でも分かる
+  assert.deepEqual(serve(s), ['山田', '右', '鈴木']);
+  assert.deepEqual(S.callPhrases(s), ['山田・佐藤のサーブ', 'ラブオール、プレー']);
+  const t = singles({ teams: [{ players: ['田中'] }, {}] });
+  assert.deepEqual([S.teamName(t, 0), S.teamName(t, 1), S.playerName(t, 1, 0)], ['田中', 'Bチーム', 'B']);
+});
+
+test('[2-1] 選手名: 前後の空白を除き、20文字まで。シングルスは1人分だけ使う', () => {
+  const s = singles({ teams: [{ players: ['  田中　太郎  ', '余分'] }, { players: ['あ'.repeat(30)] }] });
+  assert.deepEqual(s.teams[0].players, ['田中 太郎']);
+  assert.equal(s.teams[1].players[0].length, 20);
+  const d = doubles({ teams: [{ players: ['<b>x</b>'] }, null] });
+  assert.deepEqual(d.teams[0].players, ['<b>x</b>', '']); // 文字列のまま保持（表示側でテキストとして扱う）
+  assert.deepEqual(d.teams[1].players, ['', '']);
+});
+
+test('[2-1] 試合の途中で名前を変えても、点数・位置・サーブは変わらない', () => {
+  const r = S.Referee.create({ type: 'doubles' });
+  for (const ch of '0110') r.rally(Number(ch));
+  const before = JSON.parse(JSON.stringify(r.state));
+  r.rename([{ players: ['山田', '佐藤'] }, { players: ['鈴木', '高橋'] }]);
+  const after = r.state;
+  assert.deepEqual(after.score, before.score);
+  assert.deepEqual(after.courts, before.courts);
+  assert.deepEqual(after.server, before.server);
+  assert.deepEqual(S.serveInfo(after).court, S.serveInfo(before).court);
+  assert.equal(S.serveInfo(after).serverName, ['山田', '佐藤'][before.server.player]);
+});
+
+test('[2-1] 名前の変更は取り消しで戻らない（点数だけが戻る）', () => {
+  const r = S.Referee.create({ type: 'singles' });
+  r.rally(0); r.rally(1);
+  r.rename([{ players: ['田中'] }, { players: ['中村'] }]);
+  r.undo(); r.undo();
+  assert.deepEqual(r.state.score, [0, 0]);
+  assert.equal(S.teamName(r.state, 0), '田中');
+  assert.equal(S.teamName(r.state, 1), '中村');
+  // 保存・再開しても名前は残る
+  const r2 = S.Referee.fromJSON(JSON.parse(JSON.stringify(r)));
+  assert.equal(S.teamName(r2.state, 1), '中村');
+});

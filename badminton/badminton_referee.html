@@ -15,7 +15,9 @@ button:disabled{opacity:.4}
 #app{height:100vh;height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 12px calc(env(safe-area-inset-bottom) + 8px)}
 .hidden{display:none!important}
 /* setup */
-#setup{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px;text-align:center;overflow-y:auto;padding:12px 0}
+#setup{flex:1;display:flex;flex-direction:column;gap:18px;text-align:center;overflow-y:auto;padding:12px 0;min-height:0}
+#setup>:first-child{margin-top:auto}
+#setup>:last-child{margin-bottom:auto}
 #setup h1{font-size:28px;margin:0}
 #setup p{margin:0;opacity:.8;font-size:14px}
 .seg{display:flex;gap:8px}
@@ -24,6 +26,22 @@ button:disabled{opacity:.4}
 .label{text-align:left;font-size:14px;opacity:.85;margin-bottom:-8px}
 .big{padding:20px;font-size:22px;font-weight:700;border:none;border-radius:16px;background:#f5c518;color:#222}
 .ghost{padding:14px;font-size:16px;border-radius:14px;border:2px solid #3b7d66;background:transparent;color:#fff}
+/* names (phase 2-1) */
+.names{display:flex;gap:8px}
+.names .team{flex:1;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:14px;min-width:0}
+.names .team.t0{background:rgba(31,111,181,.55)}
+.names .team.t1{background:rgba(192,57,43,.55)}
+.names .tlabel{font-size:13px;font-weight:700}
+.names input{width:100%;font-size:16px;padding:10px 8px;border-radius:10px;border:2px solid transparent;background:#fff;color:#222;user-select:text;-webkit-user-select:text;font-family:inherit}
+.names input:focus{outline:none;border-color:#f5c518}
+.names.singles .dbl{display:none}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.sheet{background:#0b3d2e;border:2px solid #3b7d66;border-radius:18px;padding:16px;width:100%;max-width:420px;display:flex;flex-direction:column;gap:12px;text-align:center}
+.sheet h2{margin:0;font-size:20px}
+.sheet p{margin:0;font-size:13px;opacity:.8}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+#nameBtn{padding:8px 12px;font-size:14px;border-radius:10px;border:2px solid #3b7d66;background:transparent;color:#fff;white-space:nowrap}
 /* game */
 #game{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0}
 #top{display:flex;justify-content:space-between;align-items:center;font-size:15px;padding-top:6px;gap:8px}
@@ -40,14 +58,24 @@ button:disabled{opacity:.4}
 .panel:disabled{opacity:1}
 .panel.win{border-color:#fff}
 .pname{font-size:18px;opacity:.95;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pscore{font-size:min(30vw,20vh);font-size:min(30vw,20dvh);font-weight:800;line-height:1}
+.pscore{font-size:min(30vw,15vh);font-size:min(30vw,15dvh);font-weight:800;line-height:1}
+.panel>div{flex-shrink:0;max-width:100%}
 .pgames{font-size:14px;opacity:.9}
 .pinfo{font-size:15px;min-height:20px;font-weight:700}
 .pcourt{font-size:13px;opacity:.9}
 #bar{display:flex;gap:8px}
-#bar button{flex:1;padding:14px 2px;font-size:15px;white-space:nowrap;border-radius:12px;border:none;background:#14594a;color:#fff}
+#bar button{flex:1 1 0;min-width:0;padding:14px 2px;font-size:15px;white-space:nowrap;border-radius:12px;border:none;background:#14594a;color:#fff}
 #bar button:active{background:#1d7a65}
 #msg{min-height:44px;text-align:center;font-size:15px;opacity:.95;padding:4px}
+/* 背の低い画面（iPhone SE など）では詰めて表示 */
+@media (max-height:620px){
+  #game,#panels{gap:6px}
+  .panel{gap:0;padding:2px 8px}
+  .pname{font-size:16px}
+  .pscore{font-size:min(30vw,12vh);font-size:min(30vw,12dvh)}
+  #msg{min-height:0;font-size:14px;padding:2px}
+  #bar button{padding:12px 2px}
+}
 </style>
 </head>
 <body>
@@ -66,6 +94,8 @@ button:disabled{opacity:.4}
     <button data-v="0" class="on">Aチーム（青）</button>
     <button data-v="1">Bチーム（赤）</button>
   </div>
+  <div class="label">選手名（空欄なら A1・A2 などで表示）</div>
+  <div class="names" id="setupNames"></div>
   <div class="label">音声コール</div>
   <div class="seg" id="segVoice">
     <button data-v="1" class="on">ON</button>
@@ -78,7 +108,7 @@ button:disabled{opacity:.4}
 </div>
 
 <div id="game" class="hidden">
-  <div id="top"><span>ゲーム <b id="gno">1</b></span><span id="past"></span><span id="gcount">ゲームカウント 0 - 0</span></div>
+  <div id="top"><span>ゲーム <b id="gno">1</b></span><span id="past"></span><button id="nameBtn">✏️ 名前</button></div>
   <div id="banner" class="hidden"></div>
   <div id="panels">
     <button class="panel t0" id="p0"></button>
@@ -93,6 +123,18 @@ button:disabled{opacity:.4}
   </div>
 </div>
 
+</div>
+
+<div id="nameDlg" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="nameTitle">
+  <div class="sheet">
+    <h2 id="nameTitle">選手名の編集</h2>
+    <div class="names" id="editNames"></div>
+    <p>点数・サーブ位置はそのままです</p>
+    <div class="row">
+      <button class="ghost" id="nameCancel">やめる</button>
+      <button class="big" id="nameSave">保存</button>
+    </div>
+  </div>
 </div>
 
 <!-- 得点・サーブ判定ロジック（scoring.js を npm run build で埋め込み。ここは直接編集しない） -->
@@ -587,7 +629,6 @@ function render() {
   var s = ref.state, over = s.status !== 'playing';
   var wins = B.winsCount(s);
   $('gno').textContent = s.gameNumber;
-  $('gcount').textContent = 'ゲームカウント ' + wins[0] + ' - ' + wins[1];
   $('past').textContent = s.games.map(function (g) { return g.score[0] + '-' + g.score[1]; }).join(' / ');
   $('msg').textContent = ui.note || '';
   var si = B.serveInfo(s);
@@ -643,6 +684,80 @@ function showSetup() {
   $('resumeBtn').classList.toggle('hidden', !(saved && saved.ref.state.status === 'playing'));
 }
 
+// ---------- 選手名（フェーズ2-1） ----------
+var NAMES_KEY = 'badminton-referee-names';
+/** 選手名の入力欄を作る。1人目は最初に右、2人目は左に立つ */
+function buildNames(el) {
+  el.innerHTML = '';
+  ['Aチーム（青）', 'Bチーム（赤）'].forEach(function (label, t) {
+    var box = document.createElement('div');
+    box.className = 'team t' + t;
+    var h = document.createElement('div');
+    h.className = 'tlabel'; h.textContent = label;
+    box.appendChild(h);
+    for (var i = 0; i < 2; i++) {
+      var inp = document.createElement('input');
+      inp.type = 'text'; inp.maxLength = 20; inp.autocomplete = 'off';
+      inp.enterKeyHint = 'next';
+      inp.dataset.t = t; inp.dataset.i = i;
+      if (i === 1) inp.className = 'dbl';
+      box.appendChild(inp);
+    }
+    el.appendChild(box);
+  });
+}
+function setNamesType(el, type) {
+  el.classList.toggle('singles', type === 'singles');
+  Array.prototype.forEach.call(el.querySelectorAll('input'), function (inp) {
+    var L = inp.dataset.t === '0' ? 'A' : 'B';
+    inp.placeholder = type === 'singles' ? L : L + (Number(inp.dataset.i) + 1) + (inp.dataset.i === '0' ? '（最初は右）' : '（最初は左）');
+    inp.setAttribute('aria-label', inp.placeholder);
+  });
+}
+function readNames(el) {
+  var teams = [{ players: ['', ''] }, { players: ['', ''] }];
+  Array.prototype.forEach.call(el.querySelectorAll('input'), function (inp) {
+    teams[inp.dataset.t].players[inp.dataset.i] = inp.value;
+  });
+  return teams;
+}
+function writeNames(el, teams) {
+  Array.prototype.forEach.call(el.querySelectorAll('input'), function (inp) {
+    var t = teams && teams[inp.dataset.t];
+    inp.value = (t && t.players && t.players[inp.dataset.i]) || '';
+  });
+}
+function rememberNames(teams) { try { localStorage.setItem(NAMES_KEY, JSON.stringify(teams)); } catch (e) {} }
+function recallNames() { try { return JSON.parse(localStorage.getItem(NAMES_KEY)); } catch (e) { return null; } }
+
+buildNames($('setupNames'));
+buildNames($('editNames'));
+setNamesType($('setupNames'), setup.type);
+writeNames($('setupNames'), recallNames());
+
+function openNameDialog() {
+  if (!ref) return;
+  var el = $('editNames');
+  setNamesType(el, ref.state.type);
+  writeNames(el, ref.state.teams);
+  $('nameDlg').classList.remove('hidden');
+}
+function closeNameDialog() {
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  $('nameDlg').classList.add('hidden');
+}
+$('nameBtn').addEventListener('click', openNameDialog);
+$('nameCancel').addEventListener('click', closeNameDialog);
+$('nameDlg').addEventListener('click', function (e) { if (e.target === $('nameDlg')) closeNameDialog(); });
+$('nameSave').addEventListener('click', function () {
+  var teams = readNames($('editNames'));
+  ref.rename(teams);           // 取り消しで名前が戻らないよう、履歴にも反映される
+  rememberNames(ref.state.teams);
+  ui.note = '選手名を変更しました';
+  closeNameDialog();
+  save(); render();
+});
+
 // ---------- 設定画面 ----------
 function seg(id, key, conv) {
   var btns = $(id).querySelectorAll('button');
@@ -651,6 +766,7 @@ function seg(id, key, conv) {
       Array.prototype.forEach.call(btns, function (x) { x.classList.remove('on'); });
       b.classList.add('on');
       setup[key] = conv ? conv(b.dataset.v) : b.dataset.v;
+      if (key === 'type') setNamesType($('setupNames'), setup.type);
     });
   });
 }
@@ -661,7 +777,9 @@ seg('segVoice', 'voice', Number);
 $('startBtn').addEventListener('click', function () {
   if (!$('resumeBtn').classList.contains('hidden') &&
       !confirm('前回の試合の続きは消えます。新しい試合を始めますか？')) return;
-  ref = B.Referee.create({ type: setup.type, firstServingTeam: setup.first });
+  var teams = readNames($('setupNames'));
+  rememberNames(teams);
+  ref = B.Referee.create({ type: setup.type, firstServingTeam: setup.first, teams: teams });
   ui = { voice: !!setup.voice, intervalEndsAt: 0, note: '' };
   var phrases = B.callPhrases(ref.state);
   ui.note = phrases.join('、');
@@ -693,6 +811,15 @@ $('endBtn').addEventListener('click', function () {
   clearSave();
   ref = null;
   showSetup();
+});
+
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'Enter' || !e.target.matches || !e.target.matches('.names input')) return;
+  e.preventDefault();
+  var all = Array.prototype.filter.call(e.target.closest('.names').querySelectorAll('input'),
+    function (x) { return x.offsetParent !== null; });
+  var next = all[all.indexOf(e.target) + 1];
+  if (next) next.focus(); else e.target.blur();
 });
 
 if (!canSpeak) $('voiceNote').classList.remove('hidden');
