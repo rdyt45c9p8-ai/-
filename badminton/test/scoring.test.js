@@ -189,7 +189,7 @@ test('コール: ゲームポイント・29オール・インターバル・ゲ�
   assert.deepEqual(S.callPhrases(s), ['インターバル、60秒', '11 10']);
   s = play(singles(), '0'.repeat(21));
   assert.deepEqual(S.callPhrases(s),
-    ['ゲーム、Aチーム', 'ゲームカウント 1 対 0', 'コートを交代してください', 'Aチームのサーブ。ラブオール、プレー']);
+    ['ゲーム、Aチーム', 'ゲームカウント 1 対 0', 'コートを交代してください', 'インターバル、120秒']);
   s = play(s, '0'.repeat(20));
   assert.deepEqual(S.callPhrases(s), ['20 ラブ', 'マッチポイント', 'Aチーム']);
   s = S.rallyWon(s, 0);
@@ -317,4 +317,23 @@ test('[2-1] 名前の変更は取り消しで戻らない（点数だけが戻�
   // 保存・再開しても名前は残る
   const r2 = S.Referee.fromJSON(JSON.parse(JSON.stringify(r)));
   assert.equal(S.teamName(r2.state, 1), '中村');
+});
+
+test('ゲーム間インターバル120秒: 明けにラブオールをコール。0 にするとすぐラブオール', () => {
+  let s = play(singles(), '1'.repeat(21));
+  assert.equal(s.rules.gameIntervalSeconds, 120);
+  assert.deepEqual(S.callPhrases(s).slice(-1), ['インターバル、120秒']);
+  assert.deepEqual(S.currentCall(s, null, true), ['インターバル終了', 'Bチームのサーブ', 'ラブオール、プレー']);
+  const t = play(singles({ rules: { gameIntervalSeconds: 0 } }), '1'.repeat(21));
+  assert.deepEqual(S.callPhrases(t).slice(-1), ['Bチームのサーブ。ラブオール、プレー']);
+});
+
+test('今の点数のコール（取り消し・再開・インターバル明け）', () => {
+  let s = toScore(singles(), 10, 10);
+  s = S.rallyWon(s, 0);                                    // 11-10 インターバル
+  assert.deepEqual(S.currentCall(s), ['11 10']);           // 案内は繰り返さない
+  assert.deepEqual(S.currentCall(s, null, true), ['インターバル終了', '11 10', 'プレー']);
+  assert.deepEqual(S.currentCall(singles()), ['Aチームのサーブ', 'ラブオール、プレー']);
+  const m = play(singles(), '0'.repeat(42));
+  assert.deepEqual(S.currentCall(m), S.callPhrases(m));    // 試合終了後は結果のコール
 });

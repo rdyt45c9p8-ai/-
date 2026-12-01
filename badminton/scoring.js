@@ -10,7 +10,7 @@
  *  - レシーバーはサーバーと同じ名前のコート（対角）に立つ選手
  *  - 各ゲームは 0-0、前ゲームの勝者がサーブ、選手の位置は初期化（1人目が右）
  *  - 先に11点に達したらインターバル60秒。最終ゲームではこのときコート交代
- *  - ゲーム終了ごとにコート交代
+ *  - ゲーム終了ごとにコート交代、ゲーム間のインターバル120秒
  *
  * 状態はイミュータブル。各関数は新しい state を返す。
  * ブラウザでは window.BadmintonScoring、Node では require() で使う。
@@ -22,7 +22,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  var DEFAULT_RULES = { pointsToWin: 21, gamesToWin: 2, intervalSeconds: 60 };
+  var DEFAULT_RULES = { pointsToWin: 21, gamesToWin: 2, intervalSeconds: 60, gameIntervalSeconds: 120 };
   var TEAM_LETTERS = ['A', 'B'];
 
   function normalizeRules(rules) {
@@ -74,7 +74,8 @@
    *   type: 'singles' | 'doubles',
    *   firstServingTeam: 0 | 1,                         // 省略時 0
    *   teams: [{ players: ['名前', ...] }, ...],        // 省略・空欄可（A1 などで表示）
-   *   rules: { pointsToWin, gamesToWin, cap, intervalAt, intervalSeconds } // 省略可
+   *   rules: { pointsToWin, gamesToWin, cap, intervalAt, intervalSeconds,
+   *            gameIntervalSeconds（ゲーム間。0 でなし） }              // 省略可
    * }
    */
   function createMatch(setup) {
@@ -239,9 +240,13 @@
     interval: function (p) { return ['インターバル、' + p.seconds + '秒']; },
     changeEnds: function () { return ['チェンジエンド。コートを交代してください']; },
     game: function (p) {
-      return ['ゲーム、' + p.winner, 'ゲームカウント ' + p.gamesWon[0] + ' 対 ' + p.gamesWon[1],
-              'コートを交代してください', p.server + 'のサーブ。ラブオール、プレー'];
+      var out = ['ゲーム、' + p.winner, 'ゲームカウント ' + p.gamesWon[0] + ' 対 ' + p.gamesWon[1],
+                 'コートを交代してください'];
+      // インターバルがあれば、ラブオールのコールはインターバル明けに行う
+      return out.concat(p.seconds > 0 ? ['インターバル、' + p.seconds + '秒'] : [p.server + 'のサーブ。ラブオール、プレー']);
     },
+    intervalEnd: function () { return ['インターバル終了']; },
+    play: function () { return ['プレー']; },
     match: function (p) { return ['ゲーム、' + p.winner, 'マッチ、' + p.winner + 'の勝利です', 'お疲れさまでした']; },
     sayNumber: function (n) { return n === 0 ? 'ラブ' : String(n); }
   };
@@ -259,7 +264,7 @@
     }
     if (ev.type === 'gameEnd') {
       return d.game({ winner: teamName(state, ev.winner), gamesWon: ev.gamesWon,
-                      server: teamName(state, state.server.team) });
+                      server: teamName(state, state.server.team), seconds: state.rules.gameIntervalSeconds });
     }
     var out = [];
     if (ev.interval) out = out.concat(d.interval({ seconds: state.rules.intervalSeconds }));
@@ -279,6 +284,21 @@
       if (kind === 'game') out = out.concat(d.gamePoint({ team: teamName(state, t) }));
     });
     return out;
+  }
+
+  /**
+   * 今の点数のコール（取り消し・再開・インターバル明け用）。インターバル等の案内は繰り返さない。
+   * afterInterval: true なら「インターバル終了 … プレー」をつける
+   */
+  function currentCall(state, dict, afterInterval) {
+    var d = Object.assign({}, CALLS, dict || {});
+    var out = afterInterval ? d.intervalEnd({}) : [];
+    if (state.status !== 'playing') return callPhrases(state, dict);
+    if (state.score[0] + state.score[1] === 0) {
+      return out.concat(callPhrases(Object.assign({}, state, { lastEvent: { type: 'start' } }), dict));
+    }
+    out = out.concat(callPhrases(Object.assign({}, state, { lastEvent: { type: 'point' } }), dict));
+    return afterInterval ? out.concat(d.play({})) : out;
   }
 
   /*
@@ -333,6 +353,7 @@
     teamName: teamName,
     renamePlayers: renamePlayers,
     callPhrases: callPhrases,
+    currentCall: currentCall,
     Referee: Referee
   };
 });

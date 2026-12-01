@@ -47,7 +47,7 @@ button:disabled{opacity:.4}
 #top{display:flex;justify-content:space-between;align-items:center;font-size:15px;padding-top:6px;gap:8px}
 #top b{font-size:17px}
 #past{font-size:13px;opacity:.85;text-align:center;min-height:0}
-#banner{background:#f5c518;color:#222;border-radius:12px;padding:10px;text-align:center;font-weight:700;font-size:17px}
+#banner{cursor:pointer;background:#f5c518;color:#222;border-radius:12px;padding:10px;text-align:center;font-weight:700;font-size:17px}
 #banner.warn{background:#ff7043;color:#fff}
 #panels{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0}
 .panel{flex:1;border-radius:20px;border:4px solid transparent;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:0;padding:4px 8px;overflow:hidden}
@@ -74,6 +74,7 @@ button:disabled{opacity:.4}
   .pname{font-size:16px}
   .pscore{font-size:min(30vw,12vh);font-size:min(30vw,12dvh)}
   #msg{min-height:0;font-size:14px;padding:2px}
+  #banner{padding:6px 8px;font-size:14px}
   #bar button{padding:12px 2px}
 }
 </style>
@@ -151,7 +152,7 @@ button:disabled{opacity:.4}
  *  - レシーバーはサーバーと同じ名前のコート（対角）に立つ選手
  *  - 各ゲームは 0-0、前ゲームの勝者がサーブ、選手の位置は初期化（1人目が右）
  *  - 先に11点に達したらインターバル60秒。最終ゲームではこのときコート交代
- *  - ゲーム終了ごとにコート交代
+ *  - ゲーム終了ごとにコート交代、ゲーム間のインターバル120秒
  *
  * 状態はイミュータブル。各関数は新しい state を返す。
  * ブラウザでは window.BadmintonScoring、Node では require() で使う。
@@ -163,7 +164,7 @@ button:disabled{opacity:.4}
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  var DEFAULT_RULES = { pointsToWin: 21, gamesToWin: 2, intervalSeconds: 60 };
+  var DEFAULT_RULES = { pointsToWin: 21, gamesToWin: 2, intervalSeconds: 60, gameIntervalSeconds: 120 };
   var TEAM_LETTERS = ['A', 'B'];
 
   function normalizeRules(rules) {
@@ -215,7 +216,8 @@ button:disabled{opacity:.4}
    *   type: 'singles' | 'doubles',
    *   firstServingTeam: 0 | 1,                         // 省略時 0
    *   teams: [{ players: ['名前', ...] }, ...],        // 省略・空欄可（A1 などで表示）
-   *   rules: { pointsToWin, gamesToWin, cap, intervalAt, intervalSeconds } // 省略可
+   *   rules: { pointsToWin, gamesToWin, cap, intervalAt, intervalSeconds,
+   *            gameIntervalSeconds（ゲーム間。0 でなし） }              // 省略可
    * }
    */
   function createMatch(setup) {
@@ -380,9 +382,13 @@ button:disabled{opacity:.4}
     interval: function (p) { return ['インターバル、' + p.seconds + '秒']; },
     changeEnds: function () { return ['チェンジエンド。コートを交代してください']; },
     game: function (p) {
-      return ['ゲーム、' + p.winner, 'ゲームカウント ' + p.gamesWon[0] + ' 対 ' + p.gamesWon[1],
-              'コートを交代してください', p.server + 'のサーブ。ラブオール、プレー'];
+      var out = ['ゲーム、' + p.winner, 'ゲームカウント ' + p.gamesWon[0] + ' 対 ' + p.gamesWon[1],
+                 'コートを交代してください'];
+      // インターバルがあれば、ラブオールのコールはインターバル明けに行う
+      return out.concat(p.seconds > 0 ? ['インターバル、' + p.seconds + '秒'] : [p.server + 'のサーブ。ラブオール、プレー']);
     },
+    intervalEnd: function () { return ['インターバル終了']; },
+    play: function () { return ['プレー']; },
     match: function (p) { return ['ゲーム、' + p.winner, 'マッチ、' + p.winner + 'の勝利です', 'お疲れさまでした']; },
     sayNumber: function (n) { return n === 0 ? 'ラブ' : String(n); }
   };
@@ -400,7 +406,7 @@ button:disabled{opacity:.4}
     }
     if (ev.type === 'gameEnd') {
       return d.game({ winner: teamName(state, ev.winner), gamesWon: ev.gamesWon,
-                      server: teamName(state, state.server.team) });
+                      server: teamName(state, state.server.team), seconds: state.rules.gameIntervalSeconds });
     }
     var out = [];
     if (ev.interval) out = out.concat(d.interval({ seconds: state.rules.intervalSeconds }));
@@ -420,6 +426,21 @@ button:disabled{opacity:.4}
       if (kind === 'game') out = out.concat(d.gamePoint({ team: teamName(state, t) }));
     });
     return out;
+  }
+
+  /**
+   * 今の点数のコール（取り消し・再開・インターバル明け用）。インターバル等の案内は繰り返さない。
+   * afterInterval: true なら「インターバル終了 … プレー」をつける
+   */
+  function currentCall(state, dict, afterInterval) {
+    var d = Object.assign({}, CALLS, dict || {});
+    var out = afterInterval ? d.intervalEnd({}) : [];
+    if (state.status !== 'playing') return callPhrases(state, dict);
+    if (state.score[0] + state.score[1] === 0) {
+      return out.concat(callPhrases(Object.assign({}, state, { lastEvent: { type: 'start' } }), dict));
+    }
+    out = out.concat(callPhrases(Object.assign({}, state, { lastEvent: { type: 'point' } }), dict));
+    return afterInterval ? out.concat(d.play({})) : out;
   }
 
   /*
@@ -474,6 +495,7 @@ button:disabled{opacity:.4}
     teamName: teamName,
     renamePlayers: renamePlayers,
     callPhrases: callPhrases,
+    currentCall: currentCall,
     Referee: Referee
   };
 });
@@ -562,27 +584,32 @@ function stopCountdown() {
   clearInterval(cdTimer); cdTimer = null;
   ui.intervalEndsAt = 0;
 }
+/** インターバル明け（時間切れ、またはバナーをタップ） */
+function endInterval() {
+  if (!ui.intervalEndsAt) return;
+  stopCountdown(); showBanner('');
+  var call = B.currentCall(ref.state, null, true);
+  ui.note = call.join('、');
+  speak(call.join('。')); vib(300);
+  save(); render();
+}
+$('banner').addEventListener('click', endInterval);
+
 function tick() {
   clearInterval(cdTimer);
   var update = function () {
     var left = Math.ceil((ui.intervalEndsAt - Date.now()) / 1000);
     if (left <= 0) {
-      stopCountdown(); showBanner('');
-      speak('インターバル終了。プレー'); vib(300); save();
+      endInterval();
       return;
     }
-    showBanner(ui.intervalLabel + ' 残り ' + left + ' 秒', left <= 20);
+    showBanner(ui.intervalLabel + ' 残り ' + left + ' 秒（タップで終了）', left <= 20);
   };
   update();
   if (ui.intervalEndsAt) cdTimer = setInterval(update, 500);
 }
 
-/** 今の点数のコール（取り消し・再開のとき用。インターバル等の案内は繰り返さない） */
-function scoreCall(s) {
-  if (s.status !== 'playing') return B.callPhrases(s);
-  if (s.score[0] + s.score[1] === 0) return B.callPhrases(Object.assign({}, s, { lastEvent: { type: 'start' } }));
-  return B.callPhrases(Object.assign({}, s, { lastEvent: { type: 'point' } }));
-}
+function scoreCall(s) { return B.currentCall(s); }
 
 // ---------- 操作 ----------
 function point(t) {
@@ -595,8 +622,10 @@ function point(t) {
   if (ev.type === 'point' && ev.interval) {
     startCountdown(s.rules.intervalSeconds, ev.changeEnds ? 'インターバル＋コート交代' : 'インターバル');
   } else if (ev.type === 'gameEnd') {
-    showBanner('第' + s.games.length + 'ゲーム ' + ev.gameScore[0] + '-' + ev.gameScore[1] + '：' +
-               B.teamName(s, ev.winner) + '。コート交代！');
+    var head = '第' + s.games.length + 'ゲーム ' + ev.gameScore[0] + '-' + ev.gameScore[1] + '：' +
+               B.teamName(s, ev.winner) + '。コート交代';
+    if (s.rules.gameIntervalSeconds > 0) startCountdown(s.rules.gameIntervalSeconds, head + '・インターバル');
+    else showBanner(head + '！');
   } else if (ev.type === 'matchEnd') {
     showBanner('🏆 ' + B.teamName(s, ev.winner) + ' の勝利！ ' + ev.gamesWon[0] + ' - ' + ev.gamesWon[1]);
     ui.note += '。「終了」で最初の画面に戻ります';
