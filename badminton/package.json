@@ -1,0 +1,9 @@
+{
+  "name": "badminton-referee",
+  "private": true,
+  "description": "バドミントンのスマホ審判 Web アプリ",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "build": "node build.js"
+  }
+}

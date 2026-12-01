@@ -4,14 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b3d2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <title>スマホ審判 バドミントン</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:#0b3d2e;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
-#app{height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 12px calc(env(safe-area-inset-bottom) + 8px)}
+html,body{margin:0;height:100%;background:#0b3d2e;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation;-webkit-text-size-adjust:100%}
+button{font-family:inherit;touch-action:manipulation}
+button:disabled{opacity:.4}
+#app{height:100vh;height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 12px calc(env(safe-area-inset-bottom) + 8px)}
 .hidden{display:none!important}
 /* setup */
-#setup{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px;text-align:center}
+#setup{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px;text-align:center;overflow-y:auto;padding:12px 0}
 #setup h1{font-size:28px;margin:0}
 #setup p{margin:0;opacity:.8;font-size:14px}
 .seg{display:flex;gap:8px}
@@ -22,22 +26,26 @@ html,body{margin:0;height:100%;background:#0b3d2e;color:#fff;font-family:-apple-
 .ghost{padding:14px;font-size:16px;border-radius:14px;border:2px solid #3b7d66;background:transparent;color:#fff}
 /* game */
 #game{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0}
-#top{display:flex;justify-content:space-between;align-items:center;font-size:15px;padding-top:6px}
+#top{display:flex;justify-content:space-between;align-items:center;font-size:15px;padding-top:6px;gap:8px}
 #top b{font-size:17px}
+#past{font-size:13px;opacity:.85;text-align:center;min-height:0}
 #banner{background:#f5c518;color:#222;border-radius:12px;padding:10px;text-align:center;font-weight:700;font-size:17px}
+#banner.warn{background:#ff7043;color:#fff}
 #panels{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0}
-.panel{flex:1;border-radius:20px;border:3px solid transparent;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-family:inherit;min-height:0}
+.panel{flex:1;border-radius:20px;border:4px solid transparent;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:0;padding:4px 8px;overflow:hidden}
 .panel.t0{background:#1f6fb5}
 .panel.t1{background:#c0392b}
 .panel.serve{border-color:#f5c518;box-shadow:0 0 0 3px rgba(245,197,24,.35)}
 .panel:active{filter:brightness(1.2)}
-.pname{font-size:18px;opacity:.95}
-.pscore{font-size:min(30vw,22dvh);font-weight:800;line-height:1}
+.panel:disabled{opacity:1}
+.panel.win{border-color:#fff}
+.pname{font-size:18px;opacity:.95;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pscore{font-size:min(30vw,20vh);font-size:min(30vw,20dvh);font-weight:800;line-height:1}
 .pgames{font-size:14px;opacity:.9}
 .pinfo{font-size:15px;min-height:20px;font-weight:700}
 .pcourt{font-size:13px;opacity:.9}
 #bar{display:flex;gap:8px}
-#bar button{flex:1;padding:14px 4px;font-size:15px;border-radius:12px;border:none;background:#14594a;color:#fff}
+#bar button{flex:1;padding:14px 2px;font-size:15px;white-space:nowrap;border-radius:12px;border:none;background:#14594a;color:#fff}
 #bar button:active{background:#1d7a65}
 #msg{min-height:44px;text-align:center;font-size:15px;opacity:.95;padding:4px}
 </style>
@@ -50,8 +58,8 @@ html,body{margin:0;height:100%;background:#0b3d2e;color:#fff;font-family:-apple-
   <p>ネットも審判もいなくても、スマホが点数とサーブを判定します</p>
   <div class="label">試合形式</div>
   <div class="seg" id="segMode">
-    <button data-v="S">シングルス</button>
-    <button data-v="D" class="on">ダブルス</button>
+    <button data-v="singles">シングルス</button>
+    <button data-v="doubles" class="on">ダブルス</button>
   </div>
   <div class="label">最初にサーブするチーム</div>
   <div class="seg" id="segFirst">
@@ -66,16 +74,17 @@ html,body{margin:0;height:100%;background:#0b3d2e;color:#fff;font-family:-apple-
   <button class="big" id="startBtn">試合開始</button>
   <button class="ghost hidden" id="resumeBtn">前回の続きから</button>
   <p>ルール: 21点・2点差・上限30点・3ゲームマッチ</p>
+  <p id="voiceNote" class="hidden">この端末は音声コールに対応していません。画面表示だけで進められます。</p>
 </div>
 
 <div id="game" class="hidden">
-  <div id="top"><span>ゲーム <b id="gno">1</b></span><span id="gcount">ゲームカウント 0 - 0</span></div>
+  <div id="top"><span>ゲーム <b id="gno">1</b></span><span id="past"></span><span id="gcount">ゲームカウント 0 - 0</span></div>
   <div id="banner" class="hidden"></div>
   <div id="panels">
     <button class="panel t0" id="p0"></button>
     <button class="panel t1" id="p1"></button>
   </div>
-  <div id="msg"></div>
+  <div id="msg" aria-live="polite"></div>
   <div id="bar">
     <button id="undoBtn">↩ 取り消し</button>
     <button id="letBtn">レット</button>
@@ -86,222 +95,608 @@ html,body{margin:0;height:100%;background:#0b3d2e;color:#fff;font-family:-apple-
 
 </div>
 
+<!-- 得点・サーブ判定ロジック（scoring.js を npm run build で埋め込み。ここは直接編集しない） -->
+<script id="scoring">
+/*
+ * スマホ審判（バドミントン） 得点・サーブ判定・ゲーム終了判定ロジック
+ * 画面（DOM）には一切触れない。企画書 第6章のルール仕様に準拠。
+ *
+ *  - 1ゲーム21点、2点差。29-29 からは30点目を取った側の勝ち
+ *  - 2ゲーム先取
+ *  - ラリーに勝った側に1点、次のサーブもその側
+ *  - サーブ側の得点が偶数なら右、奇数なら左のコートから
+ *  - ダブルス: サーブ側がラリーに勝ったときだけ、その2人が左右を入れ替える
+ *  - レシーバーはサーバーと同じ名前のコート（対角）に立つ選手
+ *  - 各ゲームは 0-0、前ゲームの勝者がサーブ、選手の位置は初期化（1人目が右）
+ *  - 先に11点に達したらインターバル60秒。最終ゲームではこのときコート交代
+ *  - ゲーム終了ごとにコート交代
+ *
+ * 状態はイミュータブル。各関数は新しい state を返す。
+ * ブラウザでは window.BadmintonScoring、Node では require() で使う。
+ * badminton_referee.html にはこのファイルが埋め込まれている（npm run build で同期）。
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.BadmintonScoring = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var DEFAULT_RULES = { pointsToWin: 21, gamesToWin: 2, intervalSeconds: 60 };
+  var TEAM_LETTERS = ['A', 'B'];
+
+  function normalizeRules(rules) {
+    var r = Object.assign({}, DEFAULT_RULES, rules || {});
+    if (r.cap == null) r.cap = r.pointsToWin + 9;                              // 21 → 30
+    if (r.intervalAt == null) r.intervalAt = Math.ceil(r.pointsToWin / 2);     // 21 → 11
+    return r;
+  }
+
+  function other(t) { return t === 0 ? 1 : 0; }
+  function courtFor(score) { return score % 2 === 0 ? 'right' : 'left'; }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  /** スコアでゲームが決着していれば勝者(0|1)、未決着なら null */
+  function gameWinner(score, rules) {
+    rules = normalizeRules(rules);
+    for (var t = 0; t < 2; t++) {
+      var a = score[t], b = score[other(t)];
+      if (a >= rules.cap) return t;
+      if (a >= rules.pointsToWin && a - b >= 2) return t;
+    }
+    return null;
+  }
+
+  function playerCount(type) { return type === 'doubles' ? 2 : 1; }
+
+  function cleanName(name) {
+    return (name == null ? '' : String(name)).replace(/\s+/g, ' ').trim().slice(0, 20);
+  }
+
+  function normalizeTeams(type, teams) {
+    var n = playerCount(type);
+    return [0, 1].map(function (t) {
+      var src = (teams && teams[t] && teams[t].players) || [];
+      var players = [];
+      for (var i = 0; i < n; i++) players.push(cleanName(src[i]));
+      return { players: players };
+    });
+  }
+
+  function initialCourts() {
+    // 選手 0 が右、選手 1 が左（シングルスは 0 のみ）
+    return [{ right: 0, left: 1 }, { right: 0, left: 1 }];
+  }
+
+  /**
+   * 試合を作る。
+   * setup = {
+   *   type: 'singles' | 'doubles',
+   *   firstServingTeam: 0 | 1,                         // 省略時 0
+   *   teams: [{ players: ['名前', ...] }, ...],        // 省略・空欄可（A1 などで表示）
+   *   rules: { pointsToWin, gamesToWin, cap, intervalAt, intervalSeconds } // 省略可
+   * }
+   */
+  function createMatch(setup) {
+    setup = setup || {};
+    if (setup.type !== 'singles' && setup.type !== 'doubles') {
+      throw new Error('type は singles か doubles を指定してください');
+    }
+    var first = setup.firstServingTeam == null ? 0 : setup.firstServingTeam;
+    if (first !== 0 && first !== 1) throw new Error('firstServingTeam は 0 か 1 です');
+    return {
+      version: 1,
+      type: setup.type,
+      rules: normalizeRules(setup.rules),
+      teams: normalizeTeams(setup.type, setup.teams),
+      games: [],              // 終わったゲーム [{ score:[a,b], winner }]
+      gameNumber: 1,
+      score: [0, 0],
+      courts: initialCourts(),
+      server: { team: first, player: 0 },
+      endsSwapped: false,     // チームAが最初と反対のコートにいるか
+      intervalDone: false,
+      status: 'playing',      // 'playing' | 'matchOver'
+      matchWinner: null,
+      lastEvent: { type: 'start' }
+    };
+  }
+
+  function winsCount(state) {
+    var w = [0, 0];
+    state.games.forEach(function (g) { w[g.winner]++; });
+    return w;
+  }
+
+  /** 今のゲームが最終ゲーム（両者あと1ゲームで勝ち）か */
+  function isDecidingGame(state) {
+    var w = winsCount(state), need = state.rules.gamesToWin - 1;
+    return w[0] === need && w[1] === need;
+  }
+
+  /** team が次の1点で取るもの: 'match' | 'game' | null */
+  function pointFor(state, team) {
+    if (state.status !== 'playing') return null;
+    var trial = state.score.slice();
+    trial[team]++;
+    if (gameWinner(trial, state.rules) !== team) return null;
+    return winsCount(state)[team] + 1 >= state.rules.gamesToWin ? 'match' : 'game';
+  }
+
+  /** team(0|1) がラリーに勝った */
+  function rallyWon(state, team) {
+    if (team !== 0 && team !== 1) throw new Error('team は 0 か 1 です');
+    if (state.status !== 'playing') throw new Error('試合は終了しています');
+
+    var s = clone(state);
+    s.score[team]++;
+
+    if (state.server.team === team) {
+      // サーブ側の得点: 同じサーバーのまま。ダブルスは2人が左右を入れ替える
+      var c = s.courts[team];
+      if (s.type === 'doubles') s.courts[team] = { right: c.left, left: c.right };
+    } else {
+      // レシーブ側の得点: サーブ権が移る。誰も動かず、得点の偶奇の側にいる選手がサーバー
+      s.server = { team: team, player: s.courts[team][courtFor(s.score[team])] };
+      if (s.type === 'singles') s.server.player = 0;
+    }
+
+    var winner = gameWinner(s.score, s.rules);
+    if (winner !== null) {
+      var finished = { score: s.score.slice(), winner: winner };
+      s.games.push(finished);
+      var wins = winsCount(s);
+      if (wins[winner] >= s.rules.gamesToWin) {
+        s.status = 'matchOver';
+        s.matchWinner = winner;
+        s.lastEvent = { type: 'matchEnd', team: team, winner: winner, gameScore: finished.score, gamesWon: wins };
+        return s;
+      }
+      // 次のゲームへ: 0-0、勝者がサーブ、位置は初期化、コート交代
+      s.gameNumber++;
+      s.score = [0, 0];
+      s.courts = initialCourts();
+      s.server = { team: winner, player: 0 };
+      s.endsSwapped = !s.endsSwapped;
+      s.intervalDone = false;
+      s.lastEvent = { type: 'gameEnd', team: team, winner: winner, gameScore: finished.score, gamesWon: wins, changeEnds: true };
+      return s;
+    }
+
+    var ev = { type: 'point', team: team, interval: false, changeEnds: false };
+    if (!s.intervalDone && Math.max(s.score[0], s.score[1]) === s.rules.intervalAt) {
+      s.intervalDone = true;
+      ev.interval = true;
+      if (isDecidingGame(s)) {
+        s.endsSwapped = !s.endsSwapped;
+        ev.changeEnds = true;
+      }
+    }
+    s.lastEvent = ev;
+    return s;
+  }
+
+  /** 表示用の選手名（未登録なら A1 / A2、シングルスは A） */
+  function playerName(state, team, idx) {
+    var name = state.teams[team].players[idx];
+    if (name) return name;
+    return TEAM_LETTERS[team] + (state.type === 'doubles' ? idx + 1 : '');
+  }
+
+  /** 表示用のチーム名（未登録なら Aチーム、登録済みなら「山田・佐藤」） */
+  function teamName(state, team) {
+    var ps = state.teams[team].players;
+    if (!ps.some(function (p) { return p; })) return TEAM_LETTERS[team] + 'チーム';
+    return ps.map(function (_, i) { return playerName(state, team, i); }).join('・');
+  }
+
+  /** 選手名を変更（試合の途中でも可。点数や位置は変わらない） */
+  function renamePlayers(state, teams) {
+    var s = clone(state);
+    s.teams = normalizeTeams(s.type, teams);
+    return s;
+  }
+
+  /** 現在のサーブ情報 */
+  function serveInfo(state) {
+    var st = state.server.team, rt = other(st);
+    var court = courtFor(state.score[st]);
+    var server = state.server.player;
+    var receiver = state.type === 'doubles' ? state.courts[rt][court] : 0;
+    return {
+      servingTeam: st,
+      receivingTeam: rt,
+      server: server,
+      receiver: receiver,
+      serverName: playerName(state, st, server),
+      receiverName: playerName(state, rt, receiver),
+      court: court,                               // 'right' | 'left'
+      courtLabel: court === 'right' ? '右' : '左'
+    };
+  }
+
+  /** チームの右・左コートにいる選手 index（ダブルス用） */
+  function positions(state, team) {
+    var serving = state.server.team;
+    if (state.type === 'singles') {
+      var c = courtFor(state.score[serving]);
+      return { right: c === 'right' ? 0 : null, left: c === 'left' ? 0 : null };
+    }
+    return { right: state.courts[team].right, left: state.courts[team].left };
+  }
+
+  /*
+   * コール文（音声と画面表示で共通）。
+   * 状況 → 文言の対応表。声キャラ（13.1）はこの表を差し替えるだけで言い回しを変えられる。
+   */
+  var CALLS = {
+    start: function (p) { return [p.server + 'のサーブ', 'ラブオール、プレー']; },
+    score: function (p) { return [p.say(p.serverScore) + ' ' + p.say(p.receiverScore)]; },
+    all: function (p) { return [p.say(p.serverScore) + ' オール']; },
+    deuce: function () { return ['デュース']; },
+    gamePoint: function (p) { return ['ゲームポイント', p.team]; },
+    matchPoint: function (p) { return ['マッチポイント', p.team]; },
+    interval: function (p) { return ['インターバル、' + p.seconds + '秒']; },
+    changeEnds: function () { return ['チェンジエンド。コートを交代してください']; },
+    game: function (p) {
+      return ['ゲーム、' + p.winner, 'ゲームカウント ' + p.gamesWon[0] + ' 対 ' + p.gamesWon[1],
+              'コートを交代してください', p.server + 'のサーブ。ラブオール、プレー'];
+    },
+    match: function (p) { return ['ゲーム、' + p.winner, 'マッチ、' + p.winner + 'の勝利です', 'お疲れさまでした']; },
+    sayNumber: function (n) { return n === 0 ? 'ラブ' : String(n); }
+  };
+
+  /** 直前の出来事に対するコールを文の配列で返す */
+  function callPhrases(state, dict) {
+    var d = Object.assign({}, CALLS, dict || {});
+    var ev = state.lastEvent || { type: 'start' };
+    var p = { say: d.sayNumber };
+    if (ev.type === 'start') {
+      return d.start({ server: teamName(state, state.server.team) });
+    }
+    if (ev.type === 'matchEnd') {
+      return d.match({ winner: teamName(state, ev.winner), gamesWon: ev.gamesWon });
+    }
+    if (ev.type === 'gameEnd') {
+      return d.game({ winner: teamName(state, ev.winner), gamesWon: ev.gamesWon,
+                      server: teamName(state, state.server.team) });
+    }
+    var out = [];
+    if (ev.interval) out = out.concat(d.interval({ seconds: state.rules.intervalSeconds }));
+    if (ev.changeEnds) out = out.concat(d.changeEnds({}));
+    var st = state.server.team;
+    p.serverScore = state.score[st];
+    p.receiverScore = state.score[other(st)];
+    if (p.serverScore === p.receiverScore) {
+      out = out.concat(p.serverScore === state.rules.pointsToWin - 1 ? d.deuce(p) : d.all(p));
+    } else {
+      out = out.concat(d.score(p));
+    }
+    // サーブ側から先に。29-29 は両方にゲーム（マッチ）ポイント
+    [st, other(st)].forEach(function (t) {
+      var kind = pointFor(state, t);
+      if (kind === 'match') out = out.concat(d.matchPoint({ team: teamName(state, t) }));
+      if (kind === 'game') out = out.concat(d.gamePoint({ team: teamName(state, t) }));
+    });
+    return out;
+  }
+
+  /*
+   * 取り消し（無制限）つきの審判。点ごとに状態のスナップショットを積む。
+   */
+  function Referee(state, past) {
+    this.state = state;
+    this.past = past || [];
+  }
+  Referee.create = function (setup) { return new Referee(createMatch(setup)); };
+  Referee.prototype.rally = function (team) {
+    var next = rallyWon(this.state, team);
+    this.past = this.past.concat([this.state]);
+    this.state = next;
+    return next;
+  };
+  Referee.prototype.canUndo = function () { return this.past.length > 0; };
+  Referee.prototype.undo = function () {
+    if (!this.past.length) return this.state;
+    this.state = this.past[this.past.length - 1];
+    this.past = this.past.slice(0, -1);
+    return this.state;
+  };
+  /** 名前変更は取り消しで戻らないよう、過去のスナップショットにも反映する */
+  Referee.prototype.rename = function (teams) {
+    this.state = renamePlayers(this.state, teams);
+    var t = this.state.teams;
+    this.past = this.past.map(function (s) { var c = clone(s); c.teams = clone(t); return c; });
+    return this.state;
+  };
+  Referee.prototype.toJSON = function () { return { state: this.state, past: this.past }; };
+  Referee.fromJSON = function (data) {
+    if (!data || !data.state || !data.state.teams || !Array.isArray(data.state.score)) {
+      throw new Error('保存データが壊れています');
+    }
+    return new Referee(data.state, Array.isArray(data.past) ? data.past : []);
+  };
+
+  return {
+    DEFAULT_RULES: DEFAULT_RULES,
+    CALLS: CALLS,
+    normalizeRules: normalizeRules,
+    gameWinner: gameWinner,
+    createMatch: createMatch,
+    rallyWon: rallyWon,
+    pointFor: pointFor,
+    winsCount: winsCount,
+    isDecidingGame: isDecidingGame,
+    serveInfo: serveInfo,
+    positions: positions,
+    playerName: playerName,
+    teamName: teamName,
+    renamePlayers: renamePlayers,
+    callPhrases: callPhrases,
+    Referee: Referee
+  };
+});
+</script>
+
 <script>
-const $ = id => document.getElementById(id);
-const TN = ['Aチーム', 'Bチーム'];
-const LET = ['A', 'B'];
-let S = null, voiceOn = true, cdTimer = null, setup = { mode: 'D', first: 0, voice: 1 };
-const KEY = 'badminton-referee-v1';
+(function () {
+'use strict';
+var B = window.BadmintonScoring;
+var $ = function (id) { return document.getElementById(id); };
+var KEY = 'badminton-referee-v2';
 
-function saveLS() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
-function loadLS() { try { const v = localStorage.getItem(KEY); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
-function clearLS() { try { localStorage.removeItem(KEY); } catch (e) {} }
+var ref = null;            // B.Referee（状態＋取り消し用スナップショット）
+var ui = { voice: true, intervalEndsAt: 0, note: '' };
+var setup = { type: 'doubles', first: 0, voice: 1 };
+var cdTimer = null;
 
-function newState(mode, first) {
-  return { mode, games: [0, 0], gameNo: 1, scores: [0, 0], serving: first, pos: [[0, 1], [0, 1]],
-           flip: false, hist: [], over: false, intervalShown: false, msg: '' };
+// ---------- 保存（失敗しても試合は続けられる） ----------
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify({ ref: ref, ui: ui })); } catch (e) {}
 }
-function snap() { const { hist, ...rest } = S; return JSON.stringify(rest); }
-
-function speak(text) {
-  if (!voiceOn || !('speechSynthesis' in window)) return;
+function load() {
   try {
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'ja-JP'; u.rate = 1.0;
+    var v = localStorage.getItem(KEY);
+    if (!v) return null;
+    var d = JSON.parse(v);
+    return { ref: B.Referee.fromJSON(d.ref), ui: d.ui || {} };
+  } catch (e) { return null; }
+}
+function clearSave() { try { localStorage.removeItem(KEY); } catch (e) {} }
+
+// ---------- 音声（出ない端末でも画面だけで進められる） ----------
+var canSpeak = typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance !== 'undefined';
+var jaVoice = null;
+function pickVoice() {
+  if (!canSpeak) return;
+  try {
+    var vs = speechSynthesis.getVoices() || [];
+    jaVoice = vs.filter(function (v) { return /^ja(-|_|$)/i.test(v.lang); })[0] || null;
+  } catch (e) {}
+}
+if (canSpeak) {
+  pickVoice();
+  try { speechSynthesis.addEventListener('voiceschanged', pickVoice); } catch (e) {}
+}
+function speak(text) {
+  if (!ui.voice || !canSpeak || !text) return;
+  try {
+    // cancel 直後の speak が無音になる端末があるため、話している最中だけ止める
+    if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ja-JP';
+    if (jaVoice) u.voice = jaVoice;
+    u.rate = 1.0;
     speechSynthesis.speak(u);
   } catch (e) {}
 }
-function vib(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
-async function wake() { try { if (navigator.wakeLock) await navigator.wakeLock.request('screen'); } catch (e) {} }
+function vib(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
 
-function sayNum(n) { return n === 0 ? 'ラブ' : String(n); }
-
-function isGamePoint(t) {
-  const a = S.scores[t], b = S.scores[1 - t], n = a + 1;
-  return (n >= 21 && n - b >= 2) || n === 30;
+// ---------- 画面スリープ防止（アプリ切り替え後は取り直す） ----------
+var wakeLock = null;
+function wake() {
+  try {
+    if (!navigator.wakeLock || document.visibilityState !== 'visible' || $('game').classList.contains('hidden')) return;
+    navigator.wakeLock.request('screen').then(function (l) { wakeLock = l; }).catch(function () {});
+  } catch (e) {}
 }
+document.addEventListener('visibilitychange', function () {
+  if (document.visibilityState === 'visible') { wake(); if (ref) render(); }
+});
 
-function showBanner(text, secs) {
-  const el = $('banner');
-  clearInterval(cdTimer);
+// ---------- バナー（インターバルのタイマー） ----------
+function showBanner(text, warn) {
+  var el = $('banner');
   if (!text) { el.classList.add('hidden'); return; }
+  el.textContent = text;
+  el.classList.toggle('warn', !!warn);
   el.classList.remove('hidden');
-  if (!secs) { el.textContent = text; return; }
-  let s = secs;
-  el.textContent = text + ' 残り ' + s + ' 秒';
-  cdTimer = setInterval(() => {
-    s--;
-    if (s <= 0) { clearInterval(cdTimer); el.classList.add('hidden'); speak('インターバル終了。プレー'); vib(300); return; }
-    el.textContent = text + ' 残り ' + s + ' 秒';
-  }, 1000);
+}
+function startCountdown(seconds, label) {
+  ui.intervalEndsAt = Date.now() + seconds * 1000;
+  ui.intervalLabel = label;
+  tick();
+}
+function stopCountdown() {
+  clearInterval(cdTimer); cdTimer = null;
+  ui.intervalEndsAt = 0;
+}
+function tick() {
+  clearInterval(cdTimer);
+  var update = function () {
+    var left = Math.ceil((ui.intervalEndsAt - Date.now()) / 1000);
+    if (left <= 0) {
+      stopCountdown(); showBanner('');
+      speak('インターバル終了。プレー'); vib(300); save();
+      return;
+    }
+    showBanner(ui.intervalLabel + ' 残り ' + left + ' 秒', left <= 20);
+  };
+  update();
+  if (ui.intervalEndsAt) cdTimer = setInterval(update, 500);
 }
 
-function point(t) {
-  if (S.over) return;
-  S.hist.push(snap());
-  S.scores[t]++;
-  if (t === S.serving) {
-    if (S.mode === 'D') S.pos[t] = [S.pos[t][1], S.pos[t][0]];
-  } else {
-    S.serving = t;
-  }
-  const a = S.scores[t], b = S.scores[1 - t];
-  const say = [];
-  let banner = '', bannerSecs = 0;
+/** 今の点数のコール（取り消し・再開のとき用。インターバル等の案内は繰り返さない） */
+function scoreCall(s) {
+  if (s.status !== 'playing') return B.callPhrases(s);
+  if (s.score[0] + s.score[1] === 0) return B.callPhrases(Object.assign({}, s, { lastEvent: { type: 'start' } }));
+  return B.callPhrases(Object.assign({}, s, { lastEvent: { type: 'point' } }));
+}
 
-  if ((a >= 21 && a - b >= 2) || a === 30) {
-    S.games[t]++;
-    if (S.games[t] === 2) {
-      S.over = true;
-      say.push('ゲーム、' + TN[t] + '。マッチ、' + TN[t] + 'の勝利です。お疲れさまでした');
-      banner = '🏆 ' + TN[t] + ' の勝利！ ' + S.games[0] + ' - ' + S.games[1];
-      S.msg = 'マッチ終了。「終了」で最初の画面に戻ります';
-    } else {
-      say.push('ゲーム、' + TN[t] + '。ゲームカウント ' + S.games[0] + ' 対 ' + S.games[1] + '。コートを交代してください。ラブオール、プレー');
-      banner = 'ゲーム終了：' + TN[t] + ' が取りました。コート交代！';
-      S.gameNo++;
-      S.scores = [0, 0]; S.serving = t; S.pos = [[0, 1], [0, 1]];
-      S.flip = !S.flip; S.intervalShown = false;
-      S.msg = 'ラブオール、プレー';
-    }
-  } else {
-    const mx = Math.max(S.scores[0], S.scores[1]);
-    if (!S.intervalShown && mx === 11) {
-      S.intervalShown = true;
-      say.push('インターバル、60秒');
-      banner = 'インターバル'; bannerSecs = 60;
-      if (S.gameNo === 3) {
-        S.flip = !S.flip;
-        say.push('チェンジエンド。コートを交代してください');
-        banner = 'インターバル＋コート交代';
-      }
-    }
-    const ss = S.scores[S.serving], rs = S.scores[1 - S.serving];
-    let call;
-    if (ss === rs && ss === 20) call = 'デュース';
-    else if (ss === rs && ss === 29) call = '29オール、次の1点で決まります';
-    else if (ss === rs) call = sayNum(ss) + ' オール';
-    else call = sayNum(ss) + ' ' + sayNum(rs);
-    say.push(call);
-    for (const tt of [0, 1]) {
-      if (S.scores[tt] > S.scores[1 - tt] && isGamePoint(tt)) {
-        say.push(S.games[tt] === 1 ? 'マッチポイント' : 'ゲームポイント');
-        say.push(TN[tt]);
-      }
-    }
-    S.msg = say.join('、');
+// ---------- 操作 ----------
+function point(t) {
+  if (!ref || ref.state.status !== 'playing') return;
+  ref.rally(t);
+  stopCountdown(); showBanner('');
+  var s = ref.state, ev = s.lastEvent;
+  var phrases = B.callPhrases(s);
+  ui.note = phrases.join('、');
+  if (ev.type === 'point' && ev.interval) {
+    startCountdown(s.rules.intervalSeconds, ev.changeEnds ? 'インターバル＋コート交代' : 'インターバル');
+  } else if (ev.type === 'gameEnd') {
+    showBanner('第' + s.games.length + 'ゲーム ' + ev.gameScore[0] + '-' + ev.gameScore[1] + '：' +
+               B.teamName(s, ev.winner) + '。コート交代！');
+  } else if (ev.type === 'matchEnd') {
+    showBanner('🏆 ' + B.teamName(s, ev.winner) + ' の勝利！ ' + ev.gamesWon[0] + ' - ' + ev.gamesWon[1]);
+    ui.note += '。「終了」で最初の画面に戻ります';
   }
-  speak(say.join('。'));
-  vib(40);
-  showBanner(banner, bannerSecs);
-  saveLS();
-  render();
+  speak(phrases.join('。'));
+  vib(ev.type === 'point' ? 40 : [80, 60, 80]);
+  save(); render();
 }
 
 function undo() {
-  if (!S.hist.length) return;
-  const prev = JSON.parse(S.hist.pop());
-  const hist = S.hist;
-  S = prev; S.hist = hist;
-  S.msg = '1つ前に戻しました';
-  showBanner('');
-  speak('取り消しました');
-  saveLS(); render();
+  if (!ref || !ref.canUndo()) return;
+  ref.undo();
+  stopCountdown(); showBanner('');
+  var call = scoreCall(ref.state);
+  ui.note = '1つ前に戻しました：' + call.join('、');
+  speak('取り消しました。' + call.join('。'));
+  save(); render();
 }
 
 function letCall() {
-  if (S.over) return;
-  S.msg = 'レット：同じ人がサーブをやり直します';
+  if (!ref || ref.state.status !== 'playing') return;
+  var i = B.serveInfo(ref.state);
+  ui.note = 'レット：' + i.serverName + ' が' + i.courtLabel + 'コートからサーブをやり直します';
   speak('レット。やり直し');
-  render();
+  save(); render();
 }
 
-function pname(t, idx) { return LET[t] + (idx + 1); }
-
+// ---------- 描画 ----------
 function render() {
-  $('gno').textContent = S.gameNo;
-  $('gcount').textContent = 'ゲームカウント ' + S.games[0] + ' - ' + S.games[1];
-  $('msg').textContent = S.msg || '';
-  const sv = S.serving, rv = 1 - sv;
-  const courtIdx = S.scores[sv] % 2 === 0 ? 0 : 1;
-  const courtName = courtIdx === 0 ? '右' : '左';
-  for (const t of [0, 1]) {
-    const el = $('p' + t);
-    const isServe = t === sv && !S.over;
-    el.classList.toggle('serve', isServe);
-    el.style.order = (t === 0) !== S.flip ? 0 : 1;
-    let info = '', court = '';
-    if (isServe) {
-      const who = S.mode === 'D' ? pname(t, S.pos[t][courtIdx]) + ' が' : '';
-      info = '🏸 サーブ：' + who + courtName + 'コートから';
-    } else if (!S.over) {
-      const who = S.mode === 'D' ? pname(t, S.pos[t][courtIdx]) + ' が' : '';
-      info = 'レシーブ：' + who + courtName + 'コート';
+  var s = ref.state, over = s.status !== 'playing';
+  var wins = B.winsCount(s);
+  $('gno').textContent = s.gameNumber;
+  $('gcount').textContent = 'ゲームカウント ' + wins[0] + ' - ' + wins[1];
+  $('past').textContent = s.games.map(function (g) { return g.score[0] + '-' + g.score[1]; }).join(' / ');
+  $('msg').textContent = ui.note || '';
+  var si = B.serveInfo(s);
+  [0, 1].forEach(function (t) {
+    var el = $('p' + t);
+    el.classList.toggle('serve', !over && t === si.servingTeam);
+    el.classList.toggle('win', over && t === s.matchWinner);
+    el.disabled = over;
+    el.style.order = (t === 0) !== s.endsSwapped ? 0 : 1;
+    var info = '', court = '';
+    if (!over) {
+      var who = s.type === 'doubles'
+        ? B.playerName(s, t, t === si.servingTeam ? si.server : si.receiver) + ' が' : '';
+      info = t === si.servingTeam
+        ? '🏸 サーブ：' + who + si.courtLabel + 'コートから'
+        : 'レシーブ：' + who + si.courtLabel + 'コート';
+      if (s.type === 'doubles') {
+        var p = B.positions(s, t);
+        court = '右 ' + B.playerName(s, t, p.right) + ' ／ 左 ' + B.playerName(s, t, p.left);
+      }
     }
-    if (S.mode === 'D') court = '右 ' + pname(t, S.pos[t][0]) + ' ／ 左 ' + pname(t, S.pos[t][1]);
-    el.innerHTML =
-      '<div class="pname">' + TN[t] + '</div>' +
-      '<div class="pscore">' + S.scores[t] + '</div>' +
-      '<div class="pgames">ゲーム ' + S.games[t] + '</div>' +
-      '<div class="pinfo">' + info + '</div>' +
-      '<div class="pcourt">' + court + '</div>';
-  }
-  $('voiceBtn').textContent = voiceOn ? '🔊 音声ON' : '🔇 音声OFF';
+    el.innerHTML = '';
+    [['pname', B.teamName(s, t)], ['pscore', String(s.score[t])], ['pgames', 'ゲーム ' + wins[t]],
+     ['pinfo', info], ['pcourt', court]].forEach(function (x) {
+      var d = document.createElement('div');
+      d.className = x[0]; d.textContent = x[1];   // 名前はテキストとして入れる（HTMLとして解釈しない）
+      el.appendChild(d);
+    });
+    el.setAttribute('aria-label', B.teamName(s, t) + ' ' + s.score[t] + '点。タップで得点');
+  });
+  $('undoBtn').disabled = !ref.canUndo();
+  $('letBtn').disabled = over;
+  $('voiceBtn').textContent = !canSpeak ? '🔇 音声なし' : ui.voice ? '🔊 音声ON' : '🔇 音声OFF';
+  $('voiceBtn').disabled = !canSpeak;
 }
 
-function startGame(st) {
-  S = st;
+function showGame() {
   $('setup').classList.add('hidden');
   $('game').classList.remove('hidden');
   wake();
   showBanner('');
+  if (ui.intervalEndsAt > Date.now()) tick(); else ui.intervalEndsAt = 0;
   render();
 }
 
-function seg(id, key, conv) {
-  $(id).querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
-    $(id).querySelectorAll('button').forEach(x => x.classList.remove('on'));
-    b.classList.add('on');
-    setup[key] = conv ? conv(b.dataset.v) : b.dataset.v;
-  }));
+function showSetup() {
+  stopCountdown(); showBanner('');
+  try { if (wakeLock) wakeLock.release(); } catch (e) {}
+  wakeLock = null;
+  $('game').classList.add('hidden');
+  $('setup').classList.remove('hidden');
+  var saved = load();
+  $('resumeBtn').classList.toggle('hidden', !(saved && saved.ref.state.status === 'playing'));
 }
-seg('segMode', 'mode');
+
+// ---------- 設定画面 ----------
+function seg(id, key, conv) {
+  var btns = $(id).querySelectorAll('button');
+  Array.prototype.forEach.call(btns, function (b) {
+    b.addEventListener('click', function () {
+      Array.prototype.forEach.call(btns, function (x) { x.classList.remove('on'); });
+      b.classList.add('on');
+      setup[key] = conv ? conv(b.dataset.v) : b.dataset.v;
+    });
+  });
+}
+seg('segMode', 'type');
 seg('segFirst', 'first', Number);
 seg('segVoice', 'voice', Number);
 
-$('startBtn').addEventListener('click', () => {
-  voiceOn = !!setup.voice;
-  const st = newState(setup.mode, setup.first);
-  st.msg = TN[setup.first] + 'のサーブ。ラブオール、プレー';
-  startGame(st);
-  speak(TN[setup.first] + 'のサーブ。ラブオール、プレー');
-  saveLS();
+$('startBtn').addEventListener('click', function () {
+  if (!$('resumeBtn').classList.contains('hidden') &&
+      !confirm('前回の試合の続きは消えます。新しい試合を始めますか？')) return;
+  ref = B.Referee.create({ type: setup.type, firstServingTeam: setup.first });
+  ui = { voice: !!setup.voice, intervalEndsAt: 0, note: '' };
+  var phrases = B.callPhrases(ref.state);
+  ui.note = phrases.join('、');
+  showGame();
+  speak(phrases.join('。'));   // iPhone はタップの中で最初の音声を出す必要がある
+  save();
 });
-$('resumeBtn').addEventListener('click', () => {
-  const st = loadLS();
-  if (st) { st.hist = st.hist || []; voiceOn = !!setup.voice; startGame(st); }
+$('resumeBtn').addEventListener('click', function () {
+  var saved = load();
+  if (!saved) { $('resumeBtn').classList.add('hidden'); return; }
+  ref = saved.ref;
+  ui = Object.assign({ voice: true, intervalEndsAt: 0, note: '' }, saved.ui);
+  var call = scoreCall(ref.state);
+  ui.note = '前回の続きから再開：' + call.join('、');
+  showGame();
+  speak('再開します。' + call.join('。'));
 });
-$('p0').addEventListener('click', () => point(0));
-$('p1').addEventListener('click', () => point(1));
+$('p0').addEventListener('click', function () { point(0); });
+$('p1').addEventListener('click', function () { point(1); });
 $('undoBtn').addEventListener('click', undo);
 $('letBtn').addEventListener('click', letCall);
-$('voiceBtn').addEventListener('click', () => {
-  voiceOn = !voiceOn;
-  if (!voiceOn) { try { speechSynthesis.cancel(); } catch (e) {} } else { speak('音声コールをオンにしました'); }
-  render();
+$('voiceBtn').addEventListener('click', function () {
+  ui.voice = !ui.voice;
+  if (!ui.voice) { try { speechSynthesis.cancel(); } catch (e) {} } else { speak('音声コールをオンにしました'); }
+  save(); render();
 });
-$('endBtn').addEventListener('click', () => {
-  if (!S.over && !confirm('試合を終了して最初の画面に戻りますか？')) return;
-  clearLS(); showBanner('');
-  $('game').classList.add('hidden');
-  $('setup').classList.remove('hidden');
-  $('resumeBtn').classList.add('hidden');
+$('endBtn').addEventListener('click', function () {
+  if (ref.state.status === 'playing' && !confirm('試合を終了して最初の画面に戻りますか？')) return;
+  clearSave();
+  ref = null;
+  showSetup();
 });
 
-(function init() {
-  const st = loadLS();
-  if (st && !st.over) $('resumeBtn').classList.remove('hidden');
+if (!canSpeak) $('voiceNote').classList.remove('hidden');
+showSetup();
 })();
 </script>
 </body>
