@@ -1182,16 +1182,18 @@ function fileStamp(rec) {
 }
 function openShare(rec, kind) {
   var text = R.resultText(rec);
-  shareData = { rec: rec, kind: kind, text: text, file: null };
+  shareData = { rec: rec, kind: kind, text: text, file: null, canvas: null };
   var isImg = kind === 'image';
   $('shareTitle').textContent = isImg ? '結果カード（画像）' : '結果（テキスト）';
   $('shareImg').classList.toggle('hidden', !isImg);
   $('shareText').classList.toggle('hidden', isImg);
   $('shareCopy').classList.toggle('hidden', isImg);
-  $('shareSave').classList.toggle('hidden', !isImg);
+  // claude.ai の Artifact 内ではリンクでの保存ができないので、downloads 機能があるときだけ出す
+  $('shareSave').classList.toggle('hidden', !isImg || (inArtifact && !downloads));
   $('shareGo').classList.toggle('hidden', typeof navigator.share !== 'function');
   if (isImg) {
     var c = drawCard(rec);
+    shareData.canvas = c;
     var url = c.toDataURL('image/png');
     $('shareImg').src = url;
     $('shareSave').href = url;
@@ -1212,6 +1214,27 @@ function openShare(rec, kind) {
   }
   $('shareDlg').classList.remove('hidden');
 }
+// --- Artifact（claude.ai）で開いたときの保存 ---
+var inArtifact = !!(window.claude && typeof window.claude.use === 'function');
+var downloads = null;
+if (inArtifact) {
+  try { window.claude.use('downloads').then(function (d) { downloads = d; }, function () {}); } catch (e) {}
+}
+$('shareSave').addEventListener('click', function (e) {
+  if (!downloads || !shareData || !shareData.canvas) return;   // 普通のブラウザではリンクで保存
+  e.preventDefault();
+  var name = $('shareSave').download;
+  var send = function (blob) {
+    downloads.save({ filename: name, data: blob }).then(function () {
+      $('shareHint').textContent = '保存しました';
+    }, function (err) {
+      if (err && err.code === 'declined') return;
+      $('shareHint').textContent = '保存できませんでした。画像を長押しして保存してください';
+    });
+  };
+  if (shareData.file) send(shareData.file);
+  else shareData.canvas.toBlob(function (b) { if (b) send(b); }, 'image/png');
+});
 function closeShare() { $('shareDlg').classList.add('hidden'); shareData = null; }
 $('shareClose').addEventListener('click', closeShare);
 $('shareDlg').addEventListener('click', function (e) { if (e.target === $('shareDlg')) closeShare(); });
