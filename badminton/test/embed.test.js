@@ -8,7 +8,7 @@ const path = require('path');
 const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'badminton_referee.html'), 'utf8');
 
-for (const name of ['scoring', 'results']) {
+for (const name of ['scoring', 'results', 'camera']) {
   test(`badminton_referee.html に埋め込んだ ${name}.js が最新`, () => {
     const src = fs.readFileSync(path.join(root, name + '.js'), 'utf8');
     const m = html.match(new RegExp('<script id="' + name + '">\\n([\\s\\S]*?)<\\/script>'));

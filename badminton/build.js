@@ -4,7 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const MODULES = ['scoring', 'results'];
+const MODULES = ['scoring', 'results', 'camera'];
 
 const htmlPath = path.join(__dirname, 'badminton_referee.html');
 let html = fs.readFileSync(htmlPath, 'utf8');

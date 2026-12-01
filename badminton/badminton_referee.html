@@ -43,7 +43,7 @@ button:disabled{opacity:.4}
 .row>*{flex:1}
 #askMsg{font-size:16px;opacity:1;white-space:pre-line;line-height:1.5}
 #askOk.danger{background:#ff7043;color:#fff}
-#nameBtn{padding:8px 12px;font-size:14px;border-radius:10px;border:2px solid #3b7d66;background:transparent;color:#fff;white-space:nowrap}
+#nameBtn,#camBtn{padding:8px 10px;font-size:14px;border-radius:10px;border:2px solid #3b7d66;background:transparent;color:#fff;white-space:nowrap}
 /* history & share (phase 2-2) */
 #history{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0;padding-top:8px}
 .hhead{display:flex;align-items:center;gap:10px}
@@ -65,6 +65,28 @@ button:disabled{opacity:.4}
 #shareText{width:100%;min-height:180px;font-size:15px;border-radius:10px;padding:10px;font-family:inherit;user-select:text;-webkit-user-select:text;resize:none}
 #shareDlg .sheet{max-height:100%;overflow-y:auto}
 #shareDlg .row>*{padding:12px 4px;font-size:15px;text-decoration:none;display:flex;align-items:center;justify-content:center}
+/* camera (chapter 12) */
+#past{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cam{position:fixed;inset:0;background:#000;z-index:20}
+#camVideo,#camCanvas{position:absolute;inset:0;width:100%;height:100%}
+#camVideo{object-fit:contain}
+#camCanvas{touch-action:none}
+#camTop{position:absolute;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 8px) 12px 16px;display:flex;gap:8px;align-items:center;background:linear-gradient(rgba(0,0,0,.75),transparent);pointer-events:none}
+#camTop>*{pointer-events:auto}
+#camScore{flex:1;min-width:0;text-align:right;font-weight:700;font-size:15px;text-shadow:0 1px 3px #000}
+#camGuide{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 62px);text-align:center;font-weight:700;font-size:16px;background:rgba(0,0,0,.6);border-radius:10px;padding:8px;pointer-events:none}
+#camBottom{position:absolute;left:0;right:0;bottom:0;padding:16px 12px calc(env(safe-area-inset-bottom) + 8px);display:flex;flex-direction:column;gap:8px;background:linear-gradient(transparent,rgba(0,0,0,.8))}
+.camBtn{padding:12px 4px;font-size:14px;border-radius:12px;border:2px solid rgba(255,255,255,.5);background:rgba(0,0,0,.45);color:#fff;white-space:nowrap;min-width:0}
+.camPt{padding:14px 6px;font-size:17px;font-weight:700;border:none;border-radius:12px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.camPt.t0{background:#1f6fb5}
+.camPt.t1{background:#c0392b}
+.camPt:disabled{opacity:.4}
+.camNote{margin:0;font-size:12px;opacity:.75;text-align:center}
+#replay{position:fixed;inset:0;background:#000;z-index:25;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 8px)}
+#rpCanvas{width:100%;max-height:62vh;object-fit:contain;background:#111;border-radius:8px}
+#rpSeek{width:100%;height:36px}
+#rpInfo{text-align:center;font-size:15px;font-variant-numeric:tabular-nums}
+#replay .row button{padding:14px 4px;font-size:15px;border-radius:12px;border:2px solid #3b7d66;background:#0b3d2e;color:#fff;white-space:nowrap;min-width:0}
 /* game */
 #game{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0}
 #top{display:flex;justify-content:space-between;align-items:center;font-size:15px;padding-top:6px;gap:8px}
@@ -133,7 +155,7 @@ button:disabled{opacity:.4}
 </div>
 
 <div id="game" class="hidden">
-  <div id="top"><span>ゲーム <b id="gno">1</b></span><span id="past"></span><button id="nameBtn">✏️ 名前</button></div>
+  <div id="top"><span>ゲーム <b id="gno">1</b></span><span id="past"></span><button id="camBtn">📷 カメラ</button><button id="nameBtn">✏️ 名前</button></div>
   <div id="banner" class="hidden"></div>
   <div id="panels">
     <button class="panel t0" id="p0"></button>
@@ -172,6 +194,44 @@ button:disabled{opacity:.4}
       <a class="ghost" id="shareSave" download="badminton-result.png">保存</a>
       <button class="big" id="shareGo">共有</button>
     </div>
+  </div>
+</div>
+
+<div id="cam" class="hidden">
+  <video id="camVideo" playsinline muted autoplay></video>
+  <canvas id="camCanvas" aria-label="カメラ映像。コートの4隅をタップして位置を合わせます"></canvas>
+  <div id="camTop">
+    <button class="camBtn" id="camClose">✕ 得点画面へ</button>
+    <div id="camScore"></div>
+  </div>
+  <div id="camGuide" class="hidden"></div>
+  <div id="camBottom">
+    <div class="row">
+      <button class="camPt t0" id="camA">A +1</button>
+      <button class="camPt t1" id="camB">B +1</button>
+    </div>
+    <div class="row">
+      <button class="camBtn" id="camCal">📐 4隅を指定</button>
+      <button class="camBtn" id="camType">ダブルス</button>
+      <button class="camBtn" id="camReplay">⏪ 判定</button>
+    </div>
+    <p class="camNote">映像はこのスマホの中だけで使い、保存も送信もしません</p>
+  </div>
+</div>
+
+<div id="replay" class="hidden" role="dialog" aria-modal="true" aria-label="スロー再生">
+  <canvas id="rpCanvas"></canvas>
+  <div id="rpInfo"></div>
+  <input type="range" id="rpSeek" min="0" max="0" value="0" step="1" aria-label="再生位置">
+  <div class="row">
+    <button id="rpPrev">◀ 1コマ</button>
+    <button id="rpPlay">▶ 再生</button>
+    <button id="rpNext">1コマ ▶</button>
+  </div>
+  <div class="row">
+    <button id="rpSpeed">速さ 1/4</button>
+    <button id="rpLines">ライン ON</button>
+    <button id="rpClose">戻る</button>
   </div>
 </div>
 
@@ -560,6 +620,224 @@ button:disabled{opacity:.4}
 });
 </script>
 
+<!-- カメラの仮想ネット・コート計算（camera.js を npm run build で埋め込み。ここは直接編集しない） -->
+<script id="camera">
+/*
+ * スマホ審判（バドミントン） カメラの仮想ネット・コート計算（企画書 第12章）
+ * 画面やカメラには触れない純粋な計算だけ。
+ *
+ *  - コート座標（メートル）: x = 0〜6.10（幅）、y = 0〜13.40（長さ）。y = 0 が手前のエンドライン、
+ *    y = 6.70 がネット。
+ *  - 地面の4隅（奥左・奥右・手前右・手前左）を画面でタップ → 射影変換（ホモグラフィ）を求め、
+ *    コートのラインを映像の上に描く。
+ *  - ネットの高さは地面の変換だけでは決まらないため、ネット位置での「1mあたりの画素数」から
+ *    真上に伸ばした目安として描く（カメラがほぼ水平に立っている前提）。
+ *
+ * ブラウザでは window.BadmintonCamera、Node では require() で使う。
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.BadmintonCamera = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  /** BWF の公式寸法（メートル） */
+  var COURT = {
+    length: 13.40,
+    width: 6.10,             // ダブルスの幅
+    singlesWidth: 5.18,
+    shortService: 1.98,      // ネットからショートサービスラインまで
+    longServiceDoubles: 0.76, // エンドラインからダブルスのロングサービスラインまで
+    netHeight: 1.55          // ポストでの高さ（中央は 1.524）
+  };
+  var NET_Y = COURT.length / 2;
+  var SINGLES_IN = (COURT.width - COURT.singlesWidth) / 2; // 0.46
+
+  /** タップする順番（コート座標）: 奥左 → 奥右 → 手前右 → 手前左 */
+  var CORNERS = [[0, COURT.length], [COURT.width, COURT.length], [COURT.width, 0], [0, 0]];
+  var CORNER_LABELS = ['奥の左の角', '奥の右の角', '手前の右の角', '手前の左の角'];
+
+  /**
+   * コートのライン。kind: 'boundary'（その種目のイン/アウトの境界）| 'line'（その他）
+   */
+  function courtLines(type) {
+    var L = COURT.length, W = COURT.width, s = SINGLES_IN;
+    var sf = NET_Y - COURT.shortService, sb = NET_Y + COURT.shortService; // 4.72, 8.68
+    var lf = COURT.longServiceDoubles, lb = L - COURT.longServiceDoubles; // 0.76, 12.64
+    var singles = type === 'singles';
+    var seg = function (a, b, boundary) { return { a: a, b: b, kind: boundary ? 'boundary' : 'line' }; };
+    return [
+      // エンドライン（両種目の境界）
+      seg([0, 0], [W, 0], true),
+      seg([0, L], [W, L], true),
+      // ダブルスのサイドライン
+      seg([0, 0], [0, L], !singles),
+      seg([W, 0], [W, L], !singles),
+      // シングルスのサイドライン
+      seg([s, 0], [s, L], singles),
+      seg([W - s, 0], [W - s, L], singles),
+      // ショートサービスライン
+      seg([0, sf], [W, sf], false),
+      seg([0, sb], [W, sb], false),
+      // ダブルスのロングサービスライン
+      seg([0, lf], [W, lf], false),
+      seg([0, lb], [W, lb], false),
+      // センターライン（ショートサービスラインからエンドラインまで）
+      seg([W / 2, 0], [W / 2, sf], false),
+      seg([W / 2, sb], [W / 2, L], false)
+    ];
+  }
+
+  /** 8元連立一次方程式をガウスの消去法で解く。解けなければ null */
+  function solve(A, b) {
+    var n = b.length, M = A.map(function (row, i) { return row.concat([b[i]]); });
+    for (var c = 0; c < n; c++) {
+      var piv = c;
+      for (var r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[piv][c])) piv = r;
+      if (Math.abs(M[piv][c]) < 1e-12) return null;
+      var tmp = M[c]; M[c] = M[piv]; M[piv] = tmp;
+      for (var r2 = 0; r2 < n; r2++) {
+        if (r2 === c) continue;
+        var f = M[r2][c] / M[c][c];
+        for (var k = c; k <= n; k++) M[r2][k] -= f * M[c][k];
+      }
+    }
+    return M.map(function (row, i) { return row[n] / row[i]; });
+  }
+
+  /** 4点の対応 src[i] → dst[i] から射影変換 H（長さ9、h33=1）を求める。退化していれば null */
+  function solveHomography(src, dst) {
+    if (!src || !dst || src.length !== 4 || dst.length !== 4) return null;
+    var A = [], b = [];
+    for (var i = 0; i < 4; i++) {
+      var x = src[i][0], y = src[i][1], u = dst[i][0], v = dst[i][1];
+      A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u);
+      A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v);
+    }
+    var h = solve(A, b);
+    if (!h || h.some(function (n) { return !isFinite(n); })) return null;
+    return h.concat([1]);
+  }
+
+  /** 点 p に H を適用。無限遠（カメラの後ろ側）なら null */
+  function applyHomography(H, p) {
+    var x = p[0], y = p[1];
+    var w = H[6] * x + H[7] * y + H[8];
+    if (Math.abs(w) < 1e-12) return null;
+    return [(H[0] * x + H[1] * y + H[2]) / w, (H[3] * x + H[4] * y + H[5]) / w];
+  }
+
+  /** 4点が凸四角形をなすか（順番どおりにタップされたか。時計回り・反時計回りどちらでも可） */
+  function isConvexQuad(pts) {
+    if (!pts || pts.length !== 4) return false;
+    var sign = 0;
+    for (var i = 0; i < 4; i++) {
+      var a = pts[i], b = pts[(i + 1) % 4], c = pts[(i + 2) % 4];
+      var cross = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]);
+      if (Math.abs(cross) < 1e-9) return false;
+      var s = cross > 0 ? 1 : -1;
+      if (sign === 0) sign = s; else if (s !== sign) return false;
+    }
+    return true;
+  }
+
+  /** 線分の両端がカメラの前にあるか（w の符号が四隅と同じか） */
+  function sameSide(H, p, refSign) {
+    var w = H[6] * p[0] + H[7] * p[1] + H[8];
+    return w * refSign > 0;
+  }
+
+  /**
+   * 画面上の4隅（CORNERS と同じ順、画素）からコートとネットの描画位置を求める。
+   * 4隅が不正なら null。
+   */
+  function projectCourt(imagePts, type) {
+    if (!isConvexQuad(imagePts)) return null;
+    var H = solveHomography(CORNERS, imagePts);
+    if (!H) return null;
+    var refSign = H[6] * CORNERS[0][0] + H[7] * CORNERS[0][1] + H[8] > 0 ? 1 : -1;
+    var lines = [];
+    courtLines(type).forEach(function (l) {
+      if (!sameSide(H, l.a, refSign) || !sameSide(H, l.b, refSign)) return;
+      var a = applyHomography(H, l.a), b = applyHomography(H, l.b);
+      if (a && b) lines.push({ a: a, b: b, kind: l.kind });
+    });
+    return { H: H, lines: lines, net: netQuad(H) };
+  }
+
+  /**
+   * ネットの面（目安）。地面上のネット線（ポスト間）から、そこでの1mあたりの画素数 ×
+   * ネットの高さだけ画面の真上に伸ばした四角形。[左下, 右下, 右上, 左上]
+   */
+  function netQuad(H) {
+    var l = applyHomography(H, [0, NET_Y]), r = applyHomography(H, [COURT.width, NET_Y]);
+    if (!l || !r) return null;
+    var pxPerM = Math.hypot(r[0] - l[0], r[1] - l[1]) / COURT.width;
+    var h = pxPerM * COURT.netHeight;
+    return [l, r, [r[0], r[1] - h], [l[0], l[1] - h]];
+  }
+
+  /**
+   * object-fit: contain で表示した映像の、要素内での表示範囲。
+   * ew, eh: 要素の大きさ / vw, vh: 映像の大きさ
+   */
+  function contentRect(ew, eh, vw, vh) {
+    if (!(ew > 0 && eh > 0 && vw > 0 && vh > 0)) return { x: 0, y: 0, w: ew || 0, h: eh || 0 };
+    var s = Math.min(ew / vw, eh / vh);
+    var w = vw * s, h = vh * s;
+    return { x: (ew - w) / 2, y: (eh - h) / 2, w: w, h: h };
+  }
+  /** 要素内の点（画素）→ 映像に対する割合（0〜1）。映像の外なら null */
+  function toVideoNorm(px, py, rect) {
+    var u = (px - rect.x) / rect.w, v = (py - rect.y) / rect.h;
+    if (!(u >= 0 && u <= 1 && v >= 0 && v <= 1)) return null;
+    return [u, v];
+  }
+  /** 映像に対する割合 → 要素内の点（画素） */
+  function fromVideoNorm(p, rect) { return [rect.x + p[0] * rect.w, rect.y + p[1] * rect.h]; }
+
+  /**
+   * スロー再生用のリングバッファ（コマの置き場所の番号だけを管理）。
+   * push() は次に書き込む場所の番号を返す。ordered() は古い順の番号。
+   */
+  function RingBuffer(capacity) {
+    if (!(capacity > 0)) throw new Error('capacity は1以上');
+    this.capacity = capacity;
+    this.next = 0;
+    this.size = 0;
+  }
+  RingBuffer.prototype.push = function () {
+    var slot = this.next;
+    this.next = (this.next + 1) % this.capacity;
+    if (this.size < this.capacity) this.size++;
+    return slot;
+  };
+  RingBuffer.prototype.ordered = function () {
+    var out = [], start = (this.next - this.size + this.capacity) % this.capacity;
+    for (var i = 0; i < this.size; i++) out.push((start + i) % this.capacity);
+    return out;
+  };
+  RingBuffer.prototype.clear = function () { this.next = 0; this.size = 0; };
+
+  return {
+    COURT: COURT,
+    NET_Y: NET_Y,
+    CORNERS: CORNERS,
+    CORNER_LABELS: CORNER_LABELS,
+    courtLines: courtLines,
+    solveHomography: solveHomography,
+    applyHomography: applyHomography,
+    isConvexQuad: isConvexQuad,
+    projectCourt: projectCourt,
+    netQuad: netQuad,
+    contentRect: contentRect,
+    toVideoNorm: toVideoNorm,
+    fromVideoNorm: fromVideoNorm,
+    RingBuffer: RingBuffer
+  };
+});
+</script>
+
 <!-- 試合結果・履歴ロジック（results.js を npm run build で埋め込み。ここは直接編集しない） -->
 <script id="results">
 /*
@@ -738,7 +1016,10 @@ function wake() {
   } catch (e) {}
 }
 document.addEventListener('visibilitychange', function () {
-  if (document.visibilityState === 'visible') { wake(); if (ref) render(); }
+  if (document.visibilityState === 'visible') {
+    wake(); if (ref) render();
+    if (typeof camResume === 'function') camResume();
+  }
 });
 
 // ---------- バナー（インターバルのタイマー） ----------
@@ -869,6 +1150,7 @@ function render() {
   $('resultBar').classList.toggle('hidden', !over);
   $('voiceBtn').textContent = !canSpeak ? '🔇 音声なし' : ui.voice ? '🔊 音声ON' : '🔇 音声OFF';
   $('voiceBtn').disabled = !canSpeak;
+  if (typeof camRenderScore === 'function') camRenderScore();
 }
 
 function showGame() {
@@ -881,6 +1163,7 @@ function showGame() {
 }
 
 function showSetup() {
+  if (typeof closeCamera === 'function') closeCamera();
   stopCountdown(); showBanner('');
   try { if (wakeLock) wakeLock.release(); } catch (e) {}
   wakeLock = null;
@@ -1267,6 +1550,315 @@ document.addEventListener('keydown', function (e) {
     function (x) { return x.offsetParent !== null; });
   var next = all[all.indexOf(e.target) + 1];
   if (next) next.focus(); else e.target.blur();
+});
+
+// ---------- カメラで仮想ネット・コート（企画書 第12章） ----------
+var CAM = window.BadmintonCamera;
+var CAM_KEY = 'badminton-referee-cam';
+var CAP_FPS = 15, CAP_SECONDS = 10, CAP_W = 320;   // スロー再生用: 直近10秒を 320px・15コマ/秒で保持
+var cam = { stream: null, pts: [], type: 'doubles', calibrating: false, drag: -1, dragFrom: null,
+            raf: 0, frames: [], ring: null, lastCap: 0, vw: 0, vh: 0, replaying: false };
+
+function camOpen() { return !$('cam').classList.contains('hidden'); }
+function camGuide(text) {
+  $('camGuide').textContent = text || '';
+  $('camGuide').classList.toggle('hidden', !text);
+}
+function camSavePts() { try { localStorage.setItem(CAM_KEY, JSON.stringify({ pts: cam.pts })); } catch (e) {} }
+function camLoadPts() {
+  try {
+    var d = JSON.parse(localStorage.getItem(CAM_KEY));
+    if (d && Array.isArray(d.pts) && d.pts.length === 4 &&
+        d.pts.every(function (p) { return Array.isArray(p) && p.length === 2 && p.every(isFinite); })) return d.pts;
+  } catch (e) {}
+  return [];
+}
+/** 4隅（映像に対する割合）を映像の画素に */
+function camImagePts() { return cam.pts.map(function (p) { return [p[0] * cam.vw, p[1] * cam.vh]; }); }
+function camValid(pts) { return pts.length === 4 && CAM.isConvexQuad(pts.map(function (p) { return [p[0] * cam.vw, p[1] * cam.vh]; })); }
+
+function camUnavailable(msg) {
+  ui.note = msg + '。得点画面はそのまま使えます';
+  if (ref) render();
+}
+function openCamera() {
+  if (!ref) return;
+  if (inArtifact) { camUnavailable('claude.ai の中ではカメラを使えません。HTMLファイルを直接開くか、Webで公開した版で使ってください'); return; }
+  if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) {
+    camUnavailable(window.isSecureContext === false
+      ? 'カメラは https で公開したページでだけ使えます'
+      : 'この端末・ブラウザではカメラを使えません');
+    return;
+  }
+  cam.type = ref.state.type;
+  $('cam').classList.remove('hidden');
+  camGuide('カメラを準備しています…');
+  camRenderScore();
+  camStart();
+}
+function camStart() {
+  navigator.mediaDevices.getUserMedia({
+    audio: false,
+    video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }
+  }).then(function (stream) {
+    if (!camOpen()) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+    cam.stream = stream;
+    var v = $('camVideo');
+    v.srcObject = stream;
+    var p = v.play(); if (p && p.catch) p.catch(function () {});
+    v.onloadedmetadata = function () {
+      camSizeChanged();
+      cam.pts = camLoadPts();
+      if (!camValid(cam.pts)) camStartCalibration(); else camGuide('線がずれたら、角の丸をドラッグして直せます');
+    };
+    if (!cam.raf) cam.raf = requestAnimationFrame(camLoop);
+  }).catch(function (err) {
+    closeCamera();
+    var n = err && err.name;
+    camUnavailable(n === 'NotAllowedError' || n === 'SecurityError' ? 'カメラの使用が許可されませんでした'
+      : n === 'NotFoundError' || n === 'OverconstrainedError' ? 'カメラが見つかりませんでした'
+      : n === 'NotReadableError' ? 'ほかのアプリがカメラを使っています'
+      : 'カメラを起動できませんでした（' + (n || 'エラー') + '）');
+  });
+}
+function camStopStream() {
+  if (cam.stream) cam.stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
+  cam.stream = null;
+  try { $('camVideo').srcObject = null; } catch (e) {}
+}
+function closeCamera() {
+  if (!camOpen()) return;
+  closeReplay();
+  camStopStream();
+  cancelAnimationFrame(cam.raf); cam.raf = 0;
+  cam.frames = []; cam.ring = null;          // スロー再生用のコマはメモリから捨てる
+  cam.calibrating = false; cam.drag = -1;
+  $('cam').classList.add('hidden');
+  if (ref) render();
+}
+/** アプリを切り替えて戻ったとき、止まったカメラを起動し直す */
+function camResume() {
+  if (!camOpen()) return;
+  var t = cam.stream && cam.stream.getVideoTracks()[0];
+  if (!t || t.readyState === 'ended') { camStopStream(); camStart(); }
+}
+function camSizeChanged() {
+  var v = $('camVideo');
+  if (v.videoWidth === cam.vw && v.videoHeight === cam.vh) return;
+  cam.vw = v.videoWidth; cam.vh = v.videoHeight;
+  cam.frames = []; cam.ring = null;          // 向きが変わったら録画をやり直す
+}
+
+function camStartCalibration() {
+  cam.calibrating = true;
+  cam.pts = [];
+  camGuide('1/4：' + CAM.CORNER_LABELS[0] + 'をタップ');
+}
+
+function camLoop(now) {
+  cam.raf = requestAnimationFrame(camLoop);
+  var v = $('camVideo');
+  if (v.readyState < 2 || !v.videoWidth) return;
+  camSizeChanged();
+  // スロー再生用のコマを取る
+  if (!cam.replaying && now - cam.lastCap >= 1000 / CAP_FPS - 2) {
+    cam.lastCap = now;
+    if (!cam.ring) cam.ring = new CAM.RingBuffer(CAP_FPS * CAP_SECONDS);
+    var slot = cam.ring.push();
+    var f = cam.frames[slot];
+    if (!f) {
+      f = document.createElement('canvas');
+      f.width = CAP_W; f.height = Math.round(CAP_W * cam.vh / cam.vw);
+      cam.frames[slot] = f;
+    }
+    try { f.getContext('2d').drawImage(v, 0, 0, f.width, f.height); f.t = Date.now(); } catch (e) {}
+  }
+  camDraw();
+}
+
+/** コートとネットを ctx に描く。map: 映像の画素 → 描く先の画素 */
+function drawCourt(ctx, map, lw) {
+  if (cam.pts.length !== 4) return;
+  var proj = CAM.projectCourt(camImagePts(), cam.type);
+  if (!proj) return;
+  ctx.lineCap = 'round';
+  if (proj.net) {
+    var q = proj.net.map(map);
+    ctx.beginPath(); ctx.moveTo(q[0][0], q[0][1]);
+    for (var i = 1; i < 4; i++) ctx.lineTo(q[i][0], q[i][1]);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = lw; ctx.stroke();
+  }
+  [true, false].forEach(function (outline) {
+    proj.lines.forEach(function (l) {
+      var a = map(l.a), b = map(l.b), main = l.kind === 'boundary';
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]);
+      ctx.strokeStyle = outline ? 'rgba(0,0,0,.55)' : main ? '#f5c518' : 'rgba(255,255,255,.85)';
+      ctx.lineWidth = (main ? 2 * lw : lw) + (outline ? 3 * lw / 2 : 0);
+      ctx.stroke();
+    });
+  });
+}
+
+function camDraw() {
+  var c = $('camCanvas'), dpr = window.devicePixelRatio || 1;
+  var W = c.clientWidth, H = c.clientHeight;
+  if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) {
+    c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
+  }
+  var ctx = c.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  var rect = CAM.contentRect(W, H, cam.vw, cam.vh);
+  var map = function (p) { return [rect.x + p[0] * rect.w / cam.vw, rect.y + p[1] * rect.h / cam.vh]; };
+  drawCourt(ctx, map, 2);
+  // 角の丸（ドラッグで直せる）
+  cam.pts.forEach(function (p, i) {
+    var q = CAM.fromVideoNorm(p, rect);
+    ctx.beginPath(); ctx.arc(q[0], q[1], 14, 0, Math.PI * 2);
+    ctx.fillStyle = cam.drag === i ? 'rgba(245,197,24,.9)' : 'rgba(0,0,0,.45)'; ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = '#f5c518'; ctx.stroke();
+    ctx.fillStyle = cam.drag === i ? '#222' : '#fff'; ctx.font = '700 14px ' + FONT;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(String(i + 1), q[0], q[1] + 1);
+  });
+}
+
+function camEventPoint(e) {
+  var r = $('camCanvas').getBoundingClientRect();
+  return [e.clientX - r.left, e.clientY - r.top];
+}
+$('camCanvas').addEventListener('pointerdown', function (e) {
+  if (!cam.vw) return;
+  var c = $('camCanvas');
+  var rect = CAM.contentRect(c.clientWidth, c.clientHeight, cam.vw, cam.vh);
+  var p = camEventPoint(e);
+  // 近くの角があればドラッグ
+  var best = -1, bestD = 40;
+  cam.pts.forEach(function (q, i) {
+    var s = CAM.fromVideoNorm(q, rect), d = Math.hypot(s[0] - p[0], s[1] - p[1]);
+    if (d < bestD) { best = i; bestD = d; }
+  });
+  if (best >= 0 && !(cam.calibrating && cam.pts.length < 4)) {
+    cam.drag = best; cam.dragFrom = cam.pts.map(function (q) { return q.slice(); });
+    try { c.setPointerCapture(e.pointerId); } catch (err) {}
+    return;
+  }
+  if (!cam.calibrating) return;
+  var n = CAM.toVideoNorm(p[0], p[1], rect);
+  if (!n) { camGuide('映像の中をタップしてください'); return; }
+  cam.pts.push(n);
+  if (cam.pts.length < 4) {
+    camGuide((cam.pts.length + 1) + '/4：' + CAM.CORNER_LABELS[cam.pts.length] + 'をタップ');
+    return;
+  }
+  if (!camValid(cam.pts)) {
+    cam.pts = [];
+    camGuide('4隅の順番が違うようです。もう一度 1/4：' + CAM.CORNER_LABELS[0] + 'をタップ');
+    return;
+  }
+  cam.calibrating = false;
+  camSavePts();
+  camGuide('合わせました。ずれたら角の丸をドラッグして直せます');
+  vib(40);
+});
+$('camCanvas').addEventListener('pointermove', function (e) {
+  if (cam.drag < 0) return;
+  var c = $('camCanvas');
+  var rect = CAM.contentRect(c.clientWidth, c.clientHeight, cam.vw, cam.vh);
+  var p = camEventPoint(e);
+  var u = Math.min(1, Math.max(0, (p[0] - rect.x) / rect.w)), v = Math.min(1, Math.max(0, (p[1] - rect.y) / rect.h));
+  cam.pts[cam.drag] = [u, v];
+});
+function camEndDrag() {
+  if (cam.drag < 0) return;
+  cam.drag = -1;
+  if (camValid(cam.pts)) camSavePts();
+  else { cam.pts = cam.dragFrom; camGuide('その位置では四角形になりません。元に戻しました'); }
+}
+$('camCanvas').addEventListener('pointerup', camEndDrag);
+$('camCanvas').addEventListener('pointercancel', camEndDrag);
+
+function camRenderScore() {
+  if (!camOpen() || !ref) return;
+  var s = ref.state, si = B.serveInfo(s), over = s.status !== 'playing';
+  $('camScore').textContent = s.score[0] + ' - ' + s.score[1] +
+    (over ? '　試合終了' : '　サーブ：' + si.serverName + '（' + si.courtLabel + '）');
+  $('camA').textContent = B.teamName(s, 0) + ' +1';
+  $('camB').textContent = B.teamName(s, 1) + ' +1';
+  $('camA').disabled = $('camB').disabled = over;
+  $('camType').textContent = cam.type === 'singles' ? 'シングルス' : 'ダブルス';
+}
+$('camBtn').addEventListener('click', openCamera);
+$('camClose').addEventListener('click', closeCamera);
+$('camA').addEventListener('click', function () { point(0); });
+$('camB').addEventListener('click', function () { point(1); });
+$('camCal').addEventListener('click', camStartCalibration);
+$('camType').addEventListener('click', function () {
+  cam.type = cam.type === 'singles' ? 'doubles' : 'singles';
+  camRenderScore();
+});
+
+// --- スロー再生（判定） ---
+var rp = { order: [], idx: 0, timer: 0, speed: 0.25, lines: true };
+function openReplay() {
+  if (!cam.ring || cam.ring.size < 2) { camGuide('まだ録画がありません。少し待ってから押してください'); return; }
+  cam.replaying = true;                     // 再生中は録画を止めて、コマが上書きされないようにする
+  rp.order = cam.ring.ordered();
+  rp.idx = rp.order.length - 1;
+  $('rpSeek').max = String(rp.order.length - 1);
+  $('replay').classList.remove('hidden');
+  rpShow(rp.idx);
+}
+function closeReplay() {
+  rpStop();
+  $('replay').classList.add('hidden');
+  cam.replaying = false;
+}
+function rpShow(i) {
+  rp.idx = Math.max(0, Math.min(rp.order.length - 1, i));
+  var f = cam.frames[rp.order[rp.idx]];
+  if (!f) return;
+  var c = $('rpCanvas'), k = 2;          // ラインがくっきり見えるよう2倍で描く
+  if (c.width !== f.width * k) { c.width = f.width * k; c.height = f.height * k; }
+  var ctx = c.getContext('2d');
+  ctx.drawImage(f, 0, 0, c.width, c.height);
+  if (rp.lines) {
+    var sx = c.width / cam.vw, sy = c.height / cam.vh;
+    drawCourt(ctx, function (p) { return [p[0] * sx, p[1] * sy]; }, 1.5);
+  }
+  $('rpSeek').value = String(rp.idx);
+  var last = cam.frames[rp.order[rp.order.length - 1]];
+  var ago = last && f.t ? (last.t - f.t) / 1000 : 0;
+  $('rpInfo').textContent = (rp.idx + 1) + ' / ' + rp.order.length + 'コマ　' +
+    (ago > 0.05 ? ago.toFixed(1) + '秒前' : '最後のコマ');
+}
+function rpStop() { clearInterval(rp.timer); rp.timer = 0; $('rpPlay').textContent = '▶ 再生'; }
+function rpPlay() {
+  if (rp.timer) { rpStop(); return; }
+  if (rp.idx >= rp.order.length - 1) rp.idx = 0;
+  $('rpPlay').textContent = '⏸ 止める';
+  rp.timer = setInterval(function () {
+    if (rp.idx >= rp.order.length - 1) { rpStop(); return; }
+    rpShow(rp.idx + 1);
+  }, 1000 / CAP_FPS / rp.speed);
+}
+$('camReplay').addEventListener('click', openReplay);
+$('rpClose').addEventListener('click', closeReplay);
+$('rpPlay').addEventListener('click', rpPlay);
+$('rpPrev').addEventListener('click', function () { rpStop(); rpShow(rp.idx - 1); });
+$('rpNext').addEventListener('click', function () { rpStop(); rpShow(rp.idx + 1); });
+$('rpSeek').addEventListener('input', function () { rpStop(); rpShow(Number($('rpSeek').value)); });
+$('rpSpeed').addEventListener('click', function () {
+  rp.speed = rp.speed === 0.25 ? 0.5 : rp.speed === 0.5 ? 1 : 0.25;
+  $('rpSpeed').textContent = '速さ ' + (rp.speed === 1 ? '1' : rp.speed === 0.5 ? '1/2' : '1/4');
+  if (rp.timer) { rpStop(); rpPlay(); }
+});
+$('rpLines').addEventListener('click', function () {
+  rp.lines = !rp.lines;
+  $('rpLines').textContent = 'ライン ' + (rp.lines ? 'ON' : 'OFF');
+  rpShow(rp.idx);
 });
 
 if (!canSpeak) $('voiceNote').classList.remove('hidden');
