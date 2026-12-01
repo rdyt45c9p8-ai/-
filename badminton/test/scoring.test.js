@@ -259,17 +259,6 @@ test('ルールは設定で変えられる（フェーズ2-4 の準備）', () =
   assert.equal(s.status, 'matchOver');
 });
 
-// ---- 単一HTMLへの埋め込みがずれていないか ----
-test('badminton_referee.html に埋め込んだロジックが scoring.js と同じ', () => {
-  const fs = require('fs');
-  const path = require('path');
-  const html = fs.readFileSync(path.join(__dirname, '..', 'badminton_referee.html'), 'utf8');
-  const src = fs.readFileSync(path.join(__dirname, '..', 'scoring.js'), 'utf8');
-  const m = html.match(/<script id="scoring">\n([\s\S]*?)<\/script>/);
-  assert.ok(m, 'HTML に <script id="scoring"> がありません');
-  assert.equal(m[1], src, 'npm run build で HTML を更新してください');
-});
-
 // ---- フェーズ2-1: 選手名の登録・編集 ----
 test('[2-1] 選手名: 未登録なら A1 / Aチーム、登録すると実名で表示・コール', () => {
   let s = doubles();

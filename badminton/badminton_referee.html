@@ -42,6 +42,27 @@ button:disabled{opacity:.4}
 .row{display:flex;gap:8px}
 .row>*{flex:1}
 #nameBtn{padding:8px 12px;font-size:14px;border-radius:10px;border:2px solid #3b7d66;background:transparent;color:#fff;white-space:nowrap}
+/* history & share (phase 2-2) */
+#history{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0;padding-top:8px}
+.hhead{display:flex;align-items:center;gap:10px}
+.hhead h2{margin:0;font-size:20px;flex:1;text-align:center;padding-right:70px}
+.hhead .ghost{padding:8px 12px;font-size:14px}
+#histList{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;min-height:0;-webkit-overflow-scrolling:touch}
+.hitem{background:#14594a;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.hmeta{font-size:13px;opacity:.85;display:flex;gap:8px;align-items:center}
+.tag{background:#ff7043;color:#fff;border-radius:6px;padding:1px 6px;font-size:12px}
+.hsum{font-size:17px;font-weight:700;overflow-wrap:anywhere}
+.hsum .w{color:#f5c518}
+.hgames{font-size:14px;opacity:.9}
+.hbtns{display:flex;gap:6px}
+.hbtns button{flex:1;padding:10px 4px;font-size:14px;border-radius:10px;border:2px solid #3b7d66;background:transparent;color:#fff}
+.hbtns button.del{flex:0 0 auto;padding:10px 12px}
+.empty{text-align:center;opacity:.8;margin-top:40px}
+#resultBar button{padding:14px 4px;font-size:16px;border-radius:12px}
+#shareImg{width:100%;border-radius:12px;user-select:auto;-webkit-user-select:auto;-webkit-touch-callout:default}
+#shareText{width:100%;min-height:180px;font-size:15px;border-radius:10px;padding:10px;font-family:inherit;user-select:text;-webkit-user-select:text;resize:none}
+#shareDlg .sheet{max-height:100%;overflow-y:auto}
+#shareDlg .row>*{padding:12px 4px;font-size:15px;text-decoration:none;display:flex;align-items:center;justify-content:center}
 /* game */
 #game{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0}
 #top{display:flex;justify-content:space-between;align-items:center;font-size:15px;padding-top:6px;gap:8px}
@@ -104,6 +125,7 @@ button:disabled{opacity:.4}
   </div>
   <button class="big" id="startBtn">試合開始</button>
   <button class="ghost hidden" id="resumeBtn">前回の続きから</button>
+  <button class="ghost" id="historyBtn">📋 試合の履歴</button>
   <p>ルール: 21点・2点差・上限30点・3ゲームマッチ</p>
   <p id="voiceNote" class="hidden">この端末は音声コールに対応していません。画面表示だけで進められます。</p>
 </div>
@@ -116,6 +138,10 @@ button:disabled{opacity:.4}
     <button class="panel t1" id="p1"></button>
   </div>
   <div id="msg" aria-live="polite"></div>
+  <div id="resultBar" class="row hidden">
+    <button class="big" id="shareTextBtn">📝 結果をテキストで</button>
+    <button class="big" id="shareImgBtn">🖼 結果を画像で</button>
+  </div>
   <div id="bar">
     <button id="undoBtn">↩ 取り消し</button>
     <button id="letBtn">レット</button>
@@ -124,6 +150,27 @@ button:disabled{opacity:.4}
   </div>
 </div>
 
+<div id="history" class="hidden">
+  <div class="hhead"><button class="ghost" id="histBack">← 戻る</button><h2>試合の履歴</h2></div>
+  <div id="histList"></div>
+  <button class="ghost" id="histClear">すべて削除</button>
+</div>
+
+</div>
+
+<div id="shareDlg" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+  <div class="sheet">
+    <h2 id="shareTitle">結果を共有</h2>
+    <img id="shareImg" alt="試合結果のカード">
+    <textarea id="shareText" readonly></textarea>
+    <p id="shareHint"></p>
+    <div class="row">
+      <button class="ghost" id="shareClose">閉じる</button>
+      <button class="ghost" id="shareCopy">コピー</button>
+      <a class="ghost" id="shareSave" download="badminton-result.png">保存</a>
+      <button class="big" id="shareGo">共有</button>
+    </div>
+  </div>
 </div>
 
 <div id="nameDlg" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="nameTitle">
@@ -501,10 +548,125 @@ button:disabled{opacity:.4}
 });
 </script>
 
+<!-- 試合結果・履歴ロジック（results.js を npm run build で埋め込み。ここは直接編集しない） -->
+<script id="results">
+/*
+ * スマホ審判（バドミントン） 試合結果・履歴ロジック（フェーズ2-2）
+ * 画面に依存しない。結果の記録、共有用テキスト、履歴リストの操作。
+ * 結果カード画像の描画（canvas）は画面側で行う。
+ * ブラウザでは window.BadmintonResults、Node では require() で使う。
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./scoring.js'));
+  else root.BadmintonResults = factory(root.BadmintonScoring);
+})(typeof self !== 'undefined' ? self : this, function (S) {
+  'use strict';
+
+  var MAX_HISTORY = 100;
+
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+  /** 2026/12/1 14:05 （端末の時刻で表示） */
+  function formatDate(date) {
+    var d = date instanceof Date ? date : new Date(date);
+    return d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' +
+           d.getHours() + ':' + pad2(d.getMinutes());
+  }
+
+  /**
+   * 試合の状態から結果を作る。
+   * id: 試合ごとの ID（同じ試合を記録し直すと上書きされる）
+   * date: 記録した日時
+   */
+  function matchResult(state, id, date) {
+    var games = state.games.map(function (g) { return { score: g.score.slice(), winner: g.winner }; });
+    var finished = state.status === 'matchOver';
+    if (!finished && state.score[0] + state.score[1] > 0) {
+      games.push({ score: state.score.slice(), winner: null, partial: true }); // 途中のゲーム
+    }
+    return {
+      id: String(id),
+      date: (date instanceof Date ? date : new Date(date)).toISOString(),
+      type: state.type,
+      teams: [S.teamName(state, 0), S.teamName(state, 1)],
+      games: games,
+      gamesWon: S.winsCount(state),
+      winner: finished ? state.matchWinner : null,
+      finished: finished
+    };
+  }
+
+  /** 記録する価値があるか（1点も入っていない試合は残さない） */
+  function hasPlay(state) {
+    return state.games.length > 0 || state.score[0] + state.score[1] > 0;
+  }
+
+  function typeLabel(type) { return type === 'singles' ? 'シングルス' : 'ダブルス'; }
+
+  /** 一覧用の1行: 山田・佐藤 2 - 1 鈴木・高橋 */
+  function summaryLine(rec) {
+    return rec.teams[0] + ' ' + rec.gamesWon[0] + ' - ' + rec.gamesWon[1] + ' ' + rec.teams[1];
+  }
+
+  /** 各ゲームの点数: ['21-19', '18-21', '10-8（途中）'] */
+  function gameLines(rec) {
+    return rec.games.map(function (g) {
+      return g.score[0] + '-' + g.score[1] + (g.partial ? '（途中）' : '');
+    });
+  }
+
+  /** 共有用テキスト */
+  function resultText(rec) {
+    var lines = ['🏸 バドミントン試合結果', formatDate(rec.date) + ' ' + typeLabel(rec.type), summaryLine(rec)];
+    gameLines(rec).forEach(function (g, i) { lines.push('第' + (i + 1) + 'ゲーム ' + g); });
+    lines.push(rec.finished ? '勝者：' + rec.teams[rec.winner] : '途中終了');
+    return lines.join('\n');
+  }
+
+  /** 履歴に追加（新しい順。同じ id は置き換え。最大 max 件） */
+  function addToHistory(list, rec, max) {
+    max = max || MAX_HISTORY;
+    var rest = (Array.isArray(list) ? list : []).filter(function (r) { return r && r.id !== rec.id; });
+    return [rec].concat(rest).slice(0, max);
+  }
+
+  function removeFromHistory(list, id) {
+    return (Array.isArray(list) ? list : []).filter(function (r) { return r && r.id !== String(id); });
+  }
+
+  /** 保存データの読み込み。壊れた項目は捨てる */
+  function parseHistory(json) {
+    try {
+      var list = JSON.parse(json);
+      if (!Array.isArray(list)) return [];
+      return list.filter(function (r) {
+        return r && typeof r.id === 'string' && Array.isArray(r.teams) && r.teams.length === 2 &&
+               Array.isArray(r.games) && Array.isArray(r.gamesWon) && !isNaN(new Date(r.date).getTime());
+      });
+    } catch (e) { return []; }
+  }
+
+  return {
+    MAX_HISTORY: MAX_HISTORY,
+    formatDate: formatDate,
+    matchResult: matchResult,
+    hasPlay: hasPlay,
+    typeLabel: typeLabel,
+    summaryLine: summaryLine,
+    gameLines: gameLines,
+    resultText: resultText,
+    addToHistory: addToHistory,
+    removeFromHistory: removeFromHistory,
+    parseHistory: parseHistory
+  };
+});
+</script>
+
 <script>
 (function () {
 'use strict';
 var B = window.BadmintonScoring;
+var R = window.BadmintonResults;
 var $ = function (id) { return document.getElementById(id); };
 var KEY = 'badminton-referee-v2';
 
@@ -628,7 +790,8 @@ function point(t) {
     else showBanner(head + '！');
   } else if (ev.type === 'matchEnd') {
     showBanner('🏆 ' + B.teamName(s, ev.winner) + ' の勝利！ ' + ev.gamesWon[0] + ' - ' + ev.gamesWon[1]);
-    ui.note += '。「終了」で最初の画面に戻ります';
+    recordResult();
+    ui.note = '結果を履歴に保存しました。「終了」で最初の画面に戻ります';
   }
   speak(phrases.join('。'));
   vib(ev.type === 'point' ? 40 : [80, 60, 80]);
@@ -637,6 +800,7 @@ function point(t) {
 
 function undo() {
   if (!ref || !ref.canUndo()) return;
+  if (ref.state.status === 'matchOver') unrecordResult();   // 試合終了を取り消したら履歴からも外す
   ref.undo();
   stopCountdown(); showBanner('');
   var call = scoreCall(ref.state);
@@ -690,6 +854,7 @@ function render() {
   });
   $('undoBtn').disabled = !ref.canUndo();
   $('letBtn').disabled = over;
+  $('resultBar').classList.toggle('hidden', !over);
   $('voiceBtn').textContent = !canSpeak ? '🔇 音声なし' : ui.voice ? '🔊 音声ON' : '🔇 音声OFF';
   $('voiceBtn').disabled = !canSpeak;
 }
@@ -708,6 +873,7 @@ function showSetup() {
   try { if (wakeLock) wakeLock.release(); } catch (e) {}
   wakeLock = null;
   $('game').classList.add('hidden');
+  $('history').classList.add('hidden');
   $('setup').classList.remove('hidden');
   var saved = load();
   $('resumeBtn').classList.toggle('hidden', !(saved && saved.ref.state.status === 'playing'));
@@ -809,7 +975,7 @@ $('startBtn').addEventListener('click', function () {
   var teams = readNames($('setupNames'));
   rememberNames(teams);
   ref = B.Referee.create({ type: setup.type, firstServingTeam: setup.first, teams: teams });
-  ui = { voice: !!setup.voice, intervalEndsAt: 0, note: '' };
+  ui = { voice: !!setup.voice, intervalEndsAt: 0, note: '', matchId: newMatchId() };
   var phrases = B.callPhrases(ref.state);
   ui.note = phrases.join('、');
   showGame();
@@ -821,6 +987,7 @@ $('resumeBtn').addEventListener('click', function () {
   if (!saved) { $('resumeBtn').classList.add('hidden'); return; }
   ref = saved.ref;
   ui = Object.assign({ voice: true, intervalEndsAt: 0, note: '' }, saved.ui);
+  if (!ui.matchId) ui.matchId = newMatchId();
   var call = scoreCall(ref.state);
   ui.note = '前回の続きから再開：' + call.join('、');
   showGame();
@@ -836,11 +1003,203 @@ $('voiceBtn').addEventListener('click', function () {
   save(); render();
 });
 $('endBtn').addEventListener('click', function () {
-  if (ref.state.status === 'playing' && !confirm('試合を終了して最初の画面に戻りますか？')) return;
+  if (ref.state.status === 'playing') {
+    var played = R.hasPlay(ref.state);
+    if (!confirm('試合を終了して最初の画面に戻りますか？' + (played ? '\n途中までの結果は履歴に残ります。' : ''))) return;
+    if (played) recordResult();
+  }
   clearSave();
   ref = null;
   showSetup();
 });
+
+// ---------- 試合結果の履歴と共有（フェーズ2-2） ----------
+var HIST_KEY = 'badminton-referee-history';
+function newMatchId() { return 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function loadHistory() {
+  try { return R.parseHistory(localStorage.getItem(HIST_KEY)); } catch (e) { return []; }
+}
+function saveHistory(list) {
+  try { localStorage.setItem(HIST_KEY, JSON.stringify(list)); } catch (e) {}
+}
+function recordResult() {
+  if (!ref || !R.hasPlay(ref.state)) return;
+  saveHistory(R.addToHistory(loadHistory(), R.matchResult(ref.state, ui.matchId, new Date())));
+}
+function unrecordResult() { saveHistory(R.removeFromHistory(loadHistory(), ui.matchId)); }
+function currentResult() {
+  var saved = loadHistory().filter(function (r) { return r.id === ui.matchId; })[0];
+  return saved || R.matchResult(ref.state, ui.matchId, new Date());
+}
+
+function el(tag, cls, text) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;   // 名前はテキストとして入れる
+  return e;
+}
+
+function renderHistory() {
+  var list = loadHistory(), box = $('histList');
+  box.innerHTML = '';
+  $('histClear').classList.toggle('hidden', !list.length);
+  if (!list.length) { box.appendChild(el('p', 'empty', 'まだ記録はありません。試合が終わると自動で残ります。')); return; }
+  list.forEach(function (rec) {
+    var item = el('div', 'hitem');
+    var meta = el('div', 'hmeta');
+    meta.appendChild(el('span', '', R.formatDate(rec.date) + '　' + R.typeLabel(rec.type)));
+    if (!rec.finished) meta.appendChild(el('span', 'tag', '途中終了'));
+    item.appendChild(meta);
+    var sum = el('div', 'hsum');
+    [0, 1].forEach(function (t) {
+      if (t === 1) sum.appendChild(document.createTextNode(' ' + rec.gamesWon[0] + ' - ' + rec.gamesWon[1] + ' '));
+      sum.appendChild(el('span', rec.winner === t ? 'w' : '', (rec.winner === t ? '🏆' : '') + rec.teams[t]));
+    });
+    item.appendChild(sum);
+    item.appendChild(el('div', 'hgames', R.gameLines(rec).join('　')));
+    var btns = el('div', 'hbtns');
+    var bt = el('button', '', '📝 テキスト'); bt.addEventListener('click', function () { openShare(rec, 'text'); });
+    var bi = el('button', '', '🖼 画像'); bi.addEventListener('click', function () { openShare(rec, 'image'); });
+    var bd = el('button', 'del', '🗑'); bd.setAttribute('aria-label', 'この記録を削除');
+    bd.addEventListener('click', function () {
+      if (!confirm('この記録を削除しますか？\n' + R.summaryLine(rec))) return;
+      saveHistory(R.removeFromHistory(loadHistory(), rec.id)); renderHistory();
+    });
+    btns.appendChild(bt); btns.appendChild(bi); btns.appendChild(bd);
+    item.appendChild(btns);
+    box.appendChild(item);
+  });
+}
+$('historyBtn').addEventListener('click', function () {
+  $('setup').classList.add('hidden');
+  $('history').classList.remove('hidden');
+  renderHistory();
+});
+$('histBack').addEventListener('click', showSetup);
+$('histClear').addEventListener('click', function () {
+  if (!confirm('履歴をすべて削除しますか？元に戻せません。')) return;
+  saveHistory([]); renderHistory();
+});
+
+// --- 結果カード画像（canvas） ---
+var FONT = '-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif';
+function roundRect(g, x, y, w, h, r) {
+  g.beginPath();
+  g.moveTo(x + r, y); g.lineTo(x + w - r, y); g.quadraticCurveTo(x + w, y, x + w, y + r);
+  g.lineTo(x + w, y + h - r); g.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  g.lineTo(x + r, y + h); g.quadraticCurveTo(x, y + h, x, y + h - r);
+  g.lineTo(x, y + r); g.quadraticCurveTo(x, y, x + r, y);
+  g.closePath();
+}
+/** 幅に収まるまで文字を小さくし、それでも長ければ … で切る */
+function fitText(g, text, maxW, size, minSize, weight) {
+  for (; size > minSize; size -= 2) {
+    g.font = weight + ' ' + size + 'px ' + FONT;
+    if (g.measureText(text).width <= maxW) return text;
+  }
+  g.font = weight + ' ' + minSize + 'px ' + FONT;
+  while (text.length > 1 && g.measureText(text + '…').width > maxW) text = text.slice(0, -1);
+  return g.measureText(text).width <= maxW ? text : text + '…';
+}
+function drawCard(rec) {
+  var W = 1080, H = 1080;
+  var c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  var g = c.getContext('2d');
+  g.fillStyle = '#0b3d2e'; g.fillRect(0, 0, W, H);
+  g.strokeStyle = 'rgba(255,255,255,.10)'; g.lineWidth = 8;
+  g.strokeRect(40, 40, W - 80, H - 80);
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = '#f5c518'; g.font = '800 60px ' + FONT;
+  g.fillText('🏸 バドミントン試合結果', W / 2, 130);
+  g.fillStyle = 'rgba(255,255,255,.85)'; g.font = '500 38px ' + FONT;
+  g.fillText(R.formatDate(rec.date) + '　' + R.typeLabel(rec.type) + (rec.finished ? '' : '　（途中終了）'), W / 2, 200);
+  [0, 1].forEach(function (t) {
+    var x = 90, y = t === 0 ? 260 : 560, w = W - 180, h = 260;
+    var win = rec.winner === t;
+    roundRect(g, x, y, w, h, 36);
+    g.fillStyle = t === 0 ? '#1f6fb5' : '#c0392b'; g.fill();
+    if (win) { g.lineWidth = 12; g.strokeStyle = '#f5c518'; g.stroke(); }
+    g.textAlign = 'left'; g.fillStyle = '#fff';
+    var name = fitText(g, rec.teams[t], 600, 72, 36, '800');
+    g.fillText(name, x + 50, y + (win ? 100 : h / 2));
+    if (win) {
+      g.fillStyle = '#f5c518'; g.font = '800 48px ' + FONT;
+      g.fillText('🏆 勝ち', x + 50, y + 190);
+    }
+    g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = '800 170px ' + FONT;
+    g.fillText(String(rec.gamesWon[t]), x + w - 120, y + h / 2 + 8);
+  });
+  g.fillStyle = '#fff'; g.font = '700 54px ' + FONT;
+  g.fillText(fitText(g, R.gameLines(rec).join('　'), W - 160, 54, 30, '700'), W / 2, 920);
+  g.fillStyle = 'rgba(255,255,255,.6)'; g.font = '500 32px ' + FONT;
+  g.fillText('スマホ審判', W / 2, 1000);
+  return c;
+}
+
+// --- 共有ダイアログ（共有シートが無い端末でも、コピー・保存・長押しで使える） ---
+var shareData = null;
+function fileStamp(rec) {
+  var d = new Date(rec.date);
+  var p = function (n) { return (n < 10 ? '0' : '') + n; };
+  return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes());
+}
+function openShare(rec, kind) {
+  var text = R.resultText(rec);
+  shareData = { rec: rec, kind: kind, text: text, file: null };
+  var isImg = kind === 'image';
+  $('shareTitle').textContent = isImg ? '結果カード（画像）' : '結果（テキスト）';
+  $('shareImg').classList.toggle('hidden', !isImg);
+  $('shareText').classList.toggle('hidden', isImg);
+  $('shareCopy').classList.toggle('hidden', isImg);
+  $('shareSave').classList.toggle('hidden', !isImg);
+  $('shareGo').classList.toggle('hidden', typeof navigator.share !== 'function');
+  if (isImg) {
+    var c = drawCard(rec);
+    var url = c.toDataURL('image/png');
+    $('shareImg').src = url;
+    $('shareSave').href = url;
+    $('shareSave').download = 'badminton-' + fileStamp(rec) + '.png';
+    $('shareHint').textContent = '画像を長押しして保存・共有することもできます';
+    if (c.toBlob && typeof File === 'function') {
+      c.toBlob(function (blob) {
+        if (!blob || !shareData || shareData.rec !== rec) return;
+        shareData.file = new File([blob], 'badminton-' + fileStamp(rec) + '.png', { type: 'image/png' });
+        var ok = typeof navigator.canShare === 'function' && navigator.canShare({ files: [shareData.file] });
+        $('shareGo').classList.toggle('hidden', !ok);
+      }, 'image/png');
+    }
+    $('shareGo').classList.add('hidden');   // 画像ファイルの準備ができてから出す
+  } else {
+    $('shareText').value = text;
+    $('shareHint').textContent = 'LINE やメールに貼り付けて送れます';
+  }
+  $('shareDlg').classList.remove('hidden');
+}
+function closeShare() { $('shareDlg').classList.add('hidden'); shareData = null; }
+$('shareClose').addEventListener('click', closeShare);
+$('shareDlg').addEventListener('click', function (e) { if (e.target === $('shareDlg')) closeShare(); });
+$('shareCopy').addEventListener('click', function () {
+  var t = $('shareText');
+  var done = function () { $('shareHint').textContent = 'コピーしました'; };
+  var fallback = function () {
+    try { t.focus(); t.select(); t.setSelectionRange(0, t.value.length); document.execCommand('copy'); done(); }
+    catch (e) { $('shareHint').textContent = '文字を長押ししてコピーしてください'; }
+  };
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t.value).then(done, fallback);
+    else fallback();
+  } catch (e) { fallback(); }
+});
+$('shareGo').addEventListener('click', function () {
+  if (!shareData || typeof navigator.share !== 'function') return;
+  var data = shareData.kind === 'image' && shareData.file
+    ? { files: [shareData.file], title: '試合結果', text: R.summaryLine(shareData.rec) }
+    : { title: '試合結果', text: shareData.text };
+  navigator.share(data).catch(function () {});   // キャンセルは何もしない
+});
+$('shareTextBtn').addEventListener('click', function () { if (ref) openShare(currentResult(), 'text'); });
+$('shareImgBtn').addEventListener('click', function () { if (ref) openShare(currentResult(), 'image'); });
 
 document.addEventListener('keydown', function (e) {
   if (e.key !== 'Enter' || !e.target.matches || !e.target.matches('.names input')) return;
