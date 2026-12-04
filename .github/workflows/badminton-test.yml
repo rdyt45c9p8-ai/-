@@ -1,0 +1,19 @@
+# スマホ審判: push のたびにロジックのテストを実行する
+name: badminton-test
+on:
+  push:
+    paths: ['badminton/**', '.github/workflows/badminton-test.yml']
+  pull_request:
+    paths: ['badminton/**']
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: badminton
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test

@@ -1,6 +1,7 @@
 # スマホ審判（バドミントン）
 
 `badminton_referee.html` をスマホのブラウザで開くだけで使えます（1ファイル・外部ライブラリなし）。
+カメラ機能まで使うには、Web で公開して https で開きます → [公開のしかた.md](公開のしかた.md)
 
 ## ファイル
 - `badminton_referee.html` … アプリ本体（`scoring.js`・`results.js`・`camera.js` を埋め込み済み）
