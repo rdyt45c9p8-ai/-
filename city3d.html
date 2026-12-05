@@ -684,8 +684,17 @@ function mapClick(e){if(state!=='play')return false;const mm=miniSize(),mx0=SW-m
 let room=null,online=false,peerList=[],pubT=0,myName='';const pv=new Map();
 const ALLOW_T=new Set(Object.keys(CT)),ALLOW_M=new Set(['f','c','h','p']),hexOK=s=>typeof s==='string'&&/^#[0-9a-fA-F]{6}$/.test(s),num=(v,a,b,d)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):d;
 function cleanName(s){return typeof s==='string'?s.replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁠-⁯﻿]/g,'').trim().slice(0,12):''}
-(async()=>{try{if(!window.claude||typeof window.claude.use!=='function')return;room=await window.claude.use('room');if(!room)return;
-  room.onConnection(c=>{online=c},()=>{online=false;room=null});room.onPeers(ch=>{peerList=ch.peers.filter(p=>p.kind==='viewer'&&!p.sameTab).slice(0,24)},()=>{peerList=[]})}catch(e){room=null}})();
+let net='wait',netErr='';
+(async()=>{try{let w=0;while(!(window.claude&&typeof window.claude.use==='function')&&w<15000){await new Promise(r=>setTimeout(r,250));w+=250}
+  if(!(window.claude&&typeof window.claude.use==='function')){net='nolib';return}
+  room=await window.claude.use('room');if(!room){net='null';return}
+  const fail=e=>{online=false;net='err';netErr=(e&&e.code)||'error';if(['revoked','not_granted','capability_disabled','capability_removed','transform_error'].includes(netErr))room=null};
+  room.onConnection(c=>{online=c;if(c)net='on';else if(net==='on')net='wait'},fail);
+  room.onPeers(ch=>{peerList=ch.peers.filter(p=>p.kind==='viewer'&&!p.sameTab).slice(0,24)},fail)}catch(e){room=null;net='err';netErr=String(e&&e.message||e).slice(0,40)}})();
+function netText(){return room&&online?`オンライン：あなた＋${peerList.length}人`+(peerList.length?'':'（ほかの人はまだいない）'):net==='wait'?'オンラインに接続中…':net==='nolib'?'オフライン（claude.aiのページで開くとオンライン）':net==='null'?'オフライン（この画面ではオンラインにつながれない）':`オフライン（つながらなかった：${netErr}）`}
+function netHelp(){if(room&&online)return peerList.length?'同じページを開いている人と、この街を共有しています。':'つながっています。まだほかの人はいません。仲間が同じページを開くと、ここに名前が出ます。';
+  return(net==='nolib'?'このゲームをファイルとして直接開いているか、claude.ai以外で開いているため、オンラインにつながりません。':net==='null'?'この画面ではオンラインの機能が使えません（公開リンクから開いた場合や、サインインしていない場合など）。':net==='wait'?'接続中です。数秒待っても変わらないときは、ページを開き直してください。':'オンラインにつながりませんでした（'+netErr+'）。')
+    +'　遊ぶ方法：1. claude.aiの3D版のページを開く　2. 一緒に遊ぶ人にそのページを共有する　3. 相手もサインインして同じページを開く（同じアカウントで2台でもOK）'}
 function publish(dt){if(!room||state==='load'||state==='title')return;pubT-=dt;if(pubT>0)return;pubT=.1;const v=P.car||P.air;
   room.presence({n:myName,x:Math.round(P.x),y:Math.round(P.y),a:Math.round((P.air?P.air.a:P.car?P.car.a:P.a)*100)/100,m:P.air?(P.air.kind==='heli'?'h':'p'):P.car?'c':'f',t:P.car?P.car.type:'',c:P.car?(P.car.col.startsWith('#')?P.car.col:'#d94f45'):P.air?P.air.col:'#ffd23f',h:P.air?Math.round(P.air.alt):0,i:P.ins||'',s:stars}).catch(()=>{})}
 function syncPeers(dt){const live=new Set();for(const p of peerList){const s=p.presence||{},m=ALLOW_M.has(s.m)?s.m:'f',ins=typeof s.i==='string'&&ROOMS[s.i]?s.i:'';if(ins!==(P.ins||''))continue;
@@ -719,7 +728,7 @@ function drawHud(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,SW,SH);if
   else if(P.air){const o=P.air;bar(o.hp/o.hpMax,o.burn>0?'#ff8c42':'#7bdff2',o.kind==='heli'?'ヘリ':'飛行機');txt(`${Math.round(hyp(o.vx,o.vy)*.36)} km/h　高度 ${Math.round(o.alt/10)}m`,L,y+18,isTouch?15:20,'#fff','left','"Dela Gothic One"',400);
     if(o.kind==='plane'&&o.alt<1)txt(o.v<240?'Wで加速（時速86km以上で離陸できる）':'スペース（上昇ボタン）で離陸！',SW/2,SH*.8,16,'#7bdff2','center')}
   else if(!P.ins)txt(wpn==='fist'?'素手':`${WP[wpn].n}　弾 ${ammo[wpn]}`,L,y+16,15,wpn==='fist'?'#cfd8dc':'#ffd23f');
-  txt(room&&online?`オンライン：あなた＋${peerList.length}人`:'ひとりで遊んでいます',L,SH-14-sa.b-(isTouch?150:0),13,room&&online?'#7bdff2':'#9fbac4');
+  txt(netText(),L,SH-14-sa.b-(isTouch?150:0),13,room&&online?'#7bdff2':net==='wait'?'#ffd23f':'#9fbac4');
   {const ty=small?12+sa.t+miniSize()+((objective()||pin)&&!P.ins?178:(mis||P.ins)?112:76):SH*.28;toasts.forEach((t,i)=>{ctx.globalAlpha=Math.min(1,t.d*2,(t.max-t.d)*6);txt(t.t,SW/2,ty+i*(small?24:30),small?15:20,t.c,'center');ctx.globalAlpha=1})}
   if(bustT>0&&!over){const w=160;ctx.fillStyle='rgba(0,0,0,.5)';rrect(SW/2-w/2,SH*.72,w,12,6);ctx.fill();ctx.fillStyle='#4d8dff';rrect(SW/2-w/2,SH*.72,w*bustT/2.2,12,6);ctx.fill();txt('逮捕されそう！動け！',SW/2,SH*.72-8,15,'#fff','center')}
   if(!over&&!isTouch){if(P.near)txt(`E：${P.near.kind==='heli'?'ヘリに乗る':P.near.kind==='plane'?'飛行機に乗る':'乗る'}（黄色い矢印）`,SW/2,SH*.62,16,'#ffd23f','center');if(P.spot)txt('E：'+P.spot.lab,SW/2,SH*.62,16,'#7bdff2','center')}
@@ -776,7 +785,7 @@ const asBtn=()=>{$('oAs').textContent=assist?'オン':'オフ';$('oAs').classLis
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')togglePause()});
 {let n='';try{n=localStorage.getItem('harbor-city-3d-name')||''}catch(e){}$('nm').value=n||('ドライバー'+(100+R()*900|0))}
 function start(){if(state!=='title')return;myName=cleanName($('nm').value)||'ドライバー';try{localStorage.setItem('harbor-city-3d-name',myName)}catch(e){}$('nm').blur();audioInit();$('title').classList.add('hide');state='play';beep(523,.12);setTimeout(()=>beep(784,.18),110)}
-function togglePause(){if(state==='play'){state='pause';$('pstat').textContent=`所持金 ${fmt(money)}`;$('onl').textContent=room&&online?'同じページを開いている人と、この街を共有しています':'オンラインにつながっていません。共有したページをサインインして開くと、仲間と会えます';
+function togglePause(){if(state==='play'){state='pause';$('pstat').textContent=`所持金 ${fmt(money)}`;$('onl').textContent=netText()+'　'+netHelp();
     const ul=$('plist');ul.replaceChildren();const me=document.createElement('li');me.textContent=myName+'（あなた）';ul.appendChild(me);for(const[,q]of pv){const li=document.createElement('li');li.textContent=q.name+'　'+({f:'歩き',c:'車',h:'ヘリ',p:'飛行機'}[q.m]||'')+(q.stars?'　'+'★'.repeat(q.stars):'');ul.appendChild(li)}
     $('pause').classList.remove('hide')}else if(state==='pause'){state='play';$('pause').classList.add('hide')}}
 addEventListener('resize',resize);
