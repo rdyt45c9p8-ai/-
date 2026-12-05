@@ -33,6 +33,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#14202b;color:#fff;fon
 .go:active{transform:translateY(3px);box-shadow:0 2px 0 #b5402a}
 .go:focus-visible,.sb:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .small{font-size:13px;color:#9fbac4;margin-top:16px}
+.opt{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin:22px auto 0;max-width:420px;color:#cfe7ef}.opt small{flex-basis:100%;color:#9fbac4;font-size:13px}
+.ob{min-height:44px;min-width:84px;padding:6px 14px;border-radius:12px;border:2px solid #ffd23f;background:#ffd23f;color:#14202b;font:800 15px "M PLUS Rounded 1c",sans-serif;cursor:pointer}.ob.off{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}.ob:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #msg{color:#ffb4a8;font-size:14px;min-height:1.5em;margin:10px 0 0}
 body.touch .kb,body:not(.touch) .tc{display:none}
 #top{position:fixed;right:calc(12px + env(safe-area-inset-right));display:flex;gap:8px;z-index:5}
@@ -63,25 +65,27 @@ body.touch #tc{display:block}
     <h1 class="logo">ハーバーシティ<small>3D版</small></h1>
     <p class="sub">2D版の港町を、地面の高さから走り抜けよう。<br>車を奪って、信号を守る車の流れにまぎれて、警察から逃げろ。</p>
     <div class="ctl kb">
-      <b>WASD / 矢印</b><span>歩く・運転する</span>
-      <b>マウスでドラッグ</b><span>カメラを回す</span>
+      <b>W / S</b><span>前へ・後ろへ（運転中はアクセル・ブレーキ）</span>
+      <b>A / D</b><span>向きを変える（カメラも自動でついてくる）</span>
+      <b>マウスでドラッグ</b><span>好きな向きを見る（なくても遊べる）</span>
       <b>E</b><span>車・バイクに乗る・降りる</span>
       <b>スペース</b><span>パンチ／運転中はドリフト</span>
       <b>V</b><span>カメラの距離を切りかえ</span>
       <b>P / M</b><span>一時停止／音のオンオフ</span>
     </div>
     <div class="ctl tc">
-      <b>左側をドラッグ</b><span>移動・運転（上でアクセル、下でブレーキ）</span>
+      <b>左側をドラッグ</b><span>倒した方向へ歩く・走る。運転中も倒した方へ自動で走り、指を離すと止まる</span>
       <b>右側をドラッグ</b><span>カメラを回す</span>
       <b>乗る</b><span>車・バイクに乗る・降りる</span>
       <b>パンチ</b><span>運転中はドリフト（押しっぱなし）</span>
     </div>
     <button class="go" id="start" disabled>読み込み中…</button>
     <p id="msg" role="status"></p>
-    <p class="small">これは3D版の第一弾です。仕事・武器・天気などは2D版にあります。<br>修理工場（地図のオレンジ）で車を直すと手配も消える（$100）</p>
+    <p class="small">運転アシストつきで滑りにくい（一時停止画面で切りかえ）。乗れる車には黄色い矢印が出る<br>これは3D版の第一弾です。仕事・武器・天気などは2D版にあります。<br>修理工場（地図のオレンジ）で車を直すと手配も消える（$100）</p>
   </div>
 </div>
-<div class="ov hide" id="pause"><div class="card"><h2 class="logo" style="font-size:44px">一時停止</h2><p class="sub" id="pstat"></p><button class="go" id="resume">つづける</button></div></div>
+<div class="ov hide" id="pause"><div class="card"><h2 class="logo" style="font-size:44px">一時停止</h2><p class="sub" id="pstat"></p><button class="go" id="resume">つづける</button>
+  <div class="opt"><span>運転アシスト</span><button class="ob" id="oAs">オン</button><small>オンだと滑りにくく、まっすぐ走りやすい</small></div></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -138,6 +142,7 @@ function mkCar(type,x,y,a){const t=CT[type];return{type,x,y,a,vx:0,vy:0,l:t.l,w:
 function mkPed(b,t){const[x,y]=ringPt(b,t);return{x,y,b,t,dir:R()<.5?1:-1,spd:rr(28,46),st:'walk',tm:0,a:0,ph:R()*9,vx:0,vy:0,sh:SHIRT[R()*8|0],sk:SKIN[R()*5|0],hr:HAIR[R()*6|0]}}
 let cars=[],peds=[],cash=[],toasts=[];
 const P={x:3*B+90,y:4*B+RD+IN/2,a:PI/2,hp:100,car:null,ph:0,kx:0,ky:0,inv:0,punch:0,near:null};
+let assist=true;try{assist=localStorage.getItem('harbor-city-3d-assist')!=='0'}catch(e){}
 let money=500,stars=0,lostT=0,bustT=0,crimeT=0,state='load',over=null,time=0,spawnT=0,garT=0,clock=16.5,regen=0;
 try{const s=JSON.parse(localStorage.getItem('harbor-city-save')||'null');if(s&&s.money>=0)money=s.money}catch(e){}
 const toast=(t,c='#fff',d=2.6)=>{toasts.push({t,c,d,max:d});if(toasts.length>4)toasts.shift()};
@@ -153,7 +158,8 @@ function noise(d,v){if(!AC)return;const n=AC.sampleRate*d|0,bf=AC.createBuffer(1
 
 /* ---------- 車の物理（2D版と同じ） ---------- */
 function stepCar(c,dt){let[thr,steer,hb]=c.ctl;const drv=!!(c.ai||c===P.car)&&!c.dead&&!(c.burn>0);if(!drv){thr=0;steer=0;hb=1}
-  const g=onGrass(c.x,c.y),bike=c.type==='bike',wb=c.l*.62,af=wb/2,ar=wb/2,k2=af*ar*1.1,mu=c.mu*(g?.6:1),cs=mu*2.6,SUB=4,h=dt/SUB;let slip=false,ayS=0,axS=0;
+  const AS=assist&&c===P.car&&drv;if(AS&&!hb){const vr0=-c.vx*Math.sin(c.a)+c.vy*Math.cos(c.a);if(Math.abs(vr0)>45&&thr>0)thr*=.45}
+  const g=onGrass(c.x,c.y),bike=c.type==='bike',wb=c.l*.62,af=wb/2,ar=wb/2,k2=af*ar*1.1,mu=c.mu*(g?.6:1)*(AS?1.25:1),cs=mu*2.6,SUB=4,h=dt/SUB;let slip=false,ayS=0,axS=0;
   for(let n=0;n<SUB;n++){const ca=Math.cos(c.a),sn=Math.sin(c.a),vf=c.vx*ca+c.vy*sn,vr=-c.vx*sn+c.vy*ca,sp=Math.abs(vf),d=steer*(bike?.62:.55)/(1+sp/(bike?260:230));
     const brake=(thr<0&&vf>8)||(thr>0&&vf<-8);let ax=0;
     if(brake)ax=-Math.sign(vf)*c.brk*Math.abs(thr);else if(thr>0){const q=Math.max(0,vf)/(c.max*(g?.6:1));ax=c.acc*thr*Math.max(.04,1-q*q)}else if(thr<0)ax=vf>-c.max*.35?-c.acc*.6*(-thr):0;
@@ -163,6 +169,7 @@ function stepCar(c,dt){let[thr,steer,hb]=c.ctl;const drv=!!(c.ai||c===P.car)&&!c
     if(sp>55&&(Math.abs(cs*aR)>muR*1.25||Math.abs(cs*aF)>muF*1.4||(hb&&drv)))slip=true;
     const ay=Ff*Math.cos(d)+Fr;c.av+=(Ff*Math.cos(d)*af-Fr*ar)/k2*h;const t=clamp((sp-15)/35,0,1);if(t<1)c.av=c.av*t+vf*Math.tan(d)/wb*(1-t);
     c.vx+=(ca*ax-sn*ay)*h;c.vy+=(sn*ax+ca*ay)*h;c.a+=c.av*h;c.x+=c.vx*h;c.y+=c.vy*h;ayS+=ay/SUB;axS+=ax/SUB}
+  if(AS&&!hb){const ca=Math.cos(c.a),sn=Math.sin(c.a),vf=c.vx*ca+c.vy*sn,vr=(-c.vx*sn+c.vy*ca)*Math.exp(-3*dt);c.vx=ca*vf-sn*vr;c.vy=sn*vf+ca*vr;c.av*=Math.exp(-.8*dt)}
   c.av*=Math.exp(-.6*dt);c.lat+=(ayS-c.lat)*Math.min(1,dt*7);c.lon+=(clamp(axS,-900,900)-c.lon)*Math.min(1,dt*7);
   const ca=Math.cos(c.a),sn=Math.sin(c.a);
   if(slip&&R()<.85){const bx=c.x-ca*c.l*.35,by=c.y-sn*c.l*.35,ox=-sn*c.w*.4,oy=ca*c.w*.4;addSkid(bx+ox,by+oy,c.a);addSkid(bx-ox,by-oy,c.a);if(R()<(c===P.car?.35:.12))puff('smoke',bx,4,by,rr(-20,20),rr(5,20),rr(-20,20),.9,10,0xdddddd);c.screech=time}
@@ -252,10 +259,17 @@ function update(dt){time+=dt;const pc=clock;clock=(clock+dt*.1)%24;if(pc<19.5&&c
   const kx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),ky=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),jm=Math.min(1,hyp(joy.x,joy.y)),jOn=joy.id!==null&&jm>.15,hb=!!keys[' ']||btnA;
   P.inv=Math.max(0,P.inv-dt);P.punch=Math.max(0,P.punch-dt);
   if(over){if(P.car)P.car.ctl=[0,0,1]}
-  else if(P.car){const c=P.car;let thr=ky,steer=kx;if(jOn){thr=clamp(-joy.y*1.25,-1,1);steer=clamp(joy.x*1.2,-1,1)}c.ctl=[thr,steer,hb?1:0];c.byP=1}
-  else{let f=ky,s=kx;if(jOn){f=-joy.y;s=joy.x}const fx=Math.cos(camYaw),fy=Math.sin(camYaw);let mx=fx*f-fy*s,my=fy*f+fx*s;const m=hyp(mx,my);if(m>1){mx/=m;my/=m}
-    const sp=(keys.shift||(jOn&&jm>.96))?240:160;P.x+=mx*sp*dt+P.kx*dt;P.y+=my*sp*dt+P.ky*dt;P.kx*=Math.exp(-5*dt);P.ky*=Math.exp(-5*dt);
-    if(m>.1){P.a=P.a+wrapA(Math.atan2(my,mx)-P.a)*Math.min(1,dt*12);P.ph+=dt*m*(sp>200?16:11)}for(const[nx,ny,pen]of pushOut(P.x,P.y,8)){P.x+=nx*pen;P.y+=ny*pen}}
+  else if(P.car){const c=P.car,vf=c.vx*Math.cos(c.a)+c.vy*Math.sin(c.a);let thr=ky,steer=kx;
+    if(jOn){const want=camYaw+Math.atan2(joy.x,-joy.y),df=wrapA(want-c.a);
+      if(Math.abs(df)<2.2||vf>60){thr=jm;steer=clamp(df*2,-1,1);if(Math.abs(df)>1.3&&vf>200)thr=-.4}
+      else{thr=-jm;steer=clamp(-wrapA(want+PI-c.a)*2,-1,1)}}
+    else if(isTouch&&!hb)thr=vf>25?-.35:0;
+    c.ctl=[thr,steer,hb?1:0];c.byP=1}
+  else{let mx=0,my=0,run=false;
+    if(jOn){const fx=Math.cos(camYaw),fy=Math.sin(camYaw),f=-joy.y,s2=joy.x;mx=fx*f-fy*s2;my=fy*f+fx*s2;run=jm>.96}
+    else{if(time-lookT>.2)camYaw+=kx*2.4*dt;const h=camYaw;mx=Math.cos(h)*ky;my=Math.sin(h)*ky;if(kx&&!ky)P.a=P.a+wrapA(camYaw-P.a)*Math.min(1,dt*10);run=!!keys.shift}
+    const m=hyp(mx,my);if(m>1){mx/=m;my/=m}const sp=run?240:160;P.x+=mx*sp*dt+P.kx*dt;P.y+=my*sp*dt+P.ky*dt;P.kx*=Math.exp(-5*dt);P.ky*=Math.exp(-5*dt);
+    if(m>.1){P.a=P.a+wrapA(Math.atan2(my,mx)-P.a)*Math.min(1,dt*12);P.ph+=dt*m*(run?16:11)}for(const[nx,ny,pen]of pushOut(P.x,P.y,8)){P.x+=nx*pen;P.y+=ny*pen}}
   for(const c of cars){if(c.ai)aiCar(c,dt);else if(c!==P.car)c.ctl=[0,0,1];stepCar(c,dt);
     if(c.burn>0){c.burn-=dt;if(R()<.6)puff('fire',c.x+rr(-8,8),12,c.y+rr(-8,8),rr(-15,15),rr(40,90),rr(-15,15),.6,rr(8,14),0xff8c28);if(c.burn<=0)boom(c)}
     else if(!c.dead&&c.hp<c.hpMax*.4&&R()<.2)puff('smoke',c.x+Math.cos(c.a)*c.l*.35,14,c.y+Math.sin(c.a)*c.l*.35,rr(-10,10),rr(20,45),rr(-10,10),1.4,10,c.hp<c.hpMax*.2?0x333333:0xaaaaaa)}
@@ -269,7 +283,7 @@ function update(dt){time+=dt;const pc=clock;clock=(clock+dt*.1)%24;if(pc<19.5&&c
       for(const[nx,ny,pen]of pushOut(p.x,p.y,6)){p.x+=nx*pen;p.y+=ny*pen;if(p.st==='flee'){const vn=p.vx*nx+p.vy*ny;p.vx-=nx*vn*2;p.vy-=ny*vn*2}}
       p.tm-=dt;if(p.tm<=0){if(p.st==='down'){p.st='flee';p.tm=2.5;const d=hyp(p.x-P.x,p.y-P.y)||1;p.vx=(p.x-P.x)/d*120;p.vy=(p.y-P.y)/d*120}else{p.st='ret';p.b=blockAt(p.x,p.y);p.t=ringT(p.b,p.x,p.y)}}}
     else{const[x,y]=ringPt(p.b,p.t),d=hyp(x-p.x,y-p.y);if(d<3)p.st='walk';else{p.a=Math.atan2(y-p.y,x-p.x);p.x+=(x-p.x)/d*60*dt;p.y+=(y-p.y)/d*60*dt}}}
-  P.near=null;if(!P.car&&!over){let bd=46;for(const c of cars){if(c.dead||c.burn>0)continue;const d=hyp(c.x-P.x,c.y-P.y);if(d<bd){bd=d;P.near=c}}}
+  P.near=null;if(!P.car&&!over){let bd=88;for(const c of cars){if(c.dead||c.burn>0)continue;const d=hyp(c.x-P.x,c.y-P.y);if(d<bd){bd=d;P.near=c}}}
   for(const c of cash)if(!over&&hyp(c.x-P.x,c.y-P.y)<(P.car?30:20)){money+=c.v;save();toast('+'+fmt(c.v),'#9be15d',1.2);beep(988,.07,'square',.05);setTimeout(()=>beep(1319,.1,'square',.05),60);placeCash(c)}
   garT-=dt;if(P.car&&garT<=0)for(const b of blocks)if(b.pad&&P.car.x>b.pad.x&&P.car.x<b.pad.x+b.pad.w&&P.car.y>b.pad.y&&P.car.y<b.pad.y+b.pad.h){garT=5;
     if(money>=100){money-=100;save();const c=P.car;c.hp=c.hpMax;c.burn=0;const cs=CT[c.type].cols;c.col=cs[R()*cs.length|0];c.repaint=1;const had=stars;stars=0;for(const o of cars)if(o.ai&&o.ai.kind==='chase')aiWander(o);toast('修理＆塗装 完了 −$100'+(had?'　手配解除！':''),'#9be15d',3);beep(660,.1)}
@@ -388,6 +402,7 @@ function carModel(c){const g=new THREE.Group(),L=c.l,w=c.w,hl=L/2,u={};
   const beam=new THREE.Mesh(beamG,beamMat);beam.scale.set(c.type==='bike'?150:190,1,c.type==='bike'?90:130);beam.position.set(hl+(c.type==='bike'?75:95),.6,0);g.add(beam);
   g.rotation.order='YXZ';g.userData=u;scene.add(g);return g}
 const meshes=new Map();let frameNo=0;
+const nearArrow=new THREE.Mesh(new THREE.ConeGeometry(7,14,4),new THREE.MeshBasicMaterial({color:0xffd23f}));nearArrow.rotation.x=PI;scene.add(nearArrow);
 function syncCar(c,nk){let g=meshes.get(c);if(!g||c.repaint){if(g)scene.remove(g);c.repaint=0;g=carModel(c);meshes.set(c,g)}g.userData.seen=frameNo;const u=g.userData;
   g.position.set(c.x,0,c.y);g.rotation.set(-clamp(c.lat/c.mu,-1,1)*.07,-c.a,clamp(c.lon/600,-1,1)*.04);
   if(c.dead&&!u.dead){u.dead=1;g.traverse(o=>{if(o.isMesh&&o.material!==beamMat)o.material=mat('#2a2724')})}
@@ -407,8 +422,8 @@ function render(dt){frameNo++;const dk=darkness(),nk=dk/.74,dusk=Math.max(0,1-Ma
   sigList.forEach((s,i)=>sigLamp.setColorAt(i,SIGC[sig(s.k,s.m,s.d)]));sigLamp.instanceColor.needsUpdate=true;
   // カメラ
   const c=P.car,tx=P.x,ty=P.y,sp=c?hyp(c.vx,c.vy):0;
-  if(time-lookT>1.6){if(c){const want=sp>40?Math.atan2(c.vy,c.vx):c.a,vf=c.vx*Math.cos(c.a)+c.vy*Math.sin(c.a);camYaw+=wrapA((vf<-20?c.a:want)-camYaw)*Math.min(1,dt*3.2)}
-    else if(hyp(joy.x,joy.y)>.3||keys.w||keys.a||keys.d||keys.arrowup||keys.arrowleft||keys.arrowright)camYaw+=wrapA(P.a-camYaw)*Math.min(1,dt*1.2);camPitch+=(.32-camPitch)*Math.min(1,dt*2)}
+  if(time-lookT>1.1){if(c){const want=sp>40?Math.atan2(c.vy,c.vx):c.a,vf=c.vx*Math.cos(c.a)+c.vy*Math.sin(c.a);camYaw+=wrapA((vf<-20?c.a:want)-camYaw)*Math.min(1,dt*3.2)}
+    else if(hyp(joy.x,joy.y)>.3&&joy.y<.5)camYaw+=wrapA(P.a-camYaw)*Math.min(1,dt*2.2);camPitch+=(.32-camPitch)*Math.min(1,dt*2)}
   const far=[1,1.55,.7][camFar],dist=(c?95+sp*.1+(c.type==='truck'?20:0):62)*far,ch=(c?34:26)*far;camDist+=(dist-camDist)*Math.min(1,dt*3);
   let d=camDist;const hgt=ch+Math.sin(camPitch)*camDist*.9;for(let s=1;s<=6;s++){const f=s/6,x=tx-Math.cos(camYaw)*camDist*f,y=ty-Math.sin(camYaw)*camDist*f;if(bldTop(x,y)>hgt*f+10){d=camDist*(s-1)/6;break}}
   const shk=shake>0?shake*6:0;shake=Math.max(0,shake-dt);
@@ -421,6 +436,7 @@ function render(dt){frameNo++;const dk=darkness(),nk=dk/.74,dusk=Math.max(0,1-Ma
   if(!P.car&&!(over&&over.k==='dead'))syncPed(P,P,'#ffd23f','#f1c27d','#2b1d0e',P.punch>0);
   for(const[k,g]of meshes)if(g.userData.seen!==frameNo){scene.remove(g);meshes.delete(k)}
   {const dm=new THREE.Object3D();cash.forEach((q,i)=>{dm.position.set(q.x,9+Math.sin(time*3+q.x)*2,q.y);dm.rotation.set(0,time*2+i,0);dm.scale.set(11,1.2,7);dm.updateMatrix();cashMesh.setMatrixAt(i,dm.matrix)});cashMesh.instanceMatrix.needsUpdate=true}
+  nearArrow.visible=!!P.near&&!P.car&&!over;if(P.near){nearArrow.position.set(P.near.x,(P.near.type==='truck'?44:34)+Math.sin(time*5)*3,P.near.y);nearArrow.rotation.y=time*2}
   updPuffs(dt);renderer.render(scene,camera)}
 
 /* ---------- HUD ---------- */
@@ -438,7 +454,7 @@ function drawHud(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,SW,SH);if
   bar(P.hp/100,P.hp<30?'#ff4d4d':'#ef476f','体力');if(P.car){bar(P.car.hp/P.car.hpMax,P.car.burn>0?'#ff8c42':'#7bdff2',P.car.type==='bike'?'バイク':'車');txt(Math.round(hyp(P.car.vx,P.car.vy)*.36)+' km/h',L,y+18,isTouch?16:22,'#fff','left','"Dela Gothic One"',400)}
   toasts.forEach((t,i)=>{ctx.globalAlpha=Math.min(1,t.d*2,(t.max-t.d)*6);txt(t.t,SW/2,SH*.28+i*30,small?17:21,t.c,'center');ctx.globalAlpha=1});
   if(bustT>0&&!over){const w=160;ctx.fillStyle='rgba(0,0,0,.5)';rrect(SW/2-w/2,SH*.72,w,12,6);ctx.fill();ctx.fillStyle='#4d8dff';rrect(SW/2-w/2,SH*.72,w*bustT/2.2,12,6);ctx.fill();txt('逮捕されそう！動け！',SW/2,SH*.72-8,15,'#fff','center')}
-  if(P.near&&!isTouch&&!over)txt('E：乗る',SW/2,SH*.62,16,'#ffd23f','center');
+  if(P.near&&!isTouch&&!over)txt('E：乗る（黄色い矢印の車）',SW/2,SH*.62,16,'#ffd23f','center');
   if(isTouch){const e=$('bE'),a=$('bA'),le=P.car?'降りる':'乗る',la=P.car?'ドリフト':'パンチ';if(e.textContent!==le)e.textContent=le;if(a.textContent!==la)a.textContent=la;e.classList.toggle('dim',!(P.car||P.near))}
   minimap();
   if(over){ctx.fillStyle=over.k==='dead'?'rgba(80,0,0,.45)':'rgba(0,20,80,.45)';ctx.fillRect(0,0,SW,SH);txt(over.k==='dead'?'ダウン…':'逮捕！',SW/2,SH/2,clamp(SW*.14,40,80),over.k==='dead'?'#ff6b6b':'#7bb7ff','center','"Dela Gothic One"',400);
@@ -465,6 +481,7 @@ function btn(el,down,up){el.addEventListener('pointerdown',e=>{e.preventDefault(
 btn($('bE'),()=>act('enter'));btn($('bA'),()=>{btnA=true;act('action')},()=>btnA=false);
 const setMute=m=>{muted=m;if(master)master.gain.value=m?0:1;$('bM').textContent=m?'消':'音'};
 $('bP').onclick=togglePause;$('bM').onclick=()=>{audioInit();setMute(!muted)};$('bV').onclick=()=>{camFar=(camFar+1)%3};$('start').onclick=start;$('resume').onclick=togglePause;
+const asBtn=()=>{$('oAs').textContent=assist?'オン':'オフ';$('oAs').classList.toggle('off',!assist)};asBtn();$('oAs').onclick=()=>{assist=!assist;asBtn();try{localStorage.setItem('harbor-city-3d-assist',assist?'1':'0')}catch(e){}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')togglePause()});
 function start(){if(state!=='title')return;audioInit();$('title').classList.add('hide');state='play';beep(523,.12);setTimeout(()=>beep(784,.18),110)}
 function togglePause(){if(state==='play'){state='pause';$('pstat').textContent=`所持金 ${fmt(money)}`;$('pause').classList.remove('hide')}else if(state==='pause'){state='play';$('pause').classList.add('hide')}}
