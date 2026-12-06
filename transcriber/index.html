@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="文字起こし">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
 <title>仕事まるごと文字起こし</title>
 <style>
   :root {
@@ -98,6 +104,18 @@
       <div class="small" id="modeInfo"></div>
     </div>
 
+    <div class="card" id="iosTip" style="display:none;border-color:var(--accent)">
+      <b>iPhone / iPad で使うとき</b>
+      <div class="small" style="margin-top:4px;line-height:1.7">
+        ・設定アプリ →「画面表示と明るさ」→「自動ロック」を「なし」に（画面が消えると録音が止まります）<br>
+        ・録音中は Safari を前に出したまま、充電しながら使ってください<br>
+        ・一日中なら「OpenAI 文字起こし」方式がいちばん安定します
+      </div>
+    </div>
+    <div class="card" id="resumeBox" style="display:none;border-color:var(--rec)">
+      <div id="resumeMsg">文字起こしが止まりました</div>
+      <button class="btn primary" id="btnResume" style="width:100%;margin-top:8px">▶ タップして文字起こしを再開</button>
+    </div>
     <button id="btnStart" class="big start">● 録音開始</button>
     <div class="row">
       <button id="btnPause" class="btn" disabled>⏸ 一時停止</button>
@@ -187,6 +205,7 @@
 
     <div class="card">
       <label class="check"><input type="checkbox" id="chkSaveAudio"> 音声も保存する（あとで聞き直せる）</label>
+      <div class="small" id="iosAudioWarn" style="display:none;margin-top:6px;color:var(--warn)">iPhone / iPad では「ブラウザ音声認識」と音声保存を同時に使うと、文字起こしが止まることがあります。音声も残したいときは OpenAI 方式がおすすめです（OpenAI 方式は音声を必ず保存します）。</div>
       <label>音声を何分ごとに区切って保存するか（ブラウザ方式のとき）</label>
       <select id="selSaveMin">
         <option value="5">5分</option>
@@ -207,6 +226,7 @@
         <li>ブラウザ音声認識は、システムの既定マイク（DJIを挿すと通常こちらになります）を使います。</li>
         <li>Android のブラウザ音声認識は、区切りごとに「ピッ」と音が出ることがあります。気になる場合は OpenAI 方式を使ってください。</li>
         <li>記録はこの端末のブラウザ内にだけ保存されます。大事なものは「テキスト保存」で書き出してください。</li>
+        <li><b>iPhone / iPad：</b>Safari で開きます。DJI Mic の受信機（Lightning / USB-C）を挿すと自動で DJI が使われます。自動ロックは「なし」にしてください。共有ボタン →「ホーム画面に追加」でアプリのように置けます（ホーム画面から開くとブラウザ音声認識が使えない機種があるので、そのときは Safari で開くか OpenAI 方式を使ってください）。</li>
         <li>周りの人を録音するときは、職場のルールに従い、相手にひとこと伝えておきましょう。</li>
       </ol>
     </div>
@@ -244,10 +264,14 @@
     catch { toast('コピーできませんでした'); }
   }
 
+  // ===== 端末 =====
+  const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const STANDALONE = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+
   // ===== 設定 =====
   const DEFAULTS = {
     deviceId: '', mode: 'browser', lang: 'ja-JP', apiKey: '', aiModel: 'gpt-4o-transcribe',
-    aiChunkSec: 60, silenceTh: 0.012, saveAudio: true, saveChunkMin: 10, wakeLock: true, noiseSup: true,
+    aiChunkSec: 60, silenceTh: 0.012, saveAudio: !IOS, saveChunkMin: 10, wakeLock: true, noiseSup: true,
   };
   const S = Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem('wt-settings') || '{}'));
   const saveSettings = () => localStorage.setItem('wt-settings', JSON.stringify(S));
@@ -296,7 +320,7 @@
   let currentRec = null, currentRecDone = Promise.resolve(), segTimer = null;
   let accMs = 0, runStart = 0, tickTimer = null;
   let audioCtx = null, srcNode = null, analyser = null, levelTimer = null, segPeak = 0;
-  let recognition = null, recogBlocked = false, useTrackForSR = true, lastInterim = '', lastRecogActivity = 0, watchdog = null;
+  let recognition = null, recogBlocked = false, srWorked = false, useTrackForSR = true, lastInterim = '', lastRecogActivity = 0, watchdog = null;
   let aiQueue = Promise.resolve(), lastAiText = '';
   let wakeLock = null, reconnecting = false;
 
@@ -387,6 +411,16 @@
     $('meterBar').style.width = '0';
   }
 
+  // iPhone では音声の処理をタップの中で起こしておかないと無音扱いになる
+  function unlockAudio() {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state !== 'running') audioCtx.resume().catch(() => {});
+    } catch {}
+  }
+  // iPhone のブラウザ音声認識は、マイクを二重に開くと止まりやすいので必要なときだけ開く
+  const needStream = () => runMode === 'openai' || S.saveAudio || !IOS;
+
   function setupMeter() {
     try {
       audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
@@ -447,6 +481,7 @@
         resolve();
       };
     });
+    rec.onerror = () => { try { if (rec.state !== 'inactive') rec.stop(); } catch {} };
     rec.start(1000);
     currentRec = rec;
     const len = mode === 'openai' ? S.aiChunkSec * 1000 : S.saveChunkMin * 60000;
@@ -468,7 +503,7 @@
   // ===== OpenAI 文字起こし =====
   const HALLU = /ご視聴ありがとうございました|チャンネル登録|高評価|字幕|最後までご覧/;
   function enqueueAI(blob, st, sid, peak) {
-    if (peak < S.silenceTh) return; // 無音っぽいので送らない
+    if (peak > 0 && peak < S.silenceTh) return; // 無音っぽいので送らない（メーターが止まっているときは送る）
     let ph = null;
     if (session && sid === session.id) {
       ph = renderLine({ t: st, text: '文字起こし中…', kind: 'pending' });
@@ -516,7 +551,8 @@
     const g = gen;
     const r = new SR();
     r.lang = S.lang; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
-    r.onstart = r.onaudiostart = () => { lastRecogActivity = Date.now(); };
+    r.onstart = () => { lastRecogActivity = Date.now(); };
+    r.onaudiostart = () => { lastRecogActivity = Date.now(); srWorked = true; hideResume(); };
     r.onresult = (e) => {
       lastRecogActivity = Date.now();
       let interim = '';
@@ -531,7 +567,11 @@
     };
     r.onerror = (e) => {
       if ((e.error === 'audio-capture' || e.error === 'not-allowed') && useTrackForSR) { useTrackForSR = false; return; }
-      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+      if ((e.error === 'not-allowed' || e.error === 'service-not-allowed') && srWorked) {
+        // 一度は動いていた → タップで再開できる（iPhone でよく起きる）
+        recogBlocked = true;
+        showResume('文字起こしが止まりました（録音は続いています）');
+      } else if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
         recogBlocked = true;
         addLine('⚠ 音声認識が使えません（' + e.error + '）。録音は続いています。設定で OpenAI 方式も選べます。', 'system');
       } else if (e.error !== 'no-speech' && e.error !== 'aborted') {
@@ -553,6 +593,15 @@
     } catch (e) {
       try { r.start(); } catch (e2) { console.warn(e2); }
     }
+  }
+  function showResume(msg) {
+    $('resumeMsg').textContent = msg;
+    $('resumeBox').style.display = '';
+    document.title = '⏸ 止まっています - 仕事まるごと文字起こし';
+  }
+  function hideResume() {
+    $('resumeBox').style.display = 'none';
+    document.title = '仕事まるごと文字起こし';
   }
   function stopRecognition() {
     const r = recognition; recognition = null;
@@ -577,21 +626,29 @@
   }
 
   async function start() {
+    unlockAudio();
     runMode = S.mode;
     if (runMode === 'openai' && !S.apiKey) { alert('設定で OpenAI の APIキーを入れてください'); switchTab('settings'); return; }
     if (runMode === 'browser' && !SR) {
-      alert('このブラウザは音声認識に対応していません。\nChrome（PC/Android）か Safari を使うか、設定で「OpenAI 文字起こし」を選んでください。');
+      alert(IOS && STANDALONE
+        ? 'ホーム画面から開いたアプリでは音声認識が使えません。\nSafari で開くか、設定で「OpenAI 文字起こし」を選んでください。'
+        : 'このブラウザは音声認識に対応していません。\nChrome（PC/Android）か Safari を使うか、設定で「OpenAI 文字起こし」を選んでください。');
       return;
     }
-    if (!window.MediaRecorder) { alert('このブラウザは録音に対応していません'); return; }
-    try { await acquireStream(); } catch (e) { alert('マイクを使えません: ' + e.message); return; }
+    if (needStream()) {
+      if (!window.MediaRecorder) { alert('このブラウザは録音に対応していません'); return; }
+      try { await acquireStream(); } catch (e) { alert('マイクを使えません: ' + e.message); return; }
+    } else {
+      micLabel = '端末のマイク（DJI を挿していれば DJI）';
+    }
 
     const now = Date.now();
     session = { id: now, start: now, end: now, title: fmtDateTime(now).slice(0, 16) + ' の記録', mode: runMode };
-    await dbPut('sessions', session);
     liveEl.innerHTML = ''; interimEl.textContent = '';
-    state = 'recording'; accMs = 0; recogBlocked = false; useTrackForSR = true; lastAiText = '';
+    state = 'recording'; accMs = 0; recogBlocked = false; srWorked = false; useTrackForSR = !IOS; lastAiText = '';
+    hideResume();
     beginRunning();
+    await dbPut('sessions', session);
     addLine('録音開始（' + micLabel + '）', 'system');
     startTick();
     requestWakeLock();
@@ -605,7 +662,9 @@
       haltRunning();
       addLine('⏸ 一時停止', 'system');
     } else if (state === 'paused') {
-      if (!stream || stream.getAudioTracks().every((t) => t.readyState === 'ended')) {
+      unlockAudio();
+      recogBlocked = false; hideResume();
+      if (needStream() && (!stream || stream.getAudioTracks().every((t) => t.readyState === 'ended'))) {
         try { await acquireStream(); } catch (e) { alert('マイクを使えません: ' + e.message); return; }
       }
       state = 'recording';
@@ -628,6 +687,7 @@
     const sess = await dbGet('sessions', session.id);
     if (sess) { sess.end = Date.now(); sess.recMs = accMs; await dbPut('sessions', sess); session = sess; }
     releaseWakeLock();
+    hideResume();
     updateUI();
     toast('保存しました。「履歴」から見られます');
   }
@@ -663,7 +723,11 @@
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && state === 'recording') {
       requestWakeLock();
-      if (runMode === 'browser' && !recognition && running) startRecognition();
+      if (audioCtx && audioCtx.state !== 'running') audioCtx.resume().catch(() => {});
+      if (runMode === 'browser' && running && !recogBlocked) {
+        // 戻ってきたら聞き取りを作り直す（iPhone は裏に回ると止まっていることが多い）
+        if (!recognition) startRecognition(); else { try { recognition.abort(); } catch {} }
+      }
     }
   });
   window.addEventListener('beforeunload', (e) => { if (state !== 'idle') { e.preventDefault(); e.returnValue = ''; } });
@@ -679,7 +743,9 @@
     $('btnPause').textContent = state === 'paused' ? '▶ 再開' : '⏸ 一時停止';
     $('btnStar').disabled = state === 'idle';
     $('memoInput').disabled = state === 'idle';
-    $('micInfo').textContent = 'マイク: ' + (stream ? micLabel : (selectedMicName() + '（未接続）'));
+    $('micInfo').textContent = 'マイク: ' + (stream || state !== 'idle' ? micLabel : (selectedMicName() + '（未接続）'));
+    $('iosTip').style.display = IOS && state === 'idle' ? '' : 'none';
+    document.querySelector('.meter').style.display = state !== 'idle' && !stream ? 'none' : '';
     const m = state === 'idle' ? S.mode : runMode;
     $('modeInfo').textContent = '方式: ' + (m === 'openai' ? `OpenAI（${S.aiModel}・${S.aiChunkSec}秒ごと）` : 'ブラウザ音声認識') +
       (S.saveAudio || m === 'openai' ? ' ／ 音声保存あり' : '');
@@ -693,6 +759,11 @@
 
   $('btnStart').onclick = () => (state === 'idle' ? start() : stop());
   $('btnPause').onclick = togglePause;
+  $('btnResume').onclick = () => {
+    unlockAudio();
+    recogBlocked = false; hideResume();
+    if (state === 'recording' && runMode === 'browser') { stopRecognition(); startRecognition(); addLine('▶ 文字起こしを再開', 'system'); }
+  };
   $('btnStar').onclick = () => addLine('ここ重要', 'memo');
   $('memoInput').addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.isComposing && e.target.value.trim()) {
@@ -882,6 +953,7 @@
   }
   function refreshSettingsView() {
     $('openaiBox').style.display = S.mode === 'openai' ? '' : 'none';
+    $('iosAudioWarn').style.display = IOS && S.mode === 'browser' && S.saveAudio ? '' : 'none';
     $('silVal').textContent = S.silenceTh === 0 ? 'オフ' : S.silenceTh.toFixed(3);
     updateUI();
   }
