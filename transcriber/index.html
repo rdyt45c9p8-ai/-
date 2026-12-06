@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<title>仕事まるごと文字起こし</title>
+<style>
+  :root {
+    --bg: #0f172a; --card: #1e293b; --line: #334155; --text: #e2e8f0; --sub: #94a3b8;
+    --accent: #38bdf8; --rec: #ef4444; --ok: #22c55e; --warn: #f59e0b; --memo: #fde68a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Segoe UI", sans-serif; }
+  body { padding-bottom: env(safe-area-inset-bottom); }
+  header { position: sticky; top: 0; z-index: 10; background: #111827; border-bottom: 1px solid var(--line);
+    padding: calc(env(safe-area-inset-top) + 8px) 12px 0; }
+  h1 { font-size: 17px; margin: 0 0 8px; }
+  nav { display: flex; gap: 4px; }
+  nav button { flex: 1; background: none; border: none; color: var(--sub); padding: 10px 0; font-size: 15px;
+    border-bottom: 3px solid transparent; cursor: pointer; }
+  nav button.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: bold; }
+  main { max-width: 760px; margin: 0 auto; padding: 12px; }
+  section { display: none; }
+  section.active { display: block; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+  .status { display: flex; align-items: center; gap: 10px; font-size: 16px; }
+  .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--sub); flex: none; }
+  .dot.rec { background: var(--rec); animation: blink 1.2s infinite; }
+  .dot.pause { background: var(--warn); }
+  @keyframes blink { 50% { opacity: .3; } }
+  #elapsed { margin-left: auto; font-variant-numeric: tabular-nums; font-size: 22px; font-weight: bold; }
+  .meter { height: 8px; background: #0b1220; border-radius: 4px; overflow: hidden; margin: 10px 0 6px; }
+  #meterBar { height: 100%; width: 0; background: linear-gradient(90deg, var(--ok), var(--warn), var(--rec)); transition: width .1s; }
+  .small { font-size: 12px; color: var(--sub); }
+  button { font: inherit; }
+  .btn { border: 1px solid var(--line); background: #273449; color: var(--text); border-radius: 10px; padding: 10px 14px;
+    font-size: 15px; cursor: pointer; }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .btn.primary { background: var(--accent); color: #082f49; border: none; font-weight: bold; }
+  .btn.danger { background: #7f1d1d; border-color: #991b1b; }
+  .big { width: 100%; padding: 18px; font-size: 20px; font-weight: bold; border-radius: 14px; border: none; cursor: pointer; }
+  .big.start { background: var(--rec); color: #fff; }
+  .big.stop { background: #475569; color: #fff; }
+  .row { display: flex; gap: 8px; margin: 10px 0; flex-wrap: wrap; }
+  .row > * { flex: 1; }
+  input[type=text], input[type=password], input[type=search], select {
+    width: 100%; background: #0b1220; color: var(--text); border: 1px solid var(--line); border-radius: 8px;
+    padding: 10px; font-size: 16px; }
+  label { display: block; margin: 12px 0 4px; font-size: 14px; color: var(--sub); }
+  .check { display: flex; align-items: center; gap: 8px; color: var(--text); font-size: 15px; }
+  .check input { width: 20px; height: 20px; }
+  .transcript { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px;
+    min-height: 200px; max-height: 55vh; overflow-y: auto; }
+  .line { padding: 6px 0; border-bottom: 1px solid #263244; line-height: 1.6; display: flex; gap: 10px; }
+  .line:last-child { border-bottom: none; }
+  .line .time { color: var(--sub); font-size: 12px; font-variant-numeric: tabular-nums; flex: none; padding-top: 3px; }
+  .line .text { white-space: pre-wrap; word-break: break-word; }
+  .line.memo .text { color: var(--memo); font-weight: bold; }
+  .line.system .text { color: var(--sub); font-size: 13px; }
+  .line.pending .text { color: var(--sub); font-style: italic; }
+  .line.hit .text { background: rgba(56,189,248,.15); }
+  #interim { color: var(--sub); min-height: 1.6em; padding: 6px 4px; font-style: italic; }
+  .empty { color: var(--sub); text-align: center; padding: 30px 0; }
+  .sess { cursor: pointer; }
+  .sess h3 { margin: 0 0 4px; font-size: 16px; }
+  .seg { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #263244; }
+  .seg audio { width: 100%; }
+  .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+    background: #0b1220; border: 1px solid var(--accent); padding: 10px 16px; border-radius: 10px; z-index: 50;
+    max-width: 90vw; font-size: 14px; }
+  .help li { margin-bottom: 6px; line-height: 1.6; }
+  .tag { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 6px; background: #334155; color: var(--sub); margin-left: 6px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎙 仕事まるごと文字起こし</h1>
+  <nav>
+    <button data-tab="rec" class="active">録音</button>
+    <button data-tab="history">履歴</button>
+    <button data-tab="settings">設定</button>
+  </nav>
+</header>
+
+<main>
+  <!-- 録音タブ -->
+  <section id="tab-rec" class="active">
+    <div class="card">
+      <div class="status">
+        <div class="dot" id="statusDot"></div>
+        <span id="statusText">停止中</span>
+        <span id="elapsed">00:00:00</span>
+      </div>
+      <div class="meter"><div id="meterBar"></div></div>
+      <div class="small" id="micInfo">マイク: 未接続</div>
+      <div class="small" id="modeInfo"></div>
+    </div>
+
+    <button id="btnStart" class="big start">● 録音開始</button>
+    <div class="row">
+      <button id="btnPause" class="btn" disabled>⏸ 一時停止</button>
+      <button id="btnStar" class="btn" disabled>★ ここ重要</button>
+    </div>
+    <div class="row">
+      <input type="text" id="memoInput" placeholder="手入力メモ（Enterで追加）" disabled>
+    </div>
+
+    <div class="transcript" id="live"><div class="empty">録音を開始すると、ここに文字が出てきます</div></div>
+    <div id="interim"></div>
+
+    <div class="row">
+      <button id="btnLiveTxt" class="btn">📄 テキスト保存</button>
+      <button id="btnLiveCopy" class="btn">📋 コピー</button>
+    </div>
+  </section>
+
+  <!-- 履歴タブ -->
+  <section id="tab-history">
+    <div id="historyList">
+      <input type="search" id="searchInput" placeholder="🔍 全部の記録から検索">
+      <div class="small" id="storageInfo" style="margin:8px 0"></div>
+      <div id="sessions"></div>
+    </div>
+    <div id="historyDetail" style="display:none">
+      <div class="row">
+        <button class="btn" id="btnBack" style="flex:0 0 auto">← 戻る</button>
+      </div>
+      <div class="card">
+        <h3 id="detailTitle" style="margin:0 0 4px"></h3>
+        <div class="small" id="detailMeta"></div>
+        <div class="row">
+          <button class="btn" id="btnRename">✏️ 名前変更</button>
+          <button class="btn" id="btnDetailTxt">📄 テキスト保存</button>
+          <button class="btn" id="btnDetailCopy">📋 コピー</button>
+        </div>
+      </div>
+      <div class="transcript" id="detailLines" style="max-height:none"></div>
+      <h3 style="font-size:15px;margin:16px 0 6px">🔊 録音した音声</h3>
+      <div class="card" id="detailAudio"></div>
+      <button class="btn danger" id="btnDelete" style="width:100%">🗑 この記録を削除</button>
+    </div>
+  </section>
+
+  <!-- 設定タブ -->
+  <section id="tab-settings">
+    <div class="card">
+      <label>マイク</label>
+      <select id="selMic"><option value="">既定のマイク</option></select>
+      <div class="row"><button class="btn" id="btnMicRefresh">🔄 マイクを許可して一覧を更新</button></div>
+      <div class="small">DJI Mic の受信機をつないでから「一覧を更新」を押すと、自動で DJI を選びます。</div>
+      <label class="check" style="margin-top:12px"><input type="checkbox" id="chkNoise"> ノイズ抑制を使う</label>
+    </div>
+
+    <div class="card">
+      <label>文字起こしの方式</label>
+      <select id="selMode">
+        <option value="browser">ブラウザ音声認識（無料・リアルタイム）</option>
+        <option value="openai">OpenAI 文字起こし（高精度・APIキー必要・少し遅れて出る）</option>
+      </select>
+      <label>言語</label>
+      <select id="selLang">
+        <option value="ja-JP">日本語</option>
+        <option value="en-US">英語</option>
+      </select>
+
+      <div id="openaiBox">
+        <label>OpenAI APIキー（この端末にだけ保存されます）</label>
+        <input type="password" id="inpKey" placeholder="sk-..." autocomplete="off">
+        <label>モデル</label>
+        <select id="selModel">
+          <option value="gpt-4o-transcribe">gpt-4o-transcribe（高精度）</option>
+          <option value="gpt-4o-mini-transcribe">gpt-4o-mini-transcribe（安い）</option>
+          <option value="whisper-1">whisper-1</option>
+        </select>
+        <label>何秒ごとに文字にするか</label>
+        <select id="selChunk">
+          <option value="30">30秒</option>
+          <option value="60">60秒</option>
+          <option value="120">120秒</option>
+        </select>
+        <label>無音スキップの感度（静かな区間は送らない＝節約）: <span id="silVal"></span></label>
+        <input type="range" id="rngSilence" min="0" max="0.06" step="0.002" style="width:100%">
+      </div>
+    </div>
+
+    <div class="card">
+      <label class="check"><input type="checkbox" id="chkSaveAudio"> 音声も保存する（あとで聞き直せる）</label>
+      <label>音声を何分ごとに区切って保存するか（ブラウザ方式のとき）</label>
+      <select id="selSaveMin">
+        <option value="5">5分</option>
+        <option value="10">10分</option>
+        <option value="30">30分</option>
+      </select>
+      <label class="check" style="margin-top:12px"><input type="checkbox" id="chkWake"> 録音中は画面を消さない</label>
+    </div>
+
+    <div class="card help">
+      <b>使い方とコツ</b>
+      <ol>
+        <li>DJI Mic の受信機をスマホ／PCに挿し、送信機を胸元に付けて電源ON。</li>
+        <li>「設定」→「マイクを許可して一覧を更新」で DJI が選ばれているか確認。</li>
+        <li>「録音」タブで ● 録音開始。メーターが動けば OK。</li>
+        <li>大事な場面で「★ ここ重要」を押すと、あとで検索しやすくなります。</li>
+        <li>スマホは画面を消したりアプリを切り替えると止まることがあります。<b>画面はつけたまま・充電しながら</b>使ってください（PCが一番安定）。</li>
+        <li>ブラウザ音声認識は、システムの既定マイク（DJIを挿すと通常こちらになります）を使います。</li>
+        <li>Android のブラウザ音声認識は、区切りごとに「ピッ」と音が出ることがあります。気になる場合は OpenAI 方式を使ってください。</li>
+        <li>記録はこの端末のブラウザ内にだけ保存されます。大事なものは「テキスト保存」で書き出してください。</li>
+        <li>周りの人を録音するときは、職場のルールに従い、相手にひとこと伝えておきましょう。</li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  // ===== ユーティリティ =====
+  const $ = (id) => document.getElementById(id);
+  const pad = (n) => String(n).padStart(2, '0');
+  const fmtTime = (t) => { const d = new Date(t); return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
+  const fmtDate = (t) => { const d = new Date(t); return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())}`; };
+  const fmtDateTime = (t) => `${fmtDate(t)} ${fmtTime(t)}`;
+  const fmtDur = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); return `${pad(Math.floor(s / 3600))}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}`; };
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const fileStamp = (t) => { const d = new Date(t); return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}`; };
+
+  function toast(msg, ms = 3000) {
+    const el = document.createElement('div');
+    el.className = 'toast'; el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), ms);
+  }
+  function download(blob, name) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  }
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); toast('コピーしました'); }
+    catch { toast('コピーできませんでした'); }
+  }
+
+  // ===== 設定 =====
+  const DEFAULTS = {
+    deviceId: '', mode: 'browser', lang: 'ja-JP', apiKey: '', aiModel: 'gpt-4o-transcribe',
+    aiChunkSec: 60, silenceTh: 0.012, saveAudio: true, saveChunkMin: 10, wakeLock: true, noiseSup: true,
+  };
+  const S = Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem('wt-settings') || '{}'));
+  const saveSettings = () => localStorage.setItem('wt-settings', JSON.stringify(S));
+
+  // ===== IndexedDB =====
+  let db;
+  function openDB() {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open('work-transcriber', 1);
+      r.onupgradeneeded = () => {
+        const d = r.result;
+        d.createObjectStore('sessions', { keyPath: 'id' });
+        d.createObjectStore('lines', { keyPath: 'id', autoIncrement: true }).createIndex('session', 'sessionId');
+        d.createObjectStore('audio', { keyPath: 'id', autoIncrement: true }).createIndex('session', 'sessionId');
+      };
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+  }
+  const store = (s, mode = 'readonly') => db.transaction(s, mode).objectStore(s);
+  const wrap = (r) => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  const dbPut = (s, v) => wrap(store(s, 'readwrite').put(v));
+  const dbAdd = (s, v) => wrap(store(s, 'readwrite').add(v));
+  const dbGet = (s, k) => wrap(store(s).get(k));
+  const dbAll = (s) => wrap(store(s).getAll());
+  const dbBySession = (s, sid) => wrap(store(s).index('session').getAll(sid));
+  const dbDel = (s, k) => wrap(store(s, 'readwrite').delete(k));
+  async function deleteSession(sid) {
+    for (const s of ['lines', 'audio']) {
+      const keys = await wrap(store(s).index('session').getAllKeys(sid));
+      for (const k of keys) await dbDel(s, k);
+    }
+    await dbDel('sessions', sid);
+  }
+
+  // ===== 状態 =====
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const MIME = ['audio/webm;codecs=opus', 'audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/webm']
+    .find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
+
+  let state = 'idle';          // idle | recording | paused
+  let session = null;          // 現在（または直前）のセッション
+  let runMode = S.mode;        // セッション中は固定
+  let stream = null, micLabel = '';
+  let gen = 0, running = false;
+  let currentRec = null, currentRecDone = Promise.resolve(), segTimer = null;
+  let accMs = 0, runStart = 0, tickTimer = null;
+  let audioCtx = null, srcNode = null, analyser = null, levelTimer = null, segPeak = 0;
+  let recognition = null, recogBlocked = false, useTrackForSR = true, lastInterim = '', lastRecogActivity = 0, watchdog = null;
+  let aiQueue = Promise.resolve(), lastAiText = '';
+  let wakeLock = null, reconnecting = false;
+
+  // ===== 画面要素 =====
+  const liveEl = $('live'), interimEl = $('interim');
+
+  function renderLine(line) {
+    const el = document.createElement('div');
+    el.className = 'line ' + (line.kind || 'speech');
+    const tm = document.createElement('span'); tm.className = 'time'; tm.textContent = fmtTime(line.t);
+    const tx = document.createElement('span'); tx.className = 'text';
+    tx.textContent = line.kind === 'memo' ? '★ ' + line.text : line.text;
+    el.append(tm, tx);
+    return el;
+  }
+  function appendLive(el) {
+    const nearBottom = liveEl.scrollHeight - liveEl.scrollTop - liveEl.clientHeight < 80;
+    const empty = liveEl.querySelector('.empty'); if (empty) empty.remove();
+    liveEl.appendChild(el);
+    if (nearBottom) liveEl.scrollTop = liveEl.scrollHeight;
+  }
+
+  async function addLine(text, kind = 'speech', t = Date.now(), sid = session && session.id, replaceEl = null) {
+    if (!sid) return;
+    const line = { sessionId: sid, t, text, kind };
+    line.id = await dbAdd('lines', line);
+    if (session && sid === session.id) {
+      const el = renderLine(line);
+      if (replaceEl && replaceEl.isConnected) replaceEl.replaceWith(el); else appendLive(el);
+    }
+  }
+
+  // ===== マイク =====
+  async function refreshDevices() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+    const devs = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audioinput');
+    const sel = $('selMic');
+    sel.innerHTML = '<option value="">既定のマイク</option>';
+    for (const d of devs) {
+      if (!d.deviceId || d.deviceId === 'default' || d.deviceId === 'communications') continue;
+      const o = document.createElement('option');
+      o.value = d.deviceId; o.textContent = d.label || 'マイク ' + (sel.options.length);
+      sel.appendChild(o);
+    }
+    // DJI を自動選択（まだ何も選んでいないか、選んでいたものが無いとき）
+    const exists = [...sel.options].some((o) => o.value === S.deviceId);
+    if (!S.deviceId || !exists) {
+      const dji = [...sel.options].find((o) => /dji|wireless\s*mic/i.test(o.textContent));
+      S.deviceId = dji ? dji.value : '';
+      saveSettings();
+      if (dji) toast('DJI のマイクを選びました: ' + dji.textContent);
+    }
+    sel.value = S.deviceId;
+  }
+
+  async function askMicPermission() {
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+      s.getTracks().forEach((t) => t.stop());
+      await refreshDevices();
+      toast('マイク一覧を更新しました');
+    } catch (e) { alert('マイクを使えません: ' + e.message); }
+  }
+
+  async function acquireStream() {
+    const base = { echoCancellation: true, noiseSuppression: !!S.noiseSup, autoGainControl: true };
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: S.deviceId ? { ...base, deviceId: { exact: S.deviceId } } : base });
+    } catch (e) {
+      if (S.deviceId && (e.name === 'OverconstrainedError' || e.name === 'NotFoundError')) {
+        toast('選んだマイクが見つからないので既定のマイクを使います');
+        stream = await navigator.mediaDevices.getUserMedia({ audio: base });
+      } else throw e;
+    }
+    const track = stream.getAudioTracks()[0];
+    micLabel = (track && track.label) || '既定のマイク';
+    track.onended = onTrackEnded;
+    setupMeter();
+    refreshDevices().catch(() => {});
+    updateUI();
+  }
+
+  function releaseStream() {
+    if (stream) stream.getTracks().forEach((t) => { t.onended = null; t.stop(); });
+    stream = null;
+    if (srcNode) { try { srcNode.disconnect(); } catch {} srcNode = null; }
+    clearInterval(levelTimer);
+    $('meterBar').style.width = '0';
+  }
+
+  function setupMeter() {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (srcNode) srcNode.disconnect();
+      srcNode = audioCtx.createMediaStreamSource(stream);
+      analyser = audioCtx.createAnalyser(); analyser.fftSize = 1024;
+      srcNode.connect(analyser);
+      const buf = new Float32Array(analyser.fftSize);
+      clearInterval(levelTimer);
+      levelTimer = setInterval(() => {
+        analyser.getFloatTimeDomainData(buf);
+        let s = 0; for (let i = 0; i < buf.length; i++) s += buf[i] * buf[i];
+        const rms = Math.sqrt(s / buf.length);
+        if (running) segPeak = Math.max(segPeak, rms);
+        $('meterBar').style.width = Math.min(100, rms * 400) + '%';
+      }, 100);
+      audioCtx.resume();
+    } catch (e) { console.warn('meter', e); segPeak = 1; }
+  }
+
+  async function onTrackEnded() {
+    if (state !== 'recording' || reconnecting) return;
+    reconnecting = true;
+    addLine('⚠ マイクが切断されました。再接続を試みています…', 'system');
+    haltRunning();
+    releaseStream();
+    for (let i = 0; i < 40 && state === 'recording'; i++) {
+      await sleep(3000);
+      try {
+        await acquireStream();
+        if (state !== 'recording') break;
+        beginRunning();
+        addLine('✅ マイクに再接続しました（' + micLabel + '）', 'system');
+        reconnecting = false; updateUI();
+        return;
+      } catch {}
+    }
+    reconnecting = false;
+    if (state === 'recording') { addLine('⚠ マイクに再接続できませんでした', 'system'); stop(); }
+  }
+
+  // ===== 録音（区切りごとにファイル化） =====
+  function startSegment(g) {
+    if (!stream) return;
+    const opts = { audioBitsPerSecond: 32000 };
+    if (MIME) opts.mimeType = MIME;
+    let rec;
+    try { rec = new MediaRecorder(stream, opts); } catch { rec = new MediaRecorder(stream); }
+    const chunks = [], st = Date.now(), sid = session.id, mode = runMode;
+    segPeak = 0;
+    rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+    currentRecDone = new Promise((resolve) => {
+      rec.onstop = async () => {
+        const blob = new Blob(chunks, { type: (rec.mimeType || MIME || 'audio/webm') });
+        const peak = segPeak;
+        if (g === gen && state === 'recording') startSegment(g);
+        try { await handleSegment(blob, st, Date.now(), peak, sid, mode); } catch (e) { console.error(e); }
+        resolve();
+      };
+    });
+    rec.start(1000);
+    currentRec = rec;
+    const len = mode === 'openai' ? S.aiChunkSec * 1000 : S.saveChunkMin * 60000;
+    clearTimeout(segTimer);
+    segTimer = setTimeout(() => { if (rec.state !== 'inactive') rec.stop(); }, len);
+  }
+
+  async function handleSegment(blob, st, en, peak, sid, mode) {
+    if (blob.size < 500) return;
+    let audioId = null;
+    if (S.saveAudio || mode === 'openai') {
+      audioId = await dbAdd('audio', { sessionId: sid, start: st, end: en, blob, mime: blob.type, peak });
+    }
+    const sess = await dbGet('sessions', sid);
+    if (sess) { sess.end = Math.max(sess.end || 0, en); await dbPut('sessions', sess); }
+    if (mode === 'openai') enqueueAI(blob, st, sid, peak);
+  }
+
+  // ===== OpenAI 文字起こし =====
+  const HALLU = /ご視聴ありがとうございました|チャンネル登録|高評価|字幕|最後までご覧/;
+  function enqueueAI(blob, st, sid, peak) {
+    if (peak < S.silenceTh) return; // 無音っぽいので送らない
+    let ph = null;
+    if (session && sid === session.id) {
+      ph = renderLine({ t: st, text: '文字起こし中…', kind: 'pending' });
+      appendLive(ph);
+    }
+    aiQueue = aiQueue
+      .then(() => transcribeBlob(blob))
+      .then((text) => { if (text) return addLine(text, 'speech', st, sid, ph); if (ph) ph.remove(); })
+      .catch((e) => addLine('⚠ 文字起こし失敗: ' + e.message + '（音声は履歴に保存済み。あとで再実行できます）', 'system', st, sid, ph));
+  }
+
+  async function transcribeBlob(blob) {
+    if (!S.apiKey) throw new Error('APIキーが未設定です');
+    const ext = /mp4|m4a|aac/.test(blob.type) ? 'm4a' : /ogg/.test(blob.type) ? 'ogg' : 'webm';
+    const fd = new FormData();
+    fd.append('file', blob, 'audio.' + ext);
+    fd.append('model', S.aiModel);
+    fd.append('language', S.lang.slice(0, 2));
+    if (lastAiText) fd.append('prompt', lastAiText.slice(-200));
+    let r;
+    for (let i = 0; i < 3; i++) {
+      try {
+        r = await fetch('https://api.openai.com/v1/audio/transcriptions', {
+          method: 'POST', headers: { Authorization: 'Bearer ' + S.apiKey }, body: fd,
+        });
+        if (r.status !== 429 && r.status < 500) break;
+      } catch (e) { if (i === 2) throw e; }
+      await sleep(2000 * (i + 1));
+    }
+    if (!r || !r.ok) {
+      let m = r ? String(r.status) : 'network';
+      try { m += ' ' + (await r.json()).error.message; } catch {}
+      throw new Error(m);
+    }
+    const j = await r.json();
+    let t = (j.text || '').trim();
+    if (t.length < 40 && HALLU.test(t)) t = '';
+    if (t) lastAiText = t;
+    return t;
+  }
+
+  // ===== ブラウザ音声認識 =====
+  function startRecognition() {
+    if (!SR || recogBlocked) return;
+    const g = gen;
+    const r = new SR();
+    r.lang = S.lang; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
+    r.onstart = r.onaudiostart = () => { lastRecogActivity = Date.now(); };
+    r.onresult = (e) => {
+      lastRecogActivity = Date.now();
+      let interim = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const res = e.results[i];
+        const txt = res[0].transcript.trim();
+        if (res.isFinal) { if (txt) addLine(txt, 'speech'); }
+        else interim += txt;
+      }
+      lastInterim = interim;
+      interimEl.textContent = interim;
+    };
+    r.onerror = (e) => {
+      if ((e.error === 'audio-capture' || e.error === 'not-allowed') && useTrackForSR) { useTrackForSR = false; return; }
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+        recogBlocked = true;
+        addLine('⚠ 音声認識が使えません（' + e.error + '）。録音は続いています。設定で OpenAI 方式も選べます。', 'system');
+      } else if (e.error !== 'no-speech' && e.error !== 'aborted') {
+        console.warn('SR error', e.error);
+      }
+    };
+    r.onend = () => {
+      if (lastInterim) { addLine(lastInterim, 'speech'); lastInterim = ''; }
+      interimEl.textContent = '';
+      if (g === gen && state === 'recording') {
+        setTimeout(() => { if (g === gen && state === 'recording' && recognition === r) startRecognition(); }, 300);
+      }
+    };
+    recognition = r;
+    lastRecogActivity = Date.now();
+    try {
+      const track = stream && stream.getAudioTracks()[0];
+      if (useTrackForSR && track) r.start(track); else r.start();
+    } catch (e) {
+      try { r.start(); } catch (e2) { console.warn(e2); }
+    }
+  }
+  function stopRecognition() {
+    const r = recognition; recognition = null;
+    if (r) { try { r.stop(); } catch {} }
+  }
+
+  // ===== 録音の開始・停止 =====
+  function beginRunning() {
+    if (running) return;
+    running = true; gen++;
+    runStart = Date.now();
+    startSegment(gen);
+    if (runMode === 'browser') startRecognition();
+  }
+  function haltRunning() {
+    if (!running) return;
+    running = false; gen++;
+    stopRecognition();
+    clearTimeout(segTimer);
+    if (currentRec && currentRec.state !== 'inactive') { try { currentRec.stop(); } catch {} }
+    accMs += Date.now() - runStart;
+  }
+
+  async function start() {
+    runMode = S.mode;
+    if (runMode === 'openai' && !S.apiKey) { alert('設定で OpenAI の APIキーを入れてください'); switchTab('settings'); return; }
+    if (runMode === 'browser' && !SR) {
+      alert('このブラウザは音声認識に対応していません。\nChrome（PC/Android）か Safari を使うか、設定で「OpenAI 文字起こし」を選んでください。');
+      return;
+    }
+    if (!window.MediaRecorder) { alert('このブラウザは録音に対応していません'); return; }
+    try { await acquireStream(); } catch (e) { alert('マイクを使えません: ' + e.message); return; }
+
+    const now = Date.now();
+    session = { id: now, start: now, end: now, title: fmtDateTime(now).slice(0, 16) + ' の記録', mode: runMode };
+    await dbPut('sessions', session);
+    liveEl.innerHTML = ''; interimEl.textContent = '';
+    state = 'recording'; accMs = 0; recogBlocked = false; useTrackForSR = true; lastAiText = '';
+    beginRunning();
+    addLine('録音開始（' + micLabel + '）', 'system');
+    startTick();
+    requestWakeLock();
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    updateUI();
+  }
+
+  async function togglePause() {
+    if (state === 'recording') {
+      state = 'paused';
+      haltRunning();
+      addLine('⏸ 一時停止', 'system');
+    } else if (state === 'paused') {
+      if (!stream || stream.getAudioTracks().every((t) => t.readyState === 'ended')) {
+        try { await acquireStream(); } catch (e) { alert('マイクを使えません: ' + e.message); return; }
+      }
+      state = 'recording';
+      beginRunning();
+      addLine('▶ 再開', 'system');
+      requestWakeLock();
+    }
+    updateUI();
+  }
+
+  async function stop() {
+    if (state === 'idle') return;
+    const wasRunning = running;
+    state = 'idle';
+    haltRunning();
+    if (wasRunning) await currentRecDone;
+    releaseStream();
+    clearInterval(tickTimer);
+    await addLine('■ 録音終了（合計 ' + fmtDur(accMs) + '）', 'system');
+    const sess = await dbGet('sessions', session.id);
+    if (sess) { sess.end = Date.now(); sess.recMs = accMs; await dbPut('sessions', sess); session = sess; }
+    releaseWakeLock();
+    updateUI();
+    toast('保存しました。「履歴」から見られます');
+  }
+
+  function startTick() {
+    clearInterval(tickTimer);
+    let n = 0;
+    tickTimer = setInterval(async () => {
+      const ms = accMs + (running ? Date.now() - runStart : 0);
+      $('elapsed').textContent = fmtDur(ms);
+      // 30秒ごとに終了時刻を保存（落ちても記録が残るように）
+      if (++n % 30 === 0 && session) {
+        const sess = await dbGet('sessions', session.id);
+        if (sess) { sess.end = Date.now(); sess.recMs = ms; await dbPut('sessions', sess); }
+      }
+      // 音声認識の見張り（固まったら作り直す）
+      if (state === 'recording' && runMode === 'browser' && recognition && Date.now() - lastRecogActivity > 120000) {
+        lastRecogActivity = Date.now();
+        try { recognition.abort(); } catch {}
+      }
+    }, 1000);
+  }
+
+  // ===== 画面を消さない =====
+  async function requestWakeLock() {
+    if (!S.wakeLock || !('wakeLock' in navigator) || wakeLock) return;
+    try {
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', () => { wakeLock = null; });
+    } catch {}
+  }
+  function releaseWakeLock() { if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; } }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && state === 'recording') {
+      requestWakeLock();
+      if (runMode === 'browser' && !recognition && running) startRecognition();
+    }
+  });
+  window.addEventListener('beforeunload', (e) => { if (state !== 'idle') { e.preventDefault(); e.returnValue = ''; } });
+
+  // ===== 録音タブの UI =====
+  function updateUI() {
+    const dot = $('statusDot'), btn = $('btnStart');
+    dot.className = 'dot' + (state === 'recording' ? ' rec' : state === 'paused' ? ' pause' : '');
+    $('statusText').textContent = state === 'recording' ? (reconnecting ? '再接続中…' : '録音中') : state === 'paused' ? '一時停止中' : '停止中';
+    btn.textContent = state === 'idle' ? '● 録音開始' : '■ 録音終了';
+    btn.className = 'big ' + (state === 'idle' ? 'start' : 'stop');
+    $('btnPause').disabled = state === 'idle';
+    $('btnPause').textContent = state === 'paused' ? '▶ 再開' : '⏸ 一時停止';
+    $('btnStar').disabled = state === 'idle';
+    $('memoInput').disabled = state === 'idle';
+    $('micInfo').textContent = 'マイク: ' + (stream ? micLabel : (selectedMicName() + '（未接続）'));
+    const m = state === 'idle' ? S.mode : runMode;
+    $('modeInfo').textContent = '方式: ' + (m === 'openai' ? `OpenAI（${S.aiModel}・${S.aiChunkSec}秒ごと）` : 'ブラウザ音声認識') +
+      (S.saveAudio || m === 'openai' ? ' ／ 音声保存あり' : '');
+    $('selMode').disabled = state !== 'idle';
+    $('selMic').disabled = state !== 'idle';
+  }
+  function selectedMicName() {
+    const o = $('selMic').selectedOptions[0];
+    return o ? o.textContent : '既定のマイク';
+  }
+
+  $('btnStart').onclick = () => (state === 'idle' ? start() : stop());
+  $('btnPause').onclick = togglePause;
+  $('btnStar').onclick = () => addLine('ここ重要', 'memo');
+  $('memoInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.isComposing && e.target.value.trim()) {
+      addLine(e.target.value.trim(), 'memo'); e.target.value = '';
+    }
+  });
+  $('btnLiveTxt').onclick = async () => { if (session) exportTxt(session.id); else toast('まだ記録がありません'); };
+  $('btnLiveCopy').onclick = async () => { if (session) copyText(await buildText(session.id)); else toast('まだ記録がありません'); };
+
+  // ===== テキスト書き出し =====
+  async function getLines(sid) {
+    const lines = await dbBySession('lines', sid);
+    return lines.sort((a, b) => a.t - b.t || a.id - b.id);
+  }
+  async function buildText(sid) {
+    const sess = await dbGet('sessions', sid);
+    const lines = await getLines(sid);
+    let out = `${sess.title}\n記録: ${fmtDateTime(sess.start)} 〜 ${fmtDateTime(sess.end)}\n${'-'.repeat(30)}\n`;
+    for (const l of lines) {
+      const txt = l.kind === 'memo' ? '★ ' + l.text : l.kind === 'system' ? '（' + l.text + '）' : l.text;
+      out += `[${fmtTime(l.t)}] ${txt}\n`;
+    }
+    return out;
+  }
+  async function exportTxt(sid) {
+    const sess = await dbGet('sessions', sid);
+    const text = await buildText(sid);
+    download(new Blob(['﻿' + text], { type: 'text/plain;charset=utf-8' }), `文字起こし_${fileStamp(sess.start)}.txt`);
+  }
+
+  // ===== 履歴 =====
+  let detailSid = null;
+  async function showHistory() {
+    $('historyDetail').style.display = 'none';
+    $('historyList').style.display = '';
+    const q = $('searchInput').value.trim();
+    const box = $('sessions'); box.innerHTML = '';
+    const sessions = (await dbAll('sessions')).sort((a, b) => b.start - a.start);
+    if (navigator.storage && navigator.storage.estimate) {
+      const est = await navigator.storage.estimate();
+      $('storageInfo').textContent = `保存容量: 約 ${(est.usage / 1048576).toFixed(1)} MB 使用中`;
+    }
+    if (!sessions.length) { box.innerHTML = '<div class="empty">まだ記録がありません</div>'; return; }
+
+    if (q) {
+      const all = await dbAll('lines');
+      const byS = new Map(sessions.map((s) => [s.id, s]));
+      const hits = all.filter((l) => l.text.includes(q)).sort((a, b) => b.t - a.t).slice(0, 300);
+      if (!hits.length) { box.innerHTML = '<div class="empty">見つかりませんでした</div>'; return; }
+      const card = document.createElement('div'); card.className = 'transcript'; card.style.maxHeight = 'none';
+      for (const l of hits) {
+        const el = renderLine(l);
+        el.classList.add('hit'); el.style.cursor = 'pointer';
+        el.querySelector('.time').textContent = fmtDate(l.t).slice(5) + ' ' + fmtTime(l.t);
+        el.onclick = () => byS.has(l.sessionId) && openDetail(l.sessionId);
+        card.appendChild(el);
+      }
+      box.appendChild(card);
+      return;
+    }
+
+    for (const s of sessions) {
+      const card = document.createElement('div');
+      card.className = 'card sess';
+      const live = session && s.id === session.id && state !== 'idle';
+      const h = document.createElement('h3');
+      h.textContent = s.title;
+      if (live) { const t = document.createElement('span'); t.className = 'tag'; t.textContent = '録音中'; h.appendChild(t); }
+      const m = document.createElement('div'); m.className = 'small';
+      m.textContent = `${fmtDateTime(s.start)} 〜 ${fmtTime(s.end)} ／ 録音 ${fmtDur(s.recMs != null ? s.recMs : s.end - s.start)} ／ ${s.mode === 'openai' ? 'OpenAI' : 'ブラウザ'}`;
+      card.append(h, m);
+      card.onclick = () => openDetail(s.id);
+      box.appendChild(card);
+    }
+  }
+
+  async function openDetail(sid) {
+    detailSid = sid;
+    $('historyList').style.display = 'none';
+    $('historyDetail').style.display = '';
+    const s = await dbGet('sessions', sid);
+    $('detailTitle').textContent = s.title;
+    $('detailMeta').textContent = `${fmtDateTime(s.start)} 〜 ${fmtDateTime(s.end)}`;
+    const linesBox = $('detailLines'); linesBox.innerHTML = '';
+    const lines = await getLines(sid);
+    if (!lines.length) linesBox.innerHTML = '<div class="empty">文字はまだありません</div>';
+    const q = $('searchInput').value.trim();
+    for (const l of lines) {
+      const el = renderLine(l);
+      if (q && l.text.includes(q)) el.classList.add('hit');
+      linesBox.appendChild(el);
+    }
+    renderAudioList(sid);
+    window.scrollTo(0, 0);
+  }
+
+  async function renderAudioList(sid) {
+    const box = $('detailAudio'); box.innerHTML = '';
+    const segs = (await dbBySession('audio', sid)).sort((a, b) => a.start - b.start);
+    if (!segs.length) { box.innerHTML = '<div class="small">音声は保存されていません</div>'; return; }
+    const total = segs.reduce((n, a) => n + a.blob.size, 0);
+    const info = document.createElement('div'); info.className = 'small';
+    info.textContent = `${segs.length} 個の区間（約 ${(total / 1048576).toFixed(1)} MB）`;
+    box.appendChild(info);
+    for (const a of segs) {
+      const row = document.createElement('div'); row.className = 'seg';
+      const label = document.createElement('span');
+      label.textContent = `${fmtTime(a.start)} 〜 ${fmtTime(a.end)}`;
+      const play = document.createElement('button'); play.className = 'btn'; play.textContent = '▶ 再生';
+      play.onclick = () => {
+        const au = document.createElement('audio'); au.controls = true;
+        au.src = URL.createObjectURL(a.blob); row.appendChild(au); au.play().catch(() => {});
+        play.remove();
+      };
+      const dl = document.createElement('button'); dl.className = 'btn'; dl.textContent = '⬇ 保存';
+      const ext = /mp4|m4a/.test(a.mime) ? 'm4a' : /ogg/.test(a.mime) ? 'ogg' : 'webm';
+      dl.onclick = () => download(a.blob, `録音_${fileStamp(a.start)}${pad(new Date(a.start).getSeconds())}.${ext}`);
+      row.append(label, play, dl);
+      if (S.apiKey) {
+        const tr = document.createElement('button'); tr.className = 'btn'; tr.textContent = '📝 この区間を文字起こし';
+        tr.onclick = async () => {
+          tr.disabled = true; tr.textContent = '文字起こし中…';
+          try {
+            const text = await transcribeBlob(a.blob);
+            if (text) await addLine(text, 'speech', a.start, sid);
+            toast(text ? '追加しました' : '文字は見つかりませんでした');
+            openDetail(sid);
+          } catch (e) { alert('失敗しました: ' + e.message); tr.disabled = false; tr.textContent = '📝 この区間を文字起こし'; }
+        };
+        row.appendChild(tr);
+      }
+      box.appendChild(row);
+    }
+  }
+
+  $('searchInput').addEventListener('input', () => { clearTimeout(window.__st); window.__st = setTimeout(showHistory, 250); });
+  $('btnBack').onclick = showHistory;
+  $('btnDetailTxt').onclick = () => exportTxt(detailSid);
+  $('btnDetailCopy').onclick = async () => copyText(await buildText(detailSid));
+  $('btnRename').onclick = async () => {
+    const s = await dbGet('sessions', detailSid);
+    const name = prompt('記録の名前', s.title);
+    if (name && name.trim()) {
+      s.title = name.trim(); await dbPut('sessions', s);
+      if (session && session.id === s.id) session.title = s.title;
+      openDetail(detailSid);
+    }
+  };
+  $('btnDelete').onclick = async () => {
+    if (session && detailSid === session.id && state !== 'idle') { alert('録音中の記録は削除できません'); return; }
+    if (!confirm('この記録（文字と音声）を削除しますか？元に戻せません。')) return;
+    await deleteSession(detailSid);
+    if (session && session.id === detailSid) { session = null; liveEl.innerHTML = '<div class="empty">録音を開始すると、ここに文字が出てきます</div>'; }
+    toast('削除しました');
+    showHistory();
+  };
+
+  // ===== タブ =====
+  function switchTab(name) {
+    document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
+    document.querySelectorAll('main > section').forEach((s) => s.classList.toggle('active', s.id === 'tab-' + name));
+    if (name === 'history') showHistory();
+  }
+  document.querySelectorAll('nav button').forEach((b) => { b.onclick = () => switchTab(b.dataset.tab); });
+
+  // ===== 設定 UI =====
+  function bindSettings() {
+    const map = [
+      ['selMode', 'mode'], ['selLang', 'lang'], ['inpKey', 'apiKey'], ['selModel', 'aiModel'],
+      ['selChunk', 'aiChunkSec', Number], ['selSaveMin', 'saveChunkMin', Number], ['rngSilence', 'silenceTh', Number],
+    ];
+    for (const [id, key, conv] of map) {
+      const el = $(id);
+      el.value = S[key];
+      el.addEventListener(el.tagName === 'INPUT' ? 'input' : 'change', () => {
+        S[key] = conv ? conv(el.value) : el.value.trim();
+        saveSettings(); refreshSettingsView();
+      });
+    }
+    for (const [id, key] of [['chkSaveAudio', 'saveAudio'], ['chkWake', 'wakeLock'], ['chkNoise', 'noiseSup']]) {
+      const el = $(id);
+      el.checked = !!S[key];
+      el.onchange = () => { S[key] = el.checked; saveSettings(); refreshSettingsView(); };
+    }
+    $('selMic').onchange = () => { S.deviceId = $('selMic').value; saveSettings(); updateUI(); };
+    $('btnMicRefresh').onclick = askMicPermission;
+  }
+  function refreshSettingsView() {
+    $('openaiBox').style.display = S.mode === 'openai' ? '' : 'none';
+    $('silVal').textContent = S.silenceTh === 0 ? 'オフ' : S.silenceTh.toFixed(3);
+    updateUI();
+  }
+
+  // ===== 起動 =====
+  (async () => {
+    try { db = await openDB(); }
+    catch (e) { alert('保存領域が使えません（プライベートモードでは使えないことがあります）: ' + e.message); return; }
+    bindSettings();
+    refreshSettingsView();
+    try {
+      const p = navigator.permissions && await navigator.permissions.query({ name: 'microphone' });
+      if (p && p.state === 'granted') await refreshDevices();
+    } catch {}
+    if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
+      navigator.mediaDevices.addEventListener('devicechange', () => { if (state === 'idle') refreshDevices().catch(() => {}); });
+    }
+    // 前回のページが録音中のまま閉じられていた場合の後片付け
+    const all = await dbAll('sessions');
+    if (all.length) {
+      const last = all.sort((a, b) => b.start - a.start)[0];
+      session = last;
+      const lines = await getLines(last.id);
+      if (lines.length) { liveEl.innerHTML = ''; lines.slice(-200).forEach((l) => liveEl.appendChild(renderLine(l))); liveEl.scrollTop = liveEl.scrollHeight; }
+    }
+    updateUI();
+  })();
+})();
+</script>
+</body>
+</html>
