@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>仕事まるごと文字起こし</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@600;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 静かで実務的。一日中そばに置いておく道具。
+   IDEA: 測量士の野帳。余白に時刻、本文に言葉を書きつけていく。
+   PICTURE: 大きな録音盤（状態・経過時間・開始ボタン）と、その下に続く野帳の記録。
+   COLOUR and TYPE: 地 #fbfbf2 / 夜 #0d1c24、墨 #13242e、録音マゼンタ #d6127e、重要は等高線ブラウン #a8551b、盤は海色 #bfe3ee。数字 Overpass 800、本文 Noto Sans JP。
+   LAYOUT: 1列。録音盤→メモ→記録。900px以上は記録の右に操作盤を固定。 */
+:root{color-scheme:light dark;
+  --bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e4edf0);--sub:light-dark(#566770,#93a8b0);
+  --deck:light-dark(#bfe3ee,#13303b);--rule:light-dark(#dcdfd0,#21404b);--card:light-dark(#fff,#10262f);
+  --rec:#d6127e;--memo:light-dark(#a8551b,#e7a065);--btn:light-dark(#13242e,#e4edf0);--btnInk:light-dark(#fbfbf2,#0d1c24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1.5px solid var(--rule);background:var(--card);padding:8px 14px;font-weight:500}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--rec);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+input,select{min-height:44px;font-size:16px;border:1.5px solid var(--rule);background:var(--card);border-radius:10px;padding:8px 12px;width:100%}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:14px max(4vw,16px) 0;max-width:1240px;margin:0 auto}
+h1{font-size:20px;margin:0;font-weight:700}
+nav{display:flex;gap:4px;margin-left:auto}
+nav button{border:0;background:none;border-bottom:3px solid transparent;border-radius:0;color:var(--sub)}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--rec);font-weight:700}
+main{max-width:1240px;margin:0 auto;padding:16px max(4vw,16px) 48px}
+.grid{display:grid;gap:20px}
+@media(max-width:899px){.side{order:-1}}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1fr) 380px}.side{position:sticky;top:16px;align-self:start}}
+.deck{background:var(--deck);border-radius:18px;padding:22px;display:grid;gap:14px}
+.state{display:flex;align-items:center;gap:10px;font-weight:700}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--sub)}
+.dot.on{background:var(--rec);animation:blink 1.2s infinite}.dot.pause{background:var(--memo)}
+@keyframes blink{50%{opacity:.25}}
+.clock{font:800 clamp(44px,9vw,64px)/1 Overpass,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.wave{display:flex;gap:5px;align-items:flex-end;height:28px}
+.wave i{width:7px;height:6px;border-radius:3px;background:var(--ink);opacity:.35;transition:height .15s}
+.wave.live i{opacity:1;background:var(--rec)}
+.go{min-height:64px;font-size:20px;font-weight:700;border:0;background:var(--rec);color:#fff;border-radius:14px}
+.go.stop{background:var(--btn);color:var(--btnInk)}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.resume{background:var(--rec);color:#fff;border-radius:12px;padding:12px;display:grid;gap:8px;font-weight:700}
+.resume button{background:#fff;color:#13242e;border:0;font-weight:700}
+.note{font-size:13px;color:var(--sub);margin:0}
+.memo{display:flex;gap:8px;margin:14px 0 0}.memo button{flex:none}
+.log{background:var(--card);border:1.5px solid var(--rule);border-radius:14px;padding:4px 16px;min-height:260px;max-height:62vh;overflow-y:auto}
+.ln{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid var(--rule)}
+.ln:last-child{border-bottom:0}
+.ln time{font:600 13px/1.9 Overpass,sans-serif;color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ln p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.ln.m p{color:var(--memo);font-weight:700}
+.ln.y p{color:var(--sub);font-size:13px}
+.ln.hit p{background:color-mix(in srgb,var(--rec) 14%,transparent);border-radius:4px}
+.partial{color:var(--sub);font-style:italic;min-height:1.6em;padding:6px 4px}
+.empty{color:var(--sub);text-align:center;padding:48px 8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.row>*{flex:1 1 auto}
+.sess{display:block;width:100%;text-align:left;margin-bottom:10px;padding:14px 16px}
+.sess b{display:block;font-size:16px}.sess span{font-size:13px;color:var(--sub)}
+.saved{font-size:13px;color:var(--sub)}
+.help{max-width:70ch}.help li{margin-bottom:8px}
+h2{font-size:22px;margin:0 0 12px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--btn);color:var(--btnInk);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
+#toast.show{opacity:1}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:9}
+.modal div{background:var(--bg);border-radius:14px;padding:16px;width:min(640px,100%);display:grid;gap:10px}
+.modal textarea{width:100%;height:50vh;font:14px/1.6 "Noto Sans JP",sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:8px}
+@media(prefers-reduced-motion:reduce){.dot.on{animation:none}.wave i{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>仕事まるごと文字起こし</h1>
+  <nav>
+    <button data-tab="rec" aria-selected="true">録音</button>
+    <button data-tab="hist" aria-selected="false">履歴</button>
+    <button data-tab="help" aria-selected="false">使い方</button>
+  </nav>
+</header>
+
+<main>
+  <section id="tab-rec" class="grid">
+    <div>
+      <div class="log" id="log"><div class="empty">録音を始めると、ここに会話が文字で残っていきます</div></div>
+      <div class="partial" id="partial"></div>
+      <div class="row">
+        <button id="copyLive">コピー</button>
+        <button id="saveLive" hidden>テキストで保存</button>
+      </div>
+    </div>
+    <div class="side">
+      <div class="deck">
+        <div class="state"><span class="dot" id="dot"></span><span id="stText">準備中…</span><span class="saved" id="saved" style="margin-left:auto"></span></div>
+        <div class="clock" id="clock">00:00:00</div>
+        <div class="wave" id="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <button class="go" id="go" disabled>● 録音を始める</button>
+        <div class="ctl">
+          <button id="pause" disabled>一時停止</button>
+          <button id="star" disabled>★ ここ重要</button>
+        </div>
+        <div class="resume" id="resume" hidden>
+          <span id="resumeMsg">文字起こしが止まりました</span>
+          <button id="resumeBtn">タップして続ける</button>
+        </div>
+        <p class="note" id="capNote"></p>
+      </div>
+      <div class="memo">
+        <input id="memo" placeholder="手入力メモ（Enterで追加）" disabled>
+        <button id="memoAdd" disabled>追加</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-hist" hidden>
+    <div id="histList">
+      <input type="search" id="q" placeholder="全部の記録から言葉で探す">
+      <p class="note" id="histNote" style="margin:10px 0"></p>
+      <div id="sessions"></div>
+    </div>
+    <div id="histDetail" hidden>
+      <div class="row" style="margin:0 0 12px"><button id="back" style="flex:0 0 auto">← 一覧へ</button></div>
+      <input id="dTitle" aria-label="記録の名前" style="font-weight:700;font-size:18px">
+      <p class="note" id="dMeta" style="margin:8px 0 12px"></p>
+      <div class="log" id="dLog" style="max-height:none"></div>
+      <div class="row">
+        <button id="dCopy">コピー</button>
+        <button id="dSave" hidden>テキストで保存</button>
+        <button id="dDel">この記録を削除</button>
+      </div>
+      <div class="row" id="delAsk" hidden>
+        <span style="flex-basis:100%">本当に削除しますか？元に戻せません。</span>
+        <button id="delYes" style="background:var(--rec);color:#fff;border:0">削除する</button>
+        <button id="delNo">やめる</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-help" hidden class="help">
+    <h2>使い方</h2>
+    <label for="lang" class="note">話す言語</label>
+    <select id="lang" style="max-width:280px;margin:4px 0 16px">
+      <option value="ja">日本語</option>
+      <option value="en">英語</option>
+      <option value="">自動（アカウントの言語）</option>
+    </select>
+    <ol>
+      <li>DJI Mic の受信機を PC か Android スマホに挿し、送信機を胸元に付けて電源を入れます。</li>
+      <li>PC ではサウンド設定の「入力」を DJI Mic にしておきます（このページはパソコンの既定のマイクを使います）。</li>
+      <li>Chrome か Edge で開き、「録音を始める」を押します。最初の1回だけ音声入力の許可を聞かれます。</li>
+      <li>大事な場面で「★ ここ重要」を押すと、あとで見つけやすくなります。</li>
+      <li>1回の聞き取りは最長60分です。止まったら赤い「タップして続ける」を押せば、同じ記録の続きになります。</li>
+      <li>画面を隠したり別のタブにすると止まります。画面はつけたまま、充電しながら使ってください。</li>
+      <li>記録はあなたの Claude アカウントに保存され、ほかの人には見えません。</li>
+      <li>声そのものは保存されません（文字だけ）。音声も残したいときは、前に渡した HTML ファイル版を使ってください。</li>
+      <li>周りの人の声も文字になります。職場のルールに従い、相手にひとこと伝えておきましょう。</li>
+    </ol>
+  </section>
+</main>
+<div id="toast" role="status"></div>
+
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const pad = (n) => String(n).padStart(2, '0');
+  const hms = (t) => { const d = new Date(t); return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
+  const ymd = (t) => { const d = new Date(t); return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())}`; };
+  const dur = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); return `${pad(Math.floor(s / 3600))}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}`; };
+  const stamp = (t) => { const d = new Date(t); return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}`; };
+  let toastT;
+  const toast = (m) => { const el = $('toast'); el.textContent = m; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 3000); };
+  const ls = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } },
+    del(k) { try { localStorage.removeItem(k); } catch {} },
+  };
+
+  // ---------- 状態 ----------
+  const PART = 300;                 // 1つの保存単位に入れる行数
+  let D = null, DL = null, DB = null, uid = null;
+  let st = 'idle';                  // idle | rec | paused
+  let dState = 'idle';
+  let cur = null, lines = [];
+  let accMs = 0, listenFrom = 0;
+  let lang = ls.get('wt-lang', 'ja');
+  let dirty = new Set(), metaDirty = false, busy = false, again = false;
+  let wake = null;
+
+  // ---------- 保存先（Claude アカウント、無ければこのブラウザ） ----------
+  const col = () => DB.collection('data/users/' + uid);
+  const metaOf = (s) => ({ id: s.id, title: s.title, start: s.start, end: s.end, recMs: s.recMs || 0, count: s.count || 0 });
+  const Store = {
+    async list() {
+      if (DB) { const q = await col().orderBy('start', 'desc').limit(500).get(); return q.docs.map((d) => d.data()); }
+      return ls.get('wt:s', []).slice().sort((a, b) => b.start - a.start);
+    },
+    async lines(sid) {
+      if (DB) {
+        const q = await col().doc('s_' + sid).collection('parts').get();
+        return q.docs.map((d) => d.data()).sort((a, b) => a.i - b.i).flatMap((p) => p.lines || []);
+      }
+      return ls.get('wt:l:' + sid, []);
+    },
+    async meta(m) {
+      if (DB) return col().doc('s_' + m.id).set(metaOf(m));
+      const all = ls.get('wt:s', []).filter((x) => x.id !== m.id); all.push(metaOf(m));
+      if (!ls.set('wt:s', all)) throw new Error('quota');
+    },
+    async part(sid, i, arr) {
+      if (DB) return col().doc('s_' + sid).collection('parts').doc('p' + i).set({ i, lines: arr });
+      if (!ls.set('wt:l:' + sid, lines)) throw new Error('quota');
+    },
+    async del(sid) {
+      if (DB) {
+        const ref = col().doc('s_' + sid);
+        const q = await ref.collection('parts').get();
+        for (const d of q.docs) await ref.collection('parts').doc(d.id).delete();
+        await ref.delete();
+        return;
+      }
+      ls.set('wt:s', ls.get('wt:s', []).filter((x) => x.id !== sid)); ls.del('wt:l:' + sid);
+    },
+  };
+
+  async function persist() {
+    if (!cur) return;
+    if (busy) { again = true; return; }
+    busy = true;
+    const s = cur;
+    try {
+      for (const i of [...dirty]) {
+        dirty.delete(i);
+        await Store.part(s.id, i, lines.slice(i * PART, (i + 1) * PART));
+      }
+      if (metaDirty) { metaDirty = false; await Store.meta(s); }
+      $('saved').textContent = '保存済み';
+    } catch (e) {
+      console.warn(e);
+      $('saved').textContent = '保存できていません';
+      if (e && e.code === 'quota_exceeded' || String(e && e.message) === 'quota') toast('保存容量がいっぱいです。履歴から古い記録を消してください');
+      metaDirty = true;
+      for (let i = 0; i * PART < lines.length; i++) dirty.add(i);
+    }
+    busy = false;
+    if (again) { again = false; setTimeout(persist, 500); }
+  }
+  setInterval(() => { if (cur && (dirty.size || metaDirty)) persist(); }, 4000);
+
+  // ---------- 記録の行 ----------
+  function lineEl(l, showDate) {
+    const el = document.createElement('div');
+    el.className = 'ln ' + l.k;
+    const tm = document.createElement('time'); tm.textContent = (showDate ? ymd(l.t).slice(5) + ' ' : '') + hms(l.t);
+    const p = document.createElement('p'); p.textContent = l.k === 'm' ? '★ ' + l.x : l.x;
+    el.append(tm, p);
+    return el;
+  }
+  function addLine(x, k = 's') {
+    if (!cur) return;
+    const l = { t: Date.now(), x, k };
+    lines.push(l);
+    cur.end = l.t; cur.count = lines.length; cur.recMs = elapsed();
+    dirty.add(Math.floor((lines.length - 1) / PART)); metaDirty = true;
+    const log = $('log');
+    const near = log.scrollHeight - log.scrollTop - log.clientHeight < 90;
+    log.querySelector('.empty')?.remove();
+    log.appendChild(lineEl(l));
+    if (near) log.scrollTop = log.scrollHeight;
+    $('saved').textContent = '保存待ち';
+  }
+
+  // ---------- 時計と波形 ----------
+  const elapsed = () => accMs + (dState === 'listening' ? Date.now() - listenFrom : 0);
+  setInterval(() => { if (cur && st !== 'idle') $('clock').textContent = dur(elapsed()); }, 1000);
+  let waveT;
+  function pulse() {
+    const w = $('wave'); w.classList.add('live');
+    for (const i of w.children) i.style.height = (6 + Math.random() * 22) + 'px';
+    clearTimeout(waveT);
+    waveT = setTimeout(() => { w.classList.remove('live'); for (const i of w.children) i.style.height = '6px'; }, 700);
+  }
+
+  // ---------- 聞き取りの開始・停止 ----------
+  const startOpts = () => (lang ? { language: lang } : {});
+  function listen() {               // 必ずクリックの中から同期的に呼ぶ
+    $('resume').hidden = true;
+    D.start(startOpts()).catch(startFailed);
+  }
+  function startFailed(e) {
+    const code = e && e.code;
+    if (code === 'stopped') return;
+    if (code === 'unavailable' && lang) {
+      lang = ''; ls.set('wt-lang', ''); $('lang').value = '';
+      showResume('この言語では使えませんでした。言語を「自動」にしたので、もう一度押してください');
+    } else if (code === 'not_granted') {
+      showResume('音声入力が許可されていません。ページ右上のメニューの「権限」から許可してください');
+    } else if (code === 'unavailable') {
+      showResume('この画面では音声入力が使えません（Chrome / Edge か Claude デスクトップアプリで開いてください）');
+    } else if (code === 'dismissed') {
+      showResume('許可の確認が閉じられました。もう一度押してください');
+    } else {
+      showResume('文字起こしを始められませんでした（' + (code || 'error') + '）');
+    }
+    if (st === 'rec') { st = 'paused'; addLine('文字起こしが止まっています', 'y'); }
+    render();
+  }
+  function showResume(msg) {
+    $('resumeMsg').textContent = msg;
+    $('resume').hidden = false;
+    document.title = '⏸ 止まっています - 仕事まるごと文字起こし';
+  }
+  function onEnded(reason) {
+    if (st !== 'rec' || reason === 'stopped') return;
+    if (reason === 'viewer_stopped') { st = 'paused'; addLine('一時停止', 'y'); render(); return; }
+    const msg = {
+      hidden: '画面が隠れたので止まりました',
+      time_limit: '60分たったので区切りました',
+      rate_limited: 'マイクが混み合っています',
+      upstream_error: 'マイクか通信の調子が悪く止まりました',
+      not_granted: '音声入力の許可がオフになりました',
+      unavailable: '音声入力が使えなくなりました',
+    }[reason] || '文字起こしが止まりました';
+    st = 'paused';
+    addLine(msg, 'y');
+    showResume(msg + '。タップで続けます');
+    render();
+  }
+
+  function newSession() {
+    const now = Date.now();
+    cur = { id: now, title: ymd(now) + ' ' + hms(now).slice(0, 5) + ' の記録', start: now, end: now, recMs: 0, count: 0 };
+    lines = []; accMs = 0; dirty = new Set(); metaDirty = true;
+    $('log').innerHTML = ''; $('partial').textContent = '';
+    $('clock').textContent = '00:00:00';
+  }
+
+  $('go').onclick = async () => {
+    if (!D) return;
+    if (st === 'idle') {
+      listen();
+      newSession();
+      st = 'rec';
+      addLine('記録を開始', 'y');
+      keepAwake();
+      render();
+      persist();
+    } else {
+      const was = st;
+      st = 'idle';
+      render();
+      if (D.active()) { try { await D.stop(); } catch {} }
+      if (dState === 'listening') { accMs += Date.now() - listenFrom; dState = 'idle'; }
+      if (was) addLine('記録を終了（合計 ' + dur(accMs) + '）', 'y');
+      cur.recMs = accMs;
+      $('resume').hidden = true;
+      document.title = '仕事まるごと文字起こし';
+      if (wake) { wake.release().catch(() => {}); wake = null; }
+      await persist();
+      render();
+      toast('保存しました。「履歴」から見られます');
+    }
+  };
+  $('pause').onclick = () => {
+    if (st === 'rec') { st = 'paused'; D.stop().catch(() => {}); addLine('一時停止', 'y'); }
+    else if (st === 'paused') { listen(); st = 'rec'; addLine('再開', 'y'); keepAwake(); document.title = '仕事まるごと文字起こし'; }
+    render();
+  };
+  $('resumeBtn').onclick = () => {
+    if (!cur || st === 'idle') return;
+    listen(); st = 'rec'; addLine('再開', 'y'); keepAwake();
+    document.title = '仕事まるごと文字起こし';
+    render();
+  };
+  $('star').onclick = () => addLine('ここ重要', 'm');
+  const addMemo = () => { const v = $('memo').value.trim(); if (v) { addLine(v, 'm'); $('memo').value = ''; } };
+  $('memo').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) addMemo(); });
+  $('memoAdd').onclick = addMemo;
+
+  async function keepAwake() {
+    try { if (!wake && navigator.wakeLock) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } } catch {}
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && st !== 'idle') keepAwake(); });
+  window.addEventListener('pagehide', () => { if (cur) persist(); });
+
+  function render() {
+    const on = st === 'rec' && dState === 'listening';
+    $('dot').className = 'dot' + (on ? ' on' : st !== 'idle' ? ' pause' : '');
+    $('stText').textContent = !D ? ($('stText').dataset.na ? '音声入力が使えません' : '準備中…')
+      : st === 'idle' ? '停止中'
+      : st === 'paused' ? '一時停止中'
+      : dState === 'listening' ? '聞き取り中' : '開始しています…';
+    const go = $('go');
+    go.disabled = !D;
+    go.textContent = st === 'idle' ? '● 録音を始める' : '■ 記録を終える';
+    go.classList.toggle('stop', st !== 'idle');
+    $('pause').disabled = st === 'idle';
+    $('pause').textContent = st === 'paused' ? '▶ 再開' : '一時停止';
+    for (const id of ['star', 'memo', 'memoAdd']) $(id).disabled = st === 'idle';
+  }
+
+  // ---------- テキスト化・コピー・保存 ----------
+  function toText(meta, arr) {
+    let out = `${meta.title}\n記録: ${ymd(meta.start)} ${hms(meta.start)} 〜 ${hms(meta.end)}\n${'-'.repeat(30)}\n`;
+    for (const l of arr) out += `[${hms(l.t)}] ${l.k === 'm' ? '★ ' + l.x : l.k === 'y' ? '（' + l.x + '）' : l.x}\n`;
+    return out;
+  }
+  async function copy(text) {
+    try { await navigator.clipboard.writeText(text); toast('コピーしました'); }
+    catch {
+      const m = document.createElement('div'); m.className = 'modal';
+      const box = document.createElement('div');
+      const ta = document.createElement('textarea'); ta.readOnly = true; ta.value = text;
+      const b = document.createElement('button'); b.textContent = '閉じる'; b.onclick = () => m.remove();
+      const p = document.createElement('p'); p.className = 'note'; p.textContent = '自動でコピーできなかったので、全部選んでコピーしてください';
+      box.append(p, ta, b); m.append(box); document.body.append(m);
+      ta.focus(); ta.select();
+    }
+  }
+  function saveTxt(meta, arr) {
+    if (!DL) return;
+    DL.save({ filename: `文字起こし_${stamp(meta.start)}.txt`, data: '﻿' + toText(meta, arr) })
+      .then(() => toast('保存しました'))
+      .catch((e) => { if (e && e.code !== 'declined') toast('保存できませんでした（' + (e.code || 'error') + '）'); });
+  }
+  $('copyLive').onclick = () => cur ? copy(toText(cur, lines)) : toast('まだ記録がありません');
+  $('saveLive').onclick = () => cur ? saveTxt(cur, lines) : toast('まだ記録がありません');
+
+  // ---------- 履歴 ----------
+  let detail = null, detailLines = [], cache = new Map();
+  async function loadLines(sid) {
+    if (cur && sid === cur.id) return lines;
+    if (!cache.has(sid)) cache.set(sid, await Store.lines(sid));
+    return cache.get(sid);
+  }
+  async function showList() {
+    $('histDetail').hidden = true; $('histList').hidden = false;
+    const box = $('sessions'); box.innerHTML = '<div class="empty">読み込み中…</div>';
+    let list;
+    try { list = await Store.list(); }
+    catch (e) { box.innerHTML = '<div class="empty">記録を読み込めませんでした</div>'; return; }
+    if (cur && !list.some((s) => s.id === cur.id) && lines.length) list.unshift(metaOf(cur));
+    $('histNote').textContent = (DB ? 'Claude アカウントに保存' : 'このブラウザに保存') + ` ／ ${list.length} 件`;
+    const q = $('q').value.trim();
+    box.innerHTML = '';
+    if (!list.length) { box.innerHTML = '<div class="empty">まだ記録がありません</div>'; return; }
+    if (q) {
+      const log = document.createElement('div'); log.className = 'log'; log.style.maxHeight = 'none';
+      let n = 0;
+      for (const s of list) {
+        const arr = await loadLines(s.id);
+        for (const l of arr) {
+          if (!l.x.includes(q)) continue;
+          const el = lineEl(l, true); el.classList.add('hit'); el.style.cursor = 'pointer';
+          el.onclick = () => openDetail(s);
+          log.append(el);
+          if (++n >= 300) break;
+        }
+        if (n >= 300) break;
+      }
+      box.append(n ? log : Object.assign(document.createElement('div'), { className: 'empty', textContent: '見つかりませんでした' }));
+      return;
+    }
+    for (const s of list) {
+      const b = document.createElement('button'); b.className = 'sess';
+      const t = document.createElement('b'); t.textContent = s.title + (cur && s.id === cur.id && st !== 'idle' ? '（記録中）' : '');
+      const m = document.createElement('span');
+      m.textContent = `${ymd(s.start)} ${hms(s.start)} 〜 ${hms(s.end)} ／ 聞き取り ${dur(s.recMs)} ／ ${s.count || 0} 行`;
+      b.append(t, m);
+      b.onclick = () => openDetail(s);
+      box.append(b);
+    }
+  }
+  async function openDetail(s) {
+    detail = cur && s.id === cur.id ? cur : { ...s };
+    $('histList').hidden = true; $('histDetail').hidden = false; $('delAsk').hidden = true;
+    $('dTitle').value = detail.title;
+    $('dMeta').textContent = `${ymd(detail.start)} ${hms(detail.start)} 〜 ${hms(detail.end)}`;
+    const log = $('dLog'); log.innerHTML = '<div class="empty">読み込み中…</div>';
+    detailLines = await loadLines(detail.id);
+    log.innerHTML = '';
+    const q = $('q').value.trim();
+    if (!detailLines.length) log.innerHTML = '<div class="empty">文字はまだありません</div>';
+    for (const l of detailLines) { const el = lineEl(l); if (q && l.x.includes(q)) el.classList.add('hit'); log.append(el); }
+    window.scrollTo(0, 0);
+  }
+  let qT;
+  $('q').addEventListener('input', () => { clearTimeout(qT); qT = setTimeout(showList, 300); });
+  $('back').onclick = showList;
+  $('dTitle').addEventListener('change', async () => {
+    const v = $('dTitle').value.trim(); if (!v || !detail) return;
+    detail.title = v;
+    if (cur && detail.id === cur.id) { cur.title = v; metaDirty = true; persist(); }
+    else { try { await Store.meta(detail); toast('名前を変えました'); } catch { toast('保存できませんでした'); } }
+  });
+  $('dCopy').onclick = () => detail && copy(toText(detail, detailLines));
+  $('dSave').onclick = () => detail && saveTxt(detail, detailLines);
+  $('dDel').onclick = () => {
+    if (cur && detail.id === cur.id && st !== 'idle') { toast('記録中のものは削除できません'); return; }
+    $('delAsk').hidden = false;
+  };
+  $('delNo').onclick = () => { $('delAsk').hidden = true; };
+  $('delYes').onclick = async () => {
+    try {
+      await Store.del(detail.id); cache.delete(detail.id);
+      if (cur && cur.id === detail.id) { cur = null; lines = []; $('log').innerHTML = '<div class="empty">録音を始めると、ここに会話が文字で残っていきます</div>'; $('clock').textContent = '00:00:00'; }
+      toast('削除しました'); showList();
+    } catch { toast('削除できませんでした'); }
+  };
+
+  // ---------- タブ ----------
+  function tab(name) {
+    for (const b of document.querySelectorAll('nav button')) b.setAttribute('aria-selected', String(b.dataset.tab === name));
+    for (const s of ['rec', 'hist', 'help']) $('tab-' + s).hidden = s !== name;
+    if (name === 'hist') showList();
+  }
+  for (const b of document.querySelectorAll('nav button')) b.onclick = () => tab(b.dataset.tab);
+  $('lang').value = lang;
+  $('lang').onchange = () => { lang = $('lang').value; ls.set('wt-lang', lang); toast('次に始めるときから反映されます'); };
+
+  // ---------- 起動 ----------
+  render();
+  const use = (n) => (window.claude && window.claude.use ? window.claude.use(n).catch(() => null) : Promise.resolve(null));
+  (async () => {
+    const [d, dl, db, user] = await Promise.all([use('dictation'), use('downloads'), use('db'), use('user')]);
+    if (dl) { DL = dl; $('saveLive').hidden = false; $('dSave').hidden = false; }
+    if (db && user) {
+      try { uid = await user.id(); } catch { uid = null; }
+      if (uid) DB = db;
+    }
+    $('capNote').textContent = DB ? '記録はあなたの Claude アカウントに自動で保存されます（ほかの人には見えません）。'
+      : '記録はこのブラウザの中に保存されます。';
+    if (d) {
+      D = d;
+      D.onPartial(({ text }) => { $('partial').textContent = text; if (text) pulse(); });
+      D.onFinal(({ text }) => { const t = (text || '').trim(); if (t) addLine(t, 's'); $('partial').textContent = ''; pulse(); });
+      D.onState(({ state, reason }) => {
+        if (state === 'listening' && dState !== 'listening') listenFrom = Date.now();
+        if (dState === 'listening' && state !== 'listening') accMs += Date.now() - listenFrom;
+        dState = state;
+        if (state === 'listening') $('resume').hidden = true;
+        if (state === 'idle') { $('partial').textContent = ''; onEnded(reason); }
+        render();
+      });
+    } else {
+      $('stText').dataset.na = '1';
+      $('capNote').textContent = 'この画面では音声入力が使えません。PC か Android の Chrome / Edge、または Claude デスクトップアプリで開いてください（iPhone と Claude スマホアプリは非対応）。履歴は見られます。';
+    }
+    render();
+  })();
+}
+</script>
+</body>
+</html>
