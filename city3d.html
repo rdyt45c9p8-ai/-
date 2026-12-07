@@ -770,15 +770,22 @@ function mapClick(e){if(state!=='play')return false;const mm=miniSize(),mx0=SW-m
 let room=null,online=false,peerList=[],pubT=0,myName='';const pv=new Map();
 const ALLOW_T=new Set(Object.keys(CT)),ALLOW_M=new Set(['f','c','h','p']),hexOK=s=>typeof s==='string'&&/^#[0-9a-fA-F]{6}$/.test(s),num=(v,a,b,d)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):d;
 function cleanName(s){return typeof s==='string'?s.replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁠-⁯﻿]/g,'').trim().slice(0,12):''}
-let net='wait',netErr='';
-(async()=>{try{let w=0;while(!(window.claude&&typeof window.claude.use==='function')&&w<15000){await new Promise(r=>setTimeout(r,250));w+=250}
+let net='wait',netErr='',ownSrv=false;
+// 自分のサーバー（server.js）から開いたときは、そのサーバーにつなぐ
+function ownRoom(){let ws=null,conn=()=>{},peersCb=()=>{},retry=1000,last=null;
+  const open=()=>{try{ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws')}catch(e){setTimeout(open,retry);return}
+    ws.onopen=()=>{retry=1000;conn(true);if(last)ws.send(JSON.stringify({p:last}))};
+    ws.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch(_){return}if(d&&Array.isArray(d.peers))peersCb({peers:d.peers.filter(q=>q&&typeof q==='object').map(q=>({peer:'s'+String(q.id).slice(0,12),kind:'viewer',sameTab:false,presence:q.p&&typeof q.p==='object'?q.p:{}}))})};
+    ws.onclose=()=>{conn(false);peersCb({peers:[]});setTimeout(open,retry);retry=Math.min(retry*2,15000)}};
+  open();return{presence(o){last=o;if(ws&&ws.readyState===1)ws.send(JSON.stringify({p:o}));return Promise.resolve()},onConnection(cb){conn=cb},onPeers(cb){peersCb=cb}}}
+(async()=>{try{if(window.HC_SERVER===1){ownSrv=true;room=ownRoom()}else{let w=0;while(!(window.claude&&typeof window.claude.use==='function')&&w<15000){await new Promise(r=>setTimeout(r,250));w+=250}
   if(!(window.claude&&typeof window.claude.use==='function')){net='nolib';return}
-  room=await window.claude.use('room');if(!room){net='null';return}
+  room=await window.claude.use('room');if(!room){net='null';return}}
   const fail=e=>{online=false;net='err';netErr=(e&&e.code)||'error';if(['revoked','not_granted','capability_disabled','capability_removed','transform_error'].includes(netErr))room=null};
   room.onConnection(c=>{online=c;if(c)net='on';else if(net==='on')net='wait'},fail);
   room.onPeers(ch=>{peerList=ch.peers.filter(p=>p.kind==='viewer'&&!p.sameTab).slice(0,24)},fail)}catch(e){room=null;net='err';netErr=String(e&&e.message||e).slice(0,40)}})();
-function netText(){return room&&online?`オンライン：あなた＋${peerList.length}人`+(peerList.length?'':'（ほかの人はまだいない）'):net==='wait'?'オンラインに接続中…':net==='nolib'?'オフライン（claude.aiのページで開くとオンライン）':net==='null'?'オフライン（この画面ではオンラインにつながれない）':`オフライン（つながらなかった：${netErr}）`}
-function netHelp(){if(room&&online)return peerList.length?'同じページを開いている人と、この街を共有しています。':'つながっています。まだほかの人はいません。仲間が同じページを開くと、ここに名前が出ます。';
+function netText(){if(ownSrv&&!online)return 'サーバーに接続中…';return room&&online?`オンライン${ownSrv?'（自分のサーバー）':''}：あなた＋${peerList.length}人`+(peerList.length?'':'（ほかの人はまだいない）'):net==='wait'?'オンラインに接続中…':net==='nolib'?'オフライン（claude.aiのページで開くとオンライン）':net==='null'?'オフライン（この画面ではオンラインにつながれない）':`オフライン（つながらなかった：${netErr}）`}
+function netHelp(){if(ownSrv)return online?'自分のサーバーにつながっています。同じアドレスを開いた人と、この街を共有しています。':'サーバーにつながっていません。サーバーのパソコンで server.js が動いているか確認してください（自動でつなぎ直します）。';if(room&&online)return peerList.length?'同じページを開いている人と、この街を共有しています。':'つながっています。まだほかの人はいません。仲間が同じページを開くと、ここに名前が出ます。';
   return(net==='nolib'?'このゲームをファイルとして直接開いているか、claude.ai以外で開いているため、オンラインにつながりません。':net==='null'?'この画面ではオンラインの機能が使えません（公開リンクから開いた場合や、サインインしていない場合など）。':net==='wait'?'接続中です。数秒待っても変わらないときは、ページを開き直してください。':'オンラインにつながりませんでした（'+netErr+'）。')
     +'　遊ぶ方法：1. claude.aiの3D版のページを開く　2. 一緒に遊ぶ人にそのページを共有する　3. 相手もサインインして同じページを開く（同じアカウントで2台でもOK）'}
 function publish(dt){if(!room||state==='load'||state==='title')return;pubT-=dt;if(pubT>0)return;pubT=.1;const v=P.car||P.air;
