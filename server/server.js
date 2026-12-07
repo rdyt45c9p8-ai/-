@@ -6,7 +6,8 @@ const http = require('http'), fs = require('fs'), path = require('path'), crypto
 
 const PORT = Number(process.env.PORT) || 8080;
 const MAX_PLAYERS = 24;          // 同時に遊べる人数
-const MAX_MSG = 4096;            // 1回に受け取るデータの上限（バイト）
+const MAX_MSG = 65535;           // 1回に受け取るデータの上限（バイト。街の様子は大きめ）
+const MAX_SMALL = 4096;          // 街の様子以外の上限
 const SEND_EVERY = 100;          // ほかの人の位置を配る間隔（ミリ秒）
 
 function findGame() {
@@ -52,7 +53,7 @@ function frame(text) {
 function ctrl(op, payload = Buffer.alloc(0)) { return Buffer.concat([Buffer.from([0x80 | op, payload.length]), payload]); }
 
 // 受け取った情報は決まった項目・型・長さだけ残す
-const STR = { n: 24, m: 2, t: 12, c: 7, i: 12 }, NUMS = ['x', 'y', 'a', 'h', 's', 'e', 'et'];
+const STR = { n: 24, m: 2, t: 12, c: 7, i: 12, cm: 60 }, NUMS = ['x', 'y', 'a', 'h', 's', 'e', 'et', 'rd', 'ct', 'pz'];
 function clean(p) {
   if (!p || typeof p !== 'object' || Array.isArray(p)) return null;
   const o = {};
@@ -61,14 +62,65 @@ function clean(p) {
   return o;
 }
 
+// 街の様子（ホストだけが送る）：数字と短い文字の表だけ通す
+function cleanW(w) {
+  if (!w || typeof w !== 'object' || Array.isArray(w)) return null;
+  const rows = (a, maxN, maxL) => Array.isArray(a) ? a.slice(0, maxN).filter(e => Array.isArray(e) && e.length <= maxL &&
+    e.every(v => (typeof v === 'number' && Number.isFinite(v)) || (typeof v === 'string' && v.length <= 8))) : [];
+  const o = { c: rows(w.c, 120, 12), p: rows(w.p, 140, 10), a: rows(w.a, 24, 10) };
+  if (typeof w.k === 'number' && Number.isFinite(w.k)) o.k = w.k;
+  if (typeof w.r === 'number' && Number.isFinite(w.r)) o.r = w.r;
+  return o;
+}
+// 出来事（撃った・当てた・車を借りた など）：決まった種類と項目だけ通す
+const EV_KINDS = new Set(['shot', 'hit', 'take', 'drop', 'ped', 'cdmg', 'bump', 'airtake', 'airdrop']);
+const EV_NUMS = ['to', 'u', 'i', 'n', 'x', 'y', 'a', 'vx', 'vy'], EV_STR = { t: 8, c: 7, w: 8 };
+function cleanEv(e) {
+  if (!e || typeof e !== 'object' || !EV_KINDS.has(e.k)) return null;
+  const o = { k: e.k };
+  for (const k of EV_NUMS) if (typeof e[k] === 'number' && Number.isFinite(e[k])) o[k] = e[k];
+  for (const k in EV_STR) if (typeof e[k] === 'string') o[k] = e[k].slice(0, EV_STR[k]);
+  return o;
+}
+// 街を動かす係（ホスト）：ゲーム中で一時停止していない人のうち、番号がいちばん若い人
+function hostId() {
+  let best = 0, any = 0;
+  for (const c of clients.values()) {
+    if (!c.p) continue;
+    if (!any || c.id < any) any = c.id;
+    if (!c.p.pz && (!best || c.id < best)) best = c.id;
+  }
+  return best || any;
+}
+let lastW = null, lastWFrom = 0;
+
 function onText(c, text) {
   const now = Date.now();
   if (now - c.win > 1000) { c.win = now; c.cnt = 0; }
-  if (++c.cnt > 40) return;                      // 送りすぎは無視
+  if (++c.cnt > 100) return;                     // 送りすぎは無視
   let d;
   try { d = JSON.parse(text); } catch (e) { return; }
-  const p = d && clean(d.p);
+  if (!d || typeof d !== 'object') return;
+  if (d.w) {
+    if (c.id !== hostId()) return;               // ホスト以外の「街の様子」は使わない
+    const w = cleanW(d.w);
+    if (w) { lastW = JSON.stringify(w); lastWFrom = c.id; }
+    return;
+  }
+  if (text.length > MAX_SMALL) return;
+  const p = clean(d.p);
   if (p) c.p = p;
+  const ev = cleanEv(d.ev);
+  if (ev) {
+    ev.from = c.id;
+    const msg = frame(JSON.stringify({ ev }));
+    if (ev.k === 'shot') { for (const o of clients.values()) if (o !== c && o.p) send(o, msg); }
+    else {
+      const to = ev.to !== undefined ? ev.to : hostId();
+      const o = clients.get(to);
+      if (o && o !== c) send(o, msg);
+    }
+  }
 }
 
 function onData(c, chunk) {
@@ -113,6 +165,7 @@ server.on('upgrade', (req, sock) => {
   sock.setNoDelay(true);
   const c = { id: nextId++, sock, buf: Buffer.alloc(0), p: null, win: 0, cnt: 0 };
   clients.set(c.id, c);
+  send(c, frame(JSON.stringify({ you: c.id })));
   console.log(`[${time()}] 参加（${c.id}）　今の人数：${clients.size}`);
   sock.setTimeout(60000, () => kick(c));         // 1分なにも届かなければ切る
   sock.on('data', d => onData(c, d));
@@ -123,7 +176,13 @@ server.on('upgrade', (req, sock) => {
 // ほかの人の情報を配る
 setInterval(() => {
   const list = [...clients.values()].filter(c => c.p).map(c => ({ id: c.id, p: c.p }));
-  for (const c of clients.values()) send(c, frame(JSON.stringify({ peers: list.filter(q => q.id !== c.id) })));
+  const host = hostId();
+  if (lastWFrom !== host) lastW = null;           // ホストが変わったら古い街の様子は捨てる
+  for (const c of clients.values()) {
+    let body = '{"you":' + c.id + ',"host":' + host + ',"peers":' + JSON.stringify(list.filter(q => q.id !== c.id));
+    if (lastW && c.p && c.id !== host) body += ',"w":' + lastW;   // ホスト以外のゲーム中の人に街の様子を配る
+    send(c, frame(body + '}'));
+  }
 }, SEND_EVERY);
 // 生きているか確認（ブラウザが自動で返事をする）
 setInterval(() => { for (const c of clients.values()) send(c, ctrl(9)); }, 15000);
