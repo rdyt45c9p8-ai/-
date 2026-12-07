@@ -1,11 +1,21 @@
 ハーバーシティ 3D　自分のサーバーで遊ぶ方法
 ==========================================
 
-このフォルダに入れるファイル（4つを同じフォルダに）
-  ・server.js
-  ・city3d.html
-  ・start-server.bat（Windows用）
-  ・start-server.command（Mac用）
+このフォルダに入っているファイル（全部同じフォルダに置いたまま使う）
+  ・start-online.bat …… いちばん簡単。サーバーと外からの入口をまとめて起動（Windows用）
+  ・start-server.bat …… サーバーだけ起動（同じWi-Fiの人とだけ遊ぶとき・Windows用）
+  ・start-server.command …… サーバーだけ起動（Mac用）
+  ・start-online.js、server.js、city3d.html …… 中身（さわらなくてOK）
+
+
+★ いちばん簡単な遊び方（Windows・準備が終わっていれば）
+------------------------------------------
+  start-online.bat をダブルクリックするだけ。
+  ・サーバーが動いて、このパソコンのブラウザでゲームが開きます
+  ・「家の外の友だちに送るアドレス」が大きく表示され、コピーもされています
+  ・そのアドレスを友だちに送れば、どこからでも一緒に遊べます
+  ・やめるときはウィンドウを閉じる
+  （準備＝下の 1 の Node.js と、4 の cloudflared のインストール）
 
 
 1. Node.js を入れる（最初の1回だけ）
@@ -42,8 +52,9 @@
   いちばん簡単なのは Cloudflare の「cloudflared」を使う方法です。
   ルーターの設定はいりません。
 
-    (1) cloudflared をインストール
-        https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/
+    (1) cloudflared をインストール（コマンドプロンプトで）
+          winget install --id Cloudflare.cloudflared --source winget
+        入れたら、コマンドプロンプトを一度閉じて開き直す
     (2) サーバーを動かしたまま、別の黒い画面（Windowsはコマンドプロンプト、Macはターミナル）で
           cloudflared tunnel --url http://localhost:8080
     (3) 「https://○○○.trycloudflare.com」というアドレスが出るので、それを友だちに送る
