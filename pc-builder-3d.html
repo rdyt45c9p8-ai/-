@@ -1241,7 +1241,11 @@ function photo(){
  hid.forEach(m=>m.visible=true);let url='';try{url=c.toDataURL('image/png')}catch(e){}
  PF.cnt.photo++;saveProf();unlock('photo');beep(1400,.05,.04,'sine');
  const fn=`pc-builder-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}-${PF.cnt.photo}.png`;
- openModal(`<h2>写真を撮った！</h2>${url?`<img src="${url}" alt="撮影したPCの写真" style="width:100%;border-radius:10px;display:block">`:'<p>この環境では写真を作れませんでした。</p>'}<p class="small mute" style="margin-top:8px">保存できないときは、画像を長押し（右クリック）して保存してね。</p><div class="btns">${url?`<a class="btn" href="${url}" download="${fn}">画像を保存</a>`:''}<button data-act="mclose">閉じる</button></div>`)}
+ openModal(`<h2>写真を撮った！</h2>${url?`<img src="${url}" alt="撮影したPCの写真" style="width:100%;border-radius:10px;display:block">`:'<p>この環境では写真を作れませんでした。</p>'}<p class="small mute" style="margin-top:8px">保存できないときは、画像を長押し（右クリック）して保存してね。</p><div class="btns">${url?'<button class="pri" data-act="psave">画像を保存</button>':''}<button data-act="mclose">閉じる</button></div><p class="small mute" id="psMsg" aria-live="polite"></p>`);lastShot=url?{url,fn}:null}
+let lastShot=null;const DLP=window.claude&&typeof window.claude.use==='function'?window.claude.use('downloads').catch(()=>null):Promise.resolve(null);
+async function savePhoto(){const sh=lastShot;if(!sh)return;const m=$('#psMsg'),dl=await DLP;
+ if(dl){try{const bin=atob(sh.url.split(',')[1]),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);await dl.save({filename:sh.fn,data:a});if(m)m.textContent='保存しました。'}catch(e){if(m)m.textContent=e&&e.code==='declined'?'保存をやめました。':'この画面では保存できませんでした。画像を長押し（右クリック）して保存してね。'}return}
+ const a=document.createElement('a');a.href=sh.url;a.download=sh.fn;document.body.append(a);a.click();a.remove()}
 
 /* 操作 */
 document.addEventListener('click',e=>{
@@ -1263,6 +1267,7 @@ document.addEventListener('click',e=>{
   case 'flow':flowOn=!flowOn;b.setAttribute('aria-pressed',flowOn);if(flowOn)say('前のファンから吸った空気が、後ろと上へ抜けていく。青→オレンジは温まり具合のイメージ。','');break;
   case 'photo':photo();break;
   case 'mclose':closeModal();break;
+  case 'psave':savePhoto();break;
   case 'free':newGame('free');break;
   case 'title':closeModal();renderTitle();break;
   case 'accept':renderShop();show('sShop');break;
