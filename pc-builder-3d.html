@@ -72,6 +72,12 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px) 4
 .tab{min-height:40px;padding:4px 12px;font-size:15px}
 .tab.on{background:var(--pcb);border-color:var(--pcb);color:#fff}
 .tab.has:not(.on){border-color:var(--gold)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.fc{min-height:36px;padding:2px 12px;font-size:14px;border-radius:999px}
+.fc.on{background:var(--gold);border-color:var(--gold);color:#1d1400}
+.sortl{font-size:14px;color:var(--mute);white-space:nowrap}
+select{font:inherit;font-size:16px;min-height:40px;border-radius:10px;border:2px solid var(--line);background:var(--panel);color:var(--ink);padding:4px 8px}
 .parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 .part{display:flex;flex-direction:column;align-items:stretch;gap:4px;text-align:left;padding:12px 14px;border-radius:14px;font-weight:400}
 .part .pn{font-weight:900;font-size:16px;line-height:1.35}
@@ -151,78 +157,149 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const P={
 cpu:[
 {id:'c1',brand:'AMD',name:'Ryzen 5 5600',sock:'AM4',perf:40,w:65,price:15000,igpu:0,stock:1},
+{id:'c8',brand:'AMD',name:'Ryzen 7 5700X',sock:'AM4',perf:48,w:65,price:22000,igpu:0,stock:0},
+{id:'c9',brand:'AMD',name:'Ryzen 7 5800X3D',sock:'AM4',perf:60,w:105,price:38000,igpu:0,stock:0,x3d:1},
 {id:'c2',brand:'AMD',name:'Ryzen 5 7600',sock:'AM5',perf:55,w:65,price:30000,igpu:1,stock:1},
+{id:'c10',brand:'AMD',name:'Ryzen 5 9600X',sock:'AM5',perf:62,w:65,price:38000,igpu:1,stock:0,k:1},
+{id:'c11',brand:'AMD',name:'Ryzen 7 7700',sock:'AM5',perf:64,w:65,price:45000,igpu:1,stock:1},
 {id:'c3',brand:'AMD',name:'Ryzen 7 7800X3D',sock:'AM5',perf:78,w:120,price:62000,igpu:1,stock:0,x3d:1},
+{id:'c12',brand:'AMD',name:'Ryzen 7 9800X3D',sock:'AM5',perf:86,w:120,price:78000,igpu:1,stock:0,x3d:1,k:1},
+{id:'c13',brand:'AMD',name:'Ryzen 9 7950X',sock:'AM5',perf:90,w:170,price:85000,igpu:1,stock:0,k:1},
 {id:'c4',brand:'AMD',name:'Ryzen 9 9950X',sock:'AM5',perf:95,w:170,price:98000,igpu:1,stock:0,k:1},
+{id:'c14',brand:'AMD',name:'Ryzen 9 9950X3D',sock:'AM5',perf:98,w:170,price:115000,igpu:1,stock:0,k:1,x3d:1},
 {id:'c5',brand:'Intel',name:'Core i3-14100',sock:'LGA1700',perf:35,w:60,price:20000,igpu:1,stock:1},
 {id:'c6',brand:'Intel',name:'Core i5-14400',sock:'LGA1700',perf:55,w:65,price:32000,igpu:1,stock:1},
-{id:'c7',brand:'Intel',name:'Core i7-14700K',sock:'LGA1700',perf:85,w:180,price:58000,igpu:1,stock:0,k:1}],
+{id:'c15',brand:'Intel',name:'Core i5-14400F',sock:'LGA1700',perf:55,w:65,price:26000,igpu:0,stock:1},
+{id:'c16',brand:'Intel',name:'Core i5-14600K',sock:'LGA1700',perf:68,w:180,price:45000,igpu:1,stock:0,k:1},
+{id:'c17',brand:'Intel',name:'Core i7-14700F',sock:'LGA1700',perf:78,w:120,price:48000,igpu:0,stock:1},
+{id:'c7',brand:'Intel',name:'Core i7-14700K',sock:'LGA1700',perf:85,w:180,price:58000,igpu:1,stock:0,k:1},
+{id:'c18',brand:'Intel',name:'Core i9-14900K',sock:'LGA1700',perf:92,w:250,price:85000,igpu:1,stock:0,k:1},
+{id:'c19',brand:'Intel',name:'Core Ultra 5 245K',sock:'LGA1851',perf:70,w:125,price:48000,igpu:1,stock:0,k:1},
+{id:'c20',brand:'Intel',name:'Core Ultra 7 265K',sock:'LGA1851',perf:86,w:125,price:65000,igpu:1,stock:0,k:1},
+{id:'c21',brand:'Intel',name:'Core Ultra 9 285K',sock:'LGA1851',perf:94,w:125,price:95000,igpu:1,stock:0,k:1}],
 mobo:[
 {id:'m1',brand:'ASUS',name:'PRIME B550M-A',sock:'AM4',form:'mATX',ram:'DDR4',price:13000,sty:'prime'},
+{id:'m8',brand:'ASUS',name:'TUF GAMING B550-PLUS',sock:'AM4',form:'ATX',ram:'DDR4',price:18000,sty:'tuf'},
+{id:'m9',brand:'MSI',name:'MAG B550 TOMAHAWK',sock:'AM4',form:'ATX',ram:'DDR4',price:19000,sty:'msi'},
 {id:'m2',brand:'GIGABYTE',name:'B650M DS3H',sock:'AM5',form:'mATX',ram:'DDR5',price:16000,sty:'giga'},
+{id:'m10',brand:'ASRock',name:'B650M Pro RS',sock:'AM5',form:'mATX',ram:'DDR5',price:17000,sty:'asrock'},
 {id:'m3',brand:'ASUS',name:'TUF GAMING B650-PLUS',sock:'AM5',form:'ATX',ram:'DDR5',price:25000,sty:'tuf'},
+{id:'m11',brand:'MSI',name:'MAG B650 TOMAHAWK WIFI',sock:'AM5',form:'ATX',ram:'DDR5',price:30000,sty:'msi'},
+{id:'m12',brand:'ASUS',name:'ROG STRIX B850-F GAMING WIFI',sock:'AM5',form:'ATX',ram:'DDR5',price:42000,sty:'rog'},
 {id:'m4',brand:'ASUS',name:'ROG STRIX X670E-E GAMING',sock:'AM5',form:'ATX',ram:'DDR5',price:55000,sty:'rog',oc:1},
+{id:'m13',brand:'GIGABYTE',name:'X870E AORUS MASTER',sock:'AM5',form:'ATX',ram:'DDR5',price:70000,sty:'aorus',oc:1},
+{id:'m14',brand:'ASUS',name:'ROG CROSSHAIR X870E HERO',sock:'AM5',form:'ATX',ram:'DDR5',price:98000,sty:'rog',oc:1},
 {id:'m5',brand:'ASUS',name:'PRIME B760M-A D4',sock:'LGA1700',form:'mATX',ram:'DDR4',price:15000,sty:'prime'},
+{id:'m15',brand:'MSI',name:'PRO B760M-A WIFI',sock:'LGA1700',form:'mATX',ram:'DDR5',price:19000,sty:'msi'},
 {id:'m6',brand:'ASUS',name:'TUF GAMING B760M-PLUS WIFI',sock:'LGA1700',form:'mATX',ram:'DDR5',price:22000,sty:'tuf'},
-{id:'m7',brand:'ASUS',name:'ROG STRIX Z790-E GAMING',sock:'LGA1700',form:'ATX',ram:'DDR5',price:60000,sty:'rog',oc:1}],
+{id:'m16',brand:'MSI',name:'MAG Z790 TOMAHAWK WIFI',sock:'LGA1700',form:'ATX',ram:'DDR5',price:40000,sty:'msi',oc:1},
+{id:'m7',brand:'ASUS',name:'ROG STRIX Z790-E GAMING',sock:'LGA1700',form:'ATX',ram:'DDR5',price:60000,sty:'rog',oc:1},
+{id:'m17',brand:'MSI',name:'PRO B860M-A WIFI',sock:'LGA1851',form:'mATX',ram:'DDR5',price:22000,sty:'msi'},
+{id:'m18',brand:'ASUS',name:'TUF GAMING Z890-PLUS WIFI',sock:'LGA1851',form:'ATX',ram:'DDR5',price:45000,sty:'tuf',oc:1},
+{id:'m19',brand:'ASUS',name:'ROG STRIX Z890-E GAMING WIFI',sock:'LGA1851',form:'ATX',ram:'DDR5',price:70000,sty:'rog',oc:1}],
 ram:[
 {id:'r1',brand:'Crucial',name:'DDR4-3200 8GB（8GB×1）',type:'DDR4',gb:8,n:1,price:2800,sty:'bare'},
 {id:'r2',brand:'Crucial',name:'DDR4-3200 16GB（8GB×2）',type:'DDR4',gb:16,n:2,price:5000,sty:'bare'},
 {id:'r3',brand:'Corsair',name:'VENGEANCE LPX DDR4 32GB（16GB×2）',type:'DDR4',gb:32,n:2,price:9000,sty:'black'},
+{id:'r7',brand:'G.SKILL',name:'Trident Z RGB DDR4 32GB（16GB×2）',type:'DDR4',gb:32,n:2,price:12000,sty:'rgb'},
+{id:'r8',brand:'Kingston',name:'FURY Beast DDR4 64GB（32GB×2）',type:'DDR4',gb:64,n:2,price:17000,sty:'black'},
 {id:'r4',brand:'Crucial',name:'DDR5-5600 16GB（8GB×2）',type:'DDR5',gb:16,n:2,price:8000,sty:'bare'},
+{id:'r9',brand:'Kingston',name:'FURY Beast DDR5 32GB（16GB×2）',type:'DDR5',gb:32,n:2,price:13000,sty:'black'},
 {id:'r5',brand:'G.SKILL',name:'Trident Z5 RGB DDR5 32GB（16GB×2）',type:'DDR5',gb:32,n:2,price:16000,sty:'rgb'},
-{id:'r6',brand:'Corsair',name:'VENGEANCE DDR5 64GB（32GB×2）',type:'DDR5',gb:64,n:2,price:30000,sty:'black'}],
+{id:'r10',brand:'Corsair',name:'VENGEANCE RGB DDR5 32GB（16GB×2）',type:'DDR5',gb:32,n:2,price:17000,sty:'rgb'},
+{id:'r6',brand:'Corsair',name:'VENGEANCE DDR5 64GB（32GB×2）',type:'DDR5',gb:64,n:2,price:30000,sty:'black'},
+{id:'r11',brand:'G.SKILL',name:'Trident Z5 Neo RGB DDR5 64GB（32GB×2）',type:'DDR5',gb:64,n:2,price:32000,sty:'rgb'},
+{id:'r12',brand:'Corsair',name:'DOMINATOR TITANIUM DDR5 96GB（48GB×2）',type:'DDR5',gb:96,n:2,price:60000,sty:'white'},
+{id:'r13',brand:'Crucial',name:'DDR5-5600 128GB（32GB×4）',type:'DDR5',gb:128,n:4,price:55000,sty:'bare'}],
 cooler:[
 {id:'k0',brand:'',name:'CPU付属クーラー',kind:'stock',cap:90,h:55,rad:0,price:0},
 {id:'k1',brand:'DeepCool',name:'AK400',kind:'tower',cap:160,h:155,rad:0,price:4500},
-{id:'k2',brand:'Noctua',name:'NH-D15',kind:'dual',cap:220,h:165,rad:0,price:18000},
+{id:'k5',brand:'Thermalright',name:'Peerless Assassin 120 SE',kind:'dual',cap:200,h:155,rad:0,price:5500},
+{id:'k6',brand:'Noctua',name:'NH-U12S redux',kind:'tower',cap:150,h:158,rad:0,price:9000,fan:'noctua'},
+{id:'k2',brand:'Noctua',name:'NH-D15',kind:'dual',cap:220,h:165,rad:0,price:18000,fan:'noctua'},
+{id:'k7',brand:'be quiet!',name:'Dark Rock Pro 5',kind:'dual',cap:230,h:168,rad:0,price:16000},
 {id:'k3',brand:'NZXT',name:'Kraken 240',kind:'liquid',cap:250,h:0,rad:240,price:20000},
-{id:'k4',brand:'Corsair',name:'iCUE H150i ELITE 360',kind:'liquid',cap:300,h:0,rad:360,price:28000}],
+{id:'k8',brand:'Lian Li',name:'GALAHAD II Trinity 280',kind:'liquid',cap:280,h:0,rad:280,price:22000},
+{id:'k9',brand:'ARCTIC',name:'Liquid Freezer III 360',kind:'liquid',cap:310,h:0,rad:360,price:18000},
+{id:'k4',brand:'Corsair',name:'iCUE H150i ELITE 360',kind:'liquid',cap:300,h:0,rad:360,price:28000},
+{id:'k10',brand:'ASUS',name:'ROG RYUJIN III 360',kind:'liquid',cap:320,h:0,rad:360,price:45000}],
 gpu:[
 {id:'g0',brand:'',name:'なし（CPU内蔵グラフィック）',perf:8,w:0,len:0,price:0,none:1},
 {id:'g1',brand:'NVIDIA',maker:'ASUS DUAL',name:'GeForce RTX 3050',perf:30,w:130,len:200,price:32000,sty:'dual'},
 {id:'g2',brand:'NVIDIA',maker:'ASUS DUAL',name:'GeForce RTX 4060',perf:45,w:115,len:227,price:45000,sty:'dual'},
+{id:'g7',brand:'Intel',maker:'Intel',name:'Arc B580 Limited Edition',perf:48,w:190,len:272,price:45000,sty:'intel'},
+{id:'g8',brand:'NVIDIA',maker:'MSI VENTUS 2X',name:'GeForce RTX 5060',perf:50,w:145,len:197,price:52000,sty:'msi'},
+{id:'g9',brand:'AMD',maker:'Sapphire PULSE',name:'Radeon RX 9060 XT 16GB',perf:56,w:160,len:240,price:62000,sty:'sapphire'},
+{id:'g10',brand:'NVIDIA',maker:'ASUS PRIME',name:'GeForce RTX 5060 Ti 16GB',perf:58,w:180,len:304,price:72000,sty:'prime'},
 {id:'g3',brand:'AMD',maker:'ASUS TUF',name:'Radeon RX 7800 XT',perf:68,w:263,len:320,price:80000,sty:'tuf'},
 {id:'g4',brand:'NVIDIA',maker:'ASUS TUF',name:'GeForce RTX 4070 SUPER',perf:72,w:220,len:301,price:95000,sty:'tuf'},
+{id:'g11',brand:'NVIDIA',maker:'GIGABYTE WINDFORCE',name:'GeForce RTX 5070',perf:74,w:250,len:281,price:95000,sty:'giga'},
+{id:'g12',brand:'AMD',maker:'PowerColor Hellhound',name:'Radeon RX 9070',perf:76,w:220,len:330,price:105000,sty:'white'},
+{id:'g13',brand:'AMD',maker:'Sapphire NITRO+',name:'Radeon RX 9070 XT',perf:82,w:340,len:320,price:125000,sty:'sapphire'},
+{id:'g14',brand:'NVIDIA',maker:'MSI GAMING TRIO',name:'GeForce RTX 5070 Ti',perf:84,w:300,len:338,price:150000,sty:'msi'},
 {id:'g5',brand:'NVIDIA',maker:'ASUS PRIME',name:'GeForce RTX 5080',perf:88,w:360,len:304,price:190000,sty:'prime'},
+{id:'g15',brand:'NVIDIA',maker:'ASUS ROG ASTRAL',name:'GeForce RTX 5080',perf:90,w:360,len:357,price:240000,sty:'rog'},
 {id:'g6',brand:'NVIDIA',maker:'ASUS ROG ASTRAL',name:'GeForce RTX 5090',perf:100,w:575,len:357,price:450000,sty:'rog'}],
 sto:[
 {id:'s1',brand:'Seagate',name:'BarraCuda 2TB（HDD）',kind:'hdd',spd:10,price:8000},
+{id:'s5',brand:'WD',name:'Blue 4TB（HDD）',kind:'hdd',spd:11,price:12000},
 {id:'s2',brand:'Crucial',name:'MX500 1TB（SATA SSD）',kind:'sata',spd:40,price:9000},
+{id:'s6',brand:'Samsung',name:'870 EVO 1TB（SATA SSD）',kind:'sata',spd:42,price:13000},
+{id:'s7',brand:'Kingston',name:'NV3 1TB（NVMe）',kind:'nvme',spd:65,price:8500},
 {id:'s3',brand:'WD',name:'Blue SN580 1TB（NVMe）',kind:'nvme',spd:70,price:9500},
-{id:'s4',brand:'Samsung',name:'990 PRO 2TB（NVMe）',kind:'nvme',spd:95,price:25000}],
+{id:'s8',brand:'Crucial',name:'P3 Plus 2TB（NVMe）',kind:'nvme',spd:72,price:15000},
+{id:'s9',brand:'Samsung',name:'990 EVO Plus 2TB（NVMe）',kind:'nvme',spd:85,price:20000},
+{id:'s10',brand:'WD',name:'WD_BLACK SN850X 2TB（NVMe）',kind:'nvme',spd:92,price:24000},
+{id:'s4',brand:'Samsung',name:'990 PRO 2TB（NVMe）',kind:'nvme',spd:95,price:25000},
+{id:'s11',brand:'Samsung',name:'9100 PRO 2TB（NVMe）',kind:'nvme',spd:100,price:40000},
+{id:'s12',brand:'Crucial',name:'T705 2TB（NVMe）',kind:'nvme',spd:100,price:42000}],
 psu:[
 {id:'p1',brand:'Corsair',name:'CX550',w:550,price:7000},
+{id:'p5',brand:'Corsair',name:'CX650',w:650,price:8500},
 {id:'p2',brand:'Corsair',name:'RM750e',w:750,price:13000},
+{id:'p6',brand:'MSI',name:'MAG A850GL PCIE5',w:850,price:14000},
+{id:'p7',brand:'Seasonic',name:'FOCUS GX-850',w:850,price:17000},
+{id:'p8',brand:'Corsair',name:'RM1000x',w:1000,price:24000},
 {id:'p3',brand:'ASUS',name:'ROG STRIX 1000W GOLD',w:1000,price:28000},
-{id:'p4',brand:'ASUS',name:'ROG THOR 1200W PLATINUM',w:1200,price:45000}],
+{id:'p9',brand:'be quiet!',name:'DARK POWER 13 1000W',w:1000,price:38000},
+{id:'p4',brand:'ASUS',name:'ROG THOR 1200W PLATINUM',w:1200,price:45000},
+{id:'p10',brand:'Seasonic',name:'PRIME TX-1600',w:1600,price:65000}],
 case:[
-{id:'x1',brand:'Cooler Master',name:'MasterBox Q300L',form:'mATX',max:300,cool:157,rad:240,price:7000,W:38,H:40,D:21},
-{id:'x2',brand:'NZXT',name:'H5 Flow',form:'ATX',max:365,cool:165,rad:280,price:14000,W:44,H:47,D:23},
-{id:'x3',brand:'Lian Li',name:'O11 Dynamic EVO',form:'ATX',max:420,cool:167,rad:360,price:25000,W:47,H:50,D:28}]};
+{id:'x4',brand:'Thermaltake',name:'Versa H17',form:'mATX',max:320,cool:155,rad:240,price:5500,W:37,H:39,D:20,col:'#1c2024',front:'mesh'},
+{id:'x1',brand:'Cooler Master',name:'MasterBox Q300L',form:'mATX',max:300,cool:157,rad:240,price:7000,W:38,H:40,D:21,col:'#1c2024',front:'mesh'},
+{id:'x5',brand:'Fractal Design',name:'Pop Mini Air',form:'mATX',max:405,cool:170,rad:280,price:11000,W:40,H:44,D:22,col:'#d9dcdf',front:'mesh'},
+{id:'x2',brand:'NZXT',name:'H5 Flow',form:'ATX',max:365,cool:165,rad:280,price:14000,W:44,H:47,D:23,col:'#e4e6e8',front:'mesh'},
+{id:'x6',brand:'Corsair',name:'4000D AIRFLOW',form:'ATX',max:360,cool:170,rad:360,price:15000,W:45,H:47,D:23,col:'#1c2024',front:'mesh'},
+{id:'x7',brand:'be quiet!',name:'Pure Base 500DX',form:'ATX',max:369,cool:190,rad:360,price:15000,W:45,H:46,D:23,col:'#1a1b1d',front:'mesh'},
+{id:'x8',brand:'Lian Li',name:'LANCOOL 216',form:'ATX',max:392,cool:180,rad:360,price:16000,W:48,H:49,D:24,col:'#1c2024',front:'mesh'},
+{id:'x9',brand:'Fractal Design',name:'North',form:'ATX',max:355,cool:170,rad:360,price:22000,W:45,H:47,D:22,col:'#2b2e31',front:'wood'},
+{id:'x3',brand:'Lian Li',name:'O11 Dynamic EVO',form:'ATX',max:420,cool:167,rad:360,price:25000,W:47,H:50,D:28,col:'#e9ebed',front:'glass'},
+{id:'x10',brand:'HYTE',name:'Y60',form:'ATX',max:375,cool:160,rad:360,price:30000,W:46,H:46,D:28,col:'#e9ebed',front:'glass'}]};
 const CATS=[['cpu','CPU'],['mobo','マザーボード'],['ram','メモリ'],['cooler','CPUクーラー'],['gpu','グラボ'],['sto','ストレージ'],['psu','電源'],['case','ケース']];
 const USES={office:{n:'事務・学習',w:[.5,.1,.2,.2]},game:{n:'ゲーム',w:[.25,.55,.1,.1]},video:{n:'動画編集',w:[.45,.2,.25,.1]},stream:{n:'配信',w:[.4,.4,.1,.1]},cg:{n:'3DCG',w:[.3,.45,.25,0]}};
-const MUST={ram16:{n:'メモリ16GB以上',f:o=>o.ram.gb>=16},ram32:{n:'メモリ32GB以上',f:o=>o.ram.gb>=32},ram64:{n:'メモリ64GB以上',f:o=>o.ram.gb>=64},mini:{n:'小さいケース（Q300L）',f:o=>o.case.id==='x1'},nvme:{n:'NVMe SSD',f:o=>o.sto.kind==='nvme'}};
+const rp=gb=>Math.min(100,22+20*Math.log2(gb/8));
+const MUST={ram16:{n:'メモリ16GB以上',f:o=>o.ram.gb>=16},ram32:{n:'メモリ32GB以上',f:o=>o.ram.gb>=32},ram64:{n:'メモリ64GB以上',f:o=>o.ram.gb>=64},mini:{n:'小さいケース（mATX用）',f:o=>o.case.form==='mATX'},nvme:{n:'NVMe SSD',f:o=>o.sto.kind==='nvme'}};
 const ORDERS=[
  {name:'たなかさん',who:'大学生',msg:'レポートを書いたり、動画を見たりできればじゅうぶんです。',use:'office',budget:80000,min:3500,must:[]},
  {name:'さとうさん',who:'会社員',msg:'在宅ワーク用に一台。メモリは16GB以上でお願いします。',use:'office',budget:100000,min:4000,must:['ram16']},
  {name:'すずきくん',who:'中学生',msg:'友だちとオンラインゲームを遊びたい！おこづかいをためました。',use:'game',budget:160000,min:4500,must:[]},
  {name:'やまださん',who:'動画投稿者',msg:'4K動画の編集をサクサクやりたい。メモリは32GB以上ほしいです。',use:'video',budget:220000,min:6500,must:['ram32']},
  {name:'たかはしさん',who:'デザイナー',msg:'リビングに置くので小さいケースで。速いNVMeのSSDも入れてください。',use:'office',budget:110000,min:5000,must:['mini','nvme']},
- {name:'いとうさん',who:'プロゲーマー志望',msg:'最高画質でぬるぬる遊びたい！',use:'game',budget:350000,min:8000,must:[]},
+ {name:'いとうさん',who:'プロゲーマー志望',msg:'最高画質でぬるぬる遊びたい！',use:'game',budget:350000,min:8200,must:[]},
  {name:'なかむらさん',who:'節約家',msg:'とにかく安く！でもゲームもちょっとしたいな。',use:'game',budget:115000,min:3800,must:[]},
  {name:'こばやしさん',who:'配信者',msg:'ゲーム配信を始めたいです。CPUもグラボも大事らしい？',use:'stream',budget:280000,min:7200,must:[]},
- {name:'わたなべさん',who:'3DCGアーティスト',msg:'レンダリング用です。グラボ重視で、メモリは64GBほしい。',use:'cg',budget:500000,min:9000,must:['ram64']},
- {name:'きむら先生',who:'パソコン教室の先生',msg:'あなたの腕を見せてください。今できる最強の一台を！',use:'game',budget:800000,min:9600,must:[]}];
+ {name:'わたなべさん',who:'3DCGアーティスト',msg:'レンダリング用です。グラボ重視で、メモリは64GBほしい。',use:'cg',budget:480000,min:9200,must:['ram64']},
+ {name:'きむら先生',who:'パソコン教室の先生',msg:'あなたの腕を見せてください。今できる最強の一台を！',use:'game',budget:650000,min:9800,must:[]}];
 const LBL={mobo:'マザーボード',cpu:'CPU',paste:'グリス',cooler:'CPUクーラー',ram:'メモリ',sto:'ストレージ',gpu:'グラボ',psu:'電源ユニット',c24:'24ピンケーブル',c8:'CPU補助電源ケーブル',cgpu:'グラボ補助電源ケーブル',csata:'SATAケーブル'};
 const STEPS=['mobo','cpu','paste','cooler','ram','sto','gpu','psu','c24','c8','cgpu','csata'];
 const PHYS=['mobo','cpu','cooler','ram','sto','gpu','psu'];
 const START=300000,SAVE='pcb3d-save-v1';
 const find=(c,id)=>P[c].find(p=>p.id===id);
 const objs=m=>{const o={};for(const [k] of CATS)o[k]=m[k]?find(k,m[k]):null;return o};
+const BTC=b=>['AMD','Intel','NVIDIA','ASUS'].includes(b)?b:'';
 const dn=p=>!p?'':p.maker?`${p.maker} ${p.name}`:p.brand?`${p.brand} ${p.name}`:p.name;
 function cpuPerf(use,o,thr){let c=o.cpu.perf;if(o.mobo&&o.mobo.oc&&o.cpu.k)c*=1.08;if(use==='game'&&o.cpu.x3d)c*=1.15;if(thr)c*=.7;return c}
-function scoreOf(use,o,gpuOn,thr){if(!o.cpu||!o.ram||!o.sto)return null;const w=USES[use].w,g=(gpuOn&&o.gpu&&!o.gpu.none)?o.gpu.perf:8,r=Math.min(o.ram.gb,64)/64*100;return Math.round((w[0]*cpuPerf(use,o,thr)+w[1]*g+w[2]*r+w[3]*o.sto.spd)*100)}
+function scoreOf(use,o,gpuOn,thr){if(!o.cpu||!o.ram||!o.sto)return null;const w=USES[use].w,g=(gpuOn&&o.gpu&&!o.gpu.none)?o.gpu.perf:8,r=rp(o.ram.gb);return Math.round((w[0]*cpuPerf(use,o,thr)+w[1]*g+w[2]*r+w[3]*o.sto.spd)*100)}
 const loadW=(o,g)=>(o.cpu?o.cpu.w:0)+(g&&o.gpu?o.gpu.w:0)+60;
 
 let G=null,sound=true,AC=null;
@@ -241,7 +318,7 @@ function spec(c,p){
   case 'psu':return `${p.w}Wまで電気を送れる`;
   case 'case':return `${p.form==='ATX'?'ATX/mATX':'mATXまで'}・グラボ${p.max}mm・クーラー高さ${p.cool}mm・ラジエーター${p.rad}mmまで`;
  }}
-function meter(c,p){return {cpu:p.perf,gpu:p.none?null:p.perf,ram:p.gb/64*100,sto:p.spd,psu:p.w/1200*100,cooler:p.cap/300*100}[c]??null}
+function meter(c,p){return {cpu:p.perf,gpu:p.none?null:p.perf,ram:rp(p.gb),sto:p.spd,psu:p.w/1600*100,cooler:p.cap/320*100}[c]??null}
 
 /* ================= 3D エンジン ================= */
 const hasGL=(()=>{try{return !!window.THREE&&!!document.createElement('canvas').getContext('webgl')}catch(e){return false}})();
@@ -294,7 +371,7 @@ function zoneOf(k,o){const l=lay(o),g=l.gpu;
  }}
 
 /* パーツの3Dモデル */
-const MBSTY={prime:{pcb:'#2c3034',hs:'#b8bec4',ac:'#e9edf0'},giga:{pcb:'#17191b',hs:'#3d4248',ac:'#ff7a1a'},tuf:{pcb:'#1d1f21',hs:'#55595e',ac:'#c9a227'},rog:{pcb:'#111214',hs:'#2a2c30',ac:'#d4202c'}};
+const MBSTY={prime:{pcb:'#2c3034',hs:'#b8bec4',ac:'#e9edf0'},giga:{pcb:'#17191b',hs:'#3d4248',ac:'#ff7a1a'},tuf:{pcb:'#1d1f21',hs:'#55595e',ac:'#c9a227'},rog:{pcb:'#111214',hs:'#2a2c30',ac:'#d4202c'},msi:{pcb:'#151617',hs:'#4a4e53',ac:'#c9ced3'},asrock:{pcb:'#1b1d20',hs:'#5d6670',ac:'#3a7bd5'},aorus:{pcb:'#121315',hs:'#9aa1a8',ac:'#ff8a1f'}};
 function hash(s){let h=2166136261;for(const c of s)h=(h^c.charCodeAt(0))*16777619>>>0;return()=>((h=(h*1664525+1013904223)>>>0)/4294967296)}
 function buildMobo(g,o,l){
  const m=o.mobo,S=MBSTY[m.sty],bh=l.bh,bp=l.bp;
@@ -314,8 +391,8 @@ function buildMobo(g,o,l){
  for(let i=0;i<2;i++)box(g,.7,1.1,.8,bp(23.6,16+i*1.4,.4),blk);
  for(let i=0;i<3;i++)cyl(g,.35,.9,bp(11+i*1.2,bh-3,.5),mat('#3a3d42',{m:.6}));}
 function buildCPU(g,o,l){
- const c=o.cpu,intel=c.brand==='Intel',w=intel?3.75:4,h=intel?4.5:4,mod=c.name.replace(/^(Ryzen|Core) /,'');
- const t=label('cpu'+c.id,[{t:intel?'intel.':'AMD',px:56,y:.2,c:'#3c4248'},{t:intel?'CORE':'RYZEN',px:44,y:.47,c:'#4a5056'},{t:mod,px:40,y:.72,c:'#4a5056'}],'#cfd4d8',256,256);
+ const c=o.cpu,intel=c.brand==='Intel',w=intel?3.75:4,h=intel?4.5:4,ultra=/Ultra/.test(c.name),mod=c.name.replace(/^(Ryzen|Core Ultra|Core) /,'');
+ const t=label('cpu'+c.id,[{t:intel?'intel.':'AMD',px:56,y:.2,c:'#3c4248'},{t:intel?(ultra?'CORE ULTRA':'CORE'):'RYZEN',px:44,y:.47,c:'#4a5056'},{t:mod,px:40,y:.72,c:'#4a5056'}],'#cfd4d8',256,256);
  boxF(g,w,h,.45,l.bp(12,7,.62),mat('#aeb4ba',{m:.8,r:.3}),mat('#fff',{map:t,m:.5,r:.35}))}
 function buildPaste(g,o,l){const m=cyl(g,1.1,.22,l.bp(12,7,.97),mat('#c9ccce',{r:.3,m:.2}));m.scale.set(1,1,1)}
 function buildCooler(g,o,l){
@@ -324,59 +401,62 @@ function buildCooler(g,o,l){
  const base=box(g,4,4,1.4,V(p.x,p.y,z0+1.5),mat('#c48a5a',{m:.8,r:.3}));
  const fin=mat('#c9cfd4',{m:.7,r:.35,map:tex('fins',64,256,(x,W,H)=>{x.fillStyle='#d6dbdf';x.fillRect(0,0,W,H);x.fillStyle='#8f979d';for(let y=0;y<H;y+=6)x.fillRect(0,y,W,2)})});
  const pipe=mat('#c27a46',{m:.85,r:.25});
- if(k.kind==='tower'){box(g,5,12.5,12.5,V(p.x,p.y,z0+9),fin);box(g,5.1,12.6,.5,V(p.x,p.y,z0+15.4),mat('#1b1c1e'));for(const dx of [-1.2,0,1.2])cyl(g,.35,12,V(p.x+dx,p.y,z0+8.5),pipe);fan(g,5.8,V(p.x+3.3,p.y,z0+9),'x',{blade:'#222'});return}
+ if(k.kind==='tower'){box(g,5,12.5,12.5,V(p.x,p.y,z0+9),fin);box(g,5.1,12.6,.5,V(p.x,p.y,z0+15.4),mat('#1b1c1e'));for(const dx of [-1.2,0,1.2])cyl(g,.35,12,V(p.x+dx,p.y,z0+8.5),pipe);fan(g,5.8,V(p.x+3.3,p.y,z0+9),'x',k.fan==='noctua'?{frame:'#c8a88a',blade:'#7a4b33',hub:'#c8a88a'}:{blade:'#222'});return}
  if(k.kind==='dual'){for(const dx of [-3.6,3.6]){box(g,4.4,14,13.5,V(p.x+dx,p.y,z0+9.5),fin);box(g,4.5,14.1,.4,V(p.x+dx,p.y,z0+16.4),mat('#d8dcdf',{m:.8}))}for(const dx of [-1,0,1])cyl(g,.35,13,V(p.x+dx,p.y,z0+9),pipe);
-  fan(g,6.6,V(p.x,p.y,z0+9.5),'x',{frame:'#c8a88a',blade:'#7a4b33',hub:'#c8a88a'});fan(g,6.6,V(p.x+6.6,p.y,z0+9.5),'x',{frame:'#c8a88a',blade:'#7a4b33',hub:'#c8a88a'});return}
+  const fc=k.fan==='noctua'?{frame:'#c8a88a',blade:'#7a4b33',hub:'#c8a88a'}:{blade:'#222'};fan(g,6.2,V(p.x,p.y,z0+9.5),'x',fc);fan(g,6.2,V(p.x+6.4,p.y,z0+9.5),'x',fc);return}
  // 水冷
  const pump=cyl(g,3.2,2.4,V(p.x,p.y,z0+2.8),mat('#141517',{r:.4}));
  const cap=new THREE.Mesh(new THREE.CylinderGeometry(2.6,2.6,.15,32),own('#111',{e:0x000000}));cap.rotation.x=Math.PI/2;cap.position.set(p.x,p.y,z0+4.08);g.add(cap);rgbs.push(cap.material);
  const RL=k.rad/10+3,rx=-l.W/2+3+RL/2+(l.W-6-RL)*.65,ry=l.radY,rz=1;
  box(g,RL,2.7,12,V(rx,ry,rz),mat('#151618',{r:.6,map:tex('rad',256,64,(x,W,H)=>{x.fillStyle='#1b1c1e';x.fillRect(0,0,W,H);x.fillStyle='#333';for(let i=0;i<W;i+=4)x.fillRect(i,6,1,H-12)})}));
- const nf=k.rad/120;for(let i=0;i<nf;i++)fan(g,5.6,V(rx-RL/2+1.5+(i+.5)*(RL-3)/nf,ry-2.7,rz),'-y',{rgb:true});
+ const nf=Math.round(k.rad/120),fr=k.rad===280?6.6:5.6;for(let i=0;i<nf;i++)fan(g,fr,V(rx-RL/2+1.5+(i+.5)*(RL-3)/nf,ry-2.7,rz),'-y',{rgb:true});
  for(const s of [-1,1])cable(g,[V(p.x+s*1.2,p.y+2.8,z0+3),V(p.x+s*1.5,p.y+6,z0+6),V(rx-RL/2+.5,ry-4,rz+s*2.5),V(rx-RL/2-.6,ry,rz+s*2.5)],.55,'#121315')}
 function buildRAM(g,o,l){
- const r=o.ram,slots=r.n===1?[1]:[1,3],h=r.sty==='bare'?3.1:r.sty==='rgb'?4.4:3.5;
- const lt=label('ram'+r.id,[{t:r.brand.toUpperCase(),px:46,y:.35,c:r.sty==='bare'?'#e8e8e8':'#d8d8d8'},{t:r.type+'  '+(r.gb/r.n)+'GB',px:34,y:.72,c:'#9aa0a6'}],r.sty==='bare'?'#1f6b3a':r.sty==='rgb'?'#2a2c30':'#121314',512,96);
- const side=r.sty==='bare'?mat('#1f6b3a'):r.sty==='rgb'?mat('#c3c8cd',{m:.8,r:.3}):mat('#141516',{m:.4});
+ const r=o.ram,slots=r.n===1?[1]:r.n===4?[0,1,2,3]:[1,3],h=r.sty==='bare'?3.1:r.sty==='rgb'||r.sty==='white'?4.4:3.5;
+ const lt=label('ram'+r.id,[{t:r.brand.toUpperCase(),px:46,y:.35,c:r.sty==='bare'?'#e8e8e8':'#d8d8d8'},{t:r.type+'  '+(r.gb/r.n)+'GB',px:34,y:.72,c:'#9aa0a6'}],r.sty==='bare'?'#1f6b3a':r.sty==='rgb'?'#2a2c30':r.sty==='white'?'#d9dde1':'#121314',512,96);
+ const side=r.sty==='bare'?mat('#1f6b3a'):r.sty==='rgb'?mat('#c3c8cd',{m:.8,r:.3}):r.sty==='white'?mat('#e9ecef',{m:.5,r:.3}):mat('#141516',{m:.4});
  for(const i of slots){const p=l.bp(17.5+i*.8,8.1,.8+h/2);const st=boxF(g,.4,13.3,h,p,side,mat('#fff',{map:lt}),0);st.material[1]=st.material[0];
   box(g,.42,13.4,.25,V(p.x,p.y,l.bzf+.9),mat('#c9a24a',{m:.8}));
-  if(r.sty==='rgb'){const b=new THREE.Mesh(new THREE.BoxGeometry(.44,13,.6),own('#333',{e:0}));b.position.set(p.x,p.y,p.z+h/2+.3);g.add(b);rgbs.push(b.material)}
+  if(r.sty==='rgb'||r.sty==='white'){const b=new THREE.Mesh(new THREE.BoxGeometry(.44,13,.6),own('#333',{e:0}));b.position.set(p.x,p.y,p.z+h/2+.3);g.add(b);rgbs.push(b.material)}
   if(r.sty==='bare')for(let j=0;j<4;j++)box(g,.5,2,1.1,V(p.x+.05,p.y-5+j*3.3,p.z+.2),mat('#111'))}}
+const STB={WD:['#e9eef3','#2f7bd0'],Samsung:['#d7d9db','#111'],Crucial:['#1a2d4a','#f0f0f0'],Kingston:['#141414','#e8423b'],Seagate:['#eef0f1','#1c7a3c']};
 function buildSto(g,o,l){
- const s=o.sto;
- if(s.kind==='nvme'){const t=label('st'+s.id,[{t:s.brand==='WD'?'WD Blue':'SAMSUNG',px:40,y:.33,c:s.brand==='WD'?'#2f7bd0':'#111'},{t:s.brand==='WD'?'SN580 NVMe SSD 1TB':'990 PRO  2TB',px:30,y:.72,c:'#333'}],s.brand==='WD'?'#e9eef3':'#d7d9db',512,140);
+ const s=o.sto,[bg,fg]=STB[s.brand]||['#222','#eee'],nm=s.name.replace(/（.*）/,'');
+ if(s.kind==='nvme'){const t=label('st'+s.id,[{t:s.brand.toUpperCase(),px:40,y:.33,c:fg},{t:nm,px:30,y:.72,c:bg==='#141414'||bg==='#1a2d4a'?'#ddd':'#333'}],bg,512,140);
   boxF(g,8,2.2,.25,l.bp(12,15,.55),mat('#101214'),mat('#fff',{map:t}));return}
- const b=l.bay,t=label('st'+s.id,[{t:s.brand.toUpperCase(),px:44,y:.35,c:s.kind==='hdd'?'#1c7a3c':'#f0f0f0'},{t:s.name.replace(/（.*）/,''),px:32,y:.72,c:s.kind==='hdd'?'#333':'#ccc'}],s.kind==='hdd'?'#eef0f1':'#1a2d4a',512,128);
+ const b=l.bay,t=label('st'+s.id,[{t:s.brand.toUpperCase(),px:44,y:.35,c:fg},{t:nm,px:32,y:.72,c:s.kind==='hdd'?'#333':'#ccc'}],s.kind==='hdd'?'#eef0f1':bg,512,128);
  if(s.kind==='hdd')boxF(g,10,2.6,14.6,V(b.x,b.y-1.4,b.z),mat('#b9bfc4',{m:.7,r:.35}),mat('#fff',{map:t}),2);
  else boxF(g,7,.8,10,V(b.x,b.y-2.2,b.z),mat('#2a2f36',{m:.3}),mat('#fff',{map:t}),2)}
-const GSTY={dual:{c:'#2b2e33',a:'#e9e9e9'},tuf:{c:'#3b3e41',a:'#9a9da1'},prime:{c:'#c3c8cc',a:'#2a2d30'},rog:{c:'#141517',a:'#c8c8c8'}};
+const GSTY={dual:{c:'#2b2e33',a:'#e9e9e9'},tuf:{c:'#3b3e41',a:'#9a9da1'},prime:{c:'#c3c8cc',a:'#2a2d30'},rog:{c:'#141517',a:'#c8c8c8'},intel:{c:'#1b1d20',a:'#cfd3d7'},msi:{c:'#24262a',a:'#d9d9d9'},sapphire:{c:'#1c2129',a:'#e8eef4'},giga:{c:'#25282c',a:'#e6e6e6'},white:{c:'#e8ebee',a:'#2a2d30'}};
 function buildGPU(g,o,l){
  const gp=o.gpu,S=GSTY[gp.sty],q=l.gpu;
  const t=tex('gpu'+gp.id,1024,Math.round(1024*q.t/q.L),(x,W,H)=>{x.fillStyle=S.c;x.fillRect(0,0,W,H);x.fillStyle=gp.sty==='rog'?'#2b2d31':'rgba(0,0,0,.12)';x.fillRect(W*.04,H*.15,W*.92,H*.7);
-  txt(x,gp.name.toUpperCase(),Math.min(H*.34,64),H*.42,S.a,W,'bold','right',W-40);txt(x,gp.maker,Math.min(H*.2,34),H*.74,gp.brand==='NVIDIA'?'#76b900':'#ed1c24',W,'bold','right',W-40);txt(x,gp.brand,Math.min(H*.2,34),H*.5,'rgba(255,255,255,.35)',W,'bold','left',60)});
+  txt(x,gp.name.toUpperCase(),Math.min(H*.34,64),H*.42,S.a,W,'bold','right',W-40);txt(x,gp.maker,Math.min(H*.2,34),H*.74,gp.brand==='NVIDIA'?'#76b900':gp.brand==='Intel'?'#3d8bff':'#ed1c24',W,'bold','right',W-40);txt(x,gp.brand,Math.min(H*.2,34),H*.5,'rgba(255,255,255,.35)',W,'bold','left',60)});
  boxF(g,q.L,q.t,12,V(q.xc,q.yc,q.zc),mat(S.c,{m:.45,r:.4}),mat('#fff',{map:t,m:.3,r:.45}));
  box(g,q.L,.15,12,V(q.xc,q.top+.08,q.zc),mat('#222428',{m:.6}));box(g,.2,q.t+1.2,12.4,V(q.x0-.1,q.yc+.4,q.zc),mat('#aab0b5',{m:.8,r:.3}));
  const n=q.L>26?3:2,r=Math.min(4.6,q.L/n/2.15);for(let i=0;i<n;i++)fan(g,r,V(q.x0+q.L*(i+.5)/n,q.yc-q.t/2-.1,q.zc),'-y',{blade:'#2a2c2f'});
  box(g,2.2,.8,1.2,V(l.pg.x,q.top+.4,l.pg.z),mat('#0e0f10'));
  if(gp.sty==='rog'){const b=new THREE.Mesh(new THREE.BoxGeometry(q.L*.85,.35,.12),own('#333',{e:0}));b.position.set(q.xc,q.yc+q.t/2-.6,q.zc+6.05);g.add(b);rgbs.push(b.material)}}
 function buildPSU(g,o,l){
- const s=o.psu,rog=s.brand==='ASUS',t=label('psu'+s.id,[{t:rog?'ROG':'CORSAIR',px:52,y:.3,c:rog?'#d4202c':'#f2c200'},{t:s.name,px:38,y:.6,c:'#ddd'},{t:s.w+'W',px:44,y:.85,c:'#fff',a:'right'}],'#151618',512,300);
+ const s=o.psu,rog=s.brand==='ASUS',bc={Corsair:'#f2c200',ASUS:'#d4202c',MSI:'#e0262f',Seasonic:'#4aa3df','be quiet!':'#f39200'}[s.brand]||'#ddd',t=label('psu'+s.id,[{t:rog?'ROG':s.brand.toUpperCase(),px:52,y:.3,c:bc},{t:s.name,px:38,y:.6,c:'#ddd'},{t:s.w+'W',px:44,y:.85,c:'#fff',a:'right'}],'#151618',512,300);
  boxF(g,15,8.6,14,l.psu,mat('#141517',{r:.5,m:.3}),mat('#fff',{map:t}));
  for(let i=0;i<3;i++)box(g,.2,1.4,2.2,V(l.psu.x+7.55,l.psu.y+2.4-i*2,l.psu.z+3),mat('#050505'));
  fan(g,5.5,V(l.psu.x,l.psu.y-4.35,l.psu.z),'-y',{})}
 function buildCase(g,o,l){
- const c=o.case,{W,H,D}=l,dark=mat('#1c2024',{r:.7,m:.3}),mid=mat('#262b30',{r:.65,m:.3});
+ const c=o.case,{W,H,D}=l,wh=c.col>'#8',dark=mat(c.col,{r:.7,m:.25}),mid=mat(wh?'#cfd3d7':'#262b30',{r:.65,m:.3});
  box(g,W,H,.6,V(0,0,-D/2+.3),mid);box(g,W,.6,D,V(0,H/2-.3,0),dark);box(g,W,.6,D,V(0,-H/2+.3,0),dark);
  const mesh=tex('mesh',128,128,(x,w,h)=>{x.fillStyle='#24292e';x.fillRect(0,0,w,h);x.fillStyle='#0a0c0d';for(let i=0;i<w;i+=8)for(let j=0;j<h;j+=8)x.fillRect(i+(j%16?4:0),j,4,4)});mesh.wrapS=mesh.wrapT=THREE.RepeatWrapping;mesh.repeat.set(4,6);
- box(g,.6,H,D,V(W/2-.3,0,0),mat('#fff',{map:mesh,r:.8}));box(g,.6,H,D,V(-W/2+.3,0,0),dark);
+ if(c.front==='mesh')box(g,.6,H,D,V(W/2-.3,0,0),wh?mat('#f2f3f4',{map:mesh,r:.8}):mat('#fff',{map:mesh,r:.8}));
+ else if(c.front==='wood'){box(g,.6,H,D,V(W/2-.3,0,0),mat('#fff',{map:tex('wood',128,256,(x,w,h)=>{for(let i=0;i<w;i+=16){x.fillStyle=i%32?'#8a5a34':'#7a4c2a';x.fillRect(i,0,12,h);x.fillStyle='#1b1d1f';x.fillRect(i+12,0,4,h)}}),r:.7}))}
+ else{const gm=new THREE.MeshStandardMaterial({color:0xa9c3d2,transparent:true,opacity:.18,roughness:.05,metalness:.2});gm.userData.own=1;const gl=new THREE.Mesh(new THREE.BoxGeometry(.3,H-1,D-1),gm);gl.position.set(W/2-.3,0,0);g.add(gl);box(g,.8,H,1,V(W/2-.4,0,-D/2+.5),dark);box(g,.8,H,1,V(W/2-.4,0,D/2-.5),dark)}box(g,.6,H,D,V(-W/2+.3,0,0),dark);
  box(g,.05,15,5.5,V(-W/2+.62,l.by0-8.5,l.bzf+2.8),mat('#050607'));
  for(let i=0;i<(c.form==='ATX'?7:4);i++)box(g,.1,1.5,10,V(-W/2+.66,l.slotY-1.4-i*2,l.bzf+6.4),mat('#454b52',{m:.6}));
- const nf=c.id==='x1'?2:3;for(let i=0;i<nf;i++)fan(g,5.8,V(W/2-2,H/2-8-i*12.4,0),'x',{rgb:c.id!=='x1'});
+ const nf=c.form==='mATX'?2:3,cheap=c.price<10000;for(let i=0;i<nf;i++)fan(g,5.8,V(W/2-2,H/2-8-i*12.4,0),'x',{rgb:!cheap,frame:wh?'#e9ecef':'#18191b',blade:wh?'#dfe3e6':'#2a2c2f'});
  for(const [a,b] of [[1,1],[1,-1],[-1,1],[-1,-1]])box(g,4,1,3,V(a*(W/2-4),-H/2-.5,b*(D/2-2.5)),mat('#0b0c0d'));
  for(let i=0;i<3;i++)box(g,1.6,6,.1,V(l.bx0+26.2,l.by0-5-i*8,-D/2+.62),mat('#08090a'));
  const b=l.bay,cm=mat('#3a4046',{m:.6});for(const dx of [-5.6,5.6])box(g,.3,6,15,V(b.x+dx,b.y,b.z),cm);box(g,11.5,.3,15,V(b.x,b.y-3,b.z),cm);
- const lt=label('case'+c.id,[{t:c.brand.toUpperCase()+'  '+c.name,px:40,y:.5,c:'#cfd5da',a:'center'}],'#15181b',768,80);
- boxF(g,14,1.4,.1,V(W/2-9,-H/2+1.4,D/2),mat('#15181b'),mat('#fff',{map:lt}));
+ const lt=label('case'+c.id,[{t:c.brand.toUpperCase()+'  '+c.name,px:40,y:.5,c:wh?'#2a2d30':'#cfd5da',a:'center'}],wh?'#e9ebed':'#15181b',768,80);
+ boxF(g,14,1.4,.1,V(W/2-9,-H/2+1.4,D/2),dark,mat('#fff',{map:lt}));
  const mt=tex('mat',512,512,(x,w,h)=>{x.fillStyle='#1d5a40';x.fillRect(0,0,w,h);x.strokeStyle='rgba(255,255,255,.16)';x.lineWidth=1;for(let i=0;i<=w;i+=32){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke();x.beginPath();x.moveTo(0,i);x.lineTo(w,i);x.stroke()}x.strokeStyle='rgba(255,220,120,.35)';x.lineWidth=3;x.strokeRect(16,16,w-32,h-32)});
  const desk=new THREE.Mesh(new THREE.PlaneGeometry(150,100),mat('#fff',{map:mt,r:.9}));desk.rotation.x=-Math.PI/2;desk.position.y=-H/2-1;desk.receiveShadow=true;g.add(desk)}
 const BUILD={mobo:buildMobo,cpu:buildCPU,paste:buildPaste,cooler:buildCooler,ram:buildRAM,sto:buildSto,gpu:buildGPU,psu:buildPSU};
@@ -406,7 +486,7 @@ function attach(m){mode3=m;if(!hasGL||!R){initGL()}const h=host();if(!h)return;
  if(!R){h.insertAdjacentHTML('beforeend','<div class="nogl">3D表示に対応していないブラウザです。部品トレイのボタンで組み立てられます。</div>');return}
  h.prepend(R.domElement);active=true;resize();rebuild();resetView()}
 function resize(){if(!R||!active)return;const h=host();if(!h)return;const w=h.clientWidth,hh=h.clientHeight;if(!w||!hh)return;R.setSize(w,hh,false);cam.aspect=w/hh;cam.updateProjectionMatrix()}
-function curState(){if(mode3==='title')return {o:objs({cpu:'c3',mobo:'m4',ram:'r5',cooler:'k3',gpu:'g4',sto:'s4',psu:'p3',case:'x2'}),ins:Object.fromEntries(STEPS.map(k=>[k,true])),on:true};return {o:objs(G.owned),ins:G.ins,on:G.on}}
+function curState(){if(mode3==='title')return {o:objs({cpu:'c12',mobo:'m12',ram:'r11',cooler:'k10',gpu:'g6',sto:'s11',psu:'p4',case:'x3'}),ins:Object.fromEntries(STEPS.map(k=>[k,true])),on:true};return {o:objs(G.owned),ins:G.ins,on:G.on}}
 function resetView(){const S=curState(),c=S.o.case,a=cam.aspect||1.4,rh=(c.H*.78)/Math.tan(18*Math.PI/180),rw=(c.W*.72)/(Math.tan(18*Math.PI/180)*a);cs.r=Math.max(rh,rw);cs.th=mode3==='title'?.6:.42;cs.ph=.2;cs.auto=mode3==='title'}
 function disposeG(g){g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&!Array.isArray(o.material)&&o.material.userData.own)o.material.dispose()});scene.remove(g)}
 function rebuild(){
@@ -474,7 +554,7 @@ function renderTitle(){
  $('#sTitle').innerHTML=`<div class="hero"><div class="view" id="heroView"><div class="vhelp">ドラッグで回転・ホイールやピンチで拡大</div></div></div>
 <div class="intro"><div><h1>PCビルダー工房 3D</h1><p>AMD・Intel・NVIDIA・ASUSなど、実在のパーツで本物みたいに組み立てよう。お客さんの依頼に合わせてパーツを選び、3Dのケースに部品をはめて、ケーブルをつないで電源オン！</p>
 <div class="btns"><button class="pri" data-act="start">はじめから</button><button data-act="cont" ${can?'':'disabled'}>つづきから${can?`（依頼 ${Math.min(sv.idx+1,10)}）`:''}</button><button data-act="free">フリー組み立て</button></div>
-<div class="logos">${['AMD','Intel','NVIDIA','ASUS','GIGABYTE','Corsair','NZXT','Noctua','Samsung','WD','Crucial','G.SKILL','Lian Li'].map(b=>`<span class="bt ${b}">${b}</span>`).join('')}</div></div>
+<div class="logos">${[...new Set(Object.values(P).flat().map(p=>p.brand).filter(Boolean))].map(b=>`<span class="bt ${BTC(b)}">${b}</span>`).join('')}</div></div>
 <div class="card"><h3>遊び方</h3><ol><li>依頼を読む：用途・予算・必要スコアをチェック</li><li>パーツを選ぶ：ソケット、DDR4/DDR5、大きさ、電源の容量を合わせる</li><li>組み立てる：トレイで部品を選び、3Dの部品を光った場所へドラッグ（またはタップ）</li><li>ケーブルをつないで電源オン。ベンチマークで性能を測る</li><li>納品して報酬をもらう。依頼は全部で10件</li></ol><p class="small mute">価格と性能はゲーム用のおおよその値です。</p></div></div>`;
  show('sTitle');attach('title')}
 function newGame(mode){G={mode,money:mode==='free'?Infinity:START,idx:0,stars:[],hint:true};startOrder()}
@@ -518,14 +598,19 @@ function shopCalc(){
 function renderShop(){
  const t=G.tab,S=shopCalc(),o=G.order,c=S.c;
  const tabs=CATS.map(([k,n])=>`<button class="tab ${k===t?'on':''} ${G.cart[k]?'has':''}" data-act="tab" data-k="${k}">${n}${G.cart[k]?' ✓':''}</button>`).join('');
- const list=P[t].map(p=>{const m=meter(t,p),own=G.owned[t]===p.id,b=p.brand||'';return `<button class="part ${G.cart[t]===p.id?'sel':''}" data-act="pick" data-k="${t}" data-id="${p.id}">${b?`<span class="bt ${b}">${b}</span>`:''}<span class="pn">${esc(p.maker?p.maker+' '+p.name:p.name)}</span><span class="small mute">${spec(t,p)}</span>${m!=null?`<span class="bar"><i style="width:${Math.min(100,m)}%"></i></span>`:''}<span class="pp dot">${own?'持っている':yen(p.price)}</span></button>`}).join('');
+ const brands=[...new Set(P[t].map(p=>p.brand).filter(Boolean))],f=brands.includes(G.filt)?G.filt:'all',so=G.sort||'rec';
+ let arr=P[t].filter(p=>f==='all'||p.brand===f||p.none||p.kind==='stock');
+ if(so!=='rec')arr=[...arr].sort((a,b)=>so==='cheap'?a.price-b.price:so==='exp'?b.price-a.price:(meter(t,b)??0)-(meter(t,a)??0));
+ const fil=`<div class="tools"><div class="chips"><button class="fc ${f==='all'?'on':''}" data-act="filt" data-k="all">すべて（${P[t].length}）</button>${brands.map(b=>`<button class="fc ${f===b?'on':''}" data-act="filt" data-k="${esc(b)}">${esc(b)}</button>`).join('')}</div>
+<label class="sortl">並べ替え <select id="sortSel">${[['rec','おすすめ順'],['cheap','安い順'],['exp','高い順'],['perf','性能順']].map(([v,n])=>`<option value="${v}" ${so===v?'selected':''}>${n}</option>`).join('')}</select></label></div>`;
+ const list=arr.map(p=>{const m=meter(t,p),own=G.owned[t]===p.id,b=p.brand||'';return `<button class="part ${G.cart[t]===p.id?'sel':''}" data-act="pick" data-k="${t}" data-id="${p.id}">${b?`<span class="bt ${BTC(b)}">${esc(b)}</span>`:''}<span class="pn">${esc(p.maker?p.maker+' '+p.name:p.name)}</span><span class="small mute">${spec(t,p)}</span>${m!=null?`<span class="bar"><i style="width:${Math.min(100,m)}%"></i></span>`:''}<span class="pp dot">${own?'持っている':yen(p.price)}</span></button>`}).join('');
  const lack=G.mode==='story'&&S.net>G.money;
  const lab=!S.rebuy?`購入して組み立てへ（${yen(S.net)}）`:S.net>0?`差額を払って組み立てへ（${yen(S.net)}）`:S.net<0?`返金を受けて組み立てへ（+${yen(-S.net)}）`:'組み立てへ';
  const why=!S.done?'すべての種類のパーツを選んでください（グラボは「なし」でもOK）':lack?'お金が足りません':'';
  $('#sShop').innerHTML=`<div class="shop"><div>
 <h2>パーツ屋さん</h2><p class="mute">${o?`${o.name}の依頼：${USES[o.use].n}・必要スコア ${o.min}${o.must.length?'・'+o.must.map(m=>MUST[m].n).join('・'):''}`:'フリー組み立て：お金は気にせず好きに組もう'}</p>
-<div class="tabs">${tabs}</div><div class="parts">${list}</div>
-<p class="small mute" style="margin-top:14px">ヒント：CPUとマザーボードは「ソケット」（AM4 / AM5 / LGA1700）、メモリは「DDR4 / DDR5」をそろえよう。${S.rebuy?'買い替えると、手放すパーツは70%で引き取ってもらえます。':''}価格と性能はゲーム用のおおよその値です。</p></div>
+<div class="tabs">${tabs}</div>${fil}<div class="parts">${list}</div>
+<p class="small mute" style="margin-top:14px">ヒント：CPUとマザーボードは「ソケット」（AM4 / AM5 / LGA1700 / LGA1851）、メモリは「DDR4 / DDR5」をそろえよう。${S.rebuy?'買い替えると、手放すパーツは70%で引き取ってもらえます。':''}価格と性能はゲーム用のおおよその値です。</p></div>
 <aside class="card sum"><h3>見積もり</h3>
 <ul>${CATS.map(([k,n])=>`<li><span class="mute">${n}</span><span>${c[k]?esc(dn(c[k])):'<span class="mute">未選択</span>'}</span><span class="dot">${c[k]?yen(c[k].price):''}</span></li>`).join('')}</ul>
 <div class="tot"><span>パーツ合計</span><span class="dot">${yen(S.total)}</span></div>
@@ -687,7 +772,8 @@ document.addEventListener('click',e=>{
   case 'accept':renderShop();show('sShop');break;
   case 'decline':G.stars.push(0);G.idx++;save();startOrder();break;
   case 'toOrder':renderOrder();show('sOrder');break;
-  case 'tab':G.tab=k;renderShop();break;
+  case 'tab':G.tab=k;G.filt='all';renderShop();break;
+  case 'filt':G.filt=k;renderShop();break;
   case 'pick':G.cart[k]=b.dataset.id;beep(520,.03,.02);renderShop();break;
   case 'buy':buy();break;
   case 'back':G.cart={...G.owned};renderBuild();break;
@@ -705,6 +791,7 @@ document.addEventListener('click',e=>{
   case 'vreset':resetView();break;
   case 'sound':sound=!sound;b.textContent='音 '+(sound?'ON':'OFF');break;
  }});
+document.addEventListener('change',e=>{if(e.target.id==='sortSel'){G.sort=e.target.value;renderShop()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden&&G&&!G.powering&&$('#mbox [data-act=close]')){closeModal();G.on=false;upd()}});
 document.addEventListener('visibilitychange',()=>{last=performance.now()});
 renderTitle();
