@@ -59,6 +59,7 @@ body.touch #tc{display:block}
 .ob{min-height:44px;min-width:84px;padding:6px 14px;border-radius:12px;border:2px solid #ffd23f;background:#ffd23f;color:#14202b;font:800 15px "M PLUS Rounded 1c",sans-serif;cursor:pointer}
 .ob.off{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
 #cabin{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}#cabin.hide,#tix.hide{display:none}#cabin .cw{position:absolute;left:50%;top:44%;width:min(42vw,48vh);height:min(60vh,64vw);transform:translate(-50%,-50%);border-radius:46%/40%;box-shadow:0 0 0 200vmax #ddd6ca,inset 0 0 0 16px #c4bcae,inset 0 0 0 21px #a59c8c,inset 0 12px 40px rgba(0,0,0,.35)}#cabin .cs{position:absolute;left:-5%;right:-5%;bottom:-4%;height:20%;background:linear-gradient(#41507a,#2a3550);border-radius:45% 45% 0 0/60% 60% 0 0}#cabin .cl{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);font:800 14px "M PLUS Rounded 1c",sans-serif;color:#6b6356}
+#admin{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;display:grid;gap:6px;padding:12px;border-radius:14px;background:rgba(10,20,30,.95);border:2px solid rgba(255,214,63,.7);color:#fff;font:800 16px "M PLUS Rounded 1c",sans-serif;width:min(94vw,560px)}#admin.hide{display:none}#adL{display:grid;gap:4px;max-height:66vh;overflow-y:auto;padding-right:4px}.adg{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:5px}.adg .ob{font-size:14px;padding:8px 6px}.adg .sw{min-height:34px;border:3px solid rgba(255,255,255,.3)}.adg .sw.sel{border-color:#fff;box-shadow:0 0 0 2px #7bdff2}
 #gmenu{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;display:grid;gap:6px;padding:12px;border-radius:14px;background:rgba(10,20,30,.95);border:2px solid rgba(255,255,255,.4);color:#fff;font:800 16px "M PLUS Rounded 1c",sans-serif;width:min(92vw,480px)}#gmenu.hide{display:none}#gmL{display:grid;gap:5px;max-height:62vh;overflow-y:auto;padding-right:4px}#gmL .ob{text-align:left;font-size:14px;padding:8px 10px}.gmh{margin-top:6px;color:#7bdff2;font-size:14px}
 #tix{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;display:grid;gap:6px;padding:12px;border-radius:14px;background:rgba(10,20,30,.95);border:2px solid rgba(255,255,255,.4);color:#fff;font:800 16px "M PLUS Rounded 1c",sans-serif;width:min(90vw,460px)}#tixL{display:grid;gap:6px}
 #chatbox,#cmdbox{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:9;display:flex;gap:6px;width:min(92vw,520px);padding:8px;border-radius:14px;background:rgba(10,20,30,.94);border:2px solid rgba(255,255,255,.4)}#moneyTap{position:fixed;left:calc(8px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top));width:160px;height:44px;z-index:8;-webkit-tap-highlight-color:transparent}#cmdbox{top:calc(64px + env(safe-area-inset-top))}
@@ -78,6 +79,7 @@ body.touch #tc{display:block}
 <div id="gmenu" class="hide" role="menu" aria-label="ガンショップ"><b>ガンショップ（50種類）</b><div id="gmL"></div><button class="ob" id="gmX">やめる</button></div>
 <div id="tix" class="hide" role="menu" aria-label="行き先"><b>行き先を選んで航空券を買う</b><div id="tixL"></div><button class="ob" id="tixX">やめる</button></div>
 <div id="moneyTap" aria-hidden="true"></div>
+<div id="admin" class="hide" role="dialog" aria-label="管理者パネル"><b>管理者パネル</b><div id="adL"></div><button class="ob" id="adX">閉じる</button></div>
 <div id="cmdbox" class="hide"><input id="cmdIn" maxlength="30" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="コマンドを入力" aria-label="コマンド"><button id="cmdGo" class="ob">実行</button><button id="cmdX" class="ob" aria-label="閉じる">×</button></div>
 <div id="chatbox" class="hide"><input id="chatIn" maxlength="60" enterkeyhint="send" autocomplete="off" placeholder="メッセージ（Enterで送る）" aria-label="チャット"><button id="chatGo" class="ob">送る</button></div>
 <div id="tc">
@@ -1152,8 +1154,40 @@ function cleanChat(s){return typeof s==='string'?s.replace(/[\u0000-\u001f\u007f
 function addChat(n,t,me){CHAT.push({n,t,me,time});if(CHAT.length>8)CHAT.shift()}
 function openChat(){if(state!=='play')return;closeCmd();for(const k in keys)keys[k]=false;btnA=btnD=false;$('emo').classList.add('hide');$('chatbox').classList.remove('hide');const i=$('chatIn');i.value='';i.focus()}
 // ひみつのコマンド：左上のお金の表示をすばやく5回タップ（クリック）すると入力欄が出る
-const CMDS={money:()=>{money+=10000;save();toast('コマンド成功！ $10,000 もらった','#9be15d',3);beep(880,.08,'sine',.05);beep(1320,.14,'sine',.05)}};
-CMDS.okane=CMDS['おかね']=CMDS.money;
+function cmdOk(t){toast('コマンド成功！ '+t,'#9be15d',3);beep(880,.08,'sine',.05);beep(1320,.14,'sine',.05)}
+function giveMoney(n){money+=n;save();cmdOk(`$${n.toLocaleString()} もらった`)}
+function clearWanted(){stars=0;bustT=0;lostT=0;for(const c of cars)if(!c.rw&&chaseMe(c))aiWander(c);cmdOk('手配度を0にした')}
+function giveGuns(){for(const k in WP)ammo[k]+=WP[k].pick;if(wpn==='fist')wpn='m4a1';cmdOk('50種類の銃と弾をぜんぶもらった')}
+function setTime(h,n){clock=h;cmdOk(n+'にした')}
+const CMDS={money:()=>giveMoney(10000),bigmoney:()=>giveMoney(100000),rich:()=>giveMoney(1000000),
+  heal:()=>{P.hp=100;if(P.car&&!P.car.dead)P.car.hp=P.car.hpMax;cmdOk('体力を回復した')},clean:clearWanted,guns:giveGuns,
+  day:()=>setTime(12,'昼'),night:()=>setTime(22,'夜'),admin:()=>openAdmin(),
+  help:()=>toast('コマンド：money・bigmoney・rich・heal・clean・guns・day・night・admin','#7bdff2',6)};
+for(const[a,b]of[['okane','money'],['おかね','money'],['nowanted','clean'],['かいふく','heal'],['じゅう','guns'],['かんり','admin'],['kanri','admin'],['へるぷ','help']])CMDS[a]=CMDS[b];
+// 管理者パネル
+const CARN={sedan:'セダン',sport:'スポーツカー',super:'スーパーカー',truck:'トラック',bus:'バス',van:'バン',taxi:'タクシー',police:'パトカー',bike:'バイク'};
+const ADCOL=['','#e0393e','#1d6fb8','#f2c230','#2a9d8f','#f7f7f7','#111111','#ff7a2f','#7b2cbf','#ff5fa2'];let adCol='';
+const PLACES=[['ハーバーシティ',3.3,4.3],['ネオシティ',66.3,8.3],['サンセットビーチ',3.3,38.3],['田舎町',32.15,32.4],['田舎',24.15,40.3],['ジャングル',48.15,58.3],['砂漠',66.15,55.4],['パール島',90.3,30.3]];
+function adBtn(par,t,f,cls){const b=document.createElement('button');b.className='ob'+(cls?' '+cls:'');b.textContent=t;b.onclick=f;par.appendChild(b);return b}
+function adSec(L,t){const h=document.createElement('div');h.className='gmh';h.textContent=t;L.appendChild(h);const g=document.createElement('div');g.className='adg';L.appendChild(g);return g}
+function openAdmin(){if(state!=='play')return;for(const k in keys)keys[k]=false;btnA=btnD=false;closeGuns();const L=$('adL');L.textContent='';
+  let g=adSec(L,'車の色');for(const c of ADCOL){const b=adBtn(g,c?'':'おまかせ',()=>{adCol=c;for(const x of b.parentNode.children)x.classList.toggle('sel',x===b)},'sw');if(c)b.style.background=c;b.setAttribute('aria-label',c?'色 '+c:'色はおまかせ');if(c===adCol)b.classList.add('sel')}
+  g=adSec(L,'車を出す（目の前に出して乗る）');for(const k in CT)adBtn(g,CARN[k]||k,()=>adCar(k));
+  g=adSec(L,'飛行機・ヘリを出す');for(const k in AT)adBtn(g,AT[k].n,()=>adAir(k));
+  g=adSec(L,'お金');for(const n of[10000,100000,1000000])adBtn(g,'+$'+n.toLocaleString(),()=>giveMoney(n));
+  g=adSec(L,'プレイヤー');adBtn(g,'体力を回復',CMDS.heal);adBtn(g,'手配度を0',clearWanted);adBtn(g,'手配度+1',()=>addWanted(1));adBtn(g,'銃をぜんぶ',giveGuns);
+  g=adSec(L,'時間と天気');for(const[n,h]of[['朝',7],['昼',12],['夕方',18],['夜',22]])adBtn(g,n,()=>setTime(h,n));adBtn(g,'晴れ',()=>{rainT=0;wT=999;cmdOk('晴れにした')});adBtn(g,'雨',()=>{rainT=1;wT=999;cmdOk('雨にした')});
+  g=adSec(L,'ワープ');for(const[n,i,j]of PLACES)adBtn(g,n,()=>adWarp(i*B,j*B,n));
+  AP.forEach((a,k)=>{const d=DOORS.find(d=>d.to==='term'&&d.ap===k);if(d)adBtn(g,a.sh,()=>adWarp(d.x,d.y+40,a.sh))});
+  $('admin').classList.remove('hide');beep(660,.05,'sine',.04)}
+function closeAdmin(){$('admin').classList.add('hide')}
+function adFree(){if(P.ins||P.air||P.flight||P.ride||over){toast('建物の中・飛行中・相乗り中は使えません','#ff6b6b');return false}return true}
+function adSpot(d){const a=P.car?P.car.a:P.a;let x=P.x+Math.cos(a)*d,y=P.y+Math.sin(a)*d;for(let n=0;n<4;n++){const r=pushOut(x,y,14);if(!r.length)break;for(const[nx,ny,pen]of r){x+=nx*pen;y+=ny*pen}}return[x,y,a]}
+function adCar(k){if(!adFree())return;if(P.car)exitCar();const[x,y,a]=adSpot(30);const c=mkCar(k,x,y,a);if(adCol)c.col=adCol;else if(k==='police')c.col=LIVC[livAt(x,y)];cars.push(c);enterCar(c);closeAdmin();cmdOk((CARN[k]||k)+'を出した')}
+function adAir(k){if(!adFree())return;if(WS()){toast('自分のサーバーでみんなと遊んでいるあいだは、飛行機とヘリは出せません','#ff6b6b',3.5);return}if(P.car)exitCar();
+  const T=AT[k],[x,y,a]=adSpot((T.L||60)*.6+30),o=mkAir(k,x,y,a,adCol||'#f4f4f4');o.stolen=1;o.spawned=1;airs.push(o);enterAir(o);closeAdmin();cmdOk(T.n+'を出した'+(T.k==='plane'?'（空港の滑走路だと飛びやすい）':''))}
+function adWarp(x,y,n){if(!adFree())return;for(let k=0;k<4;k++){const r=pushOut(x,y,10);if(!r.length)break;for(const[nx,ny,pen]of r){x+=nx*pen;y+=ny*pen}}
+  if(P.car){const c=P.car;c.x=x;c.y=y;c.vx=c.vy=0;c.av=0}P.x=x;P.y=y;ax=x;ay=y;chunkTick(true);closeAdmin();cmdOk(n+'にワープした')}
 let tapN=0,tapT=0;
 function moneyTap(e){if(state!=='play')return;e.preventDefault();e.stopPropagation();const n=performance.now();tapN=n-tapT<700?tapN+1:1;tapT=n;if(tapN>=5){tapN=0;openCmd()}}
 function openCmd(){if(state!=='play')return;for(const k in keys)keys[k]=false;btnA=btnD=false;closeChat();$('cmdbox').classList.remove('hide');const i=$('cmdIn');i.value='';i.focus();beep(660,.05,'sine',.04)}
@@ -1250,7 +1284,7 @@ const pEnd=e=>{if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;joyHome()}if(e
 function btn(el,down,up){el.addEventListener('pointerdown',e=>{e.preventDefault();audioInit();el.classList.add('on');down()});const u=()=>{el.classList.remove('on');up&&up()};el.addEventListener('pointerup',u);el.addEventListener('pointercancel',u);el.addEventListener('pointerleave',u)}
 btn($('bE'),()=>act('enter'));btn($('bA'),()=>{btnA=true;act('action')},()=>btnA=false);btn($('bD'),()=>{btnD=true},()=>btnD=false);btn($('bW'),()=>cycleW());
 const setMute=m=>{muted=m;if(master)master.gain.value=m?0:1;$('bM').textContent=m?'消':'音'};
-$('bP').onclick=togglePause;$('bM').onclick=()=>{audioInit();setMute(!muted)};$('bR').onclick=cycleRadio;$('bV').onclick=viewBtn;$('tixX').onclick=closeTix;$('gmX').onclick=closeGuns;$('moneyTap').addEventListener('pointerdown',moneyTap);$('cmdGo').onclick=runCmd;$('cmdX').onclick=closeCmd;$('bT').onclick=()=>{$('emo').classList.toggle('hide')};$('chatGo').onclick=sendChat;$('start').onclick=start;$('resume').onclick=togglePause;
+$('bP').onclick=togglePause;$('bM').onclick=()=>{audioInit();setMute(!muted)};$('bR').onclick=cycleRadio;$('bV').onclick=viewBtn;$('tixX').onclick=closeTix;$('gmX').onclick=closeGuns;$('moneyTap').addEventListener('pointerdown',moneyTap);$('cmdGo').onclick=runCmd;$('cmdX').onclick=closeCmd;$('adX').onclick=closeAdmin;$('bT').onclick=()=>{$('emo').classList.toggle('hide')};$('chatGo').onclick=sendChat;$('start').onclick=start;$('resume').onclick=togglePause;
 const asBtn=()=>{$('oAs').textContent=assist?'オン':'オフ';$('oAs').classList.toggle('off',!assist)};asBtn();$('oAs').onclick=()=>{assist=!assist;asBtn();try{localStorage.setItem('harbor-city-3d-assist',assist?'1':'0')}catch(e){}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')togglePause()});
 {let n='';try{n=localStorage.getItem('harbor-city-3d-name')||''}catch(e){}$('nm').value=n||('ドライバー'+(100+R()*900|0))}
