@@ -61,7 +61,8 @@ body.touch #tc{display:block}
 #cabin{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}#cabin.hide,#tix.hide{display:none}#cabin .cw{position:absolute;left:50%;top:44%;width:min(42vw,48vh);height:min(60vh,64vw);transform:translate(-50%,-50%);border-radius:46%/40%;box-shadow:0 0 0 200vmax #ddd6ca,inset 0 0 0 16px #c4bcae,inset 0 0 0 21px #a59c8c,inset 0 12px 40px rgba(0,0,0,.35)}#cabin .cs{position:absolute;left:-5%;right:-5%;bottom:-4%;height:20%;background:linear-gradient(#41507a,#2a3550);border-radius:45% 45% 0 0/60% 60% 0 0}#cabin .cl{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);font:800 14px "M PLUS Rounded 1c",sans-serif;color:#6b6356}
 #gmenu{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;display:grid;gap:6px;padding:12px;border-radius:14px;background:rgba(10,20,30,.95);border:2px solid rgba(255,255,255,.4);color:#fff;font:800 16px "M PLUS Rounded 1c",sans-serif;width:min(92vw,480px)}#gmenu.hide{display:none}#gmL{display:grid;gap:5px;max-height:62vh;overflow-y:auto;padding-right:4px}#gmL .ob{text-align:left;font-size:14px;padding:8px 10px}.gmh{margin-top:6px;color:#7bdff2;font-size:14px}
 #tix{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;display:grid;gap:6px;padding:12px;border-radius:14px;background:rgba(10,20,30,.95);border:2px solid rgba(255,255,255,.4);color:#fff;font:800 16px "M PLUS Rounded 1c",sans-serif;width:min(90vw,460px)}#tixL{display:grid;gap:6px}
-#chatbox{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:9;display:flex;gap:6px;width:min(92vw,520px);padding:8px;border-radius:14px;background:rgba(10,20,30,.94);border:2px solid rgba(255,255,255,.4)}#chatbox.hide{display:none}#chatIn{flex:1;min-width:0;font:700 16px "M PLUS Rounded 1c",sans-serif;padding:8px 10px;border-radius:10px;border:0}
+#chatbox,#cmdbox{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:9;display:flex;gap:6px;width:min(92vw,520px);padding:8px;border-radius:14px;background:rgba(10,20,30,.94);border:2px solid rgba(255,255,255,.4)}#moneyTap{position:fixed;left:calc(8px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top));width:160px;height:44px;z-index:8;-webkit-tap-highlight-color:transparent}#cmdbox{top:calc(64px + env(safe-area-inset-top))}
+#cmdbox.hide,#chatbox.hide{display:none}#chatIn,#cmdIn{flex:1;min-width:0;font:700 16px "M PLUS Rounded 1c",sans-serif;padding:8px 10px;border-radius:10px;border:0}
 #emo{position:fixed;right:calc(12px + env(safe-area-inset-right));z-index:6;display:grid;gap:6px;padding:10px;border-radius:14px;background:rgba(10,20,30,.92);border:2px solid rgba(255,255,255,.35)}#emo.hide{display:none}
 #plist{list-style:none;padding:0;margin:8px auto 0;max-width:440px;text-align:left;font-size:15px}
 #plist li{padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.06);margin-bottom:4px}
@@ -76,6 +77,8 @@ body.touch #tc{display:block}
 <div id="cabin" class="hide"><div class="cw"></div><div class="cs"></div><div class="cl">窓側の席</div></div>
 <div id="gmenu" class="hide" role="menu" aria-label="ガンショップ"><b>ガンショップ（50種類）</b><div id="gmL"></div><button class="ob" id="gmX">やめる</button></div>
 <div id="tix" class="hide" role="menu" aria-label="行き先"><b>行き先を選んで航空券を買う</b><div id="tixL"></div><button class="ob" id="tixX">やめる</button></div>
+<div id="moneyTap" aria-hidden="true"></div>
+<div id="cmdbox" class="hide"><input id="cmdIn" maxlength="30" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="コマンドを入力" aria-label="コマンド"><button id="cmdGo" class="ob">実行</button><button id="cmdX" class="ob" aria-label="閉じる">×</button></div>
 <div id="chatbox" class="hide"><input id="chatIn" maxlength="60" enterkeyhint="send" autocomplete="off" placeholder="メッセージ（Enterで送る）" aria-label="チャット"><button id="chatGo" class="ob">送る</button></div>
 <div id="tc">
   <div id="joy"><div id="knob"></div></div>
@@ -1147,7 +1150,15 @@ function leaveRide(quiet){const a=P.ride?P.ride.car.a:P.a;P.ride=null;for(const 
 // チャット
 function cleanChat(s){return typeof s==='string'?s.replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁠-⁯﻿]/g,'').trim().slice(0,60):''}
 function addChat(n,t,me){CHAT.push({n,t,me,time});if(CHAT.length>8)CHAT.shift()}
-function openChat(){if(state!=='play')return;for(const k in keys)keys[k]=false;btnA=btnD=false;$('emo').classList.add('hide');$('chatbox').classList.remove('hide');const i=$('chatIn');i.value='';i.focus()}
+function openChat(){if(state!=='play')return;closeCmd();for(const k in keys)keys[k]=false;btnA=btnD=false;$('emo').classList.add('hide');$('chatbox').classList.remove('hide');const i=$('chatIn');i.value='';i.focus()}
+// ひみつのコマンド：左上のお金の表示をすばやく5回タップ（クリック）すると入力欄が出る
+const CMDS={money:()=>{money+=10000;save();toast('コマンド成功！ $10,000 もらった','#9be15d',3);beep(880,.08,'sine',.05);beep(1320,.14,'sine',.05)}};
+CMDS.okane=CMDS['おかね']=CMDS.money;
+let tapN=0,tapT=0;
+function moneyTap(e){if(state!=='play')return;e.preventDefault();e.stopPropagation();const n=performance.now();tapN=n-tapT<700?tapN+1:1;tapT=n;if(tapN>=5){tapN=0;openCmd()}}
+function openCmd(){if(state!=='play')return;for(const k in keys)keys[k]=false;btnA=btnD=false;closeChat();$('cmdbox').classList.remove('hide');const i=$('cmdIn');i.value='';i.focus();beep(660,.05,'sine',.04)}
+function closeCmd(){$('cmdbox').classList.add('hide');$('cmdIn').blur()}
+function runCmd(){const t=$('cmdIn').value.trim().toLowerCase().replace(/^\//,'');closeCmd();if(!t)return;if(Object.hasOwn(CMDS,t))CMDS[t]();else{toast('そのコマンドはありません','#ff6b6b');beep(200,.12,'square',.04)}}
 function closeChat(){$('chatbox').classList.add('hide');$('chatIn').blur()}
 function sendChat(){const t=cleanChat($('chatIn').value);closeChat();if(!t)return;myChat={t,ts:Date.now()};addChat(myName,t,true);if(room)room.presence({cm:t,ct:myChat.ts}).catch(()=>{});beep(880,.05,'sine',.04);if(!(room&&online))toast('ひとりのときは自分にだけ見えます','#9fbac4',2)}
 function publish(dt){if(!room||state==='load'||state==='title')return;pubT-=dt;if(pubT>0)return;pubT=.1;const v=P.car||P.air;
@@ -1226,7 +1237,7 @@ function minimap(){const m=miniSize(),x0=SW-m-12-sa.r,y0=12+sa.t,v=P.car||P.air,
   ctx.restore();ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=2;rrect(x0,y0,m,m,14);ctx.stroke();txt('北',x0+m/2+Math.cos(-PI-camYaw)*(m/2-12),y0+m/2+Math.sin(-PI-camYaw)*(m/2-12)+5,13,'#fff','center')}
 
 /* ---------- 入力 ---------- */
-addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT'){if(e.target.id==='chatIn'){if(e.key==='Enter'){e.preventDefault();sendChat()}else if(e.key==='Escape')closeChat();return}if(e.key==='Enter')start();return}audioInit();const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' ','tab'].includes(k))e.preventDefault();if(state==='title'&&(k==='enter'||k===' ')){start();return}
+addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT'){if(e.target.id==='cmdIn'){if(e.key==='Enter'){e.preventDefault();runCmd()}else if(e.key==='Escape')closeCmd();return}if(e.target.id==='chatIn'){if(e.key==='Enter'){e.preventDefault();sendChat()}else if(e.key==='Escape')closeChat();return}if(e.key==='Enter')start();return}audioInit();const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' ','tab'].includes(k))e.preventDefault();if(state==='title'&&(k==='enter'||k===' ')){start();return}
   if(!keys[k]){if(k==='e'||k==='enter')act('enter');if(k===' ')act('action');if(k==='q')cycleW();if(k==='r')cycleRadio();if(k==='p'||k==='escape')togglePause();if(k==='m')setMute(!muted);if(k==='v')viewBtn();if(k==='tab'&&state==='play'){mapOpen=!mapOpen;beep(600,.05,'sine',.04)}if(k==='t'&&state==='play')$('emo').classList.toggle('hide');if(k==='y'&&state==='play'){e.preventDefault();openChat();return}if(state==='play'&&k>='1'&&k<='6')sendEmo(+k-1)}keys[k]=true});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});addEventListener('blur',()=>{for(const k in keys)keys[k]=false;btnA=btnD=false});
 const jEl=$('joy'),kEl=$('knob');function joyHome(){jEl.style.left=(26+65+sa.l)+'px';jEl.style.top=(SH-26-65-sa.b)+'px';kEl.style.transform='';jEl.classList.remove('on')}
@@ -1239,7 +1250,7 @@ const pEnd=e=>{if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;joyHome()}if(e
 function btn(el,down,up){el.addEventListener('pointerdown',e=>{e.preventDefault();audioInit();el.classList.add('on');down()});const u=()=>{el.classList.remove('on');up&&up()};el.addEventListener('pointerup',u);el.addEventListener('pointercancel',u);el.addEventListener('pointerleave',u)}
 btn($('bE'),()=>act('enter'));btn($('bA'),()=>{btnA=true;act('action')},()=>btnA=false);btn($('bD'),()=>{btnD=true},()=>btnD=false);btn($('bW'),()=>cycleW());
 const setMute=m=>{muted=m;if(master)master.gain.value=m?0:1;$('bM').textContent=m?'消':'音'};
-$('bP').onclick=togglePause;$('bM').onclick=()=>{audioInit();setMute(!muted)};$('bR').onclick=cycleRadio;$('bV').onclick=viewBtn;$('tixX').onclick=closeTix;$('gmX').onclick=closeGuns;$('bT').onclick=()=>{$('emo').classList.toggle('hide')};$('chatGo').onclick=sendChat;$('start').onclick=start;$('resume').onclick=togglePause;
+$('bP').onclick=togglePause;$('bM').onclick=()=>{audioInit();setMute(!muted)};$('bR').onclick=cycleRadio;$('bV').onclick=viewBtn;$('tixX').onclick=closeTix;$('gmX').onclick=closeGuns;$('moneyTap').addEventListener('pointerdown',moneyTap);$('cmdGo').onclick=runCmd;$('cmdX').onclick=closeCmd;$('bT').onclick=()=>{$('emo').classList.toggle('hide')};$('chatGo').onclick=sendChat;$('start').onclick=start;$('resume').onclick=togglePause;
 const asBtn=()=>{$('oAs').textContent=assist?'オン':'オフ';$('oAs').classList.toggle('off',!assist)};asBtn();$('oAs').onclick=()=>{assist=!assist;asBtn();try{localStorage.setItem('harbor-city-3d-assist',assist?'1':'0')}catch(e){}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')togglePause()});
 {let n='';try{n=localStorage.getItem('harbor-city-3d-name')||''}catch(e){}$('nm').value=n||('ドライバー'+(100+R()*900|0))}
