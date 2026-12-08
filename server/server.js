@@ -67,7 +67,7 @@ function cleanW(w) {
   if (!w || typeof w !== 'object' || Array.isArray(w)) return null;
   const rows = (a, maxN, maxL) => Array.isArray(a) ? a.slice(0, maxN).filter(e => Array.isArray(e) && e.length <= maxL &&
     e.every(v => (typeof v === 'number' && Number.isFinite(v)) || (typeof v === 'string' && v.length <= 8))) : [];
-  const o = { c: rows(w.c, 120, 12), p: rows(w.p, 140, 10), a: rows(w.a, 24, 10) };
+  const o = { c: rows(w.c, 120, 12), p: rows(w.p, 140, 10), a: rows(w.a, 40, 10) };
   if (typeof w.k === 'number' && Number.isFinite(w.k)) o.k = w.k;
   if (typeof w.r === 'number' && Number.isFinite(w.r)) o.r = w.r;
   return o;
