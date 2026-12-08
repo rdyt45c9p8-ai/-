@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PCビルダー工房</title>
+<meta name="claude:search" content="パソコンを自作して組み立てるシミュレーターゲーム。お客さんの依頼と予算に合わせてCPU、マザーボード、メモリ、グラボ、電源などのパーツを選んで買い、ケースの中に1つずつ取り付けてケーブルをつなぎ、電源を入れてベンチマークで性能を確かめて納品します。基板の緑と金色の端子をモチーフにした画面。自作PC、PCビルドシミュレーター。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: 町のパソコン工房。手を動かす楽しさと、やさしい口調
+IDEA: 作業台で開いたPCケース。基板の緑と金の端子
+PICTURE: ケース内部の大きな図。部品をタップして光る場所に取り付ける
+COLOUR and TYPE: 基板グリーン＋金＋紙の白。DotGothic16（BIOSの文字）＋Zen Kaku Gothic New
+LAYOUT: 上にHUD、左に大きなケース、右に部品トレイ。狭い画面では縦に積む
+*/
+:root{color-scheme:light dark;--bg:light-dark(#f3f0e8,#0d1310);--panel:light-dark(#fffdf7,#161e19);--ink:light-dark(#15201a,#e8eee9);--mute:light-dark(#56625a,#9aab9f);--line:light-dark(#dcd6c8,#2a372f);--pcb:#0f4a32;--gold:#e2a524;--goldi:light-dark(#8a5a00,#f3c65a);--red:light-dark(#b8321c,#ff7a63);--ok:light-dark(#17703e,#5fd394)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,"Hiragino Sans",sans-serif;overflow-x:clip}
+.dot,h1,h2,h3{font-family:"DotGothic16",system-ui,monospace;font-weight:400}
+h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0 0 12px}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(24px,3.4vw,32px)}h3{font-size:20px}
+p{margin:0 0 10px}
+button{font:inherit;font-weight:700;cursor:pointer;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 16px}
+button:hover:not(:disabled){border-color:var(--gold)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.pri{background:var(--gold);border-color:var(--gold);color:#1d1400}
+.wide{width:100%}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px max(4vw,14px);background:var(--pcb);color:#fff;border-bottom:3px solid var(--gold)}
+.brand{font-family:"DotGothic16",monospace;font-size:20px}
+.hud{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.22);padding:4px 12px;border-radius:999px;font-family:"DotGothic16",monospace;white-space:nowrap}
+.chip b{color:#f6cd5c;font-weight:400}
+.top button{min-height:36px;padding:2px 12px;background:rgba(0,0,0,.3);color:#fff;border-color:rgba(255,255,255,.3);font-size:14px}
+main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px) 48px}
+.scr[hidden]{display:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.mute{color:var(--mute)}.small{font-size:14px}.ng{color:var(--red)}.okc{color:var(--ok)}
+/* title */
+.hero{background:var(--pcb);border-radius:20px;padding:clamp(10px,2vw,22px);box-shadow:0 18px 40px -20px rgba(0,0,0,.6)}
+.hero svg{display:block;width:100%;max-height:56vh;margin:auto}
+.intro{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;margin-top:22px;align-items:start}
+.intro ol{margin:0;padding-left:1.4em}.intro li{margin-bottom:6px}
+/* order */
+.order{display:grid;grid-template-columns:150px minmax(0,1fr);gap:22px;align-items:start}
+.ava svg{width:100%;display:block}
+.who{font-size:18px;color:var(--mute)}
+.say{font-size:19px;font-weight:700;background:light-dark(#f6efdc,#1f2a23);border-radius:14px;padding:12px 16px}
+.reqs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:14px 0}
+.reqs div{border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.reqs dt{font-size:13px;color:var(--mute)}.reqs dd{margin:0;font-family:"DotGothic16",monospace;font-size:18px}
+.wt{margin-top:16px}
+.wrow{display:grid;grid-template-columns:6.5em minmax(0,1fr) 3em;gap:10px;align-items:center;margin:6px 0}
+.wrow span:last-child{text-align:right;font-family:"DotGothic16",monospace}
+.bar{display:block;height:8px;border-radius:9px;background:light-dark(#e7e1d2,#26332b);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:9px}
+/* shop */
+.shop{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:20px;align-items:start}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.tab{min-height:40px;padding:4px 12px;font-size:15px}
+.tab.on{background:var(--pcb);border-color:var(--pcb);color:#fff}
+.tab.has:not(.on){border-color:var(--gold)}
+.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.part{display:flex;flex-direction:column;align-items:stretch;gap:4px;text-align:left;padding:12px 14px;border-radius:14px;font-weight:400}
+.part .pn{font-weight:900;font-size:17px}
+.part .pp{font-size:18px;color:var(--goldi);text-align:right}
+.part.sel{border-color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold);background:light-dark(#fff6df,#2a2612)}
+.sum{position:sticky;top:76px}
+.sum ul{list-style:none;margin:0 0 10px;padding:0}
+.sum li,.row{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.sum li span:nth-child(2){flex:1;text-align:left;padding-left:6px}
+.sum .dot{white-space:nowrap}
+.tot{display:flex;justify-content:space-between;font-size:18px;margin:8px 0;font-weight:700}
+.warn{list-style:none;padding:0;margin:10px 0;font-size:14px}
+.warn li{padding:6px 10px;border-radius:8px;margin-bottom:6px;border:0}
+.warn .h{background:light-dark(#fde6e1,#3a1d18);color:var(--red)}
+.warn .s{background:light-dark(#fbf0d3,#33290f);color:var(--goldi)}
+/* build */
+.bgrid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(280px,1fr);gap:18px;align-items:start}
+.stage{background:var(--pcb);border-color:#0a3121;color:#fff;padding:12px}
+.stage svg{display:block;width:100%;height:auto;touch-action:manipulation}
+.msg{min-height:3.2em;margin:0 0 8px;padding:8px 12px;border-radius:10px;background:rgba(0,0,0,.28);font-weight:700}
+.msg.ng{color:#ffb4a6}.msg.ok{color:#a8f0c6}
+.hint{margin:8px 0 0;font-size:15px;color:#f6dd98}
+.tray h3{margin-top:4px}
+.ocard{background:light-dark(#f6efdc,#1f2a23);border-radius:12px;padding:10px 12px;margin-bottom:14px;font-size:14px}
+.items{display:grid;gap:6px}
+.ti{display:grid;grid-template-columns:4.6em minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;font-weight:400;padding:6px 10px;border-radius:12px}
+.ti .tag{font-size:12px;text-align:center;border-radius:6px;padding:2px 0;background:var(--pcb);color:#fff}
+.ti .st{font-size:13px;color:var(--ok);white-space:nowrap}
+.ti.sel{border-color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold);background:light-dark(#fff6df,#2a2612)}
+.ti.done{opacity:.6}.ti.done .tn{text-decoration:line-through}
+.pow{display:flex;gap:14px;align-items:center;margin:16px 0 10px}
+.power{width:76px;height:76px;border-radius:50%;padding:0;flex:none;background:radial-gradient(circle at 40% 35%,#3b4349,#15191c);border:4px solid var(--gold);display:grid;place-items:center}
+.power svg{width:34px;height:34px}
+.power:active{transform:scale(.95)}
+/* modal */
+#modal{position:fixed;inset:0;z-index:20;background:rgba(5,10,8,.62);display:grid;place-items:center;padding:16px}
+#modal[hidden]{display:none}
+.box{width:min(580px,100%);max-height:90vh;overflow:auto;background:var(--panel);border-radius:18px;padding:22px;border:1px solid var(--line)}
+.box.bios{background:#060a08;color:#cdeed8;border:3px solid #1f6b47}
+.box.bios p{margin:0 0 6px;font-family:"DotGothic16",monospace;font-size:16px}
+.box.bios .hd{color:#f6cd5c}.box.bios .ng{color:#ff8c78}.box.bios .tip{color:#ffe08a}
+.bbar{height:16px;border:2px solid #3f8f66;border-radius:4px;margin:12px 0 6px;overflow:hidden}
+.bbar i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,#5fd394 0 10px,#3aa56e 10px 14px)}
+.big{font-family:"DotGothic16",monospace;font-size:clamp(46px,11vw,68px);line-height:1;color:var(--goldi)}
+.stars{font-size:34px;letter-spacing:4px;color:var(--gold)}
+.stars .e{color:var(--line)}
+.checks{list-style:none;padding:0;margin:12px 0}
+.checks li{padding:5px 0;border-bottom:1px dashed var(--line)}
+.checks li::before{content:"○ ";color:var(--ok);font-weight:900}
+.checks li.x::before{content:"× ";color:var(--red)}
+table{border-collapse:collapse;width:100%}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+td.r{text-align:right;white-space:nowrap}
+/* svg */
+.svgt{font-family:"DotGothic16",monospace}
+.tgt{fill:rgba(246,205,92,.2);stroke:#f6cd5c;stroke-width:4;pointer-events:none;animation:pulse .9s ease-in-out infinite alternate}
+@keyframes pulse{from{opacity:.35}to{opacity:1}}
+.spin{animation:rot .45s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin,.tgt{animation:none}}
+@media (max-width:860px){.shop,.bgrid,.intro{grid-template-columns:minmax(0,1fr)}.sum{position:static}}
+@media (max-width:600px){.order{grid-template-columns:minmax(0,1fr)}.ava{width:110px}.brand{font-size:17px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">PCビルダー工房</div>
+  <div class="hud"><span class="chip" id="hOrder">ようこそ</span><span class="chip" id="hMoney" hidden></span><button data-act="sound" id="bSound">音 ON</button></div>
+</header>
+<main>
+  <section id="sTitle" class="scr"></section>
+  <section id="sOrder" class="scr" hidden></section>
+  <section id="sShop" class="scr" hidden></section>
+  <section id="sBuild" class="scr" hidden></section>
+  <section id="sEnd" class="scr" hidden></section>
+</main>
+<div id="modal" hidden><div class="box" id="mbox" role="dialog" aria-modal="true"></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const yen=n=>n===Infinity?'∞':(n<0?'-':'')+'¥'+Math.abs(Math.round(n)).toLocaleString('ja-JP');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+const P={
+ cpu:[
+  {id:'c1',name:'ブレイズ 3',sock:'A',perf:30,w:65,price:12000},
+  {id:'c2',name:'ブレイズ 5',sock:'A',perf:55,w:95,price:25000},
+  {id:'c3',name:'ブレイズ 9',sock:'A',perf:90,w:170,price:62000},
+  {id:'c4',name:'ノヴァ i3',sock:'B',perf:35,w:60,price:13000},
+  {id:'c5',name:'ノヴァ i7',sock:'B',perf:75,w:125,price:45000}],
+ mobo:[
+  {id:'m1',name:'A-mATX スタンダード',sock:'A',form:'mATX',ram:'DDR5',price:11000},
+  {id:'m2',name:'A-ATX プロ',sock:'A',form:'ATX',ram:'DDR5',price:18000},
+  {id:'m3',name:'B-mATX ライト',sock:'B',form:'mATX',ram:'DDR4',price:9000},
+  {id:'m4',name:'B-ATX プロ',sock:'B',form:'ATX',ram:'DDR5',price:20000}],
+ ram:[
+  {id:'r1',name:'DDR4 8GB',type:'DDR4',gb:8,price:3000},
+  {id:'r2',name:'DDR4 16GB',type:'DDR4',gb:16,price:5500},
+  {id:'r3',name:'DDR5 16GB',type:'DDR5',gb:16,price:7000},
+  {id:'r4',name:'DDR5 32GB',type:'DDR5',gb:32,price:13000},
+  {id:'r5',name:'DDR5 64GB',type:'DDR5',gb:64,price:26000}],
+ cooler:[
+  {id:'k1',name:'付属クーラー',kind:'stock',cap:95,price:2000},
+  {id:'k2',name:'空冷タワー',kind:'tower',cap:150,price:5000},
+  {id:'k3',name:'簡易水冷 240',kind:'liquid',cap:250,price:14000}],
+ gpu:[
+  {id:'g0',name:'なし（CPU内蔵）',perf:8,w:0,len:0,price:0,none:1},
+  {id:'g1',name:'ピクセル 1650',perf:30,w:75,len:170,price:18000},
+  {id:'g2',name:'ピクセル 3060',perf:55,w:170,len:240,price:38000},
+  {id:'g3',name:'ピクセル 4070',perf:80,w:220,len:300,price:80000},
+  {id:'g4',name:'ピクセル 4090',perf:100,w:450,len:340,price:220000}],
+ sto:[
+  {id:'s1',name:'HDD 1TB',kind:'hdd',spd:10,price:5000},
+  {id:'s2',name:'SATA SSD 500GB',kind:'sata',spd:40,price:6000},
+  {id:'s3',name:'NVMe SSD 1TB',kind:'nvme',spd:80,price:10000},
+  {id:'s4',name:'NVMe SSD 2TB',kind:'nvme',spd:85,price:18000}],
+ psu:[
+  {id:'p1',name:'電源 400W',w:400,price:5000},
+  {id:'p2',name:'電源 650W',w:650,price:9000},
+  {id:'p3',name:'電源 850W',w:850,price:15000},
+  {id:'p4',name:'電源 1200W',w:1200,price:28000}],
+ case:[
+  {id:'x1',name:'ミニタワー',form:'mATX',max:250,price:5000},
+  {id:'x2',name:'ミドルタワー',form:'ATX',max:330,price:9000},
+  {id:'x3',name:'フルタワー',form:'ATX',max:400,price:16000}]
+};
+const CATS=[['cpu','CPU'],['mobo','マザーボード'],['ram','メモリ'],['cooler','CPUクーラー'],['gpu','グラボ'],['sto','ストレージ'],['psu','電源'],['case','ケース']];
+const USES={
+ office:{n:'事務・学習',w:[.5,.1,.2,.2]},
+ game:{n:'ゲーム',w:[.25,.55,.1,.1]},
+ video:{n:'動画編集',w:[.45,.2,.25,.1]},
+ stream:{n:'配信',w:[.4,.4,.1,.1]},
+ cg:{n:'3DCG',w:[.3,.45,.25,0]}};
+const MUST={
+ ram16:{n:'メモリ16GB以上',f:o=>o.ram.gb>=16},
+ ram32:{n:'メモリ32GB以上',f:o=>o.ram.gb>=32},
+ ram64:{n:'メモリ64GB以上',f:o=>o.ram.gb>=64},
+ mini:{n:'ミニタワーケース',f:o=>o.case.id==='x1'},
+ nvme:{n:'NVMe SSD',f:o=>o.sto.kind==='nvme'}};
+const ORDERS=[
+ {name:'たなかさん',who:'大学生',msg:'レポートを書いたり、動画を見たりできればじゅうぶんです。',use:'office',budget:80000,min:2500,must:[]},
+ {name:'さとうさん',who:'会社員',msg:'在宅ワーク用に一台。メモリは16GB以上でお願いします。',use:'office',budget:90000,min:3000,must:['ram16']},
+ {name:'すずきくん',who:'中学生',msg:'友だちとオンラインゲームを遊びたい！おこづかいをためました。',use:'game',budget:150000,min:4000,must:[]},
+ {name:'やまださん',who:'動画投稿者',msg:'4K動画の編集をサクサクやりたい。メモリは32GB以上ほしいです。',use:'video',budget:200000,min:5500,must:['ram32']},
+ {name:'たかはしさん',who:'デザイナー',msg:'リビングに置くので小さいケースで。速いSSDも入れてください。',use:'office',budget:100000,min:4000,must:['mini','nvme']},
+ {name:'いとうさん',who:'プロゲーマー志望',msg:'最高画質でぬるぬる遊びたい！',use:'game',budget:300000,min:7800,must:[]},
+ {name:'なかむらさん',who:'節約家',msg:'とにかく安く！でもゲームもちょっとしたいな。',use:'game',budget:90000,min:3500,must:[]},
+ {name:'こばやしさん',who:'配信者',msg:'ゲーム配信を始めたいです。CPUもグラボも大事らしい？',use:'stream',budget:250000,min:7000,must:[]},
+ {name:'わたなべさん',who:'3DCGアーティスト',msg:'レンダリング用です。グラボ重視で、メモリは64GBほしい。',use:'cg',budget:400000,min:9000,must:['ram64']},
+ {name:'きむら先生',who:'パソコン教室の先生',msg:'あなたの腕を見せてください。今できる最強の一台を！',use:'game',budget:500000,min:9500,must:[]}];
+const LBL={mobo:'マザーボード',cpu:'CPU',paste:'グリス',cooler:'CPUクーラー',ram:'メモリ',sto:'ストレージ',gpu:'グラボ',psu:'電源ユニット',c24:'24ピンケーブル',c8:'CPU補助電源ケーブル',cgpu:'グラボ補助電源ケーブル',csata:'SATAケーブル'};
+const STEPS=['mobo','cpu','paste','cooler','ram','sto','gpu','psu','c24','c8','cgpu','csata'];
+const START=200000, SAVE='pcb-save-v1';
+
+const find=(c,id)=>P[c].find(p=>p.id===id);
+const objs=m=>{const o={};for(const [k] of CATS)o[k]=m[k]?find(k,m[k]):null;return o};
+let G=null, sound=true, AC=null;
+
+function beep(f=620,d=.08,v=.04,type='square'){if(!sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d+.03)}catch(e){}}
+function loadSave(){try{return JSON.parse(localStorage.getItem(SAVE))}catch(e){return null}}
+function save(){if(G.mode!=='story')return;try{localStorage.setItem(SAVE,JSON.stringify({money:G.money,idx:G.idx,stars:G.stars}))}catch(e){}}
+
+function spec(c,p){
+ switch(c){
+  case 'cpu':return `ソケット${p.sock}・性能${p.perf}・発熱${p.w}W`;
+  case 'mobo':return `ソケット${p.sock}・${p.form}・${p.ram}対応`;
+  case 'ram':return `${p.type}・${p.gb}GB`;
+  case 'cooler':return `${p.cap}Wまで冷やせる`;
+  case 'gpu':return p.none?'グラボを付けない（性能8）':`性能${p.perf}・${p.w}W・長さ${p.len}mm${p.w>75?'・補助電源が必要':''}`;
+  case 'sto':return `${p.kind==='nvme'?'M.2スロットに挿す':'ドライブベイに入れる'}・速さ${p.spd}`;
+  case 'psu':return `${p.w}Wまで電気を送れる`;
+  case 'case':return `${p.form==='ATX'?'ATX/mATX':'mATXだけ'}・グラボ${p.max}mmまで`;
+ }}
+function meter(c,p){return {cpu:p.perf,gpu:p.none?null:p.perf,ram:p.gb/64*100,sto:p.spd,psu:p.w/1200*100,cooler:p.cap/250*100}[c]??null}
+function scoreOf(use,o,gpuOn,thr){
+ if(!o.cpu||!o.ram||!o.sto)return null;
+ const w=USES[use].w,c=o.cpu.perf*(thr?.7:1),g=(gpuOn&&o.gpu&&!o.gpu.none)?o.gpu.perf:8,r=Math.min(o.ram.gb,64)/64*100;
+ return Math.round((w[0]*c+w[1]*g+w[2]*r+w[3]*o.sto.spd)*100)}
+function loadW(o,gpuOn){return (o.cpu?o.cpu.w:0)+(gpuOn&&o.gpu?o.gpu.w:0)+50}
+
+/* ---------- PC の絵 ---------- */
+function fan(cx,cy,r,col,spin){let b='';for(let i=0;i<7;i++)b+=`<path d="M0 0Q${r*.5} ${-r*.4} ${r*.93} ${-r*.12}Q${r*.62} ${r*.14} 0 0Z" transform="rotate(${i*360/7})" fill="${col}"/>`;
+ return `<g transform="translate(${cx} ${cy})"><circle r="${r}" fill="#101316"/><g class="${spin?'spin':''}">${b}</g><circle r="${r*.28}" fill="#2a3035" stroke="#4a535a"/></g>`}
+function slotsOf(S){
+ const o=S.o,mh=o.mobo&&o.mobo.form==='ATX'?330:270,gpu=o.gpu&&!o.gpu.none?o.gpu:null,gx=gpu?28+gpu.len*1.1:0;
+ const L={mobo:[64,52,400,mh],psu:[38,408,206,82],bay:[500,298,104,94],pcie:[28,248,440,82],m2:[146,208,128,28],ram:[312,66,66,158],
+  sock:S.ins.cooler?[187,57,120,124]:[208,80,78,78],p24:[424,100,44,84],p8:[128,38,64,40]};
+ if(S.ins.gpu&&gpu&&gpu.w>75)L.pg=[gx-46,232,52,36];
+ return L}
+function pcSVG(S){
+ const {o,ins,on,tgt}=S,atx=o.mobo&&o.mobo.form==='ATX',mh=atx?330:270;
+ const gpu=o.gpu&&!o.gpu.none?o.gpu:null,gl=gpu?gpu.len*1.1:0,gx=28+gl;
+ let s=`<svg viewBox="0 0 640 520" role="img" aria-label="PCケースの中のようす"><defs>
+<linearGradient id="gCase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#323a40"/><stop offset="1" stop-color="#15181b"/></linearGradient>
+<linearGradient id="gPcb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#196643"/><stop offset="1" stop-color="#0b3a27"/></linearGradient>
+<linearGradient id="gMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1f4f6"/><stop offset="1" stop-color="#8f989e"/></linearGradient>
+<linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd977"/><stop offset="1" stop-color="#b9800f"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#46505a"/><stop offset="1" stop-color="#1b1f23"/></linearGradient>
+<pattern id="pins" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="1" fill="#d2ab52"/></pattern></defs>
+<rect x="6" y="6" width="628" height="508" rx="18" fill="url(#gCase)"/>
+<rect x="22" y="22" width="596" height="476" rx="10" fill="#1d2226" stroke="#3a4248"/>
+<rect x="26" y="60" width="14" height="150" rx="3" fill="#0f1214"/>`;
+ for(let i=0;i<7;i++)s+=`<rect x="26" y="${262+i*18}" width="14" height="12" rx="2" fill="#384046"/>`;
+ for(const y of [70,160,250])s+=`<rect x="486" y="${y}" width="16" height="56" rx="8" fill="#0d1012" stroke="#2c3338"/>`;
+ s+=fan(568,110,38,'#5d676e',on)+fan(568,210,38,'#5d676e',on);
+ s+=`<rect x="502" y="300" width="100" height="90" rx="6" fill="none" stroke="#4a535a" stroke-width="2"/><path d="M502 318h100M502 372h100" stroke="#353d43"/>`;
+ s+=`<text x="610" y="42" text-anchor="end" class="svgt" fill="#8b959c" font-size="13">${o.case?esc(o.case.name):'ケース'}</text>`;
+ s+=`<circle cx="594" cy="${on?262:262}" r="5" fill="${on?'#5fff9a':'#28302c'}"/>`;
+ s+=`<rect x="22" y="400" width="596" height="98" rx="6" fill="#252b30"/><path d="M22 400h596" stroke="#3d464d" stroke-width="2"/>`;
+ // radiator
+ if(ins.cooler&&o.cooler.kind==='liquid'){s+=`<rect x="90" y="26" width="250" height="22" rx="3" fill="#15181b" stroke="#3c444a"/>`;for(let x=96;x<336;x+=5)s+=`<path d="M${x} 29v16" stroke="#2c3338"/>`}
+ // motherboard
+ if(ins.mobo){
+  s+=`<rect x="64" y="52" width="400" height="${mh}" rx="6" fill="url(#gPcb)" stroke="#0a2c1d" stroke-width="2"/>
+<path d="M300 190H380V240M110 240H200V200M290 160V200H330M420 200V300M120 ${mh+20}H240" stroke="#2e8a5d" stroke-width="2" fill="none" opacity=".55"/>`;
+  for(const [x,y] of [[74,62],[454,62],[74,mh+42],[454,mh+42],[300,62]])s+=`<circle cx="${x}" cy="${y}" r="4" fill="#d2ab52"/>`;
+  s+=`<rect x="64" y="60" width="56" height="150" rx="4" fill="url(#gDark)"/><text x="92" y="140" text-anchor="middle" class="svgt" font-size="12" fill="#9aa3a9">I/O</text>
+<rect x="136" y="72" width="70" height="16" rx="3" fill="url(#gDark)"/><rect x="124" y="92" width="18" height="64" rx="3" fill="url(#gDark)"/>
+<rect x="142" y="54" width="34" height="13" rx="2" fill="#f3f3ef" stroke="#999"/>
+<rect x="438" y="110" width="16" height="62" rx="2" fill="#f3f3ef" stroke="#999"/>
+<rect x="150" y="214" width="30" height="14" rx="2" fill="#111"/><circle cx="268" cy="221" r="3.5" fill="#d2ab52"/>
+<rect x="96" y="262" width="262" height="10" rx="2" fill="#0f1113" stroke="#4a525a"/><rect x="358" y="259" width="8" height="16" rx="2" fill="#ddd"/>
+<rect x="384" y="276" width="56" height="36" rx="6" fill="url(#gDark)"/>`;
+  if(atx)s+=`<rect x="96" y="340" width="70" height="8" rx="2" fill="#0f1113" stroke="#4a525a"/>`;
+  for(let i=0;i<4;i++){const x=318+i*14;s+=`<rect x="${x}" y="72" width="8" height="146" rx="2" fill="#15191c" stroke="#2d3439"/><rect x="${x}" y="70" width="8" height="5" fill="#e8e8e2"/>`}
+  s+=`<text x="300" y="${52+mh-12}" text-anchor="middle" class="svgt" font-size="11" fill="#8fd0ae">${esc(o.mobo.name)}</text>`;
+  if(!ins.cpu)s+=`<rect x="214" y="86" width="66" height="66" rx="3" fill="#2b3034" stroke="#aab2b8" stroke-width="2"/><rect x="220" y="92" width="54" height="54" fill="url(#pins)"/><path d="M284 90v58" stroke="#c9cfd3" stroke-width="3"/>`;
+ }else{
+  s+=`<rect x="64" y="52" width="400" height="${mh}" rx="6" fill="none" stroke="#5d6871" stroke-dasharray="8 6" stroke-width="2"/><text x="264" y="${52+mh/2}" text-anchor="middle" fill="#7f8b93" class="svgt" font-size="18">マザーボードの場所</text>`;
+ }
+ if(ins.cpu)s+=`<rect x="219" y="91" width="56" height="56" rx="4" fill="url(#gMetal)" stroke="#6d757b"/><path d="M222 94h9l-9 9z" fill="url(#gGold)"/><text x="247" y="123" text-anchor="middle" font-size="9" fill="#39424a" class="svgt">${esc(o.cpu.name)}</text>`;
+ if(ins.paste&&!ins.cooler)s+=`<ellipse cx="247" cy="119" rx="12" ry="10" fill="#cfd3d6" stroke="#9aa0a5"/><ellipse cx="243" cy="115" rx="4" ry="3" fill="#fff" opacity=".8"/>`;
+ // RAM
+ if(ins.ram){const n=o.ram.gb>=64?[0,1,2,3]:o.ram.gb>=16?[1,3]:[1],col=o.ram.type==='DDR5'?'url(#gMetal)':'#2d3338';
+  for(const i of n){const x=316+i*14;s+=`<rect x="${x}" y="68" width="12" height="152" rx="2" fill="${col}" stroke="#555e65"/><rect x="${x+2}" y="76" width="8" height="14" fill="url(#gGold)" opacity=".9"/>`}
+  s+=`<text x="345" y="238" text-anchor="middle" font-size="11" fill="#cfe9dc" class="svgt">${o.ram.type} ${o.ram.gb}GB</text>`}
+ // storage
+ if(ins.sto){const t=o.sto;
+  if(t.kind==='nvme')s+=`<rect x="152" y="215" width="118" height="13" rx="2" fill="#10161a" stroke="#4a5258"/><rect x="172" y="217" width="22" height="9" fill="#323a41"/><rect x="200" y="217" width="22" height="9" fill="#323a41"/><rect x="230" y="217" width="14" height="9" fill="#323a41"/><text x="210" y="246" text-anchor="middle" font-size="10" fill="#cfe9dc" class="svgt">${esc(t.name)}</text>`;
+  else if(t.kind==='hdd')s+=`<rect x="508" y="322" width="88" height="48" rx="4" fill="url(#gMetal)" stroke="#6d757b"/><circle cx="534" cy="346" r="16" fill="#c3c9cd" stroke="#8f989e"/><text x="574" y="350" text-anchor="middle" font-size="11" fill="#39424a" class="svgt">HDD</text>`;
+  else s+=`<rect x="512" y="328" width="80" height="36" rx="4" fill="#262c31" stroke="#5b656c"/><text x="552" y="351" text-anchor="middle" font-size="11" fill="#e2a524" class="svgt">SSD</text>`}
+ // GPU
+ if(ins.gpu&&gpu){const sh=gpu.perf>=100?'#141619':gpu.perf>=80?'#22272c':'#30363c';
+  s+=`<rect x="28" y="256" width="${gl}" height="66" rx="6" fill="${sh}" stroke="#4c555c" stroke-width="2"/><rect x="28" y="256" width="${gl}" height="6" rx="3" fill="${gpu.perf>=80?'url(#gGold)':'#59636a'}"/>`;
+  const nf=gl>300?3:2;for(let i=0;i<nf;i++)s+=fan(28+gl*(i+.5)/nf,291,25,'#8d969c',on);
+  s+=`<text x="34" y="338" font-size="11" fill="#cdd3d7" class="svgt">${esc(gpu.name)}</text>`;
+  if(gpu.w>75)s+=`<rect x="${gx-30}" y="249" width="22" height="9" rx="1" fill="#0b0d0e" stroke="#888"/>`}
+ // PSU
+ if(ins.psu)s+=`<rect x="40" y="412" width="200" height="74" rx="6" fill="#141618" stroke="#3d454b" stroke-width="2"/><circle cx="102" cy="449" r="30" fill="#0b0c0d" stroke="#3d454b"/><circle cx="102" cy="449" r="20" fill="none" stroke="#2a2f33"/><circle cx="102" cy="449" r="9" fill="none" stroke="#2a2f33"/><text x="190" y="456" text-anchor="middle" font-size="19" fill="#e2a524" class="svgt">${o.psu.w}W</text>`;
+ else s+=`<rect x="40" y="412" width="200" height="74" rx="6" fill="none" stroke="#5d6871" stroke-dasharray="8 6" stroke-width="2"/><text x="140" y="455" text-anchor="middle" fill="#7f8b93" class="svgt" font-size="15">電源ユニットの場所</text>`;
+ // cooler
+ if(ins.cooler){const k=o.cooler.kind;
+  if(k==='stock')s+=`<circle cx="247" cy="119" r="50" fill="#22272b" stroke="#40484e" stroke-width="3"/>`+fan(247,119,44,'#7d868c',on);
+  else if(k==='tower')s+=`<path d="M205 63v-10M225 63v-10M269 63v-10M289 63v-10" stroke="#c57a3a" stroke-width="5" stroke-linecap="round"/><rect x="189" y="61" width="116" height="116" rx="10" fill="#2f363b" stroke="#566067" stroke-width="2"/>`+fan(247,119,52,'#c9ced2',on);
+  else s+=`<path d="M236 96C226 66 172 74 170 48M258 96C268 66 300 74 300 48" stroke="#111417" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="247" cy="119" r="30" fill="#1b1f22" stroke="url(#gGold)" stroke-width="4"/><circle cx="247" cy="119" r="17" fill="#2a3035"/><text x="247" y="123" text-anchor="middle" font-size="9" fill="#f2c45a" class="svgt">PUMP</text>`}
+ // cables
+ const cab=d=>`<path d="${d}" fill="none" stroke="#08090a" stroke-width="10" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#46505a" stroke-width="4" stroke-dasharray="2 5" stroke-linecap="round"/>`;
+ if(ins.c24)s+=cab('M232 420C330 398 500 430 494 330C492 250 492 165 470 150C462 144 456 141 448 141');
+ if(ins.c8)s+=cab('M46 414C34 300 30 40 120 40C140 40 156 44 159 56');
+ if(ins.cgpu&&gpu)s+=cab(`M232 440C480 440 ${gx+44} 300 ${gx+24} 238C${gx+14} 222 ${gx-19} 228 ${gx-19} 250`);
+ if(ins.csata)s+=cab('M232 470C420 482 470 380 508 350');
+ const SL=slotsOf(S);
+ if(tgt&&SL[tgt]){const [x,y,w,h]=SL[tgt];s+=`<rect class="tgt" x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/>`}
+ const BOARD=['pcie','m2','ram','sock','p24','p8','pg'];
+ if(S.hit)for(const k of ['mobo','psu','bay',...BOARD])if(SL[k]&&(ins.mobo||!BOARD.includes(k))){const [x,y,w,h]=SL[k];s+=`<rect data-slot="${k}" x="${x}" y="${y}" width="${w}" height="${h}" fill="rgba(0,0,0,0)" style="cursor:pointer"/>`}
+ return s+'</svg>'}
+
+function avatar(i){
+ const hair=['#2b1d14','#5a3a22','#111','#7a4a2a','#2b1d14','#c46a2b','#3b2a1a','#111','#6b4b3a','#8c8c8c'][i%10];
+ const shirt=['#3d7dd8','#e2a524','#d8432f','#6b4fa8','#2a9d8f','#ef6f8a','#7a8b3a','#1f7a8c','#444b55','#8b5e34'][i%10];
+ const gl=[0,1,0,1,0,0,1,0,1,1][i%10],lg=[0,1,0,0,1,0,1,0,1,0][i%10];
+ return `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="58" fill="#0f4a32"/><circle cx="60" cy="60" r="58" fill="none" stroke="#e2a524" stroke-width="3"/>${lg?`<path d="M30 62Q30 22 60 22Q90 22 90 62L93 96L27 96Z" fill="${hair}"/>`:''}<path d="M20 120Q24 86 60 84Q96 86 100 120Z" fill="${shirt}"/><circle cx="60" cy="58" r="27" fill="#f2c9a5"/><path d="M33 56Q34 27 60 27Q86 27 87 56Q76 41 60 43Q44 41 33 56Z" fill="${hair}"/><circle cx="50" cy="61" r="3.2" fill="#222"/><circle cx="70" cy="61" r="3.2" fill="#222"/><path d="M52 71Q60 77 68 71" stroke="#a0522d" stroke-width="2.5" fill="none" stroke-linecap="round"/>${gl?`<g fill="none" stroke="#222" stroke-width="2"><circle cx="50" cy="61" r="7.5"/><circle cx="70" cy="61" r="7.5"/><path d="M57.5 61h5"/></g>`:''}<circle cx="44" cy="69" r="4.5" fill="#f29b8b" opacity=".5"/><circle cx="76" cy="69" r="4.5" fill="#f29b8b" opacity=".5"/></svg>`}
+
+/* ---------- 画面 ---------- */
+function show(id){for(const s of document.querySelectorAll('.scr'))s.hidden=s.id!==id;hud();window.scrollTo(0,0)}
+function hud(){
+ $('#hOrder').innerHTML=!G?'ようこそ':G.mode==='free'?'フリー組み立て':`依頼 <b>${Math.min(G.idx+1,10)}</b> / 10`;
+ $('#hMoney').hidden=!G;if(G)$('#hMoney').innerHTML=`所持金 <b>${yen(G.money)}</b>`}
+function renderTitle(){
+ G=null;const sv=loadSave(),can=sv&&sv.idx<=10;
+ const demo={o:objs({cpu:'c3',mobo:'m2',ram:'r4',cooler:'k3',gpu:'g3',sto:'s3',psu:'p3',case:'x2'}),ins:Object.fromEntries(STEPS.map(k=>[k,true])),on:true};
+ $('#sTitle').innerHTML=`<div class="hero">${pcSVG(demo)}</div>
+<div class="intro"><div><h1>PCビルダー工房</h1><p>お客さんの話を聞いて、予算の中でパーツを選び、ケースの中に自分の手で一つずつ取り付けよう。電源を入れて、ちゃんと動いて速ければ納品！</p>
+<div class="btns"><button class="pri" data-act="start">はじめから</button><button data-act="cont" ${can?'':'disabled'}>つづきから${can?`（依頼 ${Math.min(sv.idx+1,10)}）`:''}</button><button data-act="free">フリー組み立て</button></div></div>
+<div class="card"><h3>遊び方</h3><ol><li>依頼を読む：用途・予算・必要スコアをチェック</li><li>パーツを選ぶ：ソケットやメモリの種類が合うものを</li><li>組み立てる：部品をタップして、光った場所をタップ</li><li>ケーブルをつないで電源オン。ベンチマークで性能を測る</li><li>納品して報酬をもらう。依頼は全部で10件</li></ol></div></div>`;
+ show('sTitle')}
+function newGame(mode){G={mode,money:mode==='free'?Infinity:START,idx:0,stars:[],hint:true};startOrder()}
+function startOrder(){
+ if(G.mode==='story'&&G.idx>=10)return renderEnd();
+ Object.assign(G,{order:G.mode==='free'?null:ORDERS[G.idx],cart:{gpu:'g0'},owned:{},spent:0,ins:{},sel:null,mist:0,tab:'cpu',on:false,msg:null});
+ save();
+ if(G.mode==='free'){renderShop();show('sShop')}else{renderOrder();show('sOrder')}}
+function weights(use){const w=USES[use].w;return ['CPU','グラボ','メモリ','ストレージ'].map((n,i)=>`<div class="wrow"><span>${n}</span><span class="bar"><i style="width:${w[i]*100/.6}%"></i></span><span>${Math.round(w[i]*100)}%</span></div>`).join('')}
+function renderOrder(){
+ const o=G.order,u=USES[o.use];
+ $('#sOrder').innerHTML=`<div class="order card"><div class="ava">${avatar(G.idx)}</div><div>
+<p class="mute dot">依頼 ${G.idx+1} / 10</p><h2>${o.name} <span class="who">${o.who}</span></h2>
+<p class="say">「${o.msg}」</p>
+<dl class="reqs"><div><dt>用途</dt><dd>${u.n}</dd></div><div><dt>報酬（予算）</dt><dd>${yen(o.budget)}</dd></div><div><dt>必要スコア</dt><dd>${o.min.toLocaleString()} 以上</dd></div>${o.must.map(m=>`<div><dt>条件</dt><dd>${MUST[m].n}</dd></div>`).join('')}</dl>
+<p class="small mute">パーツ代はあなたの所持金（${yen(G.money)}）から払います。報酬との差がもうけになります。</p>
+<div class="wt"><h3>「${u.n}」で効くパーツ</h3>${weights(o.use)}</div>
+<div class="btns"><button class="pri" data-act="accept">引き受けてパーツを選ぶ</button><button data-act="decline">断る（星0）</button><button data-act="title">タイトルへ</button></div></div></div>`}
+
+/* ---------- ショップ ---------- */
+function shopCalc(){
+ const c=objs(G.cart),own=G.owned,rebuy=Object.keys(own).length>0;let pay=0,refund=0;
+ for(const [k] of CATS){if(G.cart[k]===own[k])continue;if(c[k])pay+=c[k].price;if(own[k])refund+=Math.round(find(k,own[k]).price*.7/100)*100}
+ const warn=[],o=G.order,use=o?o.use:'game';
+ if(c.cpu&&c.mobo&&c.cpu.sock!==c.mobo.sock)warn.push(['h',`CPU（ソケット${c.cpu.sock}）とマザーボード（ソケット${c.mobo.sock}）のソケットが合いません`]);
+ if(c.ram&&c.mobo&&c.ram.type!==c.mobo.ram)warn.push(['h',`メモリ（${c.ram.type}）がマザーボード（${c.mobo.ram}対応）に合いません`]);
+ if(c.mobo&&c.case&&c.mobo.form==='ATX'&&c.case.form==='mATX')warn.push(['h',`ATXのマザーボードは${c.case.name}に入りません`]);
+ if(c.gpu&&c.case&&c.gpu.len>c.case.max)warn.push(['h',`グラボ（${c.gpu.len}mm）がケース（${c.case.max}mmまで）に入りません`]);
+ if(c.cpu&&c.cooler&&c.cooler.cap<c.cpu.w)warn.push(['h',`クーラー（${c.cooler.cap}Wまで）ではCPUの発熱（${c.cpu.w}W）を冷やしきれません`]);
+ const ld=loadW(c,true);if(c.psu&&c.psu.w<ld)warn.push(['h',`電源（${c.psu.w}W）が推定消費電力（${ld}W）より小さいです`]);
+ const thr=c.cpu&&c.cooler&&c.cooler.cap<c.cpu.w,est=scoreOf(use,c,true,thr);
+ if(o){if(est!==null&&est<o.min)warn.push(['s',`予想スコアが必要スコア（${o.min}）に届いていません`]);
+  for(const m of o.must)if(CATS.every(([k])=>c[k]||k==='gpu')&&!MUST[m].f(c))warn.push(['s',`条件「${MUST[m].n}」を満たしていません`])}
+ const total=CATS.reduce((a,[k])=>a+(c[k]?c[k].price:0),0),done=CATS.every(([k])=>G.cart[k]);
+ return {c,pay,refund,net:pay-refund,warn,ld,est,use,total,done,rebuy}}
+function renderShop(){
+ const t=G.tab,S=shopCalc(),o=G.order,c=S.c;
+ const tabs=CATS.map(([k,n])=>`<button class="tab ${k===t?'on':''} ${G.cart[k]?'has':''}" data-act="tab" data-k="${k}">${n}${G.cart[k]?' ✓':''}</button>`).join('');
+ const list=P[t].map(p=>{const m=meter(t,p),own=G.owned[t]===p.id;return `<button class="part ${G.cart[t]===p.id?'sel':''}" data-act="pick" data-k="${t}" data-id="${p.id}"><span class="pn">${esc(p.name)}</span><span class="small mute">${spec(t,p)}</span>${m!=null?`<span class="bar"><i style="width:${Math.min(100,m)}%"></i></span>`:''}<span class="pp dot">${own?'持っている':yen(p.price)}</span></button>`}).join('');
+ const lack=G.mode==='story'&&S.net>G.money;
+ let lab=!S.rebuy?`購入して組み立てへ（${yen(S.net)}）`:S.net>0?`差額を払って組み立てへ（${yen(S.net)}）`:S.net<0?`返金を受けて組み立てへ（+${yen(-S.net)}）`:'組み立てへ';
+ const why=!S.done?'すべての種類のパーツを選んでください（グラボは「なし」でもOK）':lack?'お金が足りません':'';
+ $('#sShop').innerHTML=`<div class="shop"><div>
+<h2>パーツ屋さん</h2><p class="mute">${o?`${o.name}の依頼：${USES[o.use].n}・必要スコア ${o.min}${o.must.length?'・'+o.must.map(m=>MUST[m].n).join('・'):''}`:'フリー組み立て：お金は気にせず好きに組もう'}</p>
+<div class="tabs">${tabs}</div><div class="parts">${list}</div>
+<p class="small mute" style="margin-top:14px">ヒント：CPUとマザーボードは「ソケット」、メモリとマザーボードは「DDR4/DDR5」をそろえよう。${S.rebuy?'買い替えると、手放すパーツは70%で引き取ってもらえます。':''}</p></div>
+<aside class="card sum"><h3>見積もり</h3>
+<ul>${CATS.map(([k,n])=>`<li><span class="mute">${n}</span><span>${c[k]?esc(c[k].name):'<span class="mute">未選択</span>'}</span><span class="dot">${c[k]?yen(c[k].price):''}</span></li>`).join('')}</ul>
+<div class="tot"><span>パーツ合計</span><span class="dot">${yen(S.total)}</span></div>
+${S.rebuy?`<div class="row"><span>今回の支払い</span><span class="dot">${yen(S.pay)}</span></div><div class="row"><span>下取り</span><span class="dot">-${yen(S.refund)}</span></div>`:''}
+${o?`<div class="row"><span>報酬（予算）</span><span class="dot">${yen(o.budget)}</span></div><div class="row"><span>見込みのもうけ</span><span class="dot ${o.budget-G.spent-S.net<0?'ng':'okc'}">${yen(o.budget-G.spent-S.net)}</span></div>`:''}
+<div class="row"><span>推定消費電力</span><span class="dot">${S.ld}W / ${c.psu?c.psu.w+'W':'—'}</span></div>
+<div class="row"><span>予想スコア（${USES[S.use].n}）</span><span class="dot">${S.est??'—'}${o?' / '+o.min:''}</span></div>
+${S.warn.length?`<ul class="warn">${S.warn.map(([k,w])=>`<li class="${k}">${w}</li>`).join('')}</ul>`:''}
+<button class="pri wide" style="margin-top:10px" data-act="buy" ${!S.done||lack?'disabled':''}>${lab}</button>
+${why?`<p class="small mute" style="margin-top:8px">${why}</p>`:''}
+<div class="btns">${S.rebuy?'<button class="wide" data-act="back">変えずに組み立てに戻る</button>':o?'<button class="wide" data-act="toOrder">依頼にもどる</button>':'<button class="wide" data-act="title">タイトルへ</button>'}</div>
+</aside></div>`}
+function buy(){
+ const S=shopCalc();if(!S.done||(G.mode==='story'&&S.net>G.money))return;
+ if(G.mode==='story')G.money-=S.net;G.spent+=S.net;
+ const step={cpu:'cpu',mobo:'mobo',ram:'ram',cooler:'cooler',gpu:'gpu',sto:'sto',psu:'psu'};
+ for(const [k] of CATS){if(G.owned[k]&&G.owned[k]!==G.cart[k]){if(k==='case')G.ins={};else drop(step[k])}}
+ G.owned={...G.cart};G.sel=null;G.msg={t:S.rebuy?'パーツを入れかえた。もう一度組み立てよう。':'パーツが届いた！トレイから部品を選んで組み立てよう。',c:'ok'};
+ beep(880,.1);renderBuild();show('sBuild')}
+
+/* ---------- 組み立て ---------- */
+const O=()=>objs(G.owned);
+function req(k){const o=O();return {mobo:[],cpu:['mobo'],paste:['cpu'],cooler:['cpu'],ram:['mobo'],sto:o.sto&&o.sto.kind==='nvme'?['mobo']:[],gpu:['mobo'],psu:[],c24:['mobo','psu'],c8:['mobo','psu'],cgpu:['gpu','psu'],csata:['sto','psu']}[k]}
+function target(k){const o=O();return {mobo:'mobo',cpu:'sock',paste:'sock',cooler:'sock',ram:'ram',sto:o.sto.kind==='nvme'?'m2':'bay',gpu:'pcie',psu:'psu',c24:'p24',c8:'p8',cgpu:'pg',csata:'bay'}[k]}
+function drop(k){if(!G.ins[k])return;G.ins[k]=false;if(k==='cooler')G.ins.paste=false;for(const s of STEPS)if(G.ins[s]&&req(s).includes(k))drop(s)}
+function items(){
+ const o=O(),L=[],a=(k,tag,name)=>L.push({k,tag,name});
+ a('mobo','マザー',o.mobo.name);a('cpu','CPU',o.cpu.name);a('paste','道具','CPUグリス');a('cooler','クーラー',o.cooler.name);a('ram','メモリ',o.ram.name);
+ a('sto',o.sto.kind==='hdd'?'HDD':'SSD',o.sto.name);if(!o.gpu.none)a('gpu','グラボ',o.gpu.name);a('psu','電源',o.psu.name);
+ a('c24','ケーブル','24ピン電源ケーブル');a('c8','ケーブル','CPU補助電源ケーブル（8ピン）');
+ if(!o.gpu.none&&o.gpu.w>75)a('cgpu','ケーブル','グラボ補助電源ケーブル');if(o.sto.kind!=='nvme')a('csata','ケーブル','SATA電源ケーブル');
+ return L}
+const nameOf=k=>{const it=items().find(i=>i.k===k);return it?it.name:LBL[k]};
+const HINT={mobo:'マザーボードをケースに取り付けよう',cpu:'CPUをソケットにのせよう',paste:'CPUの上にグリスを塗ろう（クーラーより先に！）',cooler:'CPUクーラーを取り付けよう',ram:'メモリをスロットに挿そう',sto:'ストレージを取り付けよう',gpu:'グラボをPCIeスロットに挿そう',psu:'電源ユニットをケースの下に入れよう',c24:'24ピンケーブルでマザーボードに電気を送ろう',c8:'CPU補助電源（8ピン）をつなごう',cgpu:'グラボに補助電源をつなごう',csata:'ストレージにSATA電源ケーブルをつなごう'};
+const PWR='<svg viewBox="0 0 24 24" fill="none" stroke="#f6cd5c" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 7.5a8 8 0 1 0 11.4 0"/></svg>';
+function renderBuild(){
+ const o=G.order,it=items(),next=it.find(i=>!G.ins[i.k]);
+ const S={o:O(),ins:G.ins,on:G.on,tgt:G.sel?target(G.sel):null,hit:true};
+ $('#sBuild').innerHTML=`<div class="bgrid"><div class="stage card" id="stage">
+<p class="msg ${G.msg?G.msg.c:''}" aria-live="polite">${G.msg?esc(G.msg.t):'部品を選んでね'}</p>${pcSVG(S)}
+${G.hint?`<p class="hint">次にやること：${next?HINT[next.k]:'準備完了！電源ボタンを押そう'}</p>`:''}</div>
+<aside class="card tray"><div class="ocard">${o?`<b>${o.name}</b>（${USES[o.use].n}）必要スコア <b class="dot">${o.min}</b>${o.must.length?'・'+o.must.map(m=>MUST[m].n).join('・'):''}`:'フリー組み立て'}</div>
+<h3>部品トレイ</h3><p class="small mute">部品をタップ → ケースの中の光った場所をタップで取り付け。付いている部品をタップすると外せます。</p>
+<div class="items">${it.map(i=>`<button class="ti ${G.sel===i.k?'sel':''} ${G.ins[i.k]?'done':''}" data-act="sel" data-k="${i.k}"><span class="tag">${i.tag}</span><span class="tn">${esc(i.name)}</span><span class="st">${G.ins[i.k]?'取付済':''}</span></button>`).join('')}</div>
+<div class="pow"><button class="power" data-act="power" aria-label="電源を入れる">${PWR}</button><div><b>電源ボタン</b><p class="small mute">組み立てたら押してテスト</p></div></div>
+<div class="btns"><button data-act="hint">ヒント：${G.hint?'ON':'OFF'}</button><button data-act="toShop">部品を見直す</button></div>
+${G.mist?`<p class="small mute" style="margin-top:10px">失敗した取り付け：${G.mist}回</p>`:''}</aside></div>`}
+function say(t,c){G.msg={t,c};renderBuild()}
+function selItem(k){
+ if(G.ins[k]){say(`「${nameOf(k)}」はもう取り付けてある。外すときはケースの中でタップ。`,'');return}
+ G.sel=G.sel===k?null:k;G.msg=G.sel?{t:`「${nameOf(k)}」を手に取った。光っている場所をタップしよう。`,c:''}:{t:'部品を置いた。',c:''};
+ renderBuild();beep(440,.04,.03);
+ if(G.sel&&innerWidth<=860){const st=$('#stage').getBoundingClientRect();if(st.top<60||st.bottom>innerHeight)$('#stage').scrollIntoView({behavior:'smooth',block:'start'})}}
+function compat(k){
+ const o=O();
+ if(k==='mobo'&&o.mobo.form==='ATX'&&o.case.form==='mATX')return `ATXのマザーボードは大きすぎて${o.case.name}に入らない！`;
+ if(k==='cpu'&&o.cpu.sock!==o.mobo.sock)return `ソケットが合わない！CPUはソケット${o.cpu.sock}、マザーボードはソケット${o.mobo.sock}だ。`;
+ if(k==='paste'&&G.ins.cooler)return 'クーラーが付いていてグリスを塗れない。クーラーをタップして外そう。';
+ if(k==='ram'&&o.ram.type!==o.mobo.ram)return `${o.ram.type}のメモリは${o.mobo.ram}のスロットに刺さらない！切り欠きの位置が違う。`;
+ if(k==='gpu'&&o.gpu.len>o.case.max)return `グラボが長すぎてケースに入らない！（${o.gpu.len}mm ＞ ${o.case.max}mm）`;
+ return null}
+const OKM={mobo:'マザーボードをネジでとめた。',cpu:'CPUを向きを合わせてソケットにのせた。レバーをカチッ。',paste:'グリスを米つぶくらい塗った。',cooler:'CPUクーラーを取り付けた。',ram:'メモリをカチッと音がするまで挿した。',gpu:'グラボをPCIeスロットにしっかり挿した。',psu:'電源ユニットをケースの下に固定した。',c24:'24ピンケーブルをつないだ。',c8:'CPU補助電源ケーブルをつないだ。',cgpu:'グラボに補助電源をつないだ。',csata:'SATA電源ケーブルをつないだ。'};
+function onSlot(slot){
+ if(G.powering)return;
+ if(G.sel){
+  const k=G.sel;if(target(k)!==slot&&slot==='mobo'&&!G.ins.mobo&&req(k).includes('mobo')){say('先に「マザーボード」を取り付けよう。','ng');beep(200,.12);return}
+  if(target(k)!==slot){say('そこには付けられない。光っている場所をタップしよう。','ng');beep(200,.12);return}
+  const miss=req(k).filter(r=>!G.ins[r]);if(miss.length){say(`先に「${LBL[miss[0]]}」を取り付けよう。`,'ng');beep(200,.12);return}
+  const bad=compat(k);if(bad){G.mist++;say(bad,'ng');beep(150,.25);return}
+  G.ins[k]=true;G.sel=null;beep(760,.06);setTimeout(()=>beep(990,.05),70);
+  say(OKM[k]||`「${nameOf(k)}」を取り付けた。`,'ok');return}
+ const o=O(),pri={sock:['cooler','paste','cpu'],mobo:['mobo'],ram:['ram'],m2:o.sto.kind==='nvme'?['sto']:[],bay:o.sto.kind==='nvme'?[]:['csata','sto'],pcie:['gpu'],psu:['psu'],p24:['c24'],p8:['c8'],pg:['cgpu']}[slot]||[];
+ const k=pri.find(x=>G.ins[x]);
+ if(!k){say('ここにはまだ何も付いていない。トレイから部品を選ぼう。','');return}
+ const dep=STEPS.find(s=>G.ins[s]&&req(s).includes(k));
+ if(dep){say(`先に「${nameOf(dep)}」を外そう。`,'ng');return}
+ G.ins[k]=false;beep(330,.06);
+ if(k==='cooler'&&G.ins.paste){G.ins.paste=false;say('クーラーを外した。グリスがはがれたので、付ける前に塗り直そう。','');return}
+ say(`「${nameOf(k)}」を外した。`,'')}
+
+/* ---------- 電源オン ---------- */
+function openModal(html,cls=''){$('#mbox').className='box '+cls;$('#mbox').innerHTML=html;$('#modal').hidden=false}
+function closeModal(){$('#modal').hidden=true}
+async function power(){
+ if(G.powering)return;G.powering=true;G.sel=null;renderBuild();
+ openModal('<div id="blog"></div><div class="bbar" id="bbar" hidden><i id="bfill"></i></div><p id="bstat"></p><div class="btns" id="mb"></div>','bios');
+ const o=O(),I=G.ins;
+ const log=async(t,c='',ms=420)=>{const p=document.createElement('p');p.textContent=t;if(c)p.className=c;$('#blog').append(p);beep(c==='ng'?180:520,.03,.02);await wait(ms)};
+ const fail=async L=>{for(const l of L)await log(l,l.startsWith('→')?'tip':'ng',380);G.powering=false;G.on=false;beep(140,.4,.05);
+  G.msg={t:L[L.length-1].replace('→ ',''),c:'ng'};renderBuild();$('#mb').innerHTML='<button class="pri" data-act="close">組み立てに戻る</button>'};
+ await log('電源ボタンを押した…','',650);
+ if(!I.psu||!I.c24)return fail(['……','反応がない。','→ 電源ユニットと24ピンケーブルを確認しよう']);
+ G.on=true;renderBuild();await log('カチッ。ファンが回りだした。');
+ if(!I.cpu||!I.c8)return fail(['でも画面は真っ暗のまま…','→ CPUとCPU補助電源（8ピン）を確認しよう']);
+ if(!I.cooler)return fail(['CPU温度が急上昇！ 112℃','安全装置が働いて電源が切れた','→ CPUクーラーを取り付けよう']);
+ if(!I.ram)return fail(['ピッ…ピッ…ピッ…（ビープ音）','メモリが見つからない','→ メモリを挿そう']);
+ if(I.gpu&&o.gpu.w>75&&!I.cgpu)return fail(['ファンは回るけど画面が映らない','→ グラボの補助電源ケーブルを確認しよう']);
+ beep(1000,.15,.05,'sine');
+ await log('WORKSHOP BIOS v1.0','hd');await log(`CPU …… ${o.cpu.name}`);await log(`メモリ …… ${o.ram.type} ${o.ram.gb}GB OK`);await log(`画面 …… ${I.gpu?o.gpu.name:'CPU内蔵グラフィック'}`);
+ if(!I.sto||(o.sto.kind!=='nvme'&&!I.csata))return fail(['ストレージ …… 見つかりません','Boot device not found','→ ストレージと、SATAなら電源ケーブルを確認しよう']);
+ await log(`ストレージ …… ${o.sto.name} OK`);await log('OSを起動中…','',700);await log('ベンチマーク開始！','hd',250);
+ const gOn=!!I.gpu,ld=loadW(o,gOn),thr=o.cooler.cap<o.cpu.w,np=!I.paste;
+ const tF=np?106:thr?96:Math.round(42+o.cpu.w/o.cooler.cap*36);
+ $('#bbar').hidden=false;let temp=38;
+ for(let i=0;i<=100;i+=2){
+  temp=Math.round(38+(tF-38)*Math.min(1,i/70));$('#bfill').style.width=i+'%';$('#bstat').textContent=`進行 ${i}%　CPU温度 ${temp}℃${thr&&temp>=92?'（熱すぎて速度ダウン中）':''}`;
+  if(ld>o.psu.w&&i>=40)return fail(['ブツッ！ 電源が落ちた',`→ 電源ユニットの容量不足（推定${ld}W ＞ ${o.psu.w}W）`]);
+  if(np&&temp>=105)return fail(['CPU温度 105℃！ 緊急シャットダウン','→ CPUとクーラーの間のグリスを塗り忘れていない？']);
+  await wait(45)}
+ G.powering=false;G.temp=temp;G.thr=thr;showResult()}
+function evaluate(){
+ const o=G.order,ob=O(),gOn=!!G.ins.gpu,thr=G.thr;
+ if(!o)return {all:Object.keys(USES).map(u=>[USES[u].n,scoreOf(u,ob,gOn,thr)])};
+ const sc=scoreOf(o.use,ob,gOn,thr),ck=[];let st=3;
+ ck.push([`スコア ${sc} / 必要 ${o.min}`,sc>=o.min]);if(sc<o.min)st-=sc<o.min*.8?2:1;
+ for(const m of o.must){const ok=MUST[m].f(ob);ck.push([MUST[m].n,ok]);if(!ok)st--}
+ ck.push([thr?`CPUが熱すぎて速度ダウン（${G.temp}℃）`:`CPU温度は安全（${G.temp}℃）`,!thr]);if(thr)st--;
+ st=Math.max(0,st);const tip=st===3&&sc>=o.min*1.25?Math.round(o.budget*.1):0,pay=Math.round(o.budget*[0,.4,.7,1][st])+tip;
+ return {sc,ck,st,tip,pay}}
+const starStr=n=>`<span class="stars" aria-label="星${n}つ">${'★'.repeat(n)}<span class="e">${'★'.repeat(3-n)}</span></span>`;
+function showResult(){
+ const r=evaluate(),o=G.order;beep(880,.1,.04,'sine');setTimeout(()=>beep(1320,.18,.04,'sine'),120);
+ if(!o){const mx=Math.max(...r.all.map(a=>a[1]));
+  openModal(`<h2>ベンチマーク結果</h2><p class="mute">CPU温度 ${G.temp}℃${G.thr?'（クーラー不足で速度ダウン）':''}・パーツ合計 ${yen(objsTotal())}</p>
+${r.all.map(([n,v])=>`<div class="wrow"><span>${n}</span><span class="bar"><i style="width:${v/100}%"></i></span><span>${v}</span></div>`).join('')}
+<p class="small mute" style="margin-top:10px">いちばん得意なのは「${r.all.find(a=>a[1]===mx)[0]}」。スコアは最大でおよそ10000。</p>
+<div class="btns"><button class="pri" data-act="review">部品を見直す</button><button data-act="close">組み立てに戻る</button><button data-act="newbuild">新しく組む</button><button data-act="title">タイトルへ</button></div>`);return}
+ const profit=r.pay-G.spent;
+ openModal(`<h2>ベンチマーク結果</h2><p class="mute">${USES[o.use].n}スコア</p><div class="big">${r.sc.toLocaleString()}</div>
+<ul class="checks">${r.ck.map(([t,ok])=>`<li class="${ok?'':'x'}">${esc(t)}</li>`).join('')}</ul>
+<p>${o.name}の評価 ${starStr(r.st)}</p>
+<div class="row"><span>報酬${r.tip?'（チップ込み）':''}</span><span class="dot">${yen(r.pay)}</span></div><div class="row"><span>パーツ代</span><span class="dot">-${yen(G.spent)}</span></div><div class="row"><span>もうけ</span><span class="dot ${profit<0?'ng':'okc'}">${yen(profit)}</span></div>
+<p class="small mute" style="margin-top:10px">${r.st<3?'星を増やしたいなら「部品を見直す」で買い替えもできます。':'完ぺき！このまま納品しよう。'}</p>
+<div class="btns"><button class="pri" data-act="deliver">納品する</button><button data-act="review">部品を見直す</button><button data-act="close">組み立てに戻る</button></div>`)}
+function objsTotal(){const o=O();return CATS.reduce((a,[k])=>a+o[k].price,0)}
+function deliver(){
+ const r=evaluate(),o=G.order;G.money+=r.pay;G.stars.push(r.st);G.idx++;save();
+ const say=['これじゃ使えないよ…お金は払えません。','うーん、ちょっと思ってたのと違うかな…','うん、ちゃんと動きますね。ありがとう。','すごい！思った以上です。本当にありがとう！'][r.st];
+ openModal(`<h2>納品しました</h2><div class="order"><div class="ava">${avatar(G.idx-1)}</div><div><p class="say">「${say}」</p><p>${starStr(r.st)}</p></div></div>
+<div class="row"><span>受け取った報酬</span><span class="dot">${yen(r.pay)}</span></div><div class="row"><span>この依頼のもうけ</span><span class="dot ${r.pay-G.spent<0?'ng':'okc'}">${yen(r.pay-G.spent)}</span></div><div class="row"><span>所持金</span><span class="dot">${yen(G.money)}</span></div>
+<div class="btns"><button class="pri" data-act="next">${G.idx>=10?'最終結果を見る':`次の依頼へ（依頼 ${G.idx+1}）`}</button></div>`);hud()}
+function renderEnd(){
+ const tot=G.stars.reduce((a,b)=>a+b,0),gain=G.money-START;
+ const rank=tot>=28?'伝説のPCビルダー':tot>=24?'一流のPCビルダー':tot>=18?'一人前のPCビルダー':tot>=10?'見習いPCビルダー':'PCビルダーのたまご';
+ $('#sEnd').innerHTML=`<div class="card"><p class="mute dot">営業おつかれさまでした</p><h1>${rank}</h1>
+<div class="reqs"><div><dt>集めた星</dt><dd>${tot} / 30</dd></div><div><dt>所持金</dt><dd>${yen(G.money)}</dd></div><div><dt>増えたお金</dt><dd class="${gain<0?'ng':'okc'}">${yen(gain)}</dd></div></div>
+<table><thead><tr><th>依頼</th><th>お客さん</th><th>用途</th><th>評価</th></tr></thead><tbody>${ORDERS.map((o,i)=>`<tr><td>${i+1}</td><td>${o.name}</td><td>${USES[o.use].n}</td><td>${starStr(G.stars[i]??0)}</td></tr>`).join('')}</tbody></table>
+<div class="btns"><button class="pri" data-act="start">もう一度はじめから</button><button data-act="free">フリー組み立て</button><button data-act="title">タイトルへ</button></div></div>`;
+ show('sEnd')}
+
+/* ---------- 操作 ---------- */
+document.addEventListener('click',e=>{
+ const sl=e.target.closest('[data-slot]');if(sl){onSlot(sl.dataset.slot);return}
+ const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
+ const k=b.dataset.k;
+ switch(b.dataset.act){
+  case 'start':newGame('story');break;
+  case 'cont':{const sv=loadSave();if(!sv)break;G={mode:'story',money:sv.money,idx:sv.idx,stars:sv.stars||[],hint:true};startOrder();break}
+  case 'free':newGame('free');break;
+  case 'title':closeModal();renderTitle();break;
+  case 'accept':renderShop();show('sShop');break;
+  case 'decline':G.stars.push(0);G.idx++;save();startOrder();break;
+  case 'toOrder':renderOrder();show('sOrder');break;
+  case 'tab':G.tab=k;renderShop();break;
+  case 'pick':G.cart[k]=b.dataset.id;beep(520,.03,.02);renderShop();break;
+  case 'buy':buy();break;
+  case 'back':G.cart={...G.owned};renderBuild();show('sBuild');break;
+  case 'sel':selItem(k);break;
+  case 'power':power();break;
+  case 'hint':G.hint=!G.hint;renderBuild();break;
+  case 'toShop':G.cart={...G.owned};G.tab='cpu';renderShop();show('sShop');break;
+  case 'close':closeModal();G.on=false;renderBuild();break;
+  case 'review':closeModal();G.on=false;G.cart={...G.owned};G.tab='cpu';renderShop();show('sShop');break;
+  case 'deliver':deliver();break;
+  case 'next':closeModal();startOrder();break;
+  case 'newbuild':closeModal();startOrder();break;
+  case 'sound':sound=!sound;b.textContent='音 '+(sound?'ON':'OFF');break;
+ }});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden&&G&&!G.powering&&$('#mbox [data-act=close]')){closeModal();G.on=false;renderBuild()}});
+renderTitle();
+}
+</script>
+</body>
+</html>
