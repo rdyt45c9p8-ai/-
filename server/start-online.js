@@ -22,16 +22,11 @@ function findCloudflared() {
   return 'cloudflared';
 }
 
-// cloudflared を起動。止まったら理由を表示して、少し待ってから自動でやり直す（最大5回）
-let tries = 0, missing = false;
-function startTunnel() {
-  tries++;
+setTimeout(() => {
   let found = false, buf = '';
-  const last = [];
-  const cf = spawn(findCloudflared(), ['tunnel', '--url', `http://localhost:${PORT}`], { stdio: ['ignore', 'pipe', 'pipe'] });
+  const cf = spawn(findCloudflared(), ['tunnel', '--no-autoupdate', '--url', `http://localhost:${PORT}`], { stdio: ['ignore', 'pipe', 'pipe'] });
   kids.push(cf);
   cf.on('error', () => {
-    missing = true;
     console.log('');
     console.log('cloudflared が見つかりませんでした。家の外の友だちとは遊べませんが、同じWi-Fiの人とは遊べます。');
     console.log('入れるときは、コマンドプロンプトで次を実行してください：');
@@ -41,27 +36,14 @@ function startTunnel() {
     buf += d.toString();
     const lines = buf.split(/\r?\n/); buf = lines.pop();
     for (const l of lines) {
-      if (l.trim()) { last.push(l.replace(/^\S+Z\s+/, '')); if (last.length > 8) last.shift(); }
-      if (found && / ERR /.test(l)) console.log('[cloudflared] ' + l.replace(/^\S+\s+ERR\s+/, ''));
+      if (/ ERR /.test(l)) console.log('[cloudflared] ' + l.replace(/^\S+\s+ERR\s+/, ''));
       const m = !found && l.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/);
       if (m) { found = true; show(m[0]); }
     }
   };
   cf.stdout.on('data', read); cf.stderr.on('data', read);
-  cf.on('exit', c => {
-    if (c === null || missing) return;
-    console.log('');
-    console.log(`cloudflared が止まりました（コード ${c}）。外からは入れなくなっています。`);
-    if (last.length) { console.log('  cloudflared の最後のメッセージ：'); for (const l of last) console.log('    ' + l.slice(0, 160)); }
-    if (/429|Too Many Requests/i.test(last.join(' '))) console.log('  → 短い時間に何度も起動したため、Cloudflare に少し待つよう言われています。');
-    if (tries < 5) {
-      const wait = [10, 20, 40, 60][tries - 1] || 60;
-      console.log(`  ${wait}秒後に自動でやり直します（${tries + 1}回目）。同じWi-Fiの人はこのまま遊べます。`);
-      setTimeout(startTunnel, wait * 1000);
-    } else console.log('  何度やってもつながりませんでした。しばらく時間をおいてから、このウィンドウを閉じて開き直してください。');
-  });
-}
-setTimeout(startTunnel, 1200);
+  cf.on('exit', c => { if (c !== null) console.log(`\ncloudflared が止まりました（${c}）。外からは入れなくなっています。このウィンドウを閉じて、もう一度開き直してください。`); });
+}, 1200);
 
 function show(url) {
   const line = '='.repeat(60);
