@@ -60,6 +60,10 @@ body.touch #tc{display:block}
 .ob.off{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
 #cabin{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}#cabin.hide,#tix.hide{display:none}#cabin .cw{position:absolute;left:50%;top:44%;width:min(42vw,48vh);height:min(60vh,64vw);transform:translate(-50%,-50%);border-radius:46%/40%;box-shadow:0 0 0 200vmax #ddd6ca,inset 0 0 0 16px #c4bcae,inset 0 0 0 21px #a59c8c,inset 0 12px 40px rgba(0,0,0,.35)}#cabin .cs{position:absolute;left:-5%;right:-5%;bottom:-4%;height:20%;background:linear-gradient(#41507a,#2a3550);border-radius:45% 45% 0 0/60% 60% 0 0}#cabin .cl{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);font:800 14px "M PLUS Rounded 1c",sans-serif;color:#6b6356}
 #shM{color:#9be15d;font-size:14px}.adg .ob:disabled{opacity:.5}
+#mapUI{display:none}body.mapon #mapUI{display:block}body.mapon #top,body.mapon #tc,body.mapon #emo,body.mapon #moneyTap,body.mapon #joy,body.mapon #btns{display:none!important}
+#mapSide{position:fixed;right:calc(10px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));z-index:8;display:grid;gap:6px;width:66px}#mapSide .ob{width:66px;min-width:0;box-sizing:border-box;padding:8px 0;font-size:15px}#mapSide #mapX{font-size:20px}
+#mapNear{position:fixed;left:0;right:0;bottom:0;z-index:8;display:flex;gap:6px;align-items:center;overflow-x:auto;padding:8px calc(10px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));background:rgba(8,16,24,.78);color:#fff;font:800 13px "M PLUS Rounded 1c",sans-serif;white-space:nowrap}
+#mapNear .ob{flex:none;font-size:13px;padding:6px 10px;display:flex;gap:5px;align-items:center}#mapNear i{font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#fff;border:2px solid #fff;font-size:11px}
 #admin,#shop{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;display:grid;gap:6px;padding:12px;border-radius:14px;background:rgba(10,20,30,.95);border:2px solid rgba(255,214,63,.7);color:#fff;font:800 16px "M PLUS Rounded 1c",sans-serif;width:min(94vw,560px)}#admin.hide,#shop.hide{display:none}#adL,#shL{display:grid;gap:4px;max-height:66vh;overflow-y:auto;padding-right:4px}.adg{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:5px}.adg .ob{font-size:14px;padding:8px 6px}.adg .sw{min-height:34px;border:3px solid rgba(255,255,255,.3)}.adg .sw.sel{border-color:#fff;box-shadow:0 0 0 2px #7bdff2}
 #gmenu{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;display:grid;gap:6px;padding:12px;border-radius:14px;background:rgba(10,20,30,.95);border:2px solid rgba(255,255,255,.4);color:#fff;font:800 16px "M PLUS Rounded 1c",sans-serif;width:min(92vw,480px)}#gmenu.hide{display:none}#gmL{display:grid;gap:5px;max-height:62vh;overflow-y:auto;padding-right:4px}#gmL .ob{text-align:left;font-size:14px;padding:8px 10px}.gmh{margin-top:6px;color:#7bdff2;font-size:14px}
 #tix{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;display:grid;gap:6px;padding:12px;border-radius:14px;background:rgba(10,20,30,.95);border:2px solid rgba(255,255,255,.4);color:#fff;font:800 16px "M PLUS Rounded 1c",sans-serif;width:min(90vw,460px)}#tixL{display:grid;gap:6px}
@@ -74,7 +78,8 @@ body.touch #tc{display:block}
 <div id="view"></div>
 <canvas id="hud"></canvas>
 <div id="sa"></div>
-<div id="top"><button class="sb" id="bP" aria-label="一時停止">II</button><button class="sb" id="bM" aria-label="音のオンオフ">音</button><button class="sb" id="bR" aria-label="ラジオ局の切りかえ">ラジオ</button><button class="sb" id="bV" aria-label="カメラの距離">視点</button><button class="sb" id="bT" aria-label="仲間に合図を送る">合図</button></div>
+<div id="top"><button class="sb" id="bP" aria-label="一時停止">II</button><button class="sb" id="bM" aria-label="音のオンオフ">音</button><button class="sb" id="bR" aria-label="ラジオ局の切りかえ">ラジオ</button><button class="sb" id="bV" aria-label="カメラの距離">視点</button><button class="sb" id="bT" aria-label="仲間に合図を送る">合図</button><button class="sb" id="bMap" aria-label="大きな地図を開く">地図</button></div>
+<div id="mapUI"><div id="mapSide"><button class="ob" id="mapX" aria-label="地図を閉じる">✕</button><button class="ob" id="mapIn" aria-label="拡大">＋</button><button class="ob" id="mapOut" aria-label="縮小">－</button><button class="ob" id="mapMe">自分</button><button class="ob" id="mapAll">全体</button><button class="ob" id="mapPin">ピン消す</button></div><div id="mapNear"><span>近くの：</span><button class="ob" data-k="hosp"><i style="background:#d62828">＋</i>病院</button><button class="ob" data-k="police"><i style="background:#1f4e8c">警</i>警察</button><button class="ob" data-k="store"><i style="background:#c9a227">コ</i>コンビニ</button><button class="ob" data-k="gun"><i style="background:#8b2c2c">銃</i>ガン</button><button class="ob" data-k="gar"><i style="background:#d08a3c">修</i>修理</button><button class="ob" data-k="dealer"><i style="background:#2b6cb0">車</i>車屋</button><button class="ob" data-k="realty"><i style="background:#8a6a48">家</i>不動産</button><button class="ob" data-k="cloth"><i style="background:#d16ba5">服</i>服屋</button><button class="ob" data-k="bank"><i style="background:#2e86ab">銀</i>銀行</button><button class="ob" data-k="term"><i style="background:#0b7285">空</i>空港</button></div></div>
 <div id="emo" class="hide" role="menu" aria-label="合図"></div>
 <div id="cabin" class="hide"><div class="cw"></div><div class="cs"></div><div class="cl">窓側の席</div></div>
 <div id="gmenu" class="hide" role="menu" aria-label="ガンショップ"><b>ガンショップ（50種類）</b><div id="gmL"></div><button class="ob" id="gmX">やめる</button></div>
@@ -1031,11 +1036,9 @@ const MAPIMG=cvs(2048,2048,(g)=>{const S=2048/W;g.scale(S,S);for(const q of SHOR
   g.fillStyle='#5b5f68';for(let k=0;k<=N;k++)for(let m=0;m<=N;m++){if(!validNode(k,m))continue;g.fillRect(k*B,m*B,RD,RD);if(validNode(k+1,m))g.fillRect(k*B,m*B,B+RD,RD);if(validNode(k,m+1))g.fillRect(k*B,m*B,RD,B+RD)}
   for(const b of blocks)if(b.type!=='air'&&b.type!=='sea'&&b.type!=='farm'&&b.type!=='jung'&&b.type!=='desert'){g.fillStyle=b.bank?'#2e86ab':b.gun?'#8b2c2c':b.store?'#c9a227':ZCOL[b.type]||'#a39f94';g.fillRect(b.x+8,b.y+8,IN-16,IN-16)}
   g.fillStyle='#3d4046';for(const a of AP){if(a.hz)g.fillRect(a.x0+40,a.ry-45,a.x1-a.x0-80,90);else g.fillRect(a.rx-45,a.y0+40,90,a.y1-a.y0-80)}g.fillStyle='#cfd8dc';for(const o of AIRB)g.fillRect(o.x,o.y,o.w,o.h);for(let k=1;k<AP.length;k++)for(const o of AP[k].bl)g.fillRect(o.x,o.y,o.w,o.h)});
-const mapGeom=()=>{const m=Math.min(SW,SH)*.86;return{m,x0:(SW-m)/2,y0:(SH-m)/2,sc:m/(W+200)}};
 function mapClick(e){if(state!=='play')return false;const mm=miniSize(),mx0=SW-mm-12-sa.r,my0=12+sa.t;
-  if(mapOpen){const g=mapGeom();if(e.clientX>=g.x0&&e.clientX<=g.x0+g.m&&e.clientY>=g.y0&&e.clientY<=g.y0+g.m){const wx=(e.clientX-g.x0)/g.sc-100,wy=(e.clientY-g.y0)/g.sc-100;
-      if(pin&&hyp(pin[0]-wx,pin[1]-wy)<160)pin=null;else{pin=[clamp(wx,0,W),clamp(wy,0,W)];toast('目的地ピンを置いた','#7bdff2')}}else mapOpen=false;return true}
-  if(e.clientX>=mx0&&e.clientX<=mx0+mm&&e.clientY>=my0&&e.clientY<=my0+mm){mapOpen=true;beep(600,.05,'sine',.04);return true}return false}
+  if(mapOpen){mapDown(e);return true}
+  if(e.clientX>=mx0&&e.clientX<=mx0+mm&&e.clientY>=my0&&e.clientY<=my0+mm){setMap(true);return true}return false}
 
 /* ---------- オンライン ---------- */
 let room=null,online=false,peerList=[],pubT=0,myName='';const pv=new Map();
@@ -1313,14 +1316,68 @@ function drawHud(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,SW,SH);if
   if(over){ctx.fillStyle=over.k==='dead'?'rgba(80,0,0,.45)':'rgba(0,20,80,.45)';ctx.fillRect(0,0,SW,SH);txt(over.k==='dead'?'ダウン…':'逮捕！',SW/2,SH/2,clamp(SW*.14,40,80),over.k==='dead'?'#ff6b6b':'#7bb7ff','center','"Dela Gothic One"',400);
     txt((over.k==='dead'?'病院で目を覚ます　':'警察署から釈放　')+'−'+fmt(over.lose),SW/2,SH/2+44,18,'#fff','center')}
   if(mapOpen)drawMap()}
-function drawMap(){const g=mapGeom();ctx.fillStyle='rgba(5,10,16,.85)';ctx.fillRect(0,0,SW,SH);ctx.save();ctx.translate(g.x0,g.y0);ctx.scale(g.sc,g.sc);ctx.translate(100,100);
-  ctx.fillStyle='#2a6f8e';ctx.fillRect(-100,-100,W+200,W+200);ctx.drawImage(MAPIMG,0,0,W,W);
-  ctx.font='800 1000px "M PLUS Rounded 1c",sans-serif';ctx.textAlign='center';const NM=[['病院',hospPt[0],hospPt[1]-120,'#c22'],['警察署',polPt[0],polPt[1]-120,'#fff'],['空港',(AX0+AX1)/2,AY0+700,'#fff']];for(const b of blocks)if(b.type==='gar')NM.push(['修理',b.x+IN/2,b.y+IN/2,'#fff']);for(let k=1;k<ISL.length;k++){const r=LANDR[k];NM.push([ISL[k].n,(r.x0+r.x1)/2,(r.y0+r.y1)/2-(k===2?500:0),'#ffe9a8'])}for(let k=1;k<AP.length;k++)NM.push(['空港',(AP[k].x0+AP[k].x1)/2,(AP[k].y0+AP[k].y1)/2+40,'#fff']);NM.push(['ネオシティ',68*B,9*B,'#7fe9ff'],['サンセットビーチ',5*B,38*B,'#ffd1e6'],['田舎',28*B,45*B,'#fff'],['ジャングル',49*B,60*B,'#b6f5a0'],['砂漠',70*B,52*B,'#ffe1a8'],['ハーバーシティ',6*B,13*B,'#ffe9a8']);for(const t of TOWNS)NM.push(['町',(t[0]+t[2]+1)/2*B,(t[1]+t[3]+1)/2*B,'#fff'])
-  for(const[t,x,y,c]of NM){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillText(t,x+5,y+5);ctx.fillStyle=c;ctx.fillText(t,x,y)}
-  const pt=(x,y,r,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.strokeStyle='#123';ctx.lineWidth=12;ctx.stroke()};
-  for(const d of DOORS)pt(d.x,d.y,34,'#ffd23f');if(!mis)for(const j of jobs)pt(j.x,j.y,60,JOBC[j.kind][0]);const ob=objective();if(ob)pt(ob[0],ob[1],70,'#ffd23f');for(const o of airs)if(!o.dead)pt(o.x,o.y,40,'#fff');for(const[,q]of pv)pt(q.x,q.y,60,'#7bdff2');if(pin)pt(pin[0],pin[1],70,'#4dabf7');
-  const cx=P.ins?P.out.x:P.x,cy=P.ins?P.out.y:P.y;ctx.save();ctx.translate(cx,cy);ctx.rotate(P.car?P.car.a:P.air?P.air.a:P.a);ctx.fillStyle='#fff';ctx.strokeStyle='#123';ctx.lineWidth=16;ctx.beginPath();ctx.moveTo(130,0);ctx.lineTo(-80,-80);ctx.lineTo(-40,0);ctx.lineTo(-80,80);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();ctx.restore();
-  txt('地図　タップで目的地ピン（もう一度で消す）／外をタップかTabで閉じる',SW/2,Math.max(18,g.y0-10),SW<520?12:15,'#fff','center')}
+// 大きな地図：ドラッグで移動、ホイール・ピンチ・＋−で拡大縮小、施設のアイコンをタップで目的地ピン
+const MV={x:0,y:0,z:.02},mapPtr=new Map();let mapDrag=null,mapPinch=null,POIS=null;
+const POIK={hosp:['＋','#d62828','病院'],police:['警','#1f4e8c','警察署'],store:['コ','#c9a227','コンビニ'],gun:['銃','#8b2c2c','ガンショップ'],gar:['修','#d08a3c','修理・改造'],
+  dealer:['車','#2b6cb0','カーディーラー'],realty:['家','#8a6a48','不動産屋'],cloth:['服','#d16ba5','服屋'],bank:['銀','#2e86ab','銀行'],term:['空','#0b7285','空港']};
+function getPOIS(){if(POIS)return POIS;POIS=[];for(const d of DOORS)if(POIK[d.to])POIS.push({k:d.to,x:d.x,y:d.y,n:d.to==='term'?AP[d.ap||0].name:POIK[d.to][2]});
+  for(const b of blocks)if(b.pad)POIS.push({k:'gar',x:b.pad.x+b.pad.w/2,y:b.pad.y+b.pad.h/2,n:POIK.gar[2]});return POIS}
+const mapFitZ=()=>Math.min(SW,SH)*.9/W,mapMaxZ=()=>Math.min(SW,SH)/1400;
+const s2w=(sx,sy)=>[MV.x+(sx-SW/2)/MV.z,MV.y+(sy-SH/2)/MV.z],w2s=(x,y)=>[SW/2+(x-MV.x)*MV.z,SH/2+(y-MV.y)*MV.z];
+function mapClamp(){MV.z=clamp(MV.z,mapFitZ(),mapMaxZ());MV.x=clamp(MV.x,-200,W+200);MV.y=clamp(MV.y,-200,W+200)}
+function zoomAt(sx,sy,z){const[wx,wy]=s2w(sx,sy);MV.z=clamp(z,mapFitZ(),mapMaxZ());MV.x=wx-(sx-SW/2)/MV.z;MV.y=wy-(sy-SH/2)/MV.z;mapClamp()}
+function mapMe(z){MV.x=P.ins?P.out.x:P.x;MV.y=P.ins?P.out.y:P.y;if(z)MV.z=z;mapClamp()}
+function setMap(o){if(o&&state!=='play')return;mapOpen=o;document.body.classList.toggle('mapon',o);mapPtr.clear();mapDrag=mapPinch=null;
+  if(o){for(const k in keys)keys[k]=false;btnA=btnD=false;joy.id=null;joy.x=joy.y=0;look.id=null;mapMe(Math.min(SW,SH)/9000)}beep(600,.05,'sine',.04)}
+function mapDown(e){mapPtr.set(e.pointerId,{x:e.clientX,y:e.clientY});if(mapPtr.size===1)mapDrag={sx:e.clientX,sy:e.clientY,moved:false};
+  else if(mapPtr.size===2){const[a,b]=[...mapPtr.values()];mapPinch={d:hyp(a.x-b.x,a.y-b.y)||1,z:MV.z};if(mapDrag)mapDrag.moved=true}}
+function mapMove(e){const q=mapPtr.get(e.pointerId);if(!q)return;const dx=e.clientX-q.x,dy=e.clientY-q.y;q.x=e.clientX;q.y=e.clientY;
+  if(mapPtr.size===1&&mapDrag){if(hyp(e.clientX-mapDrag.sx,e.clientY-mapDrag.sy)>7)mapDrag.moved=true;if(mapDrag.moved){MV.x-=dx/MV.z;MV.y-=dy/MV.z;mapClamp()}}
+  else if(mapPtr.size>=2&&mapPinch){const[a,b]=[...mapPtr.values()];MV.x-=dx/2/MV.z;MV.y-=dy/2/MV.z;zoomAt((a.x+b.x)/2,(a.y+b.y)/2,mapPinch.z*hyp(a.x-b.x,a.y-b.y)/mapPinch.d)}}
+function mapUp(e){if(!mapPtr.has(e.pointerId))return;mapPtr.delete(e.pointerId);if(mapPtr.size===0){if(mapDrag&&!mapDrag.moved)mapTap(e.clientX,e.clientY);mapDrag=mapPinch=null}else mapPinch=null}
+function setPin(x,y,n){pin=[clamp(x,0,W),clamp(y,0,W),n||''];toast(n?`目的地：${n}`:'目的地ピンを置いた','#7bdff2');beep(760,.05,'sine',.04)}
+function mapTap(sx,sy){let best=null,bd=22;for(const q of getPOIS()){const[x,y]=w2s(q.x,q.y),d=hyp(x-sx,y-sy);if(d<bd){bd=d;best=q}}
+  if(pin){const[x,y]=w2s(pin[0],pin[1]);if(hyp(x-sx,y-sy)<20){pin=null;toast('ピンを消した','#7bdff2');return}}
+  if(best){setPin(best.x,best.y,best.n);return}const[wx,wy]=s2w(sx,sy);setPin(wx,wy)}
+function nearPOI(k){const cx=P.ins?P.out.x:P.x,cy=P.ins?P.out.y:P.y;let best=null,bd=1e12;for(const q of getPOIS())if(q.k===k){const d=hyp(q.x-cx,q.y-cy);if(d<bd){bd=d;best=q}}
+  if(!best){toast('見つかりませんでした','#ff6b6b');return}setPin(best.x,best.y,best.n);MV.x=(cx+best.x)/2;MV.y=(cy+best.y)/2;MV.z=Math.min(SW,SH)*.7/Math.max(1500,hyp(best.x-cx,best.y-cy));mapClamp()}
+function mapKeys(dt){const v=650*dt/MV.z;if(keys.w||keys.arrowup)MV.y-=v;if(keys.s||keys.arrowdown)MV.y+=v;if(keys.a||keys.arrowleft)MV.x-=v;if(keys.d||keys.arrowright)MV.x+=v;
+  if(keys['+']||keys[';']||keys['=']||keys.e)zoomAt(SW/2,SH/2,MV.z*Math.exp(dt*1.6));if(keys['-']||keys.q)zoomAt(SW/2,SH/2,MV.z*Math.exp(-dt*1.6));mapClamp()}
+const kmTxt=d=>{const m=d/10;return m<1000?Math.round(m)+'m':(m/1000).toFixed(1)+'km'};
+function routeL(cx,cy,tg){const k=v=>clamp(Math.round((v-60)/B),0,N),sk=k(cx),sm=k(cy),ek=k(tg[0]),em=k(tg[1]);ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(...nodeC(sk,sm));ctx.lineTo(...nodeC(ek,sm));ctx.lineTo(...nodeC(ek,em));ctx.lineTo(tg[0],tg[1]);ctx.stroke()}
+function drawMap(){const z=MV.z,cx=P.ins?P.out.x:P.x,cy=P.ins?P.out.y:P.y,small=SW<520;
+  ctx.fillStyle='#2a6f8e';ctx.fillRect(0,0,SW,SH);ctx.save();ctx.translate(SW/2,SH/2);ctx.scale(z,z);ctx.translate(-MV.x,-MV.y);ctx.drawImage(MAPIMG,0,0,W,W);
+  const[x0,y0]=s2w(0,0),[x1,y1]=s2w(SW,SH);
+  if(z>.03){// 近くは道と建物をくっきり描く
+    const i0=Math.max(0,Math.floor(x0/B)-1),i1=Math.min(N,Math.ceil(x1/B)+1),j0=Math.max(0,Math.floor(y0/B)-1),j1=Math.min(N,Math.ceil(y1/B)+1);
+    ctx.fillStyle='#5b5f68';for(let k=i0;k<=i1;k++)for(let m=j0;m<=j1;m++){if(!validNode(k,m))continue;ctx.fillRect(k*B,m*B,RD,RD);if(validNode(k+1,m))ctx.fillRect(k*B,m*B,B+RD,RD);if(validNode(k,m+1))ctx.fillRect(k*B,m*B,RD,B+RD)}
+    ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=Math.max(3,1/z);ctx.setLineDash([30,30]);ctx.beginPath();for(let k=i0;k<=i1;k++)for(let m=j0;m<=j1;m++){if(!validNode(k,m))continue;if(validNode(k+1,m)){ctx.moveTo(k*B+RD,m*B+RD/2);ctx.lineTo((k+1)*B,m*B+RD/2)}if(validNode(k,m+1)){ctx.moveTo(k*B+RD/2,m*B+RD);ctx.lineTo(k*B+RD/2,(m+1)*B)}}ctx.stroke();ctx.setLineDash([]);
+    for(const b of blocks){if(b.i<i0||b.i>i1||b.j<j0||b.j>j1||b.type==='sea'||b.type==='air')continue;
+      if(b.type!=='farm'&&b.type!=='jung'&&b.type!=='desert'){ctx.fillStyle=b.bank?'#2e86ab':b.gun?'#8b2c2c':b.store?'#c9a227':b.dealer?'#2b6cb0':b.realty?'#8a6a48':b.cloth?'#d16ba5':ZCOL[b.type]||'#a39f94';ctx.fillRect(b.x+8,b.y+8,IN-16,IN-16)}
+      ctx.fillStyle='rgba(30,34,40,.28)';for(const o of b.bl)if(o.w&&o.h)ctx.fillRect(o.x,o.y,o.w,o.h)}}
+  // 目的地までの道
+  const tg=objective()||pin;if(tg){ctx.strokeStyle=objective()?'rgba(255,210,63,.95)':'rgba(77,171,247,.95)';ctx.lineWidth=7/z;ctx.lineJoin='round';ctx.lineCap='round';routeL(cx,cy,tg)}
+  ctx.restore();
+  // 地域の名前（画面の大きさで表示）
+  const NM=[['ハーバーシティ',6*B,13*B,'#ffe9a8',1],['ネオシティ',68*B,9*B,'#7fe9ff',1],['サンセットビーチ',5*B,38*B,'#ffd1e6',1],['田舎',28*B,45*B,'#fff',1],['ジャングル',49*B,60*B,'#b6f5a0',1],['砂漠',70*B,52*B,'#ffe1a8',1]];
+  for(let k=1;k<ISL.length;k++){const r=LANDR[k];NM.push([ISL[k].n,(r.x0+r.x1)/2,(r.y0+r.y1)/2-(k===2?500:0),'#ffe9a8',1])}for(const t of TOWNS)NM.push(['田舎町',(t[0]+t[2]+1)/2*B,(t[1]+t[3]+1)/2*B,'#fff',0]);
+  for(const[t,x,y,c,big]of NM){if(!big&&z<.012)continue;const[sx,sy]=w2s(x,y);if(sx<-200||sx>SW+200||sy<-40||sy>SH+40)continue;txt(t,sx,sy,big?(small?15:19):(small?12:14),c,'center')}
+  // 施設のアイコン
+  const R0=small?10:12,showN=z>.1;ctx.textBaseline='middle';
+  for(const q of getPOIS()){const[sx,sy]=w2s(q.x,q.y);if(sx<-20||sx>SW+20||sy<-20||sy>SH+20)continue;const K=POIK[q.k];
+    ctx.fillStyle=K[1];ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(sx,sy,R0,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.font=`800 ${R0+2}px "M PLUS Rounded 1c",sans-serif`;ctx.textAlign='center';ctx.fillText(K[0],sx,sy+1);
+    if(showN){ctx.textBaseline='alphabetic';txt(q.n,sx,sy+R0+14,11,'#fff','center');ctx.textBaseline='middle'}}
+  ctx.textBaseline='alphabetic';
+  const dot=(x,y,r,c,lab)=>{const[sx,sy]=w2s(x,y);if(sx<-20||sx>SW+20||sy<-20||sy>SH+20)return;ctx.fillStyle=c;ctx.strokeStyle='#123';ctx.lineWidth=2;ctx.beginPath();ctx.arc(sx,sy,r,0,7);ctx.fill();ctx.stroke();if(lab)txt(lab,sx,sy-r-4,11,c,'center')};
+  if(!mis)for(const j of jobs)dot(j.x,j.y,8,JOBC[j.kind][0]);for(const o of airs)if(!o.dead&&z>.02)dot(o.x,o.y,4,'#ffffff');
+  for(const c of cars){if(c.own&&c!==P.car)dot(c.x,c.y,7,'#9be15d','マイカー');if(c.ai&&c.ai.kind==='chase')dot(c.x,c.y,6,Math.sin(time*12)>0?'#ff3040':'#3080ff')}
+  for(const[,q]of pv)dot(q.x,q.y,8,'#7bdff2',q.n||'');const ob=objective();if(ob)dot(ob[0],ob[1],10,'#ffd23f','目標');
+  if(pin){const[sx,sy]=w2s(pin[0],pin[1]);ctx.fillStyle='#4dabf7';ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(sx,sy);ctx.arc(sx,sy-22,11,PI*.75,PI*2.25);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(sx,sy-22,4,0,7);ctx.fill()}
+  {const[sx,sy]=w2s(cx,cy);ctx.save();ctx.translate(sx,sy);ctx.rotate(P.car?P.car.a:P.air?P.air.a:P.a);ctx.fillStyle='#fff';ctx.strokeStyle='#e63946';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(15,0);ctx.lineTo(-9,-9);ctx.lineTo(-4,0);ctx.lineTo(-9,9);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}
+  // 上の説明
+  const T=10+sa.t;ctx.fillStyle='rgba(8,16,24,.78)';rrect(10+sa.l,T,Math.min(SW-96-sa.l-sa.r,560),small?50:54,10);ctx.fill();
+  const info=pin?`目的地：${pin[2]||'ピン'}　あと ${kmTxt(hyp(pin[0]-cx,pin[1]-cy))}`:ob?`目標まで あと ${kmTxt(hyp(ob[0]-cx,ob[1]-cy))}`:`いる場所：${regionAt(cx,cy)}`;
+  txt(info,20+sa.l,T+(small?20:22),small?14:16,pin?'#7bdff2':'#ffd23f');txt(isTouch?'ドラッグで移動・2本指で拡大・施設をタップで目的地':'ドラッグかWASDで移動・ホイールかQ/Eで拡大・施設をクリックで目的地',20+sa.l,T+(small?40:44),small?11:12,'#cfd8dc')}
 function minimap(){const m=miniSize(),x0=SW-m-12-sa.r,y0=12+sa.t,v=P.car||P.air,sc=m/(2100+Math.min(v?hyp(v.vx,v.vy):0,500)*2.4+(P.air?P.air.alt*2:0));const cx=P.ins?P.out.x:P.x,cy=P.ins?P.out.y:P.y;
   ctx.save();rrect(x0,y0,m,m,14);ctx.clip();ctx.fillStyle='#2a6f8e';ctx.fillRect(x0,y0,m,m);
   ctx.translate(x0+m/2,y0+m/2);ctx.rotate(-PI/2-camYaw);ctx.scale(sc,sc);ctx.translate(-cx,-cy);ctx.drawImage(MAPIMG,0,0,W,W);
@@ -1334,19 +1391,20 @@ function minimap(){const m=miniSize(),x0=SW-m-12-sa.r,y0=12+sa.t,v=P.car||P.air,
 
 /* ---------- 入力 ---------- */
 addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT'){if(e.target.id==='cmdIn'){if(e.key==='Enter'){e.preventDefault();runCmd()}else if(e.key==='Escape')closeCmd();return}if(e.target.id==='chatIn'){if(e.key==='Enter'){e.preventDefault();sendChat()}else if(e.key==='Escape')closeChat();return}if(e.key==='Enter')start();return}audioInit();const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' ','tab'].includes(k))e.preventDefault();if(state==='title'&&(k==='enter'||k===' ')){start();return}
-  if(!keys[k]){if(k==='e'||k==='enter')act('enter');if(k===' ')act('action');if(k==='q')cycleW();if(k==='r')cycleRadio();if(k==='p'||k==='escape')togglePause();if(k==='m')setMute(!muted);if(k==='v')viewBtn();if(k==='tab'&&state==='play'){mapOpen=!mapOpen;beep(600,.05,'sine',.04)}if(k==='t'&&state==='play')$('emo').classList.toggle('hide');if(k==='y'&&state==='play'){e.preventDefault();openChat();return}if(state==='play'&&k>='1'&&k<='6')sendEmo(+k-1)}keys[k]=true});
+  if(mapOpen&&state==='play'){if(!keys[k]&&(k==='tab'||k==='escape'))setMap(false);keys[k]=true;return}
+  if(!keys[k]){if(k==='e'||k==='enter')act('enter');if(k===' ')act('action');if(k==='q')cycleW();if(k==='r')cycleRadio();if(k==='escape'&&mapOpen)setMap(false);else if(k==='p'||k==='escape')togglePause();if(k==='m')setMute(!muted);if(k==='v')viewBtn();if(k==='tab'&&state==='play')setMap(!mapOpen);if(k==='t'&&state==='play')$('emo').classList.toggle('hide');if(k==='y'&&state==='play'){e.preventDefault();openChat();return}if(state==='play'&&k>='1'&&k<='6')sendEmo(+k-1)}keys[k]=true});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});addEventListener('blur',()=>{for(const k in keys)keys[k]=false;btnA=btnD=false});
 const jEl=$('joy'),kEl=$('knob');function joyHome(){jEl.style.left=(26+65+sa.l)+'px';jEl.style.top=(SH-26-65-sa.b)+'px';kEl.style.transform='';jEl.classList.remove('on')}
 const view=renderer.domElement;
 view.addEventListener('pointerdown',e=>{audioInit();if(mapClick(e))return;if(e.pointerType!=='mouse'&&joy.id===null&&e.clientX<SW*.45){joy.id=e.pointerId;joy.ox=e.clientX;joy.oy=e.clientY;joy.x=joy.y=0;jEl.style.left=e.clientX+'px';jEl.style.top=e.clientY+'px';jEl.classList.add('on');return}
   if(look.id===null){look.id=e.pointerId;look.x=e.clientX;look.y=e.clientY}});
-addEventListener('pointermove',e=>{if(e.pointerId===joy.id){let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const d=hyp(dx,dy),mx=56;if(d>mx){dx*=mx/d;dy*=mx/d}joy.x=dx/mx;joy.y=dy/mx;kEl.style.transform=`translate(${dx}px,${dy}px)`}
+addEventListener('pointermove',e=>{if(mapOpen){mapMove(e);return}if(e.pointerId===joy.id){let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const d=hyp(dx,dy),mx=56;if(d>mx){dx*=mx/d;dy*=mx/d}joy.x=dx/mx;joy.y=dy/mx;kEl.style.transform=`translate(${dx}px,${dy}px)`}
   else if(e.pointerId===look.id){camYaw+=(e.clientX-look.x)*.0075;camPitch=clamp(camPitch-(e.clientY-look.y)*.004,.05,.95);look.x=e.clientX;look.y=e.clientY;lookT=time}});
-const pEnd=e=>{if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;joyHome()}if(e.pointerId===look.id)look.id=null};addEventListener('pointerup',pEnd);addEventListener('pointercancel',pEnd);
+const pEnd=e=>{mapUp(e);if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;joyHome()}if(e.pointerId===look.id)look.id=null};addEventListener('pointerup',pEnd);addEventListener('pointercancel',pEnd);
 function btn(el,down,up){el.addEventListener('pointerdown',e=>{e.preventDefault();audioInit();el.classList.add('on');down()});const u=()=>{el.classList.remove('on');up&&up()};el.addEventListener('pointerup',u);el.addEventListener('pointercancel',u);el.addEventListener('pointerleave',u)}
 btn($('bE'),()=>act('enter'));btn($('bA'),()=>{btnA=true;act('action')},()=>btnA=false);btn($('bD'),()=>{btnD=true},()=>btnD=false);btn($('bW'),()=>cycleW());
 const setMute=m=>{muted=m;if(master)master.gain.value=m?0:1;$('bM').textContent=m?'消':'音'};
-$('bP').onclick=togglePause;$('bM').onclick=()=>{audioInit();setMute(!muted)};$('bR').onclick=cycleRadio;$('bV').onclick=viewBtn;$('tixX').onclick=closeTix;$('gmX').onclick=closeGuns;$('moneyTap').addEventListener('pointerdown',moneyTap);$('cmdGo').onclick=runCmd;$('cmdX').onclick=closeCmd;$('adX').onclick=closeAdmin;$('shX').onclick=closeShop;$('bT').onclick=()=>{$('emo').classList.toggle('hide')};$('chatGo').onclick=sendChat;$('start').onclick=start;$('resume').onclick=togglePause;
+$('bP').onclick=togglePause;$('bM').onclick=()=>{audioInit();setMute(!muted)};$('bR').onclick=cycleRadio;$('bV').onclick=viewBtn;$('tixX').onclick=closeTix;$('gmX').onclick=closeGuns;$('moneyTap').addEventListener('pointerdown',moneyTap);$('cmdGo').onclick=runCmd;$('cmdX').onclick=closeCmd;$('adX').onclick=closeAdmin;$('shX').onclick=closeShop;$('bT').onclick=()=>{$('emo').classList.toggle('hide')};$('bMap').onclick=()=>setMap(true);$('mapX').onclick=()=>setMap(false);$('mapIn').onclick=()=>zoomAt(SW/2,SH/2,MV.z*1.6);$('mapOut').onclick=()=>zoomAt(SW/2,SH/2,MV.z/1.6);$('mapMe').onclick=()=>mapMe(Math.max(MV.z,Math.min(SW,SH)/6000));$('mapAll').onclick=()=>{MV.x=MV.y=W/2;MV.z=mapFitZ()};$('mapPin').onclick=()=>{pin=null;toast('ピンを消した','#7bdff2')};for(const b of document.querySelectorAll('#mapNear button'))b.onclick=()=>nearPOI(b.dataset.k);view.addEventListener('wheel',e=>{if(!mapOpen)return;e.preventDefault();zoomAt(e.clientX,e.clientY,MV.z*Math.exp(-e.deltaY*.0015))},{passive:false});$('chatGo').onclick=sendChat;$('start').onclick=start;$('resume').onclick=togglePause;
 const asBtn=()=>{$('oAs').textContent=assist?'オン':'オフ';$('oAs').classList.toggle('off',!assist)};asBtn();$('oAs').onclick=()=>{assist=!assist;asBtn();try{localStorage.setItem('harbor-city-3d-assist',assist?'1':'0')}catch(e){}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')togglePause()});
 {let n='';try{n=localStorage.getItem('harbor-city-3d-name')||''}catch(e){}$('nm').value=n||('ドライバー'+(100+R()*900|0))}
@@ -1369,7 +1427,7 @@ for(let i=0;i<18;i++)spawnCar(pickType(),150,1200,true);for(let i=0;i<4;i++)spaw
 state='title';$('start').disabled=false;$('start').textContent='スタート';
 let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
-  if(state==='play'){if(!mapOpen)update(dt);publish(dt)}else if(state==='pause')publish(dt);else if(state==='title'){time+=dt;clock=(clock+dt*.05)%24;camYaw+=dt*.12;for(const c of cars){if(c.ai)aiCar(c,dt);stepCar(c,dt)}}
+  if(mapOpen&&state!=='play')setMap(false);if(state==='play'){if(!mapOpen)update(dt);else mapKeys(dt);publish(dt)}else if(state==='pause')publish(dt);else if(state==='title'){time+=dt;clock=(clock+dt*.05)%24;camYaw+=dt*.12;for(const c of cars){if(c.ai)aiCar(c,dt);stepCar(c,dt)}}
   try{render(state==='pause'?0:dt)}catch(e){console.error(e)}drawHud();requestAnimationFrame(loop)}
 chunkTick(true);requestAnimationFrame(loop);
 }
