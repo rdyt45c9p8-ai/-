@@ -59,7 +59,8 @@ body.touch #tc{display:block}
 .ob{min-height:44px;min-width:84px;padding:6px 14px;border-radius:12px;border:2px solid #ffd23f;background:#ffd23f;color:#14202b;font:800 15px "M PLUS Rounded 1c",sans-serif;cursor:pointer}
 .ob.off{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
 #cabin{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}#cabin.hide,#tix.hide{display:none}#cabin .cw{position:absolute;left:50%;top:44%;width:min(42vw,48vh);height:min(60vh,64vw);transform:translate(-50%,-50%);border-radius:46%/40%;box-shadow:0 0 0 200vmax #ddd6ca,inset 0 0 0 16px #c4bcae,inset 0 0 0 21px #a59c8c,inset 0 12px 40px rgba(0,0,0,.35)}#cabin .cs{position:absolute;left:-5%;right:-5%;bottom:-4%;height:20%;background:linear-gradient(#41507a,#2a3550);border-radius:45% 45% 0 0/60% 60% 0 0}#cabin .cl{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);font:800 14px "M PLUS Rounded 1c",sans-serif;color:#6b6356}
-#admin{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;display:grid;gap:6px;padding:12px;border-radius:14px;background:rgba(10,20,30,.95);border:2px solid rgba(255,214,63,.7);color:#fff;font:800 16px "M PLUS Rounded 1c",sans-serif;width:min(94vw,560px)}#admin.hide{display:none}#adL{display:grid;gap:4px;max-height:66vh;overflow-y:auto;padding-right:4px}.adg{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:5px}.adg .ob{font-size:14px;padding:8px 6px}.adg .sw{min-height:34px;border:3px solid rgba(255,255,255,.3)}.adg .sw.sel{border-color:#fff;box-shadow:0 0 0 2px #7bdff2}
+#shM{color:#9be15d;font-size:14px}.adg .ob:disabled{opacity:.5}
+#admin,#shop{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;display:grid;gap:6px;padding:12px;border-radius:14px;background:rgba(10,20,30,.95);border:2px solid rgba(255,214,63,.7);color:#fff;font:800 16px "M PLUS Rounded 1c",sans-serif;width:min(94vw,560px)}#admin.hide,#shop.hide{display:none}#adL,#shL{display:grid;gap:4px;max-height:66vh;overflow-y:auto;padding-right:4px}.adg{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:5px}.adg .ob{font-size:14px;padding:8px 6px}.adg .sw{min-height:34px;border:3px solid rgba(255,255,255,.3)}.adg .sw.sel{border-color:#fff;box-shadow:0 0 0 2px #7bdff2}
 #gmenu{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;display:grid;gap:6px;padding:12px;border-radius:14px;background:rgba(10,20,30,.95);border:2px solid rgba(255,255,255,.4);color:#fff;font:800 16px "M PLUS Rounded 1c",sans-serif;width:min(92vw,480px)}#gmenu.hide{display:none}#gmL{display:grid;gap:5px;max-height:62vh;overflow-y:auto;padding-right:4px}#gmL .ob{text-align:left;font-size:14px;padding:8px 10px}.gmh{margin-top:6px;color:#7bdff2;font-size:14px}
 #tix{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;display:grid;gap:6px;padding:12px;border-radius:14px;background:rgba(10,20,30,.95);border:2px solid rgba(255,255,255,.4);color:#fff;font:800 16px "M PLUS Rounded 1c",sans-serif;width:min(90vw,460px)}#tixL{display:grid;gap:6px}
 #chatbox,#cmdbox{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:9;display:flex;gap:6px;width:min(92vw,520px);padding:8px;border-radius:14px;background:rgba(10,20,30,.94);border:2px solid rgba(255,255,255,.4)}#moneyTap{position:fixed;left:calc(8px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top));width:160px;height:44px;z-index:8;-webkit-tap-highlight-color:transparent}#cmdbox{top:calc(64px + env(safe-area-inset-top))}
@@ -79,6 +80,7 @@ body.touch #tc{display:block}
 <div id="gmenu" class="hide" role="menu" aria-label="ガンショップ"><b>ガンショップ（50種類）</b><div id="gmL"></div><button class="ob" id="gmX">やめる</button></div>
 <div id="tix" class="hide" role="menu" aria-label="行き先"><b>行き先を選んで航空券を買う</b><div id="tixL"></div><button class="ob" id="tixX">やめる</button></div>
 <div id="moneyTap" aria-hidden="true"></div>
+<div id="shop" class="hide" role="dialog"><b id="shT"></b><div id="shM"></div><div id="shL"></div><button class="ob" id="shX">閉じる</button></div>
 <div id="admin" class="hide" role="dialog" aria-label="管理者パネル"><b>管理者パネル</b><div id="adL"></div><button class="ob" id="adX">閉じる</button></div>
 <div id="cmdbox" class="hide"><input id="cmdIn" maxlength="30" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="コマンドを入力" aria-label="コマンド"><button id="cmdGo" class="ob">実行</button><button id="cmdX" class="ob" aria-label="閉じる">×</button></div>
 <div id="chatbox" class="hide"><input id="chatIn" maxlength="60" enterkeyhint="send" autocomplete="off" placeholder="メッセージ（Enterで送る）" aria-label="チャット"><button id="chatGo" class="ob">送る</button></div>
@@ -159,7 +161,7 @@ function regionAt(x,y){const k=islAt(x,y);return k===0?ZNAME[zoneXY(x,y)]:k>0?IS
 function landPush(px,py,r){let best=null,bd=1e9;for(const q of LANDR){const x0=q.x0+r,x1=q.x1-r,y0=q.y0+r,y1=q.y1-r;if(px>=x0&&px<=x1&&py>=y0&&py<=y1)return null;const cx=clamp(px,x0,x1),cy=clamp(py,y0,y1),d=hyp(cx-px,cy-py);if(d<bd){bd=d;best=[cx,cy]}}
   if(!best||bd<1e-6)return null;return[(best[0]-px)/bd,(best[1]-py)/bd,bd]}
 const special={'2,2':'hosp','6,6':'pol','3,8':'gar','9,9':'gar','4,4':'park','8,6':'park','1,9':'park','5,10':'park','10,6':'park','1,5':'park','6,1':'park','11,11':'park'};
-const STORES=['5,3','7,9','2,11','10,11','0,2'],BANK='4,6',GUNSHOP='7,5';
+const STORES=['5,3','7,9','2,11','10,11','0,2'],BANK='4,6',GUNSHOP='7,5',DEALER='3,2',REALTY='5,5',CLOTH='2,4';
 const ROOF=['#c9b79c','#9fb0bf','#b98d7a','#8e9aa6','#d3c6a8','#a7a393','#7f8f9f','#c7a07a','#b5b9a6','#d1a3a4'];
 function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const t=f<0?0:255,p=Math.abs(f);r=Math.round((t-r)*p+r);g=Math.round((t-g)*p+g);b=Math.round((t-b)*p+b);return`rgb(${r},${g},${b})`}
 const blocks=new Array(N*N),PAL=['#f7d6e0','#fde2b0','#c8e7f5','#d4f0c0','#fff1c1','#e8d5f5'],CONT=['#c0392b','#2e86ab','#f39c12','#27ae60','#8e44ad','#d35400','#7f8c8d'];
@@ -167,7 +169,7 @@ let sd2=4242;const srnd2=()=>(sd2=(sd2*16807)%2147483647)/2147483647;
 const GEN=[];for(let si=0;si<ISL.length;si++){const I=ISL[si];if(si===0)for(let j=0;j<=11;j++)for(let i=0;i<=11;i++)GEN.push([i,j,0]);for(let j=I.j0;j<=I.j1;j++)for(let i=I.i0;i<=I.i1;i++)if(!(si===0&&i<=11&&j<=11))GEN.push([i,j,si])}
 for(const[i,j,si]of GEN){{const I=ISL[si],z=si===0?zoneOf(i,j):I.st,x=i*B+RD,y=j*B+RD,type=apOfBlock(i,j)>=0?'air':z==='city'?(special[i+','+j]||'bld'):z,b={i,j,x,y,type,bl:[],trees:[],isl:si,z},lx=x+SWK,ly=y+SWK,ls=IN-2*SWK;
   const add=o=>{o.s1=srnd();b.bl.push(o)},edge=()=>{const q=srnd()*4|0,t=10+srnd()*(ls-20);return q===0?[lx+t,ly+4]:q===1?[lx+ls-4,ly+t]:q===2?[lx+t,ly+ls-4]:[lx+4,ly+t]};
-  if(type==='bld'){const sx=srnd()<.6?2:1,sy=srnd()<.6?2:1,g=12,cw=(ls-g*(sx-1))/sx,ch=(ls-g*(sy-1))/sy,tall=Math.max(0,1-hyp(i-5,j-7)/6);for(let a=0;a<sx;a++)for(let c=0;c<sy;c++)add({x:lx+a*(cw+g),y:ly+c*(ch+g),w:cw,h:ch,ht:28+srnd()**1.5*(125+tall*160),col:ROOF[srnd()*ROOF.length|0]});if(STORES.includes(i+','+j))b.store=1;if(BANK===i+','+j)b.bank=1;if(GUNSHOP===i+','+j)b.gun=1}
+  if(type==='bld'){const sx=srnd()<.6?2:1,sy=srnd()<.6?2:1,g=12,cw=(ls-g*(sx-1))/sx,ch=(ls-g*(sy-1))/sy,tall=Math.max(0,1-hyp(i-5,j-7)/6);for(let a=0;a<sx;a++)for(let c=0;c<sy;c++)add({x:lx+a*(cw+g),y:ly+c*(ch+g),w:cw,h:ch,ht:28+srnd()**1.5*(125+tall*160),col:ROOF[srnd()*ROOF.length|0]});if(STORES.includes(i+','+j))b.store=1;if(BANK===i+','+j)b.bank=1;if(GUNSHOP===i+','+j)b.gun=1;if(DEALER===i+','+j)b.dealer=1;if(REALTY===i+','+j)b.realty=1;if(CLOTH===i+','+j)b.cloth=1}
   else if(type==='hosp')add({x:lx+20,y:ly+16,w:ls-40,h:ls-100,ht:70,col:'#eef1f2',label:'病院',cross:1});
   else if(type==='pol')add({x:lx+10,y:ly+10,w:ls-20,h:130,ht:55,col:'#4a6a96',label:'警察署'});
   else if(type==='gar'){add({x:lx,y:ly,w:ls,h:120,ht:38,col:'#c0663a',label:'修理・塗装'});add({x:lx,y:ly+130,w:62,h:ls-130,ht:30,col:'#8e9aa6'});add({x:lx+ls-62,y:ly+130,w:62,h:ls-130,ht:30,col:'#8e9aa6'});b.pad={x:lx+72,y:ly+130,w:ls-144,h:IN-SWK-130}}
@@ -290,7 +292,16 @@ const ROOMS={
     npc:[[190,128,'#2d3047'],[450,128,'#2d3047'],[590,330,'#1f3a68']]},
   gun:{ox:-15000,w:440,h:300,name:'ガンショップ',floor:'#cfc6b8',wall:'#5a4636',ent:[220,255],
     furn:[[50,80,340,26,'#4a3b2a',22],[40,10,360,18,'#2b2f36',56]],
-    spots:[{x:140,y:150,lab:'カウンター：50種類の銃から選んで買う',sh:'銃を買う',fn:'gunmenu'},{x:310,y:150,lab:'弾を補充する（$100・持っている銃ぜんぶ）',sh:'弾',fn:'ammo'}],npc:[[220,50,'#6b4f3a']]}};
+    spots:[{x:100,y:150,lab:'カウンター：50種類の銃から選んで買う',sh:'銃を買う',fn:'gunmenu'},{x:220,y:150,lab:'防弾ベストを買う（$500・ダメージを減らす）',sh:'防弾ベスト',fn:'armor'},{x:340,y:150,lab:'弾を補充する（$100・持っている銃ぜんぶ）',sh:'弾',fn:'ammo'}],npc:[[220,50,'#6b4f3a']]},
+  dealer:{ox:-33000,w:560,h:340,name:'カーディーラー',floor:'#e9edf2',wall:'#2b6cb0',ent:[280,290],
+    furn:[[200,120,160,24,'#4a3b2a',22],[40,30,110,56,'#1d6fb8',18],[410,30,110,56,'#111111',18],[40,190,110,56,'#d94f45',18],[410,190,110,56,'#f2c230',18]],
+    spots:[{x:280,y:180,lab:'カウンター：車を買う・マイカーを受け取る',sh:'車を買う',fn:'dealer'}],npc:[[280,95,'#2b6cb0']]},
+  realty:{ox:-36000,w:420,h:300,name:'不動産屋',floor:'#efe6d8',wall:'#7a5c3e',ent:[210,255],
+    furn:[[130,90,160,26,'#5a3d2b',22],[20,20,80,40,'#3f6b4a',14],[320,20,80,40,'#3f6b4a',14]],
+    spots:[{x:210,y:160,lab:'カウンター：家やお店を買う（毎分お金が入る）',sh:'不動産',fn:'realty'}],npc:[[210,70,'#7a5c3e']]},
+  cloth:{ox:-39000,w:420,h:300,name:'服屋',floor:'#f6eef2',wall:'#d16ba5',ent:[210,255],
+    furn:[[30,40,24,120,'#e94f37',30],[90,40,24,120,'#3f88c5',30],[306,40,24,120,'#44bba4',30],[366,40,24,120,'#7d5ba6',30],[150,90,120,26,'#8a6d5a',22]],
+    spots:[{x:210,y:160,lab:'レジ：服や帽子を買う',sh:'服',fn:'cloth'}],npc:[[210,70,'#d16ba5']]}};
 for(const k in ROOMS){const r=ROOMS[k];r.key=k;r.oy=0;r.rects=[{x:r.ox-20,y:-20,w:r.w+40,h:20},{x:r.ox-20,y:r.h,w:r.w+40,h:20},{x:r.ox-20,y:0,w:20,h:r.h},{x:r.ox+r.w,y:0,w:20,h:r.h}];
   for(const f of r.furn)r.rects.push({x:r.ox+f[0],y:f[1],w:f[2],h:f[3]});for(const n of r.npc)r.rects.push({x:r.ox+n[0]-7,y:n[1]-7,w:14,h:14})}
 const roomAt=x=>{for(const k in ROOMS){const r=ROOMS[k];if(x>r.ox-100&&x<r.ox+r.w+100)return r}return null};
@@ -298,7 +309,7 @@ function pushRoom(px,py,r){const rm=roomAt(px),res=[];if(rm)for(const o of rm.re
 // 入口（街の中）
 const DOORS=[];
 for(const b of blocks){if(b.type==='pol'){const o=b.bl[0];DOORS.push({to:'police',x:o.x+o.w/2,y:o.y+o.h+16})}if(b.type==='hosp'){const o=b.bl[0];DOORS.push({to:'hosp',x:o.x+o.w/2,y:o.y+o.h+16})}
-  for(const kk of['store','bank','gun'])if(b[kk]){let o=b.bl[0];for(const q of b.bl)if(q.y+q.h>o.y+o.h||(q.y+q.h===o.y+o.h&&q.x<o.x))o=q;if(kk==='bank'){o.col='#e2d8c0';o.ht=Math.max(o.ht,70)}if(kk==='gun')o.col='#6b4a3a';DOORS.push({to:kk,x:o.x+o.w/2,y:b.y+IN-6})}}
+  for(const kk of['store','bank','gun','dealer','realty','cloth'])if(b[kk]){let o=b.bl[0];for(const q of b.bl)if(q.y+q.h>o.y+o.h||(q.y+q.h===o.y+o.h&&q.x<o.x))o=q;if(kk==='bank'){o.col='#e2d8c0';o.ht=Math.max(o.ht,70)}if(kk==='gun')o.col='#6b4a3a';if(kk==='dealer'){o.col='#2b6cb0';o.ht=Math.max(o.ht,45)}if(kk==='realty')o.col='#8a6a48';if(kk==='cloth')o.col='#d16ba5';DOORS.push({to:kk,x:o.x+o.w/2,y:b.y+IN-6})}}
 {const t=AIRB[0];AP[0].door={x:t.x+t.w/2,y:t.y+t.h+16};for(let k=0;k<AP.length;k++)DOORS.push({to:'term',x:AP[k].door.x,y:AP[k].door.y,ap:k})}
 const GATE=[AX0+260,AY0+330];AP[0].gate=GATE;
 
@@ -354,10 +365,17 @@ const WP={};for(const[k,n,cat,dmg,rf,price,ex]of WLIST){const C=WCAT[cat];WP[k]=
 const WORD=['fist',...Object.keys(WP)],ammo={};for(const k in WP)ammo[k]=0;let rob=null;const robT={};
 let assist=true;try{assist=localStorage.getItem('harbor-city-3d-assist')!=='0'}catch(e){}
 try{const s=JSON.parse(localStorage.getItem('harbor-city-save')||'null');if(s&&s.money>=0)money=s.money}catch(e){}
+// 買った車・不動産・服（このブラウザに保存）
+const OWN={cars:[],props:[],look:{sh:'#ffd23f',cap:''}};let propT=0;
+const isCol=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c),lv=v=>Math.max(0,Math.min(3,v|0));
+try{const s=JSON.parse(localStorage.getItem('harbor-city-save')||'null');if(s){
+  if(Array.isArray(s.cars))OWN.cars=s.cars.filter(c=>c&&Object.hasOwn(CT,c.t)).slice(0,20).map(c=>({t:c.t,col:isCol(c.col)?c.col:CT[c.t].cols[0],up:{e:lv(c.up&&c.up.e),b:lv(c.up&&c.up.b),a:lv(c.up&&c.up.a)}}));
+  if(Array.isArray(s.props))OWN.props=s.props.filter(k=>typeof k==='string').slice(0,30);
+  if(s.look){if(isCol(s.look.sh))OWN.look.sh=s.look.sh;if(isCol(s.look.cap))OWN.look.cap=s.look.cap}}}catch(e){}
 const EMO=['こんにちは！','いっしょに走ろう','レースしよう！','ついてきて','ありがとう','またね'];
 const toast=(t,c='#fff',d=2.6)=>{toasts.push({t,c,d,max:d});if(toasts.length>4)toasts.shift()};
 const fmt=n=>'$'+Math.round(n).toLocaleString('ja-JP');
-function save(){try{const s=JSON.parse(localStorage.getItem('harbor-city-save')||'{}')||{};s.money=money;localStorage.setItem('harbor-city-save',JSON.stringify(s))}catch(e){}}
+function save(){try{const s=JSON.parse(localStorage.getItem('harbor-city-save')||'{}')||{};s.money=money;s.cars=OWN.cars;s.props=OWN.props;s.look=OWN.look;localStorage.setItem('harbor-city-save',JSON.stringify(s))}catch(e){}}
 
 /* ---------- 音 ---------- */
 let AC=null,master,engO,engG,sirO,sirG,muted=false,nbuf=null,rG=null,rNext=0,rStep=0,rainG=null;
@@ -511,15 +529,15 @@ function boom(x,z,y,byP){noise(.9,.7);beep(90,.6,'sawtooth',.12,30);
     if(!P.car&&!P.air&&!P.ins&&hyp(P.x-x,P.y-y)<100)hurt(40*(1-hyp(P.x-x,P.y-y)/100)+10)}
   if(byP&&time-crimeT>1){crimeT=time;addWanted(1)}if(hyp(x-ax,y-ay)<700)shake=.5}
 function carBoom(c){c.burn=0;c.dead=true;c.vx*=.2;c.vy*=.2;const inP=P.car===c;boom(c.x,0,c.y,c.byP);if(inP){exitCar();hurt(45)}}
-function hurt(n){if(P.inv>0||over)return;P.hp-=n;P.inv=.6;if(P.hp<=0){P.hp=0;gameOver('dead')}}
+function hurt(n){if(P.inv>0||over)return;if(P.arm>0){const a=Math.min(P.arm,n*.7);P.arm-=a;n-=a}P.hp-=n;P.inv=.6;if(P.hp<=0){P.hp=0;gameOver('dead')}}
 function gameOver(k){over={k,t:3};const lose=k==='dead'?Math.min(money,Math.max(100,Math.round(money*.1))):Math.min(money,Math.max(200,Math.round(money*.15)));money-=lose;over.lose=lose;save();
-  if(mis){const k=mis.kind;if(mis.car)mis.car.bounty=0;mis=null;placeJob(k)}if(P.car){P.car.ctl=[0,0,1];P.car=null}P.air=null;if(P.ins)leaveRoom(true);P.ride=null;P.flight=null;FL=null;for(const k in ammo)ammo[k]=0;wpn='fist';rob=null;if(P.loot){toast(`盗んだ $${P.loot} は没収された…`,'#ff6b6b',3.5);P.loot=0};beep(220,.5,'sawtooth',.1,80)}
+  if(mis){const k=mis.kind;if(mis.car)mis.car.bounty=0;mis=null;placeJob(k)}if(P.car){P.car.ctl=[0,0,1];P.car=null}P.air=null;if(P.ins)leaveRoom(true);P.ride=null;P.flight=null;FL=null;for(const k in ammo)ammo[k]=0;wpn='fist';rob=null;P.arm=0;if(P.loot){toast(`盗んだ $${P.loot} は没収された…`,'#ff6b6b',3.5);P.loot=0};beep(220,.5,'sawtooth',.1,80)}
 function respawn(){const pt=over.k==='dead'?hospPt:polPt;P.x=pt[0];P.y=pt[1]+30;P.hp=100;P.car=null;P.air=null;stars=0;bustT=0;over=null;P.inv=1.5;for(const c of cars)if(!c.rw&&chaseMe(c))aiWander(c);if(!follower())cars=cars.filter(c=>hyp(c.x-P.x,c.y-P.y)<900||c.ai)}
 
 /* ---------- 建物に入る ---------- */
 function enterRoom(d){const r=ROOMS[d.to];P.ins=r.key;if(d.to==='term')P.termAp=d.ap||0;P.out={x:d.x,y:d.y+30};P.x=r.ox+r.ent[0];P.y=r.ent[1];P.a=-PI/2;camYaw=-PI/2;doorT=1;beep(660,.08,'sine',.05);toast((d.to==='term'?AP[d.ap||0].name:r.name)+'に入った','#ffd23f',1.8);
   if(r.key==='police'&&stars>0){toast('警官「手配中のやつだ！捕まえろ！」','#ff6b6b',3)}}
-function leaveRoom(silent){const o=P.out||{x:hospPt[0],y:hospPt[1]+30};if(P.ins==='term')TRIP.sec=false;closeTix();closeGuns();P.ins=null;P.x=o.x;P.y=o.y;P.a=PI/2;camYaw=PI/2;doorT=1;if(!silent)beep(523,.08,'sine',.05)}
+function leaveRoom(silent){const o=P.out||{x:hospPt[0],y:hospPt[1]+30};if(P.ins==='term')TRIP.sec=false;closeTix();closeGuns();closeShop();P.ins=null;P.x=o.x;P.y=o.y;P.a=PI/2;camYaw=PI/2;doorT=1;if(!silent)beep(523,.08,'sine',.05)}
 function stepRob(dt){if(P.loot>0&&!stars&&!over&&!rob){money+=P.loot;save();toast(`逃げ切った！ 盗んだ $${P.loot} が自分のものに`,'#9be15d',4);beep(988,.08,'square',.05);setTimeout(()=>beep(1319,.15,'square',.05),90);P.loot=0}
   if(!rob)return;const s=rob.s,r=ROOMS[P.ins];if(!r||over||hyp(r.ox+s.x-P.x,s.y-P.y)>50){rob=null;toast('強盗をやめた','#fff');return}
   rob.t+=dt;if(rob.t>=s.dur){const amt=Math.round(rr(s.min,s.max)/10)*10;P.loot+=amt;robT[rob.k]=time+s.cd;rob=null;addWanted(s.st);toast(`$${amt} を奪った！ 警察をまけば自分のものになる`,'#9be15d',4);beep(784,.1);beep(1047,.14,'square',.05)}}
@@ -532,6 +550,8 @@ function doSpot(s){const fn=s.fn;
     const k=P.ins+(P.ins==='store'?Math.round(P.out.x)+','+Math.round(P.out.y):s.id),left=(robT[k]||0)-time;if(left>0){toast(`もうお金が残っていない（あと${Math.ceil(left)}秒）`,'#fff');return}
     rob={s,k,t:0};addWanted(s.st0);toast(s.say,'#ff6b6b',3);beep(200,.3,'sawtooth',.06,120)}
   else if(fn==='gunmenu')openGuns();
+  else if(fn==='dealer')openDealer();else if(fn==='realty')openRealty();else if(fn==='cloth')openCloth();
+  else if(fn==='armor'){if(P.arm>=100){toast('防弾ベストはもう新品です','#7bdff2');return}if(money<500){toast('お金が足りない（$500）','#ff6b6b');return}money-=500;P.arm=100;save();toast('防弾ベストを着た（ダメージが減る）−$500','#ffd23f',2.5);beep(520,.08);beep(780,.1,'square',.04)}
   else if(fn==='buy'){const w=WP[s.k];if(money<w.price){toast(`お金が足りない（$${w.price}）`,'#ff6b6b');return}money-=w.price;ammo[s.k]+=w.pick;wpn=s.k;save();toast(`${w.n}を買った（弾 +${w.pick}）`,'#ffd23f',2.5);beep(660,.08);beep(990,.1,'square',.04)}
   else if(fn==='ammo'){const own=WORD.filter(k=>k!=='fist'&&ammo[k]>0);if(!own.length){toast('弾を補充できる銃を持っていない','#fff');return}if(money<100){toast('お金が足りない（$100）','#ff6b6b');return}money-=100;for(const k of own)ammo[k]+=WP[k].pick;save();toast('持っている銃の弾を補充した','#ffd23f');beep(520,.06)}
   else if(fn==='ticket')openTix();
@@ -611,9 +631,10 @@ function update(dt){time+=dt;weather(dt);const pc=clock;clock=(clock+dt*.1)%24;i
       if(!doorT)for(const d of DOORS)if(hyp(d.x-P.x,d.y-P.y)<20){enterRoom(d);break}}}
   if(!P.ins&&!over){for(const c of cash)if(hyp(c.x-P.x,c.y-P.y)<(P.car?30:20)&&!P.air){money+=c.v;save();toast('+'+fmt(c.v),'#9be15d',1.2);beep(988,.07,'square',.05);setTimeout(()=>beep(1319,.1,'square',.05),60);placeCash(c)}
     for(const g of guns)if(!P.car&&!P.air&&hyp(g.x-P.x,g.y-P.y)<22){ammo[g.k]+=WP[g.k].pick;wpn=g.k;toast(`${WP[g.k].n}を拾った（弾 +${WP[g.k].pick}）`,'#ffd23f');beep(440,.06);placeGun(g)}}
-  garT-=dt;if(P.car&&garT<=0)for(const b of blocks)if(b.pad&&P.car.x>b.pad.x&&P.car.x<b.pad.x+b.pad.w&&P.car.y>b.pad.y&&P.car.y<b.pad.y+b.pad.h){garT=5;
-    if(money>=100){money-=100;save();const c=P.car;c.hp=c.hpMax;c.burn=0;const cs=CT[c.type].cols;c.col=cs[R()*cs.length|0];c.repaint=1;const had=stars;stars=0;for(const o of cars)if(!o.rw&&chaseMe(o))aiWander(o);toast('修理＆塗装 完了 −$100'+(had?'　手配解除！':''),'#9be15d',3);beep(660,.1)}
-    else toast('お金が足りない（$100 必要）','#ff6b6b')}
+  {let on=false;if(P.car)for(const b of blocks)if(b.pad&&P.car.x>b.pad.x&&P.car.x<b.pad.x+b.pad.w&&P.car.y>b.pad.y&&P.car.y<b.pad.y+b.pad.h){on=true;break}
+    if(on&&!P.onPad)openGarage();P.onPad=on}
+  // 不動産の収入（1分ごと）
+  propT+=dt;if(propT>=60){propT=0;const inc=propInc();if(inc>0&&!over){money+=inc;save();toast(`不動産の収入 +$${inc.toLocaleString()}`,'#9be15d',2.5);beep(988,.06,'sine',.04)}}
   missions(dt);if(pin&&!P.ins&&hyp(pin[0]-P.x,pin[1]-P.y)<60){pin=null;toast('目的地に着いた','#7bdff2')}
   wanted(dt);
   if(!stars&&P.hp<100&&!over){regen+=dt;if(regen>1){regen=0;P.hp=Math.min(100,P.hp+2)}}
@@ -808,7 +829,7 @@ function chunkTick(all){const cx=Math.floor(ax/CHW),cz=Math.floor(ay/CHW),R_=2;
   for(const[key,g]of CHUNKS){const[a,c]=key.split(',').map(Number);if(Math.abs(a-cx)>R_+1||Math.abs(c-cz)>R_+1){disposeChunk(g);CHUNKS.delete(key)}}
   for(let n=0;n<(all?99:1);n++){let best=null,bd=1e9;for(let a=cx-R_;a<=cx+R_;a++)for(let c=cz-R_;c<=cz+R_;c++){if(a<0||c<0||a>=NC||c>=NC||CHUNKS.has(a+','+c))continue;const d=(a-cx)**2+(c-cz)**2;if(d<bd){bd=d;best=[a,c]}}if(!best)break;CHUNKS.set(best[0]+','+best[1],buildChunk(best[0],best[1]))}}
 // 入口の輪と看板（数が少ないので全部いつも置く）
-{  const shopL={term:'ターミナル 入口',store:'コンビニ',bank:'ハーバー銀行',gun:'ガンショップ',police:'警察署 入口',hosp:'病院 入口',term:'ターミナル 入口'};
+{  const shopL={dealer:'カーディーラー',realty:'不動産屋',cloth:'服屋',term:'ターミナル 入口',store:'コンビニ',bank:'ハーバー銀行',gun:'ガンショップ',police:'警察署 入口',hosp:'病院 入口',term:'ターミナル 入口'};
   for(const d of DOORS){const r=new THREE.Mesh(new THREE.RingGeometry(10,15,24).rotateX(-PI/2),new THREE.MeshBasicMaterial({color:0xffd23f,transparent:true,opacity:.85}));r.position.set(d.x,4,d.y);scene.add(r);d.ring=r;
     const s=textSprite(d.to==='term'?AP[d.ap||0].sh+' 入口':shopL[d.to],'#14202b','#ffd23f',d.to==='store'||d.to==='gun'?46:52);s.position.set(d.x,40,d.y);scene.add(s)}}
 // 橋の街灯
@@ -958,7 +979,7 @@ function render(dt){frameNo++;chunkTick(false);const inside=!!P.ins,dk=inside?0:
   // 動くもの
   for(const k of cars)syncCar(k,nk);for(const a of airs)if(a===P.air||!(a.used&&a.used!==myNid()))syncAir(a,a);syncAir(skyJ,skyJ);if(P.flight)syncAir(P.flight.o,P.flight.o);if(copter)syncAir({kind:'heli',x:copter.x,y:copter.y,alt:copter.alt,a:copter.a,rot:copter.rot,col:'#f4f4f4',police:1,pitch:-.12,roll:0},copter);
   peds.forEach(p=>syncPed(p,p,p.sh,p.sk,p.hr,false));
-  if(!P.car&&!P.air&&!P.ride&&!(over&&over.k==='dead'))syncPed(P,P,'#ffd23f','#f1c27d','#2b1d0e',P.punch>0);
+  if(!P.car&&!P.air&&!P.ride&&!(over&&over.k==='dead'))syncPed(P,P,OWN.look.sh,'#f1c27d','#2b1d0e',P.punch>0,OWN.look.cap||undefined);
   if(P.ins){const r=ROOMS[P.ins];r.npc.forEach((n,i)=>syncPed({x:r.ox+n[0],y:n[1],a:Math.atan2(P.y-n[1],P.x-(r.ox+n[0])),ph:Math.sin(time*2+i)*.2,st:'idle'},r.key+i,n[2],'#e0ac69','#222',false,n[2]==='#1f3a68'?'#14213d':null))}
   syncPeers(dt);
   for(const[k,g]of meshes)if(g.userData.seen!==frameNo){scene.remove(g);meshes.delete(k)}
@@ -1181,6 +1202,47 @@ function openAdmin(){if(state!=='play')return;for(const k in keys)keys[k]=false;
   AP.forEach((a,k)=>{const d=DOORS.find(d=>d.to==='term'&&d.ap===k);if(d)adBtn(g,a.sh,()=>adWarp(d.x,d.y+40,a.sh))});
   $('admin').classList.remove('hide');beep(660,.05,'sine',.04)}
 function closeAdmin(){$('admin').classList.add('hide')}
+/* ---------- お金の使い道：車・改造・不動産・服 ---------- */
+const CARP={sedan:3000,taxi:3500,bike:4000,van:5000,truck:12000,bus:20000,sport:25000,police:40000,super:80000};
+const COLN={'#e0393e':'赤','#1d6fb8':'青','#f2c230':'黄','#2a9d8f':'緑','#f7f7f7':'白','#111111':'黒','#ff7a2f':'オレンジ','#7b2cbf':'むらさき','#ff5fa2':'ピンク'};
+const UPN={e:'エンジン',b:'ブレーキとタイヤ',a:'防弾ボディ'},UPP={e:[3000,8000,20000],b:[2000,5000,12000],a:[4000,10000,25000]};
+const PROPS=[{k:'beach',n:'サンセットビーチのアパート',p:20000,i:50},{k:'town',n:'田舎町のカフェ',p:40000,i:100},{k:'harbor',n:'ハーバーシティのマンション',p:60000,i:150},
+  {k:'desert',n:'砂漠のガソリンスタンド',p:90000,i:220},{k:'neo',n:'ネオシティのタワー最上階',p:250000,i:600},{k:'hangar',n:'ハーバー空港の格納庫',p:300000,i:700},
+  {k:'pearl',n:'パール島の別荘',p:500000,i:1200},{k:'hotel',n:'ハーバーシティの高級ホテル',p:1000000,i:2500}];
+const propInc=()=>PROPS.reduce((a,q)=>a+(OWN.props.includes(q.k)?q.i:0),0);
+let dCol='',shopFn=null;
+function openShop(t,fn){if(state!=='play')return;for(const k in keys)keys[k]=false;btnA=btnD=false;closeGuns();closeAdmin();shopFn=fn;$('shT').textContent=t;redrawShop();$('shop').classList.remove('hide')}
+function redrawShop(){if(!shopFn)return;const L=$('shL'),sc=L.scrollTop;L.textContent='';$('shM').textContent='持っているお金：'+fmt(money);shopFn(L);L.scrollTop=sc}
+function closeShop(){$('shop').classList.add('hide');shopFn=null}
+function pay(n){if(money<n){toast(`お金が足りない（$${n.toLocaleString()}）`,'#ff6b6b');beep(200,.12,'square',.04);return false}money-=n;save();beep(660,.08);beep(990,.1,'square',.04);return true}
+function swatches(L,title,cur,pick,price){const g=adSec(L,title);for(const c of Object.keys(COLN)){const b=adBtn(g,'',()=>pick(c),'sw');b.style.background=c;b.setAttribute('aria-label',COLN[c]+(price?`（$${price}）`:''));if(c===cur)b.classList.add('sel')}return g}
+function applyUp(c){const t=CT[c.type],u=c.up||{e:0,b:0,a:0},r=c.hpMax?c.hp/c.hpMax:1;c.max=t.max*(1+.1*u.e);c.acc=t.acc*(1+.15*u.e);c.mu=t.mu*(1+.12*u.b);c.brk=t.brk*(1+.12*u.b);c.hpMax=Math.round(t.hp*(1+.5*u.a));c.hp=c.hpMax*r}
+const upTxt=u=>(u.e||u.b||u.a)?`（エンジン${u.e}・ブレーキ${u.b}・防弾${u.a}）`:'';
+// カーディーラー
+function openDealer(){openShop('カーディーラー',L=>{
+  swatches(L,'買う車の色（おまかせはボタンを2回押す）',dCol,c=>{dCol=dCol===c?'':c;redrawShop()});
+  let g=adSec(L,'車を買う（買うとすぐ乗れて、マイカーになる）');for(const k in CARP)adBtn(g,`${CARN[k]} $${CARP[k].toLocaleString()}`,()=>buyCar(k)).disabled=money<CARP[k]||OWN.cars.length>=20;
+  g=adSec(L,OWN.cars.length?`マイカー（${OWN.cars.length}台・無料で受け取る）`:'マイカー（まだありません）');
+  OWN.cars.forEach((o,i)=>{const b=adBtn(g,`${CARN[o.t]} ${upTxt(o.up)}`,()=>takeMyCar(i));b.style.borderLeft='10px solid '+o.col})})}
+function buyCar(k){if(OWN.cars.length>=20){toast('マイカーは20台までです','#ff6b6b');return}if(!pay(CARP[k]))return;const cs=CT[k].cols;OWN.cars.push({t:k,col:dCol||cs[R()*cs.length|0],up:{e:0,b:0,a:0}});save();toast(`${CARN[k]}を買った！ マイカーになりました`,'#ffd23f',3);takeMyCar(OWN.cars.length-1)}
+function takeMyCar(i){const o=OWN.cars[i];if(!o)return;for(let n=cars.length-1;n>=0;n--)if(cars[n].own===o&&cars[n]!==P.car){const g=meshes.get(cars[n]);if(g){scene.remove(g);meshes.delete(cars[n])}cars.splice(n,1)}
+  closeShop();if(P.ins)leaveRoom(true);if(P.car)exitCar();let x=P.x,y=P.y+34;for(let n=0;n<4;n++){const r=pushOut(x,y,16);if(!r.length)break;for(const[nx,ny,pen]of r){x+=nx*pen;y+=ny*pen}}
+  const c=mkCar(o.t,x,y,0);c.own=o;c.col=o.col;c.up=o.up;applyUp(c);c.hp=c.hpMax;cars.push(c);enterCar(c);toast(`マイカー：${CARN[o.t]}に乗った`,'#7bdff2',2)}
+// 修理屋（車で入ると開く）
+function openGarage(){const c=P.car;if(!c||c.dead)return;c.vx=c.vy=0;c.av=0;openShop('修理・改造ショップ',L=>{const c=P.car;if(!c){closeShop();return}const u=c.up||(c.up={e:0,b:0,a:0});
+  let g=adSec(L,'修理');adBtn(g,'修理＆塗装＋手配解除 $100',()=>{if(!pay(100))return;c.hp=c.hpMax;c.burn=0;const cs=CT[c.type].cols;c.col=cs[R()*cs.length|0];c.repaint=1;if(c.own)c.own.col=c.col;const had=stars;stars=0;for(const o of cars)if(!o.rw&&chaseMe(o))aiWander(o);save();toast('修理＆塗装 完了 −$100'+(had?'　手配解除！':''),'#9be15d',3);redrawShop()});
+  swatches(L,'好きな色に塗る（$300）',c.col,col=>{if(c.col===col||!pay(300))return;c.col=col;c.repaint=1;if(c.own){c.own.col=col;save()}toast('塗装した −$300','#9be15d');redrawShop()},300);
+  g=adSec(L,'改造（レベル3まで）');for(const k of['e','b','a']){const n=u[k];if(n>=3){adBtn(g,`${UPN[k]} 最大`,()=>{}).disabled=true;continue}
+    adBtn(g,`${UPN[k]} Lv${n+1} $${UPP[k][n].toLocaleString()}`,()=>{if(!pay(UPP[k][n]))return;u[k]=n+1;applyUp(c);if(c.own)save();toast(`${UPN[k]}をLv${n+1}にした`,'#9be15d');redrawShop()}).disabled=money<UPP[k][n]}
+  const h=document.createElement('div');h.className='gmh';h.textContent=c.own?'マイカーなので、改造はずっと残ります':'この車はマイカーではないので、降りて離れると消えることがあります（マイカーはカーディーラーで買えます）';h.style.color=c.own?'#9be15d':'#ffb070';L.appendChild(h)})}
+// 不動産屋
+function openRealty(){openShop('不動産屋',L=>{const inc=propInc();const h=document.createElement('div');h.className='gmh';h.textContent=inc?`いまの収入：1分ごとに +$${inc.toLocaleString()}`:'買うと1分ごとにお金が入ります';L.appendChild(h);
+  const g=adSec(L,'物件');for(const q of PROPS){const own=OWN.props.includes(q.k);const b=adBtn(g,own?`✔ ${q.n}（毎分 +$${q.i.toLocaleString()}）`:`${q.n} $${q.p.toLocaleString()}（毎分 +$${q.i.toLocaleString()}）`,()=>{if(own||!pay(q.p))return;OWN.props.push(q.k);save();toast(`${q.n}を買った！ 1分ごとに +$${q.i.toLocaleString()}`,'#ffd23f',3);redrawShop()});b.disabled=own||money<q.p;b.style.gridColumn='1/-1'}})}
+// 服屋
+function setLook(k,v,price,msg){if(OWN.look[k]===v||!pay(price))return;OWN.look[k]=v;save();const g=meshes.get(P);if(g){scene.remove(g);meshes.delete(P)}toast(msg+' −$'+price,'#9be15d');redrawShop()}
+function openCloth(){openShop('服屋',L=>{swatches(L,'シャツの色（$100）',OWN.look.sh,c=>setLook('sh',c,100,'シャツを着がえた'),100);
+  swatches(L,'帽子（$150）',OWN.look.cap,c=>setLook('cap',c,150,'帽子をかぶった'),150);
+  const g=adSec(L,'その他');adBtn(g,'帽子をぬぐ（無料）',()=>setLook('cap','',0,'帽子をぬいだ')).disabled=!OWN.look.cap;adBtn(g,'いつもの黄色いシャツ $100',()=>setLook('sh','#ffd23f',100,'シャツを着がえた')).disabled=OWN.look.sh==='#ffd23f'})}
 function adFree(){if(P.ins||P.air||P.flight||P.ride||over){toast('建物の中・飛行中・相乗り中は使えません','#ff6b6b');return false}return true}
 function adSpot(d){const a=P.car?P.car.a:P.a;let x=P.x+Math.cos(a)*d,y=P.y+Math.sin(a)*d;for(let n=0;n<4;n++){const r=pushOut(x,y,14);if(!r.length)break;for(const[nx,ny,pen]of r){x+=nx*pen;y+=ny*pen}}return[x,y,a]}
 function adCar(k){if(!adFree())return;if(P.car)exitCar();const[x,y,a]=adSpot(30);const c=mkCar(k,x,y,a);if(adCol)c.col=adCol;else if(k==='police')c.col=LIVC[livAt(x,y)];cars.push(c);enterCar(c);closeAdmin();cmdOk((CARN[k]||k)+'を出した')}
@@ -1196,7 +1258,7 @@ function runCmd(){const t=$('cmdIn').value.trim().toLowerCase().replace(/^\//,''
 function closeChat(){$('chatbox').classList.add('hide');$('chatIn').blur()}
 function sendChat(){const t=cleanChat($('chatIn').value);closeChat();if(!t)return;myChat={t,ts:Date.now()};addChat(myName,t,true);if(room)room.presence({cm:t,ct:myChat.ts}).catch(()=>{});beep(880,.05,'sine',.04);if(!(room&&online))toast('ひとりのときは自分にだけ見えます','#9fbac4',2)}
 function publish(dt){if(!room||state==='load'||state==='title')return;pubT-=dt;if(pubT>0)return;pubT=.1;const v=P.car||P.air;
-  room.presence({n:myName,x:Math.round(P.x),y:Math.round(P.y),a:Math.round((P.air?P.air.a:P.car?P.car.a:P.a)*100)/100,m:P.ride?'r':P.air?(P.air.kind==='heli'?'h':'p'):P.car?'c':'f',rd:P.ride?P.ride.nid:0,cm:myChat?myChat.t:'',ct:myChat?myChat.ts:0,pz:state!=='play'||mapOpen?1:0,t:P.car?P.car.type:P.air?P.air.type:'',c:P.car?(P.car.col.startsWith('#')?P.car.col:'#d94f45'):P.air?P.air.col:'#ffd23f',h:P.air?Math.round(P.air.alt):0,i:P.ins||'',s:stars}).catch(()=>{})}
+  room.presence({n:myName,x:Math.round(P.x),y:Math.round(P.y),a:Math.round((P.air?P.air.a:P.car?P.car.a:P.a)*100)/100,m:P.ride?'r':P.air?(P.air.kind==='heli'?'h':'p'):P.car?'c':'f',rd:P.ride?P.ride.nid:0,cm:myChat?myChat.t:'',ct:myChat?myChat.ts:0,pz:state!=='play'||mapOpen?1:0,t:P.car?P.car.type:P.air?P.air.type:'',c:P.car?(P.car.col.startsWith('#')?P.car.col:'#d94f45'):P.air?P.air.col:OWN.look.sh,h:P.air?Math.round(P.air.alt):0,i:P.ins||'',s:stars}).catch(()=>{})}
 function syncPeers(dt){const live=new Set();GH.length=0;for(const p of peerList){const s=p.presence||{},m=ALLOW_M.has(s.m)?s.m:'f',ins=typeof s.i==='string'&&ROOMS[s.i]?s.i:'';if(ins!==(P.ins||''))continue;
     const x=num(s.x,-40000,W+3000,null),y=num(s.y,-3000,W+3000,null);if(x===null||y===null)continue;live.add(p.peer);
     const t=m==='c'?(ALLOW_T.has(s.t)?s.t:'sedan'):m==='h'?(Object.hasOwn(AT,s.t)&&AT[s.t].k==='heli'?s.t:'b206'):m==='p'?(Object.hasOwn(AT,s.t)&&AT[s.t].k==='plane'?s.t:'prop'):'',col=hexOK(s.c)?s.c:'#ffd23f',name=cleanName(s.n)||'だれか',key=m+t+col;
@@ -1227,7 +1289,7 @@ function drawHud(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,SW,SH);if
   for(let i=0;i<5;i++){const on=i<stars,fl=on&&lostT>0&&Math.sin(time*10)>0;star(L+11+i*24,T+(small?44:54),10,on&&!fl?'#ffd23f':'rgba(0,0,0,.35)',on?'#7a5a00':'rgba(255,255,255,.55)')}
   {const hh=Math.floor(clock),mm=Math.floor(clock%1*6)*10,lab=hh<5||hh>=20?'夜':hh<10?'朝':hh<17?'昼':'夕';txt(`${lab} ${hh}:${String(mm).padStart(2,'0')}`,L+128,T+(small?49:59),14,lab==='夜'?'#a9c1ff':lab==='夕'?'#ffb070':'#fff')}
   let y=T+(small?62:72);const bar=(v,c,lab)=>{ctx.fillStyle='rgba(0,0,0,.45)';rrect(L,y,128,10,5);ctx.fill();ctx.fillStyle=c;rrect(L,y,Math.max(0,128*v),10,5);ctx.fill();txt(lab,L+136,y+10,12,'#fff');y+=16};
-  bar(P.hp/100,P.hp<30?'#ff4d4d':'#ef476f','体力');
+  bar(P.hp/100,P.hp<30?'#ff4d4d':'#ef476f','体力');if(P.arm>0)bar(P.arm/100,'#8ecae6','防弾');
   if(P.car){bar(P.car.hp/P.car.hpMax,P.car.burn>0?'#ff8c42':'#7bdff2',P.car.type==='bike'?'バイク':'車');txt(Math.round(hyp(P.car.vx,P.car.vy)*.36)+' km/h',L,y+18,isTouch?16:22,'#fff','left','"Dela Gothic One"',400)}
   else if(P.air){const o=P.air;bar(o.hp/o.hpMax,o.burn>0?'#ff8c42':'#7bdff2',AT[o.type].n);txt(`${Math.round(hyp(o.vx,o.vy)*.36)} km/h　高度 ${Math.round(o.alt/10)}m`,L,y+18,isTouch?15:20,'#fff','left','"Dela Gothic One"',400);
     if(o.kind==='plane'&&o.alt<1&&!P.flight)txt(o.v<(AT[o.type].vr||240)?`Wで加速（時速${Math.round((AT[o.type].vr||240)*.36)}km以上で離陸できる）`:'スペース（上昇ボタン）で離陸！',SW/2,SH*.8,16,'#7bdff2','center')}
@@ -1284,7 +1346,7 @@ const pEnd=e=>{if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;joyHome()}if(e
 function btn(el,down,up){el.addEventListener('pointerdown',e=>{e.preventDefault();audioInit();el.classList.add('on');down()});const u=()=>{el.classList.remove('on');up&&up()};el.addEventListener('pointerup',u);el.addEventListener('pointercancel',u);el.addEventListener('pointerleave',u)}
 btn($('bE'),()=>act('enter'));btn($('bA'),()=>{btnA=true;act('action')},()=>btnA=false);btn($('bD'),()=>{btnD=true},()=>btnD=false);btn($('bW'),()=>cycleW());
 const setMute=m=>{muted=m;if(master)master.gain.value=m?0:1;$('bM').textContent=m?'消':'音'};
-$('bP').onclick=togglePause;$('bM').onclick=()=>{audioInit();setMute(!muted)};$('bR').onclick=cycleRadio;$('bV').onclick=viewBtn;$('tixX').onclick=closeTix;$('gmX').onclick=closeGuns;$('moneyTap').addEventListener('pointerdown',moneyTap);$('cmdGo').onclick=runCmd;$('cmdX').onclick=closeCmd;$('adX').onclick=closeAdmin;$('bT').onclick=()=>{$('emo').classList.toggle('hide')};$('chatGo').onclick=sendChat;$('start').onclick=start;$('resume').onclick=togglePause;
+$('bP').onclick=togglePause;$('bM').onclick=()=>{audioInit();setMute(!muted)};$('bR').onclick=cycleRadio;$('bV').onclick=viewBtn;$('tixX').onclick=closeTix;$('gmX').onclick=closeGuns;$('moneyTap').addEventListener('pointerdown',moneyTap);$('cmdGo').onclick=runCmd;$('cmdX').onclick=closeCmd;$('adX').onclick=closeAdmin;$('shX').onclick=closeShop;$('bT').onclick=()=>{$('emo').classList.toggle('hide')};$('chatGo').onclick=sendChat;$('start').onclick=start;$('resume').onclick=togglePause;
 const asBtn=()=>{$('oAs').textContent=assist?'オン':'オフ';$('oAs').classList.toggle('off',!assist)};asBtn();$('oAs').onclick=()=>{assist=!assist;asBtn();try{localStorage.setItem('harbor-city-3d-assist',assist?'1':'0')}catch(e){}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')togglePause()});
 {let n='';try{n=localStorage.getItem('harbor-city-3d-name')||''}catch(e){}$('nm').value=n||('ドライバー'+(100+R()*900|0))}
