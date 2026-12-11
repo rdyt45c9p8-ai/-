@@ -111,6 +111,15 @@ select{font:inherit;font-size:16px;min-height:40px;border-radius:10px;border:2px
 .pow{display:flex;gap:14px;align-items:center;margin:16px 0 10px}
 .power{width:76px;height:76px;border-radius:50%;padding:0;flex:none;background:radial-gradient(circle at 40% 35%,#3b4349,#15191c);border:4px solid var(--gold);display:grid;place-items:center}
 .power svg{width:34px;height:34px}
+.power.on{box-shadow:0 0 0 4px rgba(246,205,92,.25),0 0 22px rgba(246,205,92,.55)}
+.shud{position:absolute;left:10px;top:10px;background:rgba(6,12,10,.72);color:#e9f3ee;border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:8px 12px;font:600 13px/1.55 "DotGothic16",monospace;min-width:150px;pointer-events:none}
+.shud b{color:#f6dd98;font-weight:400}.shud .fps{font-size:22px;color:#7dff9a;line-height:1.2}
+.ctl h3{margin:14px 0 6px;font-size:15px}.ctl h3:first-of-type{margin-top:4px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{min-height:38px;padding:2px 12px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--gold);color:#1d1400;border-color:var(--gold)}
+.lcol{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.lcol[hidden]{display:none}.lcol button{width:34px;height:34px;min-height:0;padding:0;border-radius:50%;border:3px solid rgba(0,0,0,.25)}
+.lcol button[aria-pressed=true]{outline:3px solid var(--gold);outline-offset:2px}
+#sShow .view{height:min(70vh,660px)}
 /* modal */
 #modal{position:fixed;inset:0;z-index:20;background:rgba(5,10,8,.62);display:grid;place-items:center;padding:16px}
 #modal[hidden]{display:none}
@@ -159,6 +168,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:4
   <section id="sOrder" class="scr" hidden></section>
   <section id="sShop" class="scr" hidden></section>
   <section id="sBuild" class="scr" hidden></section>
+  <section id="sShow" class="scr" hidden></section>
   <section id="sEnd" class="scr" hidden></section>
   <section id="sRoom" class="scr" hidden></section>
   <section id="sDex" class="scr" hidden></section>
@@ -695,7 +705,7 @@ function beep(f=620,d=.08,v=.04,type='square'){if(!sound)return;try{AC=AC||new (
 function loadSave(){try{return JSON.parse(localStorage.getItem(SAVE))}catch(e){return null}}
 function save(){if(G.mode!=='story')return;try{localStorage.setItem(SAVE,JSON.stringify({money:G.money,idx:G.idx,stars:G.stars,endless:!!G.endless}))}catch(e){}}
 /* プロフィール（図鑑・実績・部屋）：セーブとは別に残る */
-function loadProf(){let p=null;try{p=JSON.parse(localStorage.getItem(PROFK))}catch(e){}p=p||{};return {seen:p.seen||[],ach:p.ach||{},furn:p.furn||[],wall:p.wall||'w0',cnt:Object.assign({repair:0,photo:0,sale:0},p.cnt||{})}}
+function loadProf(){let p=null;try{p=JSON.parse(localStorage.getItem(PROFK))}catch(e){}p=p||{};return {seen:p.seen||[],ach:p.ach||{},furn:p.furn||[],wall:p.wall||'w0',cnt:Object.assign({repair:0,photo:0,sale:0},p.cnt||{}),my:p.my||null}}
 let PF=loadProf();
 function saveProf(){try{localStorage.setItem(PROFK,JSON.stringify(PF))}catch(e){}}
 const has=id=>PF.furn.includes(id),wallCol=()=>(FURN.find(f=>f.id===PF.wall)||FURN[0]).wall;
@@ -719,6 +729,9 @@ const ACH=[
  {id:'roomAll',n:'夢の部屋',d:'家具と壁紙をぜんぶそろえる'},
  {id:'itx',n:'小さな巨人',d:'Mini-ITXのPCを起動する'},
  {id:'loop',n:'本格水冷マスター',d:'本格水冷のPCを起動する'},
+ {id:'night',n:'夜の鑑賞会',d:'鑑賞モードで部屋を暗くしてPCを眺める'},
+ {id:'game',n:'ゲーム開始！',d:'鑑賞モードで組んだPCでゲームを遊ぶ'},
+ {id:'my',n:'自慢の一台',d:'組んだPCを部屋に飾る'},
  {id:'dex50',n:'パーツコレクター',d:'図鑑に50種類のせる'},
  {id:'dexAll',n:'パーツ博士',d:`図鑑を${DEXN}種類ぜんぶうめる`}];
 let toastQ=[],toastOn=false;
@@ -762,7 +775,7 @@ function meter(c,p){return {cpu:p.perf,gpu:p.none?null:p.perf,ram:rp(p.gb),sto:p
 /* ================= 3D エンジン ================= */
 const hasGL=(()=>{try{return !!window.THREE&&!!document.createElement('canvas').getContext('webgl')}catch(e){return false}})();
 let R=null,screenM=null,scene,cam,pcG=null,zoneM=null,heldG=null,spinners=[],rgbs=[],active=false,mode3='title',last=performance.now(),inLight,glassOn=false;
-const cs={th:.5,ph:.2,r:100,tr:null,auto:true};
+const cs={th:.5,ph:.2,r:100,tr:null,auto:true,goal:null};let LT=null,envT=null,nightOn=false,spinK=0,glowK=0,hudT=0,beatN=-1,gameT=0,gameTex=null,hum=null;
 const RMAX=()=>mode3==='room'?340:260;
 let flowP=null,flowOn=false,flowB=null;const FN=260;
 const MC=new Map(),TC=new Map(),GC=new Map();
@@ -1051,7 +1064,7 @@ function buildCase(g,o,l){
  cyl(g,.7,.25,V(W/2-3,H/2+.12,D/2-4),mat('#2a2d30',{m:.8,r:.3}),'y',24);for(let i=0;i<2;i++)box(g,.5,.05,1.2,V(W/2-3,H/2+.02,D/2-7-i*1.8),mat('#050505'));
  const lt=label('case'+c.id,[{t:c.brand.toUpperCase()+'  '+c.name,px:40,y:.5,c:wh?'#2a2d30':'#cfd5da',a:'center'}],wh?'#e9ebed':'#15181b',768,80);
  boxF(g,14,1.4,.1,V(W/2-9,-H/2+1.4,D/2),dark,mat('#fff',{map:lt}));
- if(mode3!=='build'||glassOn){const gm=new THREE.MeshPhysicalMaterial({color:lin('#c3d0d8'),transparent:true,opacity:.13,roughness:.03,metalness:0,clearcoat:1,clearcoatRoughness:.02,envMapIntensity:2.4,depthWrite:false});gm.userData.own=1;
+ if(mode3==='show'?G.view.glass:(mode3!=='build'||glassOn)){const gm=new THREE.MeshPhysicalMaterial({color:lin('#c3d0d8'),transparent:true,opacity:.13,roughness:.03,metalness:0,clearcoat:1,clearcoatRoughness:.02,envMapIntensity:2.4,depthWrite:false});gm.userData.own=1;
   const gl=new THREE.Mesh(keep('sg'+fx(W)+fx(H),()=>new THREE.BoxGeometry(W-1.4,H-1.4,.35)),gm);gl.position.set(0,0,D/2+.1);gl.renderOrder=5;g.add(gl);
   const fm=mat('#0b0c0d',{r:.6});box(g,W-1.4,.7,.36,V(0,H/2-1.05,D/2+.1),fm);box(g,W-1.4,.7,.36,V(0,-H/2+1.05,D/2+.1),fm);box(g,.7,H-1.4,.36,V(-W/2+1.05,0,D/2+.1),fm);box(g,.7,H-1.4,.36,V(W/2-1.05,0,D/2+.1),fm)}
  // 作業マット
@@ -1156,7 +1169,7 @@ function makeEnv(){
  const P=(w,h,x,y,z,c,i)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(c[0]*i,c[1]*i,c[2]*i),side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,8,0);es.add(m)};
  P(50,30,0,58,10,[1,1,1],4);P(30,40,-58,25,18,[.85,.92,1],2.4);P(26,30,52,22,-18,[1,.9,.78],1.6);P(70,8,0,32,-58,[1,1,1],1.3);P(60,10,10,18,58,[1,.97,.93],1.1);
  const fl=new THREE.Mesh(new THREE.PlaneGeometry(120,120),new THREE.MeshBasicMaterial({color:new THREE.Color(.17,.1,.055)}));fl.rotation.x=-Math.PI/2;fl.position.y=-9;es.add(fl);
- scene.environment=pm.fromScene(es,.04).texture;es.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});pm.dispose()}
+ scene.environment=envT=pm.fromScene(es,.04).texture;es.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});pm.dispose()}
 function initGL(){
  if(R||!hasGL)return;
  try{R=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){R=null;return}
@@ -1164,21 +1177,22 @@ function initGL(){
  R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
  scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(36,1,1,600);cs.tr=V(0,-2,0);
  try{makeEnv()}catch(e){}
- scene.add(new THREE.HemisphereLight(0xe8eeff,0x3a2c20,.35));
- const d=new THREE.DirectionalLight(0xfff3e4,1.45);d.position.set(38,80,58);d.castShadow=true;d.shadow.mapSize.set(2048,2048);d.shadow.bias=-.0004;d.shadow.normalBias=.04;Object.assign(d.shadow.camera,{left:-45,right:45,top:45,bottom:-45,near:10,far:200});scene.add(d);
- const f=new THREE.DirectionalLight(0xbcd4ff,.45);f.position.set(-50,30,-30);scene.add(f);
+ LT={h:new THREE.HemisphereLight(0xe8eeff,0x3a2c20,.35)};scene.add(LT.h);
+ const d=new THREE.DirectionalLight(0xfff3e4,1.45);d.position.set(38,80,58);d.castShadow=true;d.shadow.mapSize.set(2048,2048);d.shadow.bias=-.0004;d.shadow.normalBias=.04;Object.assign(d.shadow.camera,{left:-45,right:45,top:45,bottom:-45,near:10,far:200});scene.add(d);LT.d=d;
+ const f=new THREE.DirectionalLight(0xbcd4ff,.45);f.position.set(-50,30,-30);scene.add(f);LT.f=f;
  inLight=new THREE.PointLight(0xffffff,.35,60);inLight.position.set(0,6,8);scene.add(inLight);
  const cv=R.domElement;cv.setAttribute('aria-label','3Dの作業台。ドラッグで回転、ホイールやピンチで拡大');
  bindPointer(cv);
  const ro=new ResizeObserver(()=>resize());ro.observe(document.body);
  requestAnimationFrame(loop)}
-function host(){return document.querySelector(mode3==='title'?'#heroView':mode3==='room'?'#roomView':'#view')}
+function host(){return document.querySelector(mode3==='title'?'#heroView':mode3==='room'?'#roomView':mode3==='show'?'#showView':'#view')}
 function attach(m){mode3=m;if(!hasGL||!R){initGL()}const h=host();if(!h)return;
  if(!R){h.insertAdjacentHTML('beforeend','<div class="nogl">3D表示に対応していないブラウザです。部品トレイのボタンで組み立てられます。</div>');return}
  h.prepend(R.domElement);active=true;resize();rebuild();resetView()}
 function resize(){if(!R||!active)return;const h=host();if(!h)return;const w=h.clientWidth,hh=h.clientHeight;if(!w||!hh)return;R.setSize(w,hh,false);cam.aspect=w/hh;cam.updateProjectionMatrix()}
-function curState(){if(mode3==='title'||mode3==='room')return {o:objs({cpu:'c12',mobo:'m12',ram:'r11',cooler:'k10',gpu:'g6',sto:'s11',psu:'p4',case:'x3',deco:'d7'}),ins:Object.fromEntries(STEPS.map(k=>[k,true])),on:true};return {o:objs(G.owned),ins:G.ins,on:G.on}}
-function resetView(){if(mode3==='room'){cs.tr.set(25,-40,0);cs.r=335;cs.th=.18;cs.ph=.3;cs.auto=false;return}cs.tr.set(0,-2,0);const S=curState(),c=S.o.case,a=cam.aspect||1.4,rh=(c.H*.78)/Math.tan(18*Math.PI/180),rw=(c.W*.72)/(Math.tan(18*Math.PI/180)*a);cs.r=Math.max(rh,rw);cs.th=mode3==='title'?.6:.42;cs.ph=.2;cs.auto=mode3==='title'}
+const myPC=()=>PF.my&&CATS.every(([k])=>k==='deco'||(PF.my[k]&&find(k,PF.my[k])))?PF.my:null;
+function curState(){if(mode3==='title'||mode3==='room')return {o:objs(myPC()||{cpu:'c12',mobo:'m12',ram:'r11',cooler:'k10',gpu:'g6',sto:'s11',psu:'p4',case:'x3',deco:'d7'}),ins:Object.fromEntries(STEPS.map(k=>[k,true])),on:true};return {o:objs(G.owned),ins:G.ins,on:G.on}}
+function resetView(){cs.goal=null;if(mode3==='room'){cs.tr.set(25,-40,0);cs.r=335;cs.th=.18;cs.ph=.3;cs.auto=false;return}cs.tr.set(0,-2,0);const S=curState(),c=S.o.case,a=cam.aspect||1.4,rh=(c.H*.78)/Math.tan(18*Math.PI/180),rw=(c.W*.72)/(Math.tan(18*Math.PI/180)*a);cs.r=Math.max(rh,rw);cs.th=mode3==='title'?.6:.42;cs.ph=.2;cs.auto=mode3==='title'}
 function disposeG(g){g.traverse(o=>{if(o.geometry&&!o.geometry.userData.keep)o.geometry.dispose();if(o.isInstancedMesh&&o.dispose)o.dispose();if(o.material&&!Array.isArray(o.material)&&o.material.userData.own)o.material.dispose()});scene.remove(g)}
 function rebuild(){
  if(!R||!active)return;
@@ -1218,7 +1232,7 @@ function setNdc(e){const r=R.domElement.getBoundingClientRect();ndc.set((e.clien
 function bindPointer(cv){
  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;downAt={x:e.clientX,y:e.clientY};cs.auto=false;
   if(ptr.size===2){const [a,b]=[...ptr.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y);drag=null;return}
-  drag={type:'orbit'};
+  drag={type:'orbit'};cs.goal=null;
   if(heldG&&mode3==='build'){setNdc(e);const h=ray.intersectObject(heldG,true)[0];if(h){const center=zoneOf(G.sel,objs(G.owned))[0].add(G.holdOff);const n=new THREE.Vector3();cam.getWorldDirection(n);const pl=new THREE.Plane().setFromNormalAndCoplanarPoint(n,center);const hp=new THREE.Vector3();ray.ray.intersectPlane(pl,hp);drag={type:'part',pl,grab:hp.sub(center)}}}});
  cv.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;const p=ptr.get(e.pointerId),dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
   if(ptr.size===2){const [a,b]=[...ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch0){cs.r=Math.min(RMAX(),Math.max(35,cs.r*pinch0/d))}pinch0=d;return}
@@ -1243,27 +1257,44 @@ function loop(t){
  if(!R||!active||document.hidden)return;
  if(heldG||(G&&G.anim)){if(!(fr3++%3))R.shadowMap.needsUpdate=true}
  if(++perfN<=120){perfT+=dt;if(perfN===120&&perfT/120>1/28&&R.getPixelRatio()>1){R.setPixelRatio(1);resize()}}
- const on=mode3==='title'||mode3==='room'||(G&&G.on);
+ const on=mode3==='title'||mode3==='room'||(G&&G.on),SV=mode3==='show'&&G&&G.view;
  if(cs.auto)cs.th=.3+Math.sin(t/4200)*.55;
+ if(SV&&SV.turn&&!drag)cs.th+=dt*.4;
+ if(cs.goal){const g=cs.goal,k=1-Math.exp(-dt*4);cs.tr.lerp(g.tr,k);cs.r+=(g.r-cs.r)*k;cs.th+=(g.th-cs.th)*k;cs.ph+=(g.ph-cs.ph)*k;if(cs.tr.distanceTo(g.tr)<.2&&Math.abs(g.r-cs.r)<.5)cs.goal=null}
  const p=cs.tr,cp=Math.cos(cs.ph);cam.position.set(p.x+cs.r*cp*Math.sin(cs.th),p.y+cs.r*Math.sin(cs.ph),p.z+cs.r*cp*Math.cos(cs.th));cam.lookAt(p);
- if(on){const fs=G&&G.bios&&mode3==='build'?[.55,1,1.6][G.bios.fan]:1;for(const s of spinners)s.rotation.z+=dt*22*fs}
- if(flowP)flowP.visible=flowOn&&mode3==='build';if(flowOn&&mode3==='build'&&flowB)flowStep(dt);
- const hue=(t/4000)%1;rgbs.forEach((m,i)=>{if(on)m.emissive.setHSL((hue+i*.08)%1,1,.5);else m.emissive.setRGB(0,0,0)});
+ const fs=SV?[.55,1,1.6][SV.fan]*(SV.game?1.35:1):G&&G.bios&&mode3==='build'?[.55,1,1.6][G.bios.fan]:1;
+ spinK+=((on?fs:0)-spinK)*Math.min(1,dt*(on?1.6:.9));glowK+=((on?1:0)-glowK)*Math.min(1,dt*(on?2.2:4));
+ if(spinK>.002)for(const s of spinners)s.rotation.z+=dt*22*spinK;
+ if(hum)hum.gain.value=SV&&sound?Math.min(.05,.018*spinK*spinK):0;
+ const fv=flowOn&&(mode3==='build'||mode3==='show');if(flowP)flowP.visible=fv;if(fv&&flowB)flowStep(dt);
+ const hue=(t/4000)%1,lit=SV?SV.lit:'rainbow',LC=SV?lin(SV.col):null;let bk=1;
+ if(lit==='music'){const bn=Math.floor(t/500);if(bn!==beatN){beatN=bn;if(SV&&on&&sound){if(bn%2)beep(4800,.02,.006,'square');else beep(68,.16,.07,'sine')}}bk=.12+.88*Math.exp(-((t%500)/500)*5)}
+ const lc=new THREE.Color();
+ rgbs.forEach((m,i)=>{if(glowK<.004||lit==='off'){m.emissive.setRGB(0,0,0);return}
+  if(lit==='rainbow')m.emissive.setHSL((hue+i*.08)%1,1,.5);
+  else if(lit==='wave')m.emissive.setHSL((t/1300+i*.23)%1,1,.5);
+  else if(lit==='music')m.emissive.setHSL((Math.floor(t/2000)*.17+i*.05)%1,1,.5).multiplyScalar(bk);
+  else if(lit==='breath')m.emissive.copy(LC).multiplyScalar(.1+.9*Math.pow((1+Math.sin(t/700))/2,1.6));
+  else m.emissive.copy(LC);
+  m.emissive.multiplyScalar(glowK);if(!i)lc.copy(m.emissive)});
  if(screenM)screenM.color.set(on?0xffffff:0x050607);
- inLight.color.setHSL(on?hue:0,on?.8:0,on?.6:1);inLight.intensity=on?.6:.3;
+ if(SV&&SV.game&&on&&screenM&&gameTex&&t-gameT>33){gameT=t;drawGame(SV,t);gameTex.needsUpdate=true}
+ if(on&&lit!=='off'&&rgbs.length){const hs={};(lit==='rainbow'?lc.setHSL(hue,.8,.6):lc).getHSL(hs);inLight.color.setHSL(hs.h,.8,.6)}else inLight.color.setRGB(1,1,1);
+ inLight.intensity=on&&lit!=='off'?(nightOn?1.5:.6)*Math.max(.2,glowK):(nightOn?.05:.3);
+ if(SV&&t-hudT>300){hudT=t;showHud()}
  if(zoneM){const op=.16+.16*(1+Math.sin(t/180))/2;zoneM.children[0].material.opacity=op;zoneM.children[1].material.opacity=.4+op}
  if(heldG&&(!drag||drag.type!=='part')&&G.holdOff)heldG.position.set(G.holdOff.x,G.holdOff.y+Math.sin(t/300)*.3,G.holdOff.z);
  if(G&&G.anim&&G.anim.g){const a=G.anim,k=Math.min(1,(t-(a.t0??(a.t0=t)))/380),e=1-Math.pow(1-k,3);a.g.position.copy(a.from).multiplyScalar(1-e);if(k>=1){G.anim=null;R.shadowMap.needsUpdate=true}}
  R.render(scene,cam)}
 
 /* ================= 画面 ================= */
-function show(id){for(const s of document.querySelectorAll('.scr'))s.hidden=s.id!==id;hud();window.scrollTo(0,0);if(!['sTitle','sBuild','sRoom'].includes(id))active=false}
-function hud(){$('#hOrder').innerHTML=!G?'ようこそ':G.mode==='free'?'フリー組み立て':G.mode==='repair'?'修理チャレンジ':G.job==='repair'?'飛び込みの修理':G.idx>=10&&G.endless?`依頼 <b>${G.idx+1}</b>（エンドレス）`:`依頼 <b>${Math.min(G.idx+1,10)}</b> / 10`;$('#hMoney').hidden=!G||G.money===Infinity;if(G)$('#hMoney').innerHTML=`所持金 <b>${yen(G.money)}</b>`}
+function show(id){for(const s of document.querySelectorAll('.scr'))s.hidden=s.id!==id;hud();window.scrollTo(0,0);if(!['sTitle','sBuild','sRoom','sShow'].includes(id))active=false}
+function hud(){$('#hOrder').innerHTML=!G?'ようこそ':G.mode==='view'?'鑑賞モード':G.mode==='free'?'フリー組み立て':G.mode==='repair'?'修理チャレンジ':G.job==='repair'?'飛び込みの修理':G.idx>=10&&G.endless?`依頼 <b>${G.idx+1}</b>（エンドレス）`:`依頼 <b>${Math.min(G.idx+1,10)}</b> / 10`;$('#hMoney').hidden=!G||G.money===Infinity;if(G)$('#hMoney').innerHTML=`所持金 <b>${yen(G.money)}</b>`}
 function renderTitle(){
  G=null;const sv=loadSave(),can=sv&&(sv.idx<=10||sv.endless),na=ACH.filter(a=>PF.ach[a.id]).length;
  $('#sTitle').innerHTML=`<div class="hero"><div class="view" id="heroView"><div class="vhelp">ドラッグで回転・ホイールやピンチで拡大</div></div></div>
 <div class="intro"><div><h1>PCビルダー工房 3D</h1><p>AMD・Intel・NVIDIA・ASUSなど、実在のパーツで本物みたいに組み立てよう。お客さんの依頼に合わせてパーツを選び、3Dのケースに部品をはめて、ケーブルをつないで電源オン！</p>
-<div class="btns"><button class="pri" data-act="start">はじめから</button><button data-act="cont" ${can?'':'disabled'}>つづきから${can?`（依頼 ${sv.endless?sv.idx+1:Math.min(sv.idx+1,10)}）`:''}</button><button data-act="free">フリー組み立て</button><button data-act="repairp">修理チャレンジ</button><button data-act="dex">図鑑・実績（${na}/${ACH.length}）</button></div>
+<div class="btns"><button class="pri" data-act="start">はじめから</button><button data-act="cont" ${can?'':'disabled'}>つづきから${can?`（依頼 ${sv.endless?sv.idx+1:Math.min(sv.idx+1,10)}）`:''}</button><button data-act="free">フリー組み立て</button><button data-act="repairp">修理チャレンジ</button><button data-act="dex">図鑑・実績（${na}/${ACH.length}）</button>${myPC()?'<button data-act="myshow">飾ったPCを眺める</button>':''}</div>
 <div class="logos">${[...new Set(Object.values(P).flat().map(p=>p.brand).filter(Boolean))].map(b=>`<span class="bt ${BTC(b)}">${b}</span>`).join('')}</div></div>
 <div class="card"><h3>遊び方</h3><ol><li>依頼を読む：用途・予算・必要スコアをチェック</li><li>パーツを選ぶ：ソケット、DDR4/DDR5、大きさ、電源の容量を合わせる</li><li>組み立てる：トレイで部品を選び、3Dの部品を光った場所へドラッグ（またはタップ）</li><li>好きならLEDや光るケーブルで飾りつけ。ケーブルをつないで電源オン。ベンチマークで性能を測る</li><li>納品して報酬をもらう。依頼は10件、そのあともエンドレスで続く</li><li>ときどき壊れたPCの修理も。BIOSでOCしたり、稼いだお金で部屋をもようがえしたり</li></ol><p class="small mute">価格と性能はゲーム用のおおよその値です。</p></div></div>`;
  show('sTitle');attach('title')}
@@ -1476,19 +1507,19 @@ function showResult(){
  if(o&&o.repair){const pr=r.pay-G.spent;openModal(`<h2>修理完了！</h2><p class="mute">起動テストに合格・CPU温度 ${G.temp}℃</p>
 <ul class="checks">${r.ck.map(([t,ok])=>`<li class="${ok?'':'x'}">${esc(t)}</li>`).join('')}</ul><p>${o.name}の評価 ${starStr(r.st)}</p>
 <div class="row"><span>修理代</span><span class="dot">${yen(r.fee)}</span></div>${r.re?`<div class="row"><span>交換した部品代（お客さん持ち）</span><span class="dot">${yen(r.re)}</span></div>`:''}<div class="row"><span>使ったお金</span><span class="dot">-${yen(G.spent)}</span></div><div class="row"><span>もうけ</span><span class="dot ${pr<0?'ng':'okc'}">${yen(pr)}</span></div>
-<div class="btns"><button class="pri" data-act="deliver">お客さんに返す</button><button data-act="close">組み立てに戻る</button></div>`);return}
+<div class="btns"><button class="pri" data-act="deliver">お客さんに返す</button><button data-act="showcase">電源を入れたまま眺める</button><button data-act="close">組み立てに戻る</button></div>`);return}
  if(!o){const mx=Math.max(...r.all.map(a=>a[1])),tot=CATS.reduce((a,[k])=>a+O()[k].price,0);
   openModal(`<h2>ベンチマーク結果</h2><p class="mute">CPU温度 ${G.temp}℃${G.thr?'（クーラー不足で速度ダウン）':''}・パーツ合計 ${yen(tot)}</p>
 ${r.all.map(([n,v])=>`<div class="wrow"><span>${n}</span><span class="bar"><i style="width:${Math.min(100,v/100)}%"></i></span><span>${v}</span></div>`).join('')}
 <p class="small mute" style="margin-top:10px">いちばん得意なのは「${r.all.find(a=>a[1]===mx)[0]}」。スコアは最大でおよそ10000。</p>
-<div class="btns"><button class="pri" data-act="review">部品を見直す</button><button data-act="close">組み立てに戻る</button><button data-act="newbuild">新しく組む</button><button data-act="title">タイトルへ</button></div>`);return}
+<div class="btns"><button class="pri" data-act="showcase">電源を入れたまま眺める</button><button data-act="review">部品を見直す</button><button data-act="close">組み立てに戻る</button><button data-act="newbuild">新しく組む</button><button data-act="title">タイトルへ</button></div>`);return}
  const profit=r.pay-G.spent;
  openModal(`<h2>ベンチマーク結果</h2><p class="mute">${USES[o.use].n}スコア</p><div class="big">${r.sc.toLocaleString()}</div>
 <ul class="checks">${r.ck.map(([t,ok])=>`<li class="${ok?'':'x'}">${esc(t)}</li>`).join('')}</ul>
 <p>${o.name}の評価 ${starStr(r.st)}</p>
 <div class="row"><span>報酬${r.tip||r.bonus?'（チップ・ボーナス込み）':''}</span><span class="dot">${yen(r.pay)}</span></div><div class="row"><span>パーツ代</span><span class="dot">-${yen(G.spent)}</span></div><div class="row"><span>もうけ</span><span class="dot ${profit<0?'ng':'okc'}">${yen(profit)}</span></div>
 <p class="small mute" style="margin-top:10px">${r.st<3?'星を増やしたいなら「部品を見直す」で買い替えもできます。':'完ぺき！このまま納品しよう。'}</p>
-<div class="btns"><button class="pri" data-act="deliver">納品する</button><button data-act="review">部品を見直す</button><button data-act="close">組み立てに戻る</button></div>`)}
+<div class="btns"><button class="pri" data-act="deliver">納品する</button><button data-act="showcase">電源を入れたまま眺める</button><button data-act="review">部品を見直す</button><button data-act="close">組み立てに戻る</button></div>`)}
 function deliver(){
  const r=evaluate(),o=G.order;
  if(o.repair){G.money+=r.pay;PF.cnt.repair++;saveProf();unlock('repair1');if(PF.cnt.repair>=5)unlock('repair5');if(G.money>=1e6&&G.money!==Infinity)unlock('rich');G.job=null;save();
@@ -1521,6 +1552,58 @@ function renderRoom(){
 function buyFurn(id){const f=FURN.find(x=>x.id===id);if(!f)return;
  if(!(f.price===0||has(id))){if(G.money<f.price)return;G.money-=f.price;PF.furn.push(id);save();beep(880,.1);if(!f.wall)unlock('room1');if(FURN.every(x=>x.price===0||has(x.id)))unlock('roomAll')}
  if(f.wall)PF.wall=id;saveProf();hud();$('#rMoney').textContent=yen(G.money);$('#furn').innerHTML=furnList();rebuild()}
+/* 鑑賞モード */
+const LCOL=[['赤','#ff2a3a'],['オレンジ','#ff8a1a'],['黄','#ffd21f'],['緑','#2fe06a'],['水色','#2fd8ff'],['青','#2f6bff'],['紫','#a04bff'],['ピンク','#ff4fb0'],['白','#f2f4ff']];
+const LITS=[['rainbow','レインボー'],['wave','ウェーブ'],['breath','ゆっくり点滅'],['static','1色'],['music','音楽に合わせる'],['off','消灯']];
+const GAMES=[['race','レースゲーム'],['space','宇宙シューティング']];
+function setNight(n){nightOn=n;if(!LT)return;LT.h.intensity=n?.05:.35;LT.d.intensity=n?.1:1.45;LT.f.intensity=n?.04:.45;scene.environment=n?null:envT;
+ scene.traverse(o=>{if(o.material)for(const m of [].concat(o.material))m.needsUpdate=true});if(R)R.shadowMap.needsUpdate=true}
+function startHum(){if(hum||!sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const n=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=n.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5}
+ const src=AC.createBufferSource();src.buffer=n;src.loop=true;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=420;const g=AC.createGain();g.gain.value=0;src.connect(f);f.connect(g);g.connect(AC.destination);src.start();hum={src,gain:g.gain}}catch(e){}}
+function stopHum(){if(!hum)return;try{hum.src.stop()}catch(e){}hum=null}
+function drawGame(SV,t){const c=gameTex.image,x=c.getContext('2d'),W=c.width,H=c.height,ob=O(),fps=Math.round(scoreOf('game',ob,!!(ob.gpu&&!ob.gpu.none),G.thr,G.bios)/52);
+ if(SV.gk==='race'){let gr=x.createLinearGradient(0,0,0,H*.5);gr.addColorStop(0,'#3d7bd8');gr.addColorStop(1,'#f3c58a');x.fillStyle=gr;x.fillRect(0,0,W,H*.5);
+  x.fillStyle='#4a5a78';x.beginPath();x.moveTo(0,H*.5);for(let i=0;i<=8;i++)x.lineTo(i*W/8,H*(.36+.08*Math.sin(i*1.7)));x.lineTo(W,H*.5);x.fill();
+  x.fillStyle='#3f8a3a';x.fillRect(0,H*.5,W,H*.5);const sh=(t/1000*3)%1;
+  x.fillStyle='#39393d';x.beginPath();x.moveTo(W*.47,H*.5);x.lineTo(W*.53,H*.5);x.lineTo(W*.98,H);x.lineTo(W*.02,H);x.fill();
+  for(let i=0;i<8;i++){const a=((i+sh)/8),y0=H*.5+H*.5*a*a,y1=H*.5+H*.5*Math.min(1,(a+.06)*(a+.06));x.fillStyle=i%2?'#d23a3a':'#f2f2f2';const w0=W*.5*.06+W*.45*a*a;x.fillRect(W/2-w0-W*.02*a,y0,W*.02*a+2,y1-y0+1);x.fillRect(W/2+w0,y0,W*.02*a+2,y1-y0+1);x.fillStyle='#e8e4d0';x.fillRect(W/2-2*a-1,y0,4*a+2,(y1-y0)*.5)}
+  const cx=W/2+Math.sin(t/900)*W*.09,cy=H*.84;x.fillStyle='#d8202c';x.fillRect(cx-46,cy-14,92,30);x.fillStyle='#1a1d22';x.fillRect(cx-30,cy-30,60,18);x.fillStyle='#111';x.fillRect(cx-50,cy+8,20,12);x.fillRect(cx+30,cy+8,20,12);x.fillStyle='#ffd25a';x.fillRect(cx-40,cy-8,10,6);x.fillRect(cx+30,cy-8,10,6);
+  txt(x,Math.round(180+Math.sin(t/700)*40)+' km/h',26,H-24,'#fff',W,'900','left',18)}
+ else{x.fillStyle='#05060f';x.fillRect(0,0,W,H);const r=hash('st');for(let i=0;i<90;i++){const a=r()*6.28,s0=r(),d=((s0+t/2600)%1),R0=d*d*W*.7;x.fillStyle=`rgba(255,255,255,${d})`;x.fillRect(W/2+Math.cos(a)*R0,H/2+Math.sin(a)*R0*.7,1+d*2.5,1+d*2.5)}
+  for(let i=0;i<4;i++){const ex=W*(.2+i*.2)+Math.sin(t/600+i)*30,ey=H*.22+Math.sin(t/800+i*2)*20;x.fillStyle=['#ff4fb0','#2fd8ff','#ffd21f','#7dff9a'][i];x.beginPath();x.arc(ex,ey,14,0,7);x.fill();x.fillStyle='#05060f';x.fillRect(ex-7,ey-3,5,5);x.fillRect(ex+2,ey-3,5,5)}
+  const sx=W/2+Math.sin(t/700)*W*.3,sy=H*.85;x.fillStyle='#e8eef8';x.beginPath();x.moveTo(sx,sy-26);x.lineTo(sx+22,sy+14);x.lineTo(sx-22,sy+14);x.fill();x.fillStyle='#ff8a1a';x.fillRect(sx-6,sy+14,12,8+Math.random()*8);
+  x.fillStyle='#7dff9a';for(let i=0;i<5;i++){const ly=((sy-30-((t/3+i*60)%(H*.8))));x.fillRect(sx-2,ly,4,16)}
+  txt(x,'SCORE '+String(Math.floor(t/40)%1e6).padStart(6,'0'),24,24,'#fff',W,'900','left',16)}
+ x.fillStyle='rgba(0,0,0,.55)';x.fillRect(W-150,8,142,34);txt(x,(fps+Math.round(Math.sin(t/300)*fps*.03))+' FPS',24,25,fps>=60?'#7dff9a':fps>=30?'#ffd21f':'#ff5a5a',W,'900','right',W-16)}
+function setGame(on){const SV=G.view;SV.game=on;if(!screenM)return;if(!screenM.userData.base)screenM.userData.base=screenM.map;
+ if(on){if(!gameTex){const c=document.createElement('canvas');c.width=640;c.height=360;gameTex=new THREE.CanvasTexture(c);gameTex.encoding=THREE.sRGBEncoding}screenM.map=gameTex;drawGame(SV,performance.now());gameTex.needsUpdate=true;unlock('game')}
+ else screenM.map=screenM.userData.base;screenM.needsUpdate=true}
+function hudVals(){const ob=O(),SV=G.view,b=G.bios||B0,gp=ob.gpu&&!ob.gpu.none?ob.gpu:null,L=SV.game?1:.08,fa=[4,0,-3][SV.fan],j=()=>Math.round(Math.sin(performance.now()/900)*1.2);
+ const hw=heat(ob,b),cp=capE(ob,b);return {cpu:Math.round(32+Math.min(1.6,hw/cp)*38*Math.pow(L,.7)+fa)+j(),gpu:gp?Math.round(33+(15+gp.w/575*32)*Math.pow(L,.8)+fa)+j():null,
+  w:Math.round(36+hw*(.15+.85*L)+(gp?gp.w*(.06+.94*L):0)),rpm:Math.round([700,1100,1700][SV.fan]*(SV.game?1.3:1)*Math.min(1.4,spinK/[.55,1,1.6][SV.fan]/(SV.game?1.35:1))/10)*10,
+  fps:SV.game?Math.round(scoreOf('game',ob,!!gp,G.thr,b)/52):null}}
+function showHud(){const el=$('#shud');if(!el)return;if(!G.on){el.innerHTML='<b>電源OFF</b><br>電源ボタンで起動';return}const v=hudVals();
+ el.innerHTML=`${v.fps!=null?`<div class="fps">${v.fps} FPS</div>`:''}CPU <b>${v.cpu}℃</b><br>GPU <b>${v.gpu!=null?v.gpu+'℃':'内蔵'}</b><br>消費電力 <b>${v.w}W</b><br>ファン <b>${v.rpm}rpm</b>${v.fps!=null?'':'<br><span style="opacity:.7">待機中</span>'}`}
+function enterShow(from){G.view={lit:'rainbow',col:'#2fd8ff',fan:(G.bios||B0).fan,game:false,gk:'race',turn:false,glass:true,from};G.on=true;closeModal();renderShow();beep(1000,.12,.04,'sine');startHum()}
+function renderShow(){const SV=G.view,ob=O();
+ $('#sShow').innerHTML=`<div class="bgrid"><div class="stage card"><div class="view" id="showView"><div class="shud" id="shud"></div><div class="vbtns"><button data-act="zin">拡大</button><button data-act="zout">縮小</button><button data-act="vreset">視点リセット</button><button data-act="photo">写真</button></div><div class="vhelp">ドラッグで回転・ホイールやピンチで拡大</div></div>
+<p class="small mute" style="margin-top:8px">${esc(ob.case.brand+' '+ob.case.name)} ／ ${esc(dn(ob.cpu))} ／ ${esc(ob.gpu&&!ob.gpu.none?dn(ob.gpu):'内蔵グラフィック')}</p></div>
+<aside class="card ctl" id="showAside">${showPanel()}</aside></div>`;
+ show('sShow');attach('show');if(SV.game)setGame(true);showHud()}
+function updShow(){$('#showAside').innerHTML=showPanel()}
+function showPanel(){const SV=G.view,pr=(a,v)=>`aria-pressed="${a===v}"`;return `<h2>鑑賞モード</h2>
+<div class="pow"><button class="power ${G.on?'on':''}" data-act="spow" aria-label="${G.on?'電源を切る':'電源を入れる'}">${PWR}</button><div><b>${G.on?'電源ON':'電源OFF'}</b><p class="small mute">押すとファンが止まったり回ったりする</p></div></div>
+<h3>ライティング</h3><div class="seg">${LITS.map(([k,n])=>`<button data-act="slit" data-k="${k}" ${pr(SV.lit,k)}>${n}</button>`).join('')}</div>
+<div class="lcol" ${['breath','static'].includes(SV.lit)?'':'hidden'}>${LCOL.map(([n,c])=>`<button data-act="scol" data-k="${c}" style="background:${c}" aria-label="${n}" ${pr(SV.col,c)}></button>`).join('')}</div>
+<h3>部屋の明かり</h3><div class="seg"><button data-act="snight" data-k="0" ${pr(nightOn,false)}>明るい</button><button data-act="snight" data-k="1" ${pr(nightOn,true)}>暗くする</button></div>
+<h3>ファンの速さ</h3><div class="seg">${['静か','標準','全開'].map((n,i)=>`<button data-act="sfan" data-k="${i}" ${pr(SV.fan,i)}>${n}</button>`).join('')}</div>
+<h3>ゲームを遊ぶ</h3><div class="seg">${GAMES.map(([k,n])=>`<button data-act="sgame" data-k="${k}" ${pr(SV.game&&SV.gk,k)}>${n}</button>`).join('')}<button data-act="sgame" data-k="" ${pr(SV.game,false)}>やめる</button></div>
+<h3>見せ方</h3><div class="seg"><button data-act="sturn" ${pr(SV.turn,true)}>回転台</button><button data-act="sglass" ${pr(SV.glass,true)}>ガラス</button><button data-act="flow" aria-pressed="${flowOn}">風の流れ</button></div>
+<h3>部屋に飾る</h3><p class="small mute">タイトル画面と部屋に、このPCが飾られます。</p><div class="btns" style="margin-top:6px"><button data-act="smy">このPCを飾る</button></div><p class="small okc" id="smyMsg"></p>
+<div class="btns" style="margin-top:16px"><button class="pri" data-act="sback">${SV.from==='title'?'タイトルへ':'結果にもどる'}</button></div>`}
+function exitShow(){const SV=G.view;if(SV.game)setGame(false);setNight(false);stopHum();cs.goal=null;
+ if(SV.from==='title'){renderTitle();return}G.view=null;show('sBuild');attach('build');upd();showResult()}
+function gameCam(on){const S=curState(),c=S.o.case,top=-c.H/2-1.02;cs.goal=on?{tr:V(46,(top+31)/2,-14),r:Math.min(250,84/(Math.tan(18*Math.PI/180)*(cam.aspect||1.4))),th:.1,ph:.16}:{tr:V(0,-2,0),r:Math.max((c.H*.78)/Math.tan(18*Math.PI/180),(c.W*.72)/(Math.tan(18*Math.PI/180)*(cam.aspect||1.4))),th:.42,ph:.2}}
 /* 図鑑と実績 */
 let dexFrom='title';
 function renderDex(t){
@@ -1561,6 +1644,18 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const k=b.dataset.k;
  switch(b.dataset.act){
   case 'start':newGame('story');break;
+  case 'showcase':enterShow('result');break;
+  case 'myshow':{const my=myPC();if(!my)break;G={mode:'view',money:Infinity,idx:0,stars:[],owned:{...my},ins:Object.fromEntries(STEPS.map(s=>[s,true])),bios:{...B0},order:null,on:true};enterShow('title');break}
+  case 'sback':exitShow();break;
+  case 'spow':G.on=!G.on;if(G.on){beep(1000,.12,.04,'sine');setTimeout(()=>beep(1500,.16,.04,'sine'),140)}else beep(300,.2,.04,'sine');updShow();showHud();break;
+  case 'slit':G.view.lit=k;updShow();break;
+  case 'scol':G.view.col=k;if(!['breath','static'].includes(G.view.lit))G.view.lit='static';updShow();break;
+  case 'snight':setNight(k==='1');if(k==='1')unlock('night');updShow();break;
+  case 'sfan':G.view.fan=+k;updShow();break;
+  case 'sgame':if(k){G.view.gk=k;if(!G.on)G.on=true;setGame(true);gameCam(true)}else{setGame(false);gameCam(false)}updShow();break;
+  case 'sturn':G.view.turn=!G.view.turn;updShow();break;
+  case 'sglass':G.view.glass=!G.view.glass;updShow();rebuild();break;
+  case 'smy':PF.my={...G.owned};saveProf();unlock('my');beep(880,.1,.04,'sine');$('#smyMsg').textContent='タイトル画面と部屋に、このPCを飾ったよ！';break;
   case 'cont':{const sv=loadSave();if(!sv)break;G={mode:'story',money:sv.money,idx:sv.idx,stars:sv.stars||[],hint:true,endless:!!sv.endless};startOrder();break}
   case 'repairp':newGame('repair');break;
   case 'dex':dexFrom=G&&G.order&&!$('#sOrder').hidden?'toOrder':'title';renderDex('cpu');break;
@@ -1573,7 +1668,7 @@ document.addEventListener('click',e=>{
   case 'bios':openBios();break;
   case 'bset':G.bios[k]=+b.dataset.v;beep(600,.03,.02);openBios();break;
   case 'bsave':closeModal();say('BIOSの設定を保存した。','ok');break;
-  case 'flow':flowOn=!flowOn;b.setAttribute('aria-pressed',flowOn);if(flowOn)say('前のファンから吸った空気が、後ろと上へ抜けていく。青→オレンジは温まり具合のイメージ。','');break;
+  case 'flow':flowOn=!flowOn;b.setAttribute('aria-pressed',flowOn);if(flowOn&&mode3==='build')say('前のファンから吸った空気が、後ろと上へ抜けていく。青→オレンジは温まり具合のイメージ。','');break;
   case 'photo':photo();break;
   case 'mclose':closeModal();break;
   case 'psave':savePhoto();break;
