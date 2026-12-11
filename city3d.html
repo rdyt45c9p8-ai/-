@@ -1226,10 +1226,23 @@ function planeModel(col){const g=new THREE.Group(),u={},m=mat(col);const f=part(
 const TCONE=new THREE.CylinderGeometry(.3,1,1,14);
 function extr(pts,depth){const sh=new THREE.Shape();sh.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)sh.lineTo(pts[i][0],pts[i][1]);return new THREE.ExtrudeGeometry(sh,{depth,bevelEnabled:false})}
 function jetModel(type,col){const T=AT[type],g=new THREE.Group(),u={},L=T.L,S=T.S,rf=T.rf,gh=rf*1.1,cy=gh+rf,body=mat(col||'#f4f4f4'),tl=mat(T.tail),dk=mat('#1d2a36'),gr=mat('#c3c9cf'),hs=S/2;
-  const nl=L*.08,tc=L*.17,fl=L-nl-tc,f=part(CYL,body,rf,fl,rf,(tc-nl)/2,cy,0);f.rotation.z=PI/2;g.add(f);g.add(part(SPH,body,nl*1.15,rf,rf,L/2-nl,cy,0));
-  const tcm=part(TCONE,body,rf,tc,rf,-L/2+tc/2,cy+rf*.22,0);tcm.rotation.z=PI/2;g.add(tcm);
-  {const fw=q=>{q.userData.win=1;return q};g.add(fw(part(BOX,dk,nl*.5,rf*.32,rf*1.25,L/2-nl*.7,cy+rf*.42,0,false)));if(T.mask)g.add(fw(part(BOX,dk,nl*.75,rf*.42,rf*1.6,L/2-nl*.8,cy+rf*.38,0,false)))}
-  for(const z of[-1,1]){g.add(part(BOX,dk,fl*.86,rf*.13,.3,(tc-nl)/2+L*.02,cy+rf*.28,z*(rf+.05),false));g.add(part(BOX,mat(T.line),fl*.95,rf*.16,.3,(tc-nl)/2,cy-rf*.18,z*(rf+.06),false))}
+  const nl=L*.08,tc=L*.17,fl=L-nl-tc,nn=nl*2.4,ab=/^a3/.test(type),bodyP=new THREE.MeshPhongMaterial({color:col||'#f4f4f4',shininess:90,specular:0x777777}),
+    rAt=x=>{if(x<-L/2+tc*1.2){const t=Math.max(0,(x+L/2)/(tc*1.2));return rf*(.16+.84*Math.pow(t,.7))}if(x>L/2-nn){const t=Math.max(0,(L/2-x)/nn);return rf*Math.pow(Math.max(0,1-(1-t)*(1-t)),ab?.62:.48)}return rf},
+    xf=geo=>{const q=geo.attributes.position,ts=-L/2+tc*1.3;for(let i=0;i<q.count;i++){const x=q.getX(i);let y=q.getY(i);if(x<ts){const t=(ts-x)/(tc*1.3);y+=rf*.55*t*(rf-y)/(2*rf)}if(x>L/2-nn){const t=(x-(L/2-nn))/nn;y-=rf*.12*t*t}q.setY(i,y+cy)}geo.computeVertexNormals();return geo},
+    lathe=(x0,x1,n,dr,seg,ps,pl)=>{const pts=[];for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n;pts.push(new THREE.Vector2(Math.max(.02,rAt(x)+dr),x))}const g2=new THREE.LatheGeometry(pts,seg,ps,pl);g2.rotateZ(-PI/2);return xf(g2)};
+  // 胴体（機首から尾部まで1つのなめらかな形。尾部は上に反り、機首は少し下がる）
+  {const m=new THREE.Mesh(lathe(-L/2,L/2,48,0,24),bodyP);m.castShadow=true;g.add(m)}
+  // 操縦席の窓（エアバスA350は黒いマスク）
+  {const fw=q=>{q.userData.win=1;g.add(q);return q};fw(new THREE.Mesh(lathe(L/2-nn*.52,L/2-nn*.2,6,.12,24,PI*1.5-1.1,2.2),dk));if(T.mask)fw(new THREE.Mesh(lathe(L/2-nn*.6,L/2-nn*.14,6,.08,24,PI*1.5-1.35,2.7),dk))}
+  // 客室の窓・ドア・ライン
+  {const wl=[],dl=[],x0=L/2-nn-rf*.5,x1=-L/2+tc*1.3,doors=[L/2-nn-rf*.1,(x0+x1)/2+rf*.6,x1+rf*.4],st=rf*.5;
+    for(const z of[-1,1]){for(let x=x0;x>x1;x-=st){if(doors.some(d=>Math.abs(d-x)<rf*.45))continue;wl.push(new THREE.BoxGeometry(rf*.17,rf*.14,.4).translate(x,cy+rf*.3,z*(rf*.955+.08)))}
+      for(const d of doors){for(const[w,h,dx,dy]of[[rf*.42,.25,0,rf*.42],[rf*.42,.25,0,-rf*.38],[.25,rf*.8,rf*.21,0],[.25,rf*.8,-rf*.21,0]])dl.push(new THREE.BoxGeometry(w,h,.3).translate(d+dx,cy+rf*.02+dy,z*(rf*(dy>0?.92:.99)+.07)))}}
+    g.add(new THREE.Mesh(mergeGeos(wl),dk));g.add(new THREE.Mesh(mergeGeos(dl),mat('#9aa0a6')));
+    for(const z of[-1,1])g.add(part(BOX,mat(T.line),fl*.95,rf*.16,.3,(tc-nl)/2,cy-rf*.18,z*(rf*.985+.06),false))}
+  // 胴体下のフェアリング・尾部のAPU排気口
+  g.add(new THREE.Mesh(new THREE.SphereGeometry(1,18,10).scale(L*.13,rf*.42,rf*.92).translate(L*.1-L*.2*.45,cy-rf*.66,0),bodyP));
+  g.add(new THREE.Mesh(new THREE.CylinderGeometry(rf*.12,rf*.14,rf*.3,10).rotateZ(PI/2).translate(-L/2-rf*.1,cy+rf*.28,0),dk));
   if(T.hump){g.add(part(SPH,body,L*.2,rf*.62,rf*.8,L/2-L*.24,cy+rf*.62,0));for(const z of[-1,1])g.add(part(BOX,dk,L*.2,rf*.1,.3,L/2-L*.22,cy+rf*.95,z*rf*.62,false))}
   // 主翼
   const xr=L*.1,cr=L*.2,ct=cr*.27,sw=hs*.56,th=rf*.24,wy=cy-rf*.5,dh=T.flex?.06:.035;
@@ -1240,7 +1253,8 @@ function jetModel(type,col){const T=AT[type],g=new THREE.Group(),u={},L=T.L,S=T.
   const x0=-L/2+L*.17,cf=L*.14,hf=rf*3;const fin=new THREE.Mesh(extr([[x0,0],[x0-hf*.8,hf],[x0-hf*.8-cf*.42,hf],[x0-cf,0]],rf*.2),tl);fin.position.set(0,cy+rf*.55,-rf*.1);fin.castShadow=true;g.add(fin);
   // エンジン
   const ef=T.eng===4?[.33,.64]:[.34],en=T.en;for(const fr of ef)for(const z of[-1,1]){const ex=xr-sw*fr+en*1.2,ez=z*hs*fr,ey=wy-en*.95+hs*fr*dh,len=en*3.3;
-    const n=part(CYL,mat('#dfe3e6'),en,len,en,ex,ey,ez);n.rotation.z=PI/2;g.add(n);const i=part(CYL,dk,en*.82,.6,en*.82,ex+len/2+.1,ey,ez,false);i.rotation.z=PI/2;g.add(i);g.add(part(BOX,gr,len*.6,en*.9,.8,ex-len*.15,ey+en*.85,ez,false))}
+    const np=[];for(let q=0;q<=14;q++){const t=1-q/14,r=en*(t<.15?.88+.12*t/.15:1-.3*Math.pow((t-.15)/.85,1.5));np.push(new THREE.Vector2(r,len/2-t*len))}const ng=new THREE.LatheGeometry(np,20);ng.rotateZ(-PI/2);ng.translate(ex,ey,ez);const nm=new THREE.Mesh(ng,new THREE.MeshPhongMaterial({color:0xdfe3e6,shininess:70,side:THREE.DoubleSide}));nm.castShadow=true;g.add(nm);
+    g.add(new THREE.Mesh(new THREE.CircleGeometry(en*.84,20).rotateY(PI/2).translate(ex+len/2-1.2,ey,ez),mat('#2b2f36')));g.add(new THREE.Mesh(new THREE.ConeGeometry(en*.26,en*.7,12).rotateZ(-PI/2).translate(ex+len/2-.7,ey,ez),mat('#c3c9cf')));g.add(new THREE.Mesh(new THREE.ConeGeometry(en*.42,en*1.5,14).rotateZ(PI/2).translate(ex-len/2-en*.6,ey,ez),mat('#6b6f76')));g.add(part(BOX,gr,len*.6,en*.9,.8,ex-len*.15,ey+en*.85,ez,false))}
   // 翼端
   if(T.wl)for(const z of[-1,1]){const wh=T.wl==='split'?rf*1.1:T.wl==='up'?rf*.8:rf*1;const w=new THREE.Mesh(extr([[0,0],[-ct*.55,wh],[-ct*.9,wh],[-ct,0]],.6),tl);w.position.set(xr-sw,wy+th/2+hs*dh,z*hs-.3);g.add(w);
     if(T.wl==='split'){const d=new THREE.Mesh(extr([[0,0],[-ct*.4,-wh*.45],[-ct*.6,-wh*.45],[-ct*.7,0]],.6),tl);d.position.set(xr-sw-ct*.1,wy+hs*dh,z*hs-.3);g.add(d)}}
@@ -1255,6 +1269,52 @@ function jetModel(type,col){const T=AT[type],g=new THREE.Group(),u={},L=T.L,S=T.
   lt(0xff2020,xr-sw-ct*.5,wy+hs*dh+th,-hs-.5);lt(0x20ff40,xr-sw-ct*.5,wy+hs*dh+th,hs+.5);u.st=lt(0xffffff,-L/2+1,cy+rf*.3,0);u.bcn=lt(0xff3030,0,cy+rf+.8,0);
   g.rotation.order='YXZ';g.userData=u;scene.add(g);return g}
 // ヘリ（ベル206・ベル412・UH-60・ドクターヘリ）。こちらも特徴だけをまねた自作の模型
+// リアルなヘリ：丸みのある胴体・キャノピー・エンジンカウル・テールブーム・尾翼・テールローター（ドクターヘリは筒形のダクテッドファン）・スキッドまたは車輪
+const HSPEC={b206:{Lc:30,Hc:13,Wc:11.5,y0:7,boom:40,bR:2.2,nb:2,R:47,tr:5.5,trb:2,skid:1,stab:1},b412:{Lc:40,Hc:15,Wc:15,y0:7,boom:46,bR:2.6,nb:4,R:60,tr:6.5,trb:2,skid:1,stab:1},
+  uh60:{Lc:50,Hc:15,Wc:15.5,y0:6,boom:52,bR:3,nb:4,R:72,tr:8,trb:4,wheels:1,mil:1},doc:{Lc:34,Hc:13,Wc:12.5,y0:7,boom:38,bR:2.4,nb:4,R:52,tr:4.6,trb:4,skid:1,duct:1},pol:{Lc:38,Hc:14,Wc:14,y0:7,boom:44,bR:2.5,nb:4,R:56,tr:6,trb:2,skid:1,stab:1}};
+function heliR(type,col,police){const h=police?HSPEC.pol:(HSPEC[type]||HSPEC.b412),T=AT[type]||{tail:'#1c2430'},g=new THREE.Group(),u={},{Lc,Hc,Wc,y0}=h,top=y0+Hc,bev=Math.min(Wc,Hc)*.22,
+    body=new THREE.MeshPhongMaterial({color:police?'#f4f4f4':col,shininess:80,specular:0x666666}),acc=mat(police?'#1c2430':T.tail),dk=mat('#1d1d1f'),mt=mat('#8a9096'),add=(geo,m,sh=true)=>{const q=new THREE.Mesh(geo,m);q.castShadow=sh;g.add(q);return q};
+  const cab=[[-Lc*.5,y0+Hc*.18],[-Lc*.5,y0+Hc*.82],[-Lc*.36,top],[Lc*.18,top],[Lc*.38,y0+Hc*.82],[Lc*.5,y0+Hc*.45],[Lc*.47,y0+Hc*.16],[Lc*.3,y0],[-Lc*.4,y0]];
+  add(profGeo(cab,Wc,bev),body);
+  add(profGeo([[Lc*.06,y0+Hc*.48],[Lc*.06,top-.3],[Lc*.18,top-.3],[Lc*.38,y0+Hc*.8],[Lc*.5,y0+Hc*.44],[Lc*.47,y0+Hc*.2],[Lc*.3,y0+Hc*.28]],Wc+.5,bev),GLASSM,false);
+  for(const z of[-1,1]){add(new THREE.BoxGeometry(Lc*.26,Hc*.34,.4).translate(-Lc*.12,y0+Hc*.64,z*(Wc/2+.05)),GLASSM,false);add(new THREE.BoxGeometry(Lc*.9,Hc*.1,.35).translate(-Lc*.02,y0+Hc*.3,z*(Wc/2+.08)),acc,false);
+    add(new THREE.BoxGeometry(.3,Hc*.62,.3).translate(Lc*.02,y0+Hc*.5,z*(Wc/2+.06)),dk,false);add(new THREE.BoxGeometry(.3,Hc*.62,.3).translate(-Lc*.3,y0+Hc*.5,z*(Wc/2+.06)),dk,false)}
+  // エンジンカウルとマスト
+  const cw=h.mil?Wc*.8:Wc*.6;add(profGeo([[-Lc*.42,top-1],[-Lc*.42,top+4],[-Lc*.28,top+6],[Lc*.04,top+6],[Lc*.16,top-1]],cw,1.6),body);
+  if(h.mil)for(const z of[-1,1])add(new THREE.CylinderGeometry(2.6,2.6,Lc*.36,12).rotateZ(PI/2).translate(-Lc*.18,top+5,z*Wc*.36),body);
+  for(const z of(h.mil?[-1,1]:[0]))add(new THREE.CylinderGeometry(1.2,1.2,3,10).rotateZ(PI/2).translate(-Lc*.44,top+4,z*Wc*.36),dk);
+  add(new THREE.CylinderGeometry(1,1.2,4,10).translate(-Lc*.05,top+8,0),mt);
+  // テールブーム・尾翼・水平安定板
+  const bx=-Lc*.5+2,xT=bx-h.boom,by=y0+Hc*.62;add(new THREE.CylinderGeometry(h.bR*.55,h.bR,h.boom,12).rotateZ(PI/2).translate(bx-h.boom/2,by,0),body);add(new THREE.BoxGeometry(h.boom*.8,1,.3).translate(bx-h.boom*.45,by,h.bR*.85),acc,false);add(new THREE.BoxGeometry(h.boom*.8,1,.3).translate(bx-h.boom*.45,by,-h.bR*.85),acc,false);
+  const fin=(pts)=>add(profGeo(pts,1.2,.4),acc);
+  if(h.duct){const ring=add(new THREE.TorusGeometry(h.tr+.8,1.4,10,24).translate(xT+2,by+1,0),body);fin([[xT-2,by+h.tr+2],[xT+4,by+h.tr+2],[xT,by+h.tr+11],[xT-5,by+h.tr+11]]);for(const z of[-1,1])add(new THREE.BoxGeometry(5,.7,5).translate(xT+12,by,z*5),acc)}
+  else{fin([[xT,by-3],[xT+5,by-3],[xT+1,by+(h.mil?16:12)],[xT-4,by+(h.mil?16:12)]]);if(!h.mil)fin([[xT+1,by-3],[xT+4,by-3],[xT+1,by-7],[xT-1,by-7]]);
+    const sx=h.mil?xT+3:xT+12;add(new THREE.BoxGeometry(6,.8,Wc*(h.mil?1.4:1.1)).translate(sx,by+(h.mil?8:0),0),body);if(h.stab)for(const z of[-1,1])add(new THREE.BoxGeometry(5,4,.6).translate(sx,by+.6,z*Wc*.55),acc)}
+  // スキッドまたは車輪
+  if(h.wheels){for(const z of[-1,1]){add(new THREE.CylinderGeometry(3.2,3.2,2.2,14).rotateX(PI/2).translate(Lc*.2,3.2,z*Wc*.62),tyre);add(new THREE.BoxGeometry(1.2,y0,1.2).translate(Lc*.2,y0/2+1.5,z*Wc*.55),dk);add(new THREE.BoxGeometry(6,1,1).translate(Lc*.2,y0+.5,z*Wc*.5),dk)}
+    add(new THREE.CylinderGeometry(1.8,1.8,1.4,10).rotateX(PI/2).translate(xT+8,1.8,0),tyre);add(new THREE.BoxGeometry(1,by-2,1).translate(xT+8,by/2,0),dk)}
+  else{for(const z of[-1,1]){add(new THREE.CylinderGeometry(.7,.7,Lc*1.1,8).rotateZ(PI/2).translate(0,1,z*Wc*.56),dk);add(new THREE.CylinderGeometry(.7,.7,4,8).rotateZ(PI/2).translate(Lc*.56,1.8,z*Wc*.56).rotateZ(0),dk);
+      for(const x of[Lc*.22,-Lc*.2]){const t=new THREE.CylinderGeometry(.6,.6,y0+.5,8);t.rotateX(z*.3);t.translate(x,(y0+1)/2+.6,z*Wc*.5);add(t,dk)}}}
+  // メインローター（回る）
+  const rot=new THREE.Group();rot.position.set(-Lc*.05,top+10,0);for(let k=0;k<h.nb;k++){const bg=new THREE.BoxGeometry(h.R*2,.5,3.2*(h.R/55));bg.rotateY(k*PI/h.nb);rot.add(new THREE.Mesh(bg,dk))}rot.add(new THREE.Mesh(new THREE.CylinderGeometry(2.2,2.4,2,10),mt));g.add(rot);u.rotor=rot;
+  // テールローター（回る）
+  const tr=new THREE.Group();tr.position.set(h.duct?xT+2:xT,h.duct?by+1:by+(h.mil?10:6),h.duct?0:(h.mil?-1.6:1.6));for(let k=0;k<h.trb;k++){const b=new THREE.Mesh(new THREE.BoxGeometry(h.tr*2,1.1,.3),dk);b.rotation.z=k*PI/h.trb;tr.add(b)}tr.add(new THREE.Mesh(new THREE.CylinderGeometry(.6,.6,1.4,8).rotateX(PI/2),mt));g.add(tr);u.tr=tr;
+  // ライト（着陸灯・衝突防止灯・航法灯）
+  const lt=(c,x,y,z,sz=1.1)=>{const q=new THREE.Mesh(BOX,new THREE.MeshBasicMaterial({color:c}));q.scale.set(sz,sz,sz);q.position.set(x,y,z);g.add(q);return q};lt(0xfff6d8,Lc*.44,y0+1.2,0,1.6);u.bcn=lt(0xff3030,-Lc*.38,top+6.6,0);lt(0xff2020,Lc*.1,top-.5,-Wc/2-.3,.8);lt(0x20ff60,Lc*.1,top-.5,Wc/2+.3,.8);
+  if(police){lt(0xff2030,-Lc*.2,top+6.6,-2);lt(0x2a70ff,-Lc*.2,top+6.6,2);add(new THREE.CylinderGeometry(1.6,1.6,2,10).rotateZ(PI/2).translate(Lc*.32,y0-.8,Wc*.3),mt)}
+  g.rotation.order='YXZ';g.userData=u;scene.add(g);return g}
+// リアルな小型プロペラ機（高翼・支柱・固定脚とホイールカバー・スピナー）
+function planeR(col){const g=new THREE.Group(),u={},body=new THREE.MeshPhongMaterial({color:col,shininess:80,specular:0x666666}),acc=mat('#c0392b'),dk=mat('#1d1d1f'),add=(geo,m,sh=true)=>{const q=new THREE.Mesh(geo,m);q.castShadow=sh;g.add(q);return q};
+  add(profGeo([[-36,15],[-36,17.5],[-14,20.5],[2,26],[16,26],[22,21],[31,19],[35,16],[35,10],[30,7],[10,6],[-14,10]],10,2.6),body);
+  add(profGeo([[3,20.5],[3,25.6],[15.6,25.6],[21.5,21],[16,20.5]],10.6,2.6),GLASSM,false);
+  for(const z of[-1,1])add(new THREE.BoxGeometry(56,1.2,.3).translate(-2,14,z*5.2),acc,false);
+  add(new THREE.BoxGeometry(17,1.6,124).translate(8,27.4,0),body);for(const z of[-1,1]){add(new THREE.BoxGeometry(17.2,1.8,8).translate(8,27.4,z*58),acc);const st=new THREE.CylinderGeometry(.5,.5,30,6);st.rotateX(z*1.05);st.translate(10,19,z*13);add(st,dk)}
+  add(profGeo([[-36,16],[-27,16],[-31,31],[-37,31]],1.2,.4),body);add(new THREE.BoxGeometry(8,.9,36).translate(-31,16.5,0),body);add(new THREE.BoxGeometry(2,8,1.3).translate(-33,27,0),acc);
+  for(const[x,z]of[[10,9],[10,-9],[31,0]]){add(new THREE.CylinderGeometry(2.6,2.6,1.6,12).rotateX(PI/2).translate(x,2.6,z),tyre);add(new THREE.SphereGeometry(1,10,6).scale(4,2.6,1.8).translate(x,3.2,z),body);add(new THREE.BoxGeometry(1,6,1).translate(x,6.5,z*.6),dk)}
+  add(new THREE.ConeGeometry(2.8,5,12).rotateZ(-PI/2).translate(37.5,13,0),mat('#d0d4d8'));
+  const pr=new THREE.Group();pr.position.set(36,13,0);pr.add(new THREE.Mesh(new THREE.BoxGeometry(.8,26,2.6),dk));g.add(pr);u.prop=pr;
+  const lt=(c,x,y,z)=>{const q=new THREE.Mesh(BOX,new THREE.MeshBasicMaterial({color:c}));q.scale.set(1,1,1);q.position.set(x,y,z);g.add(q);return q};lt(0xff2020,8,27.4,-62.5);lt(0x20ff60,8,27.4,62.5);u.bcn=lt(0xff3030,-34,31.5,0);
+  g.rotation.order='YXZ';g.userData=u;scene.add(g);return g}
 function heliT(type,col){const T=AT[type],s=T.sz,g=new THREE.Group(),u={},m=mat(col),st=mat(T.tail),dk=mat('#333');let back;
   if(T.shape==='box'){const cl=(T.mil?48:36)*s,cw=(T.mil?15:15)*s;g.add(part(BOX,m,cl,14*s,cw,0,17*s,0));g.add(part(SPH,m,12*s,11*s,cw/2,cl/2,16.5*s,0));g.add(part(SPH,glass,9*s,7*s,cw/2+.3,cl/2+2*s,19.5*s,0));
     for(const z of[-1,1])g.add(part(BOX,glass,cl*.45,5*s,.4,cl*.05,20*s,z*(cw/2+.1),false));g.add(part(BOX,m,cl*.55,5*s,cw*.7,-cl*.05,26*s,0));if(T.mil)for(const z of[-1,1]){const e=part(CYL,m,3*s,14*s,3*s,-2*s,27*s,z*5*s);e.rotation.z=PI/2;g.add(e)}back=cl/2}
@@ -1320,7 +1380,7 @@ function syncCar(c,nk){let g=meshes.get(c);if(!g||c.repaint){if(g)scene.remove(g
   if(c.dead&&!u.dead){u.dead=1;g.traverse(o=>{if(o.isMesh&&o.material!==beamMat)o.material=mat('#2a2724')})}
   if(u.tail&&!u.dead){const brk=(c.ctl[0]<0&&(c.vx*Math.cos(c.a)+c.vy*Math.sin(c.a))>5)||c.waitL;u.tail.emissive.setHex(brk?0xff2020:(nk>.2&&(c.ai||c.rwAi||c===P.car))?0x881010:0x330000)}
   if(u.red){const on=(c.ai&&c.ai.kind==='chase')||(c.rw&&c.tg>0),f=Math.sin(time*18)>0;u.red.color.setHex(on&&f?0xff2030:0x661111);u.blue.color.setHex(on&&!f?0x2a70ff:0x112266)}if(u.rider)u.rider.visible=!c.dead&&!!(c.ai||c.rwAi||c===P.car)}
-function airModel(type,col,police){const T=AT[type];return police||!T?heliModel(col,police):T.k==='heli'?heliT(type,col):T.jet?jetModel(type,col):planeModel(col)}
+function airModel(type,col,police){const T=AT[type];return police||!T?heliR('b412',col,true):T.k==='heli'?heliR(type,col):T.jet?jetModel(type,col):planeR(col)}
 function syncAir(o,key){let g=meshes.get(key);if(!g){g=airModel(o.type,o.col,o.police);meshes.set(key,g)}g.userData.seen=frameNo;const u=g.userData;
   g.position.set(o.x,o.alt,o.y);g.rotation.set(o.roll||0,-o.a,o.pitch||0);if(u.rotor){u.rotor.rotation.y=o.rot;u.tr.rotation.z=o.rot*1.5}if(u.prop)u.prop.rotation.x=o.rot;airAnim(u,o.alt);
   if(o.dead&&!u.dead){u.dead=1;g.traverse(q=>{if(q.isMesh)q.material=mat('#2a2724')})}}
@@ -1453,14 +1513,14 @@ function airCockpit(o){const T=AT[o.type],g=new THREE.Group(),m=c=>mat(c),k=T.k=
     ref.ctl=[];for(const z of[ez,-ez]){const c_=new THREE.Group();g.add(c_);if(k==='airbus'){const zz=z<0?z-rf*.28:z+rf*.28;P_(rf*.16,rf*.08,rf*.12,ex+rf*.42,ey-rf*.56,zz,'#2b2f36');c_.position.set(ex+rf*.42,ey-rf*.52,zz);c_.add(new THREE.Mesh(new THREE.BoxGeometry(rf*.02,rf*.12,rf*.02).translate(0,rf*.06,0),m('#1b1b1b')));c_.add(new THREE.Mesh(new THREE.BoxGeometry(rf*.04,rf*.07,rf*.035).translate(0,rf*.14,0),m('#2b2b2b')))}
       else{c_.position.set(ex+rf*.42,cy-rf*.6,z);c_.add(new THREE.Mesh(new THREE.BoxGeometry(rf*.05,ey-rf*.4-(cy-rf*.6),rf*.05).translate(0,(ey-rf*.4-(cy-rf*.6))/2,0),m('#2b2f36')));const yk=new THREE.Group();yk.position.y=ey-rf*.4-(cy-rf*.6);c_.add(yk);
         yk.add(new THREE.Mesh(new THREE.BoxGeometry(rf*.04,rf*.05,rf*.34),m('#1b1b1b')));for(const s2 of[-1,1]){const h=new THREE.Mesh(new THREE.BoxGeometry(rf*.04,rf*.12,rf*.045),m('#1b1b1b'));h.position.set(0,rf*.05,s2*rf*.17);yk.add(h)}yk.add(new THREE.Mesh(new THREE.BoxGeometry(rf*.05,rf*.06,rf*.08),m('#d0d4d8')));c_.userData.yk=yk}ref.ctl.push(c_)}}
-  else if(k==='prop'){eye=[17,18.6,0];const px=24;P_(1,4,11,px,15.6,0,'#3a3f46');P_(1.6,.5,11.4,px-.6,17.8,0,'#1f2226');for(const z of[-3.4,-1.2,1.2,3.4]){const f=new THREE.Mesh(new THREE.CircleGeometry(.8,16).rotateY(-PI/2),new THREE.MeshBasicMaterial({map:GAUGET}));f.position.set(px-.55,16,z);g.add(f)}
-    for(const z of[-1,1])P_(16,4,.4,18,14,z*6.2,'#5a6068');P_(.4,5,.4,26,20.5,-3.5,'#2b2f36');P_(.4,5,.4,26,20.5,3.5,'#2b2f36');
-    const c_=new THREE.Group();c_.position.set(21,11.6,0);g.add(c_);c_.add(new THREE.Mesh(new THREE.BoxGeometry(.4,3.6,.4).translate(0,1.8,0),m('#2b2f36')));const yk=new THREE.Group();yk.position.y=3.6;c_.add(yk);yk.add(new THREE.Mesh(new THREE.BoxGeometry(.4,.4,3),m('#1b1b1b')));for(const s2 of[-1,1]){const h=new THREE.Mesh(new THREE.BoxGeometry(.4,1.1,.4),m('#1b1b1b'));h.position.set(0,.4,s2*1.5);yk.add(h)}c_.userData.yk=yk;ref.ctl=[c_];
-    ref.thr=[];const lv=new THREE.Group();lv.position.set(22,13,1.6);lv.add(new THREE.Mesh(new THREE.BoxGeometry(.25,1.4,.25).translate(0,.7,0),m('#1b1b1b')));lv.add(new THREE.Mesh(new THREE.BoxGeometry(.5,.4,.5).translate(0,1.4,0),m('#1b1b1b')));g.add(lv);ref.thr.push(lv)}
-  else{const sz=T.sz,box=T.shape==='box',cl=(T.mil?48:36)*sz,ex=box?cl/2-2*sz:6*sz,ey=(box?20:18)*sz,ez=-3*sz;eye=[ex,ey,ez];const px=ex+5*sz;
-    P_(.8*sz,3*sz,10*sz,px,ey-3.4*sz,0,'#3a3f46');for(const z of[-3,-1,1,3]){const f=new THREE.Mesh(new THREE.CircleGeometry(.75*sz,16).rotateY(-PI/2),new THREE.MeshBasicMaterial({map:GAUGET}));f.position.set(px-.45*sz,ey-3.2*sz,z*sz);g.add(f)}
+  else if(k==='prop'){eye=[7,22.2,-2.2];const px=13;P_(1,3.6,9.6,px,18.6,0,'#3a3f46');P_(1.6,.5,10,px-.6,20.6,0,'#1f2226');for(const z of[-3.2,-1.1,1.1,3.2]){const f=new THREE.Mesh(new THREE.CircleGeometry(.75,16).rotateY(-PI/2),new THREE.MeshBasicMaterial({map:GAUGET}));f.position.set(px-.55,19,z);g.add(f)}
+    for(const z of[-1,1])P_(14,5,.4,7,17,z*4.8,'#5a6068');
+    const c_=new THREE.Group();c_.position.set(10,15.6,-2.2);g.add(c_);c_.add(new THREE.Mesh(new THREE.BoxGeometry(.4,3.6,.4).translate(0,1.8,0),m('#2b2f36')));const yk=new THREE.Group();yk.position.y=3.6;c_.add(yk);yk.add(new THREE.Mesh(new THREE.BoxGeometry(.4,.4,3),m('#1b1b1b')));for(const s2 of[-1,1]){const h=new THREE.Mesh(new THREE.BoxGeometry(.4,1.1,.4),m('#1b1b1b'));h.position.set(0,.4,s2*1.5);yk.add(h)}c_.userData.yk=yk;ref.ctl=[c_];
+    ref.thr=[];const lv=new THREE.Group();lv.position.set(11.5,17,0);lv.add(new THREE.Mesh(new THREE.BoxGeometry(.25,1.4,.25).translate(0,.7,0),m('#1b1b1b')));lv.add(new THREE.Mesh(new THREE.BoxGeometry(.5,.4,.5).translate(0,1.4,0),m('#1b1b1b')));g.add(lv);ref.thr.push(lv)}
+  else{const h=HSPEC[o.type]||HSPEC.b412,sz=h.Hc/14,ex=h.Lc*.16,ey=h.y0+h.Hc*.76,ez=-h.Wc*.22;eye=[ex,ey,ez];const px=ex+5*sz;
+    P_(.8*sz,2.2*sz,8.4*sz,px+.6*sz,ey-5*sz,0,'#3a3f46');for(const z of[-2.7,-.9,.9,2.7]){const f=new THREE.Mesh(new THREE.CircleGeometry(.6*sz,16).rotateY(-PI/2),new THREE.MeshBasicMaterial({map:GAUGET}));f.position.set(px+.15*sz,ey-4.9*sz,z*sz);g.add(f)}
     P_(3*sz,1.6*sz,3*sz,ex+2.4*sz,ey-6.2*sz,0,'#2b2f36');P_(8*sz,.4*sz,11*sz,ex,ey-7.4*sz,0,'#2b2f36');
-    const cy_=new THREE.Group();cy_.position.set(ex+3.4*sz,ey-6.8*sz,ez);g.add(cy_);cy_.add(new THREE.Mesh(new THREE.BoxGeometry(.35*sz,4.2*sz,.35*sz).translate(0,2.1*sz,0),m('#1b1b1b')));cy_.add(new THREE.Mesh(new THREE.BoxGeometry(.7*sz,1*sz,.6*sz).translate(0,4.4*sz,0),m('#2b2b2b')));ref.ctl=[cy_];ref.cyc=1;
+    const cy_=new THREE.Group();cy_.position.set(ex+3.2*sz,ey-8.4*sz,ez);g.add(cy_);cy_.add(new THREE.Mesh(new THREE.BoxGeometry(.35*sz,4.2*sz,.35*sz).translate(0,2.1*sz,0),m('#1b1b1b')));cy_.add(new THREE.Mesh(new THREE.BoxGeometry(.7*sz,1*sz,.6*sz).translate(0,4.4*sz,0),m('#2b2b2b')));ref.ctl=[cy_];ref.cyc=1;
     const co=new THREE.Group();co.position.set(ex-1*sz,ey-6.6*sz,ez-2.4*sz);co.rotation.z=.5;g.add(co);co.add(new THREE.Mesh(new THREE.BoxGeometry(4.6*sz,.35*sz,.35*sz).translate(2.3*sz,0,0),m('#1b1b1b')));co.add(new THREE.Mesh(new THREE.BoxGeometry(.8*sz,.6*sz,.6*sz).translate(4.6*sz,0,0),m('#2b2b2b')));ref.col=co}
   g.visible=false;ref.g=g;ref.eye=eye;return ref}
 const fpQ=new THREE.Quaternion(),fpE=new THREE.Euler(0,0,0,'YXZ'),fpV=new THREE.Vector3();let fpWas=false;
@@ -1469,12 +1529,12 @@ function fpCam(){const c=P.car&&!P.ride?P.car:null,o=P.air,on=!!(P.fp&&(c||o)&&!
   const veh=c||o;if(!veh)return;const g=meshes.get(veh);if(!g)return;const u=g.userData;
   if(c&&c.type==='bike'){if(u.rider)u.rider.visible=!on;if(!u.cock)u.cock={eye:[2,21,0],bike:1}}
   else if(c){if(on&&!u.cock){u.cock=carCockpit(c);g.add(u.cock.g)}if(u.cock)u.cock.g.visible=on;if(u.body)u.body.visible=!on;if(u.hood)u.hood.visible=on}
-  else{if(on&&!u.cock){u.cock=airCockpit(o);g.add(u.cock.g)}if(u.cock)u.cock.g.visible=on;if(u.fpOn!==on){u.fpOn=on;g.traverse(q=>{if(q.isMesh&&(q.userData.win||q.material===glass))q.visible=!on})}}
+  else{if(on&&!u.cock){u.cock=airCockpit(o);g.add(u.cock.g)}if(u.cock)u.cock.g.visible=on;if(u.fpOn!==on){u.fpOn=on;g.traverse(q=>{if(q.isMesh&&(q.userData.win||q.material===glass||q.material===GLASSM))q.visible=!on})}}
   if(!on)return;const ck=u.cock,ey=ck.eye;
   if(c&&!ck.bike){const st=clamp(c.ctl[1]||0,-1,1);ck.ss=(ck.ss||0)+(st*2.6-(ck.ss||0))*.15;ck.spin.rotation.z=-ck.ss;const kmh=hyp(c.vx,c.vy)*.36;ck.nd[0].rotation.x=-(1.15-Math.min(1,kmh/300)*2.3);const rpm=.15+((kmh%60)/60)*.75*(c.ctl[0]>0?1:.6);ck.nd[1].rotation.x=-(1.15-rpm*2.3)}
   else{const ci=o.ci||[0,0,0],T=AT[o.type];if(ck.thr)for(const lv of ck.thr)lv.rotation.z=-.5+clamp(o.v/(T.vmax||600),0,1)*1;
     if(ck.ctl)for(const c_ of ck.ctl){if(c_.userData.yk){c_.userData.yk.rotation.x=-ci[1]*.8;c_.rotation.z=-ci[0]*.15}else{c_.rotation.x=-ci[1]*.35;c_.rotation.z=-(ck.cyc?ci[0]:ci[0])*.3}}if(ck.col)ck.col.rotation.z=.5+ci[2]*.25}
-  g.updateMatrixWorld(true);fpV.set(ey[0],ey[1],ey[2]);g.localToWorld(fpV);camera.position.copy(fpV);g.getWorldQuaternion(fpQ);const head=c?c.a:o.a,yo=wrapA(camYaw-head);fpE.set(-(camPitch-.32)*1.1-(o?.22:.1),-PI/2-yo,0);camera.quaternion.copy(fpQ).multiply(new THREE.Quaternion().setFromEuler(fpE));
+  g.updateMatrixWorld(true);fpV.set(ey[0],ey[1],ey[2]);g.localToWorld(fpV);camera.position.copy(fpV);g.getWorldQuaternion(fpQ);const head=c?c.a:o.a,yo=wrapA(camYaw-head);fpE.set(-(camPitch-.32)*1.1-(o?(AT[o.type].k==='heli'?.12:.22):.1),-PI/2-yo,0);camera.quaternion.copy(fpQ).multiply(new THREE.Quaternion().setFromEuler(fpE));
   camera.updateMatrixWorld();pm.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);frustum.setFromProjectionMatrix(pm)}
 function fare(k){const A=AP[P.termAp||0],D=AP[k];return Math.round((150+hyp((A.x0+A.x1-D.x0-D.x1)/2,(A.y0+A.y1-D.y0-D.y1)/2)/30)/10)*10}
 function openTix(){const L=$('tixL');L.textContent='';for(let k=0;k<AP.length;k++){if(k===(P.termAp||0))continue;const own=k===EST_AP&&OWN.homes.includes('estate'),pr=own?0:fare(k),b=document.createElement('button'),lock=k===EST_AP&&!own;b.className='ob';b.textContent=`${AP[k].name}（${ISL[AP[k].isl].n}）　${own?'自家用ジェット（無料）':'$'+pr+'　'+AT[ROUTE_T[k]].n}${lock?'（島のオーナー専用）':''}`;b.disabled=lock;b.onclick=()=>buyTix(k,pr);L.appendChild(b)}$('tix').classList.remove('hide')}
