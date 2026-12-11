@@ -783,10 +783,10 @@ function beep(f=620,d=.08,v=.04,type='square'){if(!sound)return;try{AC=AC||new (
 function loadSave(){try{return JSON.parse(localStorage.getItem(SAVE))}catch(e){return null}}
 function save(){if(G.mode!=='story')return;try{localStorage.setItem(SAVE,JSON.stringify({money:G.money,idx:G.idx,stars:G.stars,endless:!!G.endless}))}catch(e){}}
 /* プロフィール（図鑑・実績・部屋）：セーブとは別に残る */
-function loadProf(){let p=null;try{p=JSON.parse(localStorage.getItem(PROFK))}catch(e){}p=p||{};return {seen:p.seen||[],ach:p.ach||{},furn:p.furn||[],wall:p.wall||'w0',cnt:Object.assign({repair:0,photo:0,sale:0},p.cnt||{}),my:p.my||null,dk:p.dk||[],desk:p.desk||{},fdesk:p.fdesk||{}}}
+function loadProf(){let p=null;try{p=JSON.parse(localStorage.getItem(PROFK))}catch(e){}p=p||{};return {seen:p.seen||[],ach:p.ach||{},furn:p.furn||[],wall:p.wall||'w0',cnt:Object.assign({repair:0,photo:0,sale:0},p.cnt||{}),my:p.my||null,dk:p.dk||[],desk:p.desk||{},fdesk:p.fdesk||{},ffurn:p.ffurn||[],fwall:p.fwall||'w0'}}
 let PF=loadProf();
 function saveProf(){try{localStorage.setItem(PROFK,JSON.stringify(PF))}catch(e){}}
-const has=id=>PF.furn.includes(id),wallCol=()=>(FURN.find(f=>f.id===PF.wall)||FURN[0]).wall;
+const has=id=>(isFree()?PF.ffurn:PF.furn).includes(id),curWall=()=>isFree()?PF.fwall:PF.wall,wallCol=()=>(FURN.find(f=>f.id===curWall())||FURN[0]).wall;
 const DEXN=CATS.reduce((a,[k])=>a+P[k].length,0);
 const ACH=[
  {id:'first',n:'はじめての納品',d:'依頼を1件納品する'},
@@ -1511,7 +1511,7 @@ function renderShop(){
  const lab=!S.rebuy?`購入して組み立てへ（${yen(S.net)}）`:S.net>0?`差額を払って組み立てへ（${yen(S.net)}）`:S.net<0?`返金を受けて組み立てへ（+${yen(-S.net)}）`:'組み立てへ';
  const why=!S.done?'すべての種類のパーツを選んでください（グラボと装飾は「なし」でもOK）':lack?'お金が足りません':'';
  $('#sShop').innerHTML=`<div class="shop"><div>
-<h2>パーツ屋さん</h2><p class="mute">${o&&o.repair?`${o.name}のPCを修理中：交換したい部品だけ選び直そう`:o?`${o.name}の依頼：${USES[o.use].n}・必要スコア ${o.min}${o.must.length?'・'+o.must.map(m=>MUST[m].n).join('・'):''}`:'フリー組み立て：お金は気にせず好きに組もう'}</p>${isFree()?'<div class="btns" style="margin:0 0 12px"><button data-act="room">🖥 机のガジェットをそろえる</button></div>':''}
+<h2>パーツ屋さん</h2><p class="mute">${o&&o.repair?`${o.name}のPCを修理中：交換したい部品だけ選び直そう`:o?`${o.name}の依頼：${USES[o.use].n}・必要スコア ${o.min}${o.must.length?'・'+o.must.map(m=>MUST[m].n).join('・'):''}`:'フリー組み立て：お金は気にせず好きに組もう'}</p>${isFree()?'<div class="btns" style="margin:0 0 12px"><button data-act="room">🛋 部屋のもようがえ（家具・壁紙・ガジェット）</button></div>':''}
 <div class="tabs">${tabs}</div>${fil}<div class="parts">${list}</div>
 <p class="small mute" style="margin-top:14px">ヒント：CPUとマザーボードは「ソケット」（AM4 / AM5 / LGA1700 / LGA1851）、メモリは「DDR4 / DDR5」をそろえよう。${S.rebuy?'買い替えると、手放すパーツは70%で引き取ってもらえます。':''}価格と性能はゲーム用のおおよその値です。</p></div>
 <aside class="card sum"><h3>見積もり</h3>
@@ -1689,22 +1689,23 @@ function renderEnd(){
  show('sEnd')}
 
 /* もようがえ */
-function furnList(){return FURN.map(f=>{const o=f.price===0||has(f.id),use=f.wall&&PF.wall===f.id;return `<div class="furn"><span><b>${esc(f.n)}</b><br><span class="small mute">${f.wall?'壁の色を変える':esc(f.d)}</span></span>${o?f.wall?`<button data-act="furn" data-k="${f.id}" ${use?'disabled':''}>${use?'使用中':'使う'}</button>`:'<span class="small okc">設置ずみ</span>':`<button class="${G.money>=f.price?'pri':''}" data-act="furn" data-k="${f.id}" ${G.money>=f.price?'':'disabled'}>買う ${yen(f.price)}</button>`}</div>`}).join('')}
+function furnList(){const fr=isFree();return FURN.map(f=>{const o=fr||f.price===0||has(f.id),use=f.wall&&curWall()===f.id;return `<div class="furn"><span><b>${esc(f.n)}</b><br><span class="small mute">${f.wall?'壁の色を変える':esc(f.d)}</span></span>${o?f.wall?`<button data-act="furn" data-k="${f.id}" ${use?'disabled':''}>${use?'使用中':'使う'}</button>`:fr?`<button data-act="furn" data-k="${f.id}">${has(f.id)?'片付ける':'置く'}</button>`:'<span class="small okc">設置ずみ</span>':`<button class="${G.money>=f.price?'pri':''}" data-act="furn" data-k="${f.id}" ${G.money>=f.price?'':'disabled'}>買う ${yen(f.price)}</button>`}</div>`}).join('')}
 let roomTab='furn',deskSl='mon';
 function deskList(){const fr=isFree(),D=dsk(),can=G&&G.money!==Infinity,eq=D[deskSl];
  return `<div class="chips" style="margin-bottom:8px">${DSL.map(([k,n])=>`<button class="fc ${k===deskSl?'on':''}" data-act="dsl" data-k="${k}">${n}${D[k]?' ✓':''}</button>`).join('')}</div>`+
  DESK.filter(d=>d.s===deskSl).map(d=>{const o=fr||PF.dk.includes(d.id),use=eq===d.id;return `<div class="furn"><span><span class="bt">${esc(d.brand)}</span> <b>${esc(d.name)}</b><br><span class="small mute">${esc(d.d)}</span></span>${o?`<button data-act="deq" data-k="${d.id}">${use?'外す':'置く'}</button>`:`<button class="${can&&G.money>=d.price?'pri':''}" data-act="dbuy" data-k="${d.id}" ${can&&G.money>=d.price?'':'disabled'}>買う ${yen(d.price)}</button>`}</div>`}).join('')}
-function roomPanel(){if(isFree())return `<p class="small mute">フリー組み立てでは、どのガジェットも無料で置けます。依頼モードの机とは別にそろえられます。組み立てたPCの電源を入れて「電源を入れたまま眺める」と、この机で鑑賞できます。</p><div id="furn">${deskList()}</div>`;return `<div class="seg" style="margin-bottom:10px"><button data-act="rtab" data-k="furn" aria-pressed="${roomTab==='furn'}">家具・壁紙</button><button data-act="rtab" data-k="desk" aria-pressed="${roomTab==='desk'}">デスク・ガジェット</button></div>`+
- (roomTab==='furn'?`<p class="small mute">稼いだお金で工房を飾ろう。置いた家具は、はじめからやり直しても残ります。</p><div id="furn">${furnList()}</div>`:`<p class="small mute">実在メーカーのモニターやキーボード、コントローラーや充電ケーブルをそろえて、机を自分好みに。買ったものはやり直しても残ります。</p><div id="furn">${deskList()}</div>`)}
+function roomPanel(){const fr=isFree();return `<div class="seg" style="margin-bottom:10px"><button data-act="rtab" data-k="furn" aria-pressed="${roomTab==='furn'}">家具・壁紙</button><button data-act="rtab" data-k="desk" aria-pressed="${roomTab==='desk'}">デスク・ガジェット</button></div>`+
+ (roomTab==='furn'?`<p class="small mute">${fr?'フリー組み立てでは、家具も壁紙も無料で置いたり片付けたりできます。依頼モードの部屋とは別に保存されます。':'稼いだお金で工房を飾ろう。置いた家具は、はじめからやり直しても残ります。'}</p><div id="furn">${furnList()}</div>`:`<p class="small mute">${fr?'フリー組み立てでは、どのガジェットも無料で置けます。依頼モードの机とは別にそろえられます。組み立てたPCの電源を入れて「電源を入れたまま眺める」と、この部屋で鑑賞できます。':'実在メーカーのモニターやキーボード、コントローラーや充電ケーブルをそろえて、机を自分好みに。買ったものはやり直しても残ります。'}</p><div id="furn">${deskList()}</div>`)}
 function renderRoom(){
  $('#sRoom').innerHTML=`<div class="bgrid"><div class="stage card"><div class="view" id="roomView"><div class="vbtns"><button data-act="zin">拡大</button><button data-act="zout">縮小</button><button data-act="vreset">視点リセット</button><button data-act="deskv">机に寄る</button><button data-act="photo">写真</button></div><div class="vhelp">ドラッグで部屋を見回そう・ホイールやピンチで拡大</div></div></div>
-<aside class="card"><h2>${isFree()?'デスク・ガジェット':'部屋のもようがえ'}</h2>${isFree()?'':`<p>所持金 <b class="dot" id="rMoney">${yen(G.money)}</b></p>`}<div id="rpanel">${roomPanel()}</div><div class="btns"><button data-act="toOrder">${isFree()?'パーツ屋さんにもどる':'依頼にもどる'}</button></div></aside></div>`;
+<aside class="card"><h2>部屋のもようがえ</h2>${isFree()?'':`<p>所持金 <b class="dot" id="rMoney">${yen(G.money)}</b></p>`}<div id="rpanel">${roomPanel()}</div><div class="btns"><button data-act="toOrder">${isFree()?'パーツ屋さんにもどる':'依頼にもどる'}</button></div></aside></div>`;
  show('sRoom');attach('room')}
 function deskCam(){const S=curState(),top=-S.o.case.H/2-1.02;cs.goal={tr:V(70,top+16,-6),r:150,th:.08,ph:.42}}
 function buyDesk(id){const d=dfind(id);if(!d||PF.dk.includes(id)||G.money<d.price)return;G.money-=d.price;PF.dk.push(id);PF.desk[d.s]=id;save();saveProf();beep(880,.1);unlock('desk1');deskDone();hud();$('#rMoney').textContent=yen(G.money);$('#rpanel').innerHTML=roomPanel();rebuild()}
 function equipDesk(id){const d=dfind(id),fr=isFree(),D=dsk();if(!d||!(fr||PF.dk.includes(id)))return;if(D[d.s]===id)delete D[d.s];else D[d.s]=id;saveProf();if(!fr)deskDone();$('#rpanel').innerHTML=roomPanel();beep(620,.05,.03);rebuild()}
 function deskDone(){if(DSL.every(([k])=>PF.desk[k]))unlock('deskAll')}
 function buyFurn(id){const f=FURN.find(x=>x.id===id);if(!f)return;
+ if(isFree()){if(f.wall)PF.fwall=id;else{const i=PF.ffurn.indexOf(id);if(i<0)PF.ffurn.push(id);else PF.ffurn.splice(i,1)}saveProf();beep(620,.05,.03);$('#rpanel').innerHTML=roomPanel();rebuild();return}
  if(!(f.price===0||has(id))){if(G.money<f.price)return;G.money-=f.price;PF.furn.push(id);save();beep(880,.1);if(!f.wall)unlock('room1');if(FURN.every(x=>x.price===0||has(x.id)))unlock('roomAll')}
  if(f.wall)PF.wall=id;saveProf();hud();$('#rMoney').textContent=yen(G.money);$('#rpanel').innerHTML=roomPanel();rebuild()}
 /* 鑑賞モード */
