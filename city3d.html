@@ -78,7 +78,7 @@ body.touch #tc{display:block}
 <div id="view"></div>
 <canvas id="hud"></canvas>
 <div id="sa"></div>
-<div id="top"><button class="sb" id="bP" aria-label="一時停止">II</button><button class="sb" id="bM" aria-label="音のオンオフ">音</button><button class="sb" id="bR" aria-label="ラジオ局の切りかえ">ラジオ</button><button class="sb" id="bV" aria-label="カメラの距離">視点</button><button class="sb" id="bT" aria-label="仲間に合図を送る">合図</button><button class="sb" id="bMap" aria-label="大きな地図を開く">地図</button><button class="sb" id="bAdm" style="display:none" aria-label="管理者パネルを開く">管理</button><button class="sb" id="bSir" style="display:none" aria-label="サイレン">サイレン</button><button class="sb" id="bDuty" style="display:none" aria-label="警察の仕事に出動">出動</button></div>
+<div id="top"><button class="sb" id="bP" aria-label="一時停止">II</button><button class="sb" id="bM" aria-label="音のオンオフ">音</button><button class="sb" id="bR" aria-label="ラジオ局の切りかえ">ラジオ</button><button class="sb" id="bV" aria-label="カメラの距離">視点</button><button class="sb" id="bT" aria-label="仲間に合図を送る">合図</button><button class="sb" id="bMap" aria-label="大きな地図を開く">地図</button><button class="sb" id="bTaxi" style="display:none" aria-label="専属タクシーを呼ぶ">タクシー</button><button class="sb" id="bAdm" style="display:none" aria-label="管理者パネルを開く">管理</button><button class="sb" id="bSir" style="display:none" aria-label="サイレン">サイレン</button><button class="sb" id="bDuty" style="display:none" aria-label="警察の仕事に出動">出動</button></div>
 <div id="mapUI"><div id="mapSide"><button class="ob" id="mapX" aria-label="地図を閉じる">✕</button><button class="ob" id="mapIn" aria-label="拡大">＋</button><button class="ob" id="mapOut" aria-label="縮小">－</button><button class="ob" id="mapMe">自分</button><button class="ob" id="mapAll">全体</button><button class="ob" id="mapPin">ピン消す</button></div><div id="mapNear"><span>近くの：</span><button class="ob" data-k="home"><i style="background:#2f9e44">家</i>自分の家</button><button class="ob" data-k="hosp"><i style="background:#d62828">＋</i>病院</button><button class="ob" data-k="police"><i style="background:#1f4e8c">警</i>警察</button><button class="ob" data-k="store"><i style="background:#c9a227">コ</i>コンビニ</button><button class="ob" data-k="gun"><i style="background:#8b2c2c">銃</i>ガン</button><button class="ob" data-k="gar"><i style="background:#d08a3c">修</i>修理</button><button class="ob" data-k="dealer"><i style="background:#2b6cb0">車</i>車屋</button><button class="ob" data-k="realty"><i style="background:#8a6a48">不</i>不動産</button><button class="ob" data-k="cloth"><i style="background:#d16ba5">服</i>服屋</button><button class="ob" data-k="bank"><i style="background:#2e86ab">銀</i>銀行</button><button class="ob" data-k="term"><i style="background:#0b7285">空</i>空港</button></div></div>
 <div id="emo" class="hide" role="menu" aria-label="合図"></div>
 <div id="cabin" class="hide"><div class="cw"></div><div class="cs"></div><div class="cl">窓側の席</div></div>
@@ -269,7 +269,7 @@ const AIRB=[{x:AX0+60,y:AY0+60,w:380,h:170,h3:72,col:'#cfd8dc',label:'空港タ�
 for(const o of AIRB){o.s1=srnd();o.ht=o.h3/3;blockAt(o.x+o.w/2,o.y+o.h/2).bl.push(o)}
 // 空港（0番＝ハーバー国際空港。ほかは島ごとに形も建物も違う）
 const AP=[{name:'ハーバー国際空港',sh:'ハーバー空港',isl:0,st:'city',x0:AX0-RD,y0:AY0,x1:AX1,y1:AY1,hz:true,ry:RWY,rw:{x0:AX0+150,y0:RWY,x1:AX1-150,y1:RWY}}];
-{const NM=[null,['ミナト空港','ミナト空港'],['サンゴ島空港','サンゴ空港'],['ミヤビ空港','ミヤビ空港'],['ネオシティ空港','ネオ空港'],['パール島空港','パール空港'],['デザート飛行場','デザート空港'],['エメラルド島空港','エメラルド空港']],SC={desert:['#e8d8b8','#efe4cc'],ind:['#b8c4cc','#e8e8e8'],res:['#f6e7c8','#f3efe6'],old:['#efe6d6','#d9cdb6'],neo:['#cfe3ef','#e8eef3'],priv:['#ffffff','#e3f2f6']};
+{const NM=[null,['ミナト空港','ミナト空港'],['サンゴ島空港','サンゴ空港'],['ミヤビ空港','ミヤビ空港'],['ネオシティ空港','ネオ空港'],['パール島空港','パール空港'],['デザート飛行場','デザート空港'],['エメラルド島 プライベート空港','プライベート空港']],SC={desert:['#e8d8b8','#efe4cc'],ind:['#b8c4cc','#e8e8e8'],res:['#f6e7c8','#f3efe6'],old:['#efe6d6','#d9cdb6'],neo:['#cfe3ef','#e8eef3'],priv:['#ffffff','#e3f2f6']};
   for(let k=1;k<APB.length;k++){const[i0,j0,i1,j1]=APB[k],x0=i0*B+RD,y0=j0*B+RD,x1=(i1+1)*B,y1=(j1+1)*B,si=islOfBlock(i0,j0),st=si===0?(k===4?'neo':'desert'):ISL[si].st,hz=x1-x0>y1-y0,a={name:NM[k][0],sh:NM[k][1],isl:si,st,x0,y0,x1,y1,hz};
     if(hz){a.ry=y0+(y1-y0)*.72;a.rw=k===2?{x0:x1-160,y0:a.ry,x1:x0+160,y1:a.ry}:{x0:x0+160,y0:a.ry,x1:x1-160,y1:a.ry};a.term={x:x0+90,y:y0+40,w:320,h:150};a.tower={x:x0+470,y:y0+70,w:44,h:44};a.gate=[x0+250,y0+270]}
     else{a.rx=x0+(x1-x0)*.7;a.rw={x0:a.rx,y0:y1-160,x1:a.rx,y1:y0+160};a.term={x:x0+30,y:y0+90,w:170,h:320};a.tower={x:x0+60,y:y0+480,w:44,h:44};a.gate=[x0+300,y0+260]}
@@ -412,6 +412,37 @@ for(const b of blocks)if(b.home)DOORS.push({to:b.home,x:b.bl[0].x+b.bl[0].w/2,y:
 const GATE=[AX0+260,AY0+330];AP[0].gate=GATE;
 
 /* ---------- 状態 ---------- */
+const NEWCARS=[
+  ['prius','トヨタ プリウス','hatch',46,21,400,190,520,100,1,'none','bar','#3a3d44',['#f4f4f4','#c9ccd1','#1d3f8f','#2b2b2b','#8a8f96'],8000],
+  ['supra','トヨタ スープラ','coupe',44,22,590,350,700,95,1,'low','bar','#1b1b1b',['#f2c230','#d62828','#f4f4f4','#111111','#1d6fb8'],70000,{pad:1,wing:1}],
+  ['alphard','トヨタ アルファード','minivan',50,22,380,170,480,140,1.5,'crown','bar','#c8b28c',['#111111','#f4f4f4','#8c8f94'],50000],
+  ['landcru','トヨタ ランドクルーザー','boxsuv',50,24,380,180,500,170,1.7,'chrome','pair','#b08a5a',['#f4f4f4','#111111','#6b6b5a','#8c8f94'],80000,{clad:1}],
+  ['civic','ホンダ シビック タイプR','hatch',46,22,540,320,680,95,1,'gtr','quad','#1b1b1b',['#f4f4f4','#d62828','#1d3f8f','#111111'],42000,{wing:1,red:1}],
+  ['nsx','ホンダ NSX','wedge',45,22,650,400,760,90,1,'low','bar','#2b1b1b',['#d62828','#f4f4f4','#f2c230','#111111'],160000,{intake:1,pad:1}],
+  ['nbox','ホンダ N-BOX','kei',36,16,300,150,460,80,.8,'plain','pair','#5a5f66',['#f4f4f4','#f2c230','#9be15d','#7bdff2','#ff8fa3'],4000],
+  ['fairlady','日産 フェアレディZ','coupe',44,22,600,355,700,95,1,'low','bar','#1b1b1b',['#f2c230','#1d3f8f','#d62828','#f4f4f4'],60000,{pad:1}],
+  ['rx7','マツダ RX-7','coupe',43,21,590,340,700,90,.95,'low','round','#1b1b1b',['#d62828','#f4f4f4','#f2c230','#111111'],55000,{wing:1}],
+  ['roadster','マツダ ロードスター','roadster',40,20,520,300,720,85,.9,'low','pair','#7a1a1a',['#c0392b','#f4f4f4','#1d3f8f','#111111'],30000],
+  ['impreza','スバル WRX STI','sedan',45,22,560,340,720,100,1.05,'gtr','round','#1b1b1b',['#1d3f8f','#f4f4f4','#111111'],45000,{wing:1,scoop:1}],
+  ['lancer','三菱 ランサーエボリューション','sedan',45,22,560,345,720,100,1.05,'gtr','bar','#1b1b1b',['#d62828','#f4f4f4','#f2c230','#111111'],45000,{wing:1}],
+  ['jimny','スズキ ジムニー','boxsuv',36,18,330,170,480,110,1.1,'plain','pair','#3a3d44',['#9be15d','#f2c230','#f4f4f4','#111111','#6b6b5a'],15000],
+  ['g63','メルセデス・ベンツ Gクラス','boxsuv',48,23,420,210,520,170,1.7,'benz','pair','#1b1b1b',['#111111','#f4f4f4','#8c8f94','#3a4b2a'],200000,{clad:1}],
+  ['m3','BMW M3','sedan',46,22,580,350,710,100,1.05,'kidney','bar','#1b1b1b',['#1d6fb8','#f4f4f4','#111111','#8a8f96'],75000,{pad:1}],
+  ['x5','BMW X5','suv',50,24,420,210,520,150,1.6,'kidney','bar','#b08a5a',['#111111','#f4f4f4','#1d3f8f','#8a8f96'],90000,{clad:1}],
+  ['p911','ポルシェ 911','round',43,22,630,385,760,90,1,'low','bar','#7a1a1a',['#f4f4f4','#c9ccd1','#d62828','#f2c230','#111111'],140000,{wing:1}],
+  ['aventa','ランボルギーニ アヴェンタドール','wedge',47,24,700,430,780,90,1.05,'low','quad','#1b1b1b',['#9be15d','#f2c230','#ff7a2f','#111111'],400000,{intake:1,wing:1}],
+  ['f8','フェラーリ F8','wedge',46,23,690,420,770,90,1,'low','round','#7a1a1a',['#d62828','#f2c230','#f4f4f4'],300000,{intake:1}],
+  ['mini','ミニ クーパー','round',36,18,420,230,600,85,.85,'chrome','pair','#3a3d44',['#1f7a3a','#d62828','#f4f4f4','#1d3f8f'],25000],
+  ['beetle','フォルクスワーゲン ビートル','round',40,19,380,180,500,90,.9,'none','pair','#c8b28c',['#f2c230','#7bdff2','#d62828','#9be15d'],15000],
+  ['rolls','ロールス・ロイス ファントム','benz',58,24,430,190,520,160,1.9,'rolls','bar','#c8b28c',['#111111','#f4f4f4','#5a1a2a','#1c2a44'],500000,{belt:1,wood:1}],
+  ['mustang','フォード マスタング','coupe',47,23,590,360,690,100,1.15,'gtr','pair','#1b1b1b',['#1d3f8f','#d62828','#f2c230','#111111','#f4f4f4'],55000],
+  ['camaro','シボレー カマロ','coupe',47,23,590,360,690,100,1.15,'gtr','bar','#1b1b1b',['#f2c230','#ff7a2f','#111111','#f4f4f4'],55000],
+  ['f150','フォード F-150','pickup',54,24,400,200,480,190,2,'chrome','pair','#3a3d44',['#111111','#f4f4f4','#1d3f8f','#d62828','#6b6b5a'],40000],
+  ['wrangler','ジープ ラングラー','boxsuv',44,22,360,180,480,140,1.4,'plain','pair','#3a3d44',['#3a4b2a','#f2c230','#f4f4f4','#111111','#d62828'],35000],
+  ['tesla3','テスラ モデル3','sedan',46,22,520,380,620,100,1.1,'none','bar','#f4f4f4',['#f4f4f4','#111111','#d62828','#1d3f8f','#8a8f96'],48000],
+  ['cyber','テスラ サイバートラック','cyber',56,25,480,330,560,200,2.1,'none','bar','#3a3d44',['#b8bcc0'],120000],
+  ['beast','ビースト（大統領専用車風リムジン）','beast',62,25,380,170,540,600,3.2,'chrome','bar','#2b2b2b',['#111111'],2000000,{flags:1,belt:1,wood:1}],
+  ['golf','ゴルフカート','golf',30,15,140,120,420,60,.5,'none','pair','#f4f4f4',['#f4f4f4','#2f9e44','#1d3f8f'],3000]];
 const CT={sedan:{l:44,w:22,max:380,acc:175,mu:520,brk:430,hp:100,m:1,cols:['#d94f45','#3e7cc9','#e8e3d6','#2f3640','#5aa469','#8e5fb5','#e39b3b']},
   sport:{l:44,w:21,max:540,acc:300,mu:640,brk:540,hp:80,m:.9,cols:['#f2c230','#e0393e','#1fb5a8','#f7f7f7','#ff7a2f']},
   super:{l:46,w:22,max:620,acc:380,mu:720,brk:620,hp:90,m:1,cols:['#ff2d55','#00c2a8','#ffd400','#7b2cbf','#111111']},
@@ -426,11 +457,12 @@ const CT={sedan:{l:44,w:22,max:380,acc:175,mu:520,brk:430,hp:100,m:1,cols:['#d94
   lexus:{l:50,w:24,max:390,acc:185,mu:500,brk:430,hp:150,m:1.6,cols:['#111111','#f4f4f4','#8a8070','#3a3f46','#5a2a2a']},
   gtr:{l:46,w:22,max:610,acc:365,mu:710,brk:610,hp:95,m:1,cols:['#c9ccd1','#111111','#f4f4f4','#1d3f8f','#d62828']},
   vette:{l:46,w:23,max:650,acc:395,mu:740,brk:640,hp:90,m:1,cols:['#d62828','#f2c230','#111111','#f4f4f4','#ff7a2f']}};
+for(const[k,n,sh,l,w,max,acc,mu,hp,m,gr,tl,ic,cols]of NEWCARS)CT[k]={l,w,max,acc,mu,brk:Math.round(mu*.85),hp,m,cols};
 const SHIRT=['#e94f37','#3f88c5','#f6ae2d','#44bba4','#7d5ba6','#f2f2f2','#2d3047','#e07a5f'],SKIN=['#f1c27d','#e0ac69','#c68642','#8d5524','#ffdbac'],HAIR=['#2b1d0e','#4a3121','#111','#a0522d','#d9b38c','#777'];
 let cid=0;
 function mkCar(type,x,y,a){const t=CT[type];return{type,x,y,a,vx:0,vy:0,l:t.l,w:t.w,max:t.max,acc:t.acc,mu:t.mu,brk:t.brk,av:0,lat:0,lon:0,kI:(t.l*t.l+t.w*t.w)/12,hp:t.hp,hpMax:t.hp,m:t.m,col:t.cols[R()*t.cols.length|0],rsh:SHIRT[R()*8|0],rsk:SKIN[R()*5|0],ai:null,ctl:[0,0,1],dead:false,burn:0,stuck:0,rev:0,id:++cid,hit:0,u:uid()}}
 const uid=()=>1+(Math.random()*2e9|0);
-function mkPed(b,t){const[x,y]=ringPt(b,t),si=R()*8|0,ki=R()*5|0,hi=R()*6|0;return{x,y,b,t,dir:R()<.5?1:-1,spd:rr(28,46),st:'walk',tm:0,a:0,ph:R()*9,vx:0,vy:0,si,ki,hi,sh:SHIRT[si],sk:SKIN[ki],hr:HAIR[hi],u:uid()}}
+function mkPed(b,t){const[x,y]=ringPt(b,t),si=R()*8|0,ki=R()*5|0,hi=R()*6|0;if(b&&b.isl===5)return{x,y,b,t,dir:R()<.5?1:-1,spd:rr(24,36),st:'walk',tm:0,a:0,ph:R()*9,vx:0,vy:0,si:5,ki,hi,sh:R()<.5?'#f7f7f7':'#1b1b1f',sk:SKIN[ki],hr:HAIR[hi],u:uid(),staff:1};return{x,y,b,t,dir:R()<.5?1:-1,spd:rr(28,46),st:'walk',tm:0,a:0,ph:R()*9,vx:0,vy:0,si,ki,hi,sh:SHIRT[si],sk:SKIN[ki],hr:HAIR[hi],u:uid()}}
 // 乗れる飛行機とヘリの種類（L=長さ S=翼の幅 rf=胴体の太さ en=エンジンの太さ acc=加速 vr=離陸の速さ vmax=最高速 turn=旋回）
 const AT={prop:{n:'小型プロペラ機',k:'plane',L:74,acc:150,vr:240,vmax:640,turn:.85,gt:1.3,hp:200,r:30,near:95,ah:50,cam:190},
   a320:{n:'A320',k:'plane',jet:1,L:150,S:140,rf:7,en:3.4,eng:2,acc:100,vr:290,vmax:820,turn:.58,gt:1,hp:420,r:42,wl:'shark',tail:'#1d6fb8',line:'#1d6fb8'},
@@ -558,7 +590,7 @@ function aiNext(c){const ai=c.ai;if(ai.ph===0){const nd=ai.nd??pickDir(ai.k,ai.m
   else{ai.k+=DIRS[ai.d][0];ai.m+=DIRS[ai.d][1];ai.t=lanePt(ai.k,ai.m,ai.d,-55);ai.ph=0;ai.nd=ai.flee?fleeDir(ai):pickDir(ai.k,ai.m,ai.d);const t=(ai.nd-ai.d+4)%4;ai.bl=t===1?1:t===3?-1:0}}
 function steerTo(c,tx,ty,spd){const diff=wrapA(Math.atan2(ty-c.y,tx-c.x)-c.a),vf=c.vx*Math.cos(c.a)+c.vy*Math.sin(c.a),want=spd*(Math.abs(diff)>.35?.45:1);return[clamp((want-vf)/60,-1,1),clamp(diff*2.5,-1,1),vf,diff]}
 function unstick(c,dt,thr,vf){if(c.rev>0)return;if(thr>.3&&Math.abs(vf)<15){c.stuck+=dt;if(c.stuck>1.1){c.rev=.9;c.stuck=0}}else c.stuck=Math.max(0,c.stuck-dt)}
-function aiCar(c,dt){const ai=c.ai;if(c.dead||c.burn>0){c.ctl=[0,0,1];return}let thr,steer,vf,diff;
+function aiCar(c,dt){const ai=c.ai;if(c.dead||c.burn>0){c.ctl=[0,0,1];return}if(ai.kind==='escort'){escortAI(c,dt);return}if(ai.kind==='chauffeur'){limoAI(c,dt);return}let thr,steer,vf,diff;
   if(ai.kind==='npc'){let[tx,ty]=ai.t;const d=hyp(tx-c.x,ty-c.y);if(d<26){aiNext(c);[tx,ty]=ai.t}else if(d<60&&Math.abs(wrapA(Math.atan2(ty-c.y,tx-c.x)-c.a))>1.3){aiNext(c);[tx,ty]=ai.t}
     let lim=ai.spd,hold=false;c.waitL=false;
     if(P.car&&P.car.siren&&!ai.flee){const dx=c.x-P.car.x,dy=c.y-P.car.y;if(dx*dx+dy*dy<260*260&&dx*Math.cos(c.a)+dy*Math.sin(c.a)>0)lim=Math.min(lim,35)}
@@ -585,12 +617,14 @@ function spawnCar(type,minD,maxD,force,parked,ctr){const[cx0,cy0]=ctr||[ax,ay],p
     c.vx=Math.cos(c.a)*110;c.vy=Math.sin(c.a)*110;c.ai={kind:'npc',d,k:nk,m:nm,ph:0,t:lanePt(nk,nm,d,-55),spd:rr(type==='bike'?170:140,type==='bike'?260:type==='bus'?170:230),blk:0,ign:0};cars.push(c);return c}return null}
 // パトカー：都会は市警、田舎・郊外・ジャングルはシェリフ、ネオシティは未来風、サンゴ島はアイランド警察
 const LIVC={pd:'#111214',neo:'#f4f6f8',mia:'#f4f6f9',sheriff:'#e9e2cf',port:'#1c2a44',island:'#f7fbff',miyabi:'#141415',pearl:'#f4f4f5',emer:'#0f5132'},
-  LIVN={pd:'ハーバーシティ市警',neo:'ネオシティ市警',mia:'サンセットビーチ警察',sheriff:'郡シェリフ',port:'ミナト港湾警察',island:'サンゴ島警察',miyabi:'ミヤビ島警察',pearl:'パール島警察',emer:'エメラルド島警察'};
+  LIVN={emer:'エメラルド島セキュリティ',pd:'ハーバーシティ市警',neo:'ネオシティ市警',mia:'サンセットビーチ警察',sheriff:'郡シェリフ',port:'ミナト港湾警察',island:'サンゴ島警察',miyabi:'ミヤビ島警察',pearl:'パール島警察'};
 function livAt(x,y){const k=islAt(x,y);if(k>0)return['pd','port','island','miyabi','pearl','emer'][k]||'pd';if(k<0)return'pd';const z=zoneXY(x,y);return z==='neo'?'neo':z==='beach'?'mia':z==='city'||z==='sub'?'pd':'sheriff'}
 const livOf=c=>{for(const k in LIVC)if(LIVC[k]===c)return k;return'pd'};
 function spawnPed(minD,maxD,force,ctr){const[cx0,cy0]=ctr||[ax,ay],pi=Math.floor(cx0/B),pj=Math.floor(cy0/B);for(let n=0;n<10;n++){const b=blk(clamp(pi+(R()*5|0)-2,0,N-1),clamp(pj+(R()*5|0)-2,0,N-1));if(b.type==='air'||b.type==='sea'||b.type==='jung'||b.type==='desert'||b.type==='estate'||b.type==='priv')continue;const t=R()*4*(IN-14),[x,y]=ringPt(b,t),d=hyp(x-cx0,y-cy0);
   if(d<minD||d>maxD||(!force&&inView(x,y))||nearAny(x,y)<minD*.8)continue;peds.push(mkPed(b,t));return}}
-const pickType=(z)=>{let t=pickType0(z);const r=R();if(t==='sedan')t=r<.3?'crown':r<.45?'benz':r<.6?'lexus':'sedan';else if(t==='sport')t=r<.5?'gtr':'sport';else if(t==='super')t=r<.5?'vette':'super';return t};
+const PICK={sedan:['sedan','crown','benz','lexus','prius','civic','m3','tesla3','mini','beetle','nbox','alphard','x5','landcru','sedan','crown','prius'],sport:['gtr','sport','supra','fairlady','rx7','mustang','camaro','p911','impreza','lancer','roadster','m3'],super:['vette','super','nsx','aventa','f8','p911'],van:['van','alphard','nbox'],truck:['truck','f150','cyber','f150']},
+  PICKR=['jimny','wrangler','f150','landcru','jimny'],PICKP=['rolls','g63','golf','golf','benz','lexus','p911','x5','tesla3'];
+const pickType=(z)=>{if(z==='priv')return PICKP[R()*PICKP.length|0];let t=pickType0(z);const L=PICK[t];if((z==='farm'||z==='jung'||z==='desert'||z==='town')&&R()<.35)return PICKR[R()*PICKR.length|0];return L?L[R()*L.length|0]:t};
 const pickType0=(z)=>{const r=R();if(z==='beach')return r<.05?'police':r<.3?'sport':r<.4?'super':r<.55?'bike':r<.65?'taxi':'sedan';if(z==='farm'||z==='jung'||z==='desert'||z==='town')return r<.06?'police':r<.32?'truck':r<.52?'van':r<.62?'bike':'sedan';if(z==='neo')return r<.06?'police':r<.24?'super':r<.44?'sport':r<.54?'taxi':r<.64?'bike':'sedan';return r<.05?'police':r<.15?'taxi':r<.23?'sport':r<.26?'super':r<.34?'truck':r<.38?'bus':r<.44?'van':r<.56?'bike':'sedan'};
 function randWalkNear(x,y,r){for(let n=0;n<40;n++){const b=blockAt(x+rr(-r,r),y+rr(-r,r));if(b&&b.type!=='air'&&b.type!=='sea'&&b.type!=='jung'&&b.type!=='desert')return ringPt(b,R()*4*(IN-14))}return randWalkPt()}
 function placeCash(c){for(let n=0;n<20;n++){const[x,y]=randWalkNear(ax,ay,2400);if(hyp(x-ax,y-ay)>500||!c.init){c.x=x;c.y=y;c.v=[50,80,100,150][R()*4|0];c.init=1;return}}}
@@ -619,7 +653,7 @@ function updBullets(dt){for(const b of buls){for(let s=0;s<3&&b.l>0;s++){b.x+=b.
         if(c.type==='police'&&time-crimeT>1.5){crimeT=time;addWanted(1);if(c.ai&&c.ai.kind==='npc')c.ai={kind:'chase',nav:null}}else if(c.ai&&c.ai.kind==='npc')c.ai.spd=330;break}}}b.l-=dt}buls=buls.filter(b=>b.l>0)}
 function act(kind){if(state!=='play'||over)return;
   if(P.flight){if(kind==='enter')skipFlight();return}
-  if(kind==='enter'){if(P.ride){leaveRide();return}if(P.car){exitCar();return}if(P.air){exitAir();return}if(P.ins){if(P.spot)doSpot(P.spot);return}if(P.near){P.near.ride?startRide(P.near.ride):P.near.kind?enterAir(P.near):enterCar(P.near)}return}
+  if(kind==='enter'){if(P.ride){leaveRide();return}if(P.car){exitCar();return}if(P.air){exitAir();return}if(P.ins){if(P.spot)doSpot(P.spot);return}if(P.near){P.near.ride?startRide(P.near.ride):P.near.kind?enterAir(P.near):P.near.taxi?enterLimo(P.near):enterCar(P.near)}return}
   if(kind==='action'&&!P.car&&!P.air){if(wpn!=='fist'&&!P.ins){fire();return}if(P.ride)return;if(P.punch>0)return;P.punch=.3;beep(140,.08,'square',.05);const fx=Math.cos(P.a),fy=Math.sin(P.a);let hit=false;
     for(const p of peds){const dx=p.x-P.x,dy=p.y-P.y;if(p.st!=='down'&&hyp(dx,dy)<26&&dx*fx+dy*fy>0){if(p.rw)sendEv({k:'ped',u:p.u,vx:Math.round(fx*120),vy:Math.round(fy*120),n:4});knock(p,fx*120,fy*120);hit=true}}if(WS())for(const q of pv.values()){const dx=q.x-P.x,dy=q.y-P.y;if(q.nid&&q.m==='f'&&hyp(dx,dy)<26&&dx*fx+dy*fy>0){sendEv({k:'hit',to:q.nid,n:8});hit=true}}if(hit){noise(.12,.25);scare(P.x,P.y,180);if(policeNear(450))addWanted(1)}}}
 function cycleW(){if(state!=='play')return;const o=WORD;let i=o.indexOf(wpn);for(let n=0;n<o.length;n++){i=(i+1)%o.length;if(o[i]==='fist'||ammo[o[i]]>0)break}wpn=o[i];beep(520,.05,'square',.04)}
@@ -769,7 +803,7 @@ function update(dt){time+=dt;weather(dt);const pc=clock;clock=(clock+dt*.1)%24;i
   if(OWN.homes.includes('apt')){rentT+=dt;if(rentT>=300){rentT=0;if(money>=50){money-=50;save();toast('ボロアパートの家賃 −$50','#ffb070',2.5)}else{OWN.homes=OWN.homes.filter(h=>h!=='apt');save();toast('家賃が払えず、ボロアパートを追い出された…','#ff6b6b',4)}}}
   propT+=dt;if(propT>=60){propT=0;const inc=propInc();if(inc>0&&!over){money+=inc;save();toast(`不動産の収入 +$${inc.toLocaleString()}`,'#9be15d',2.5);beep(988,.06,'sine',.04)}}
   missions(dt);if(pin&&!P.ins&&hyp(pin[0]-P.x,pin[1]-P.y)<60){pin=null;toast('目的地に着いた','#7bdff2')}
-  wanted(dt);copTick(dt);
+  wanted(dt);copTick(dt);islandTick(dt);
   if(!stars&&P.hp<100&&!over){regen+=dt;if(regen>1){regen=0;P.hp=Math.min(100,P.hp+2)}}
   populate();radioTick();
   if(AC){const t=AC.currentTime,v=P.car?P.car:P.air,sp=v?hyp(v.vx,v.vy):0;engG.gain.setTargetAtTime(v&&!over?(P.air?.06:.045):0,t,.1);
@@ -785,14 +819,14 @@ function wanted(dt){if(over)return;const want=[0,1,2,3,5,7][stars],F=follower();
   bustT=bust?bustT+dt:Math.max(0,bustT-dt*2);if(bustT>2.2){bustT=0;gameOver('bust')}}
 let relT=0;function relocate(){relT=0;for(const c of cash)if(hyp(c.x-ax,c.y-ay)>3800)placeCash(c);for(const g of guns)if(hyp(g.x-ax,g.y-ay)>3800)placeGun(g);for(const j of[...jobs])if(hyp(j.x-ax,j.y-ay)>6000){const k=j.kind;dropJob(j);placeJob(k)}}
 function populate(){relT+=1/60;if(relT>5&&!P.ins)relocate();if(follower())return;const CS=centers(),solo=CS.length===1;
-  cars=cars.filter(c=>{if(c===P.car||c.bounty)return true;const d=nearAny(c.x,c.y);if(c.ai&&c.ai.kind==='chase')return d<2200;return!(d>(c.dead?900:1500)&&!inView(c.x,c.y))});
+  cars=cars.filter(c=>{if(c===P.car||c.bounty||c.taxi||c.esc)return true;const d=nearAny(c.x,c.y);if(c.ai&&c.ai.kind==='chase')return d<2200;return!(d>(c.dead?900:1500)&&!inView(c.x,c.y))});
   peds=peds.filter(p=>nearAny(p.x,p.y)<1300||inView(p.x,p.y));
   for(const[cx,cy]of CS){let npc=0,pk=0,pd=0;for(const c of cars){if(Math.abs(c.x-cx)>1400||Math.abs(c.y-cy)>1400)continue;if(c.ai&&c.ai.kind==='npc')npc++;if(c.parked&&!c.ai&&c!==P.car)pk++}
     for(const p of peds)if(Math.abs(p.x-cx)<1300&&Math.abs(p.y-cy)<1300)pd++;
     const z=zoneXY(cx,cy),D=DENS[z]||DENS.isl,f=isTouch&&solo?.75:1;
     if(cars.length<110){if(npc<D[0]*f)spawnCar(pickType(z),450,1350,false,false,[cx,cy]);if(pk<D[2])spawnCar(R()<.45?'bike':R()<.3?'sport':'sedan',450,1300,false,true,[cx,cy])}
     if(pd<D[1]*f&&peds.length<120)spawnPed(380,1150,false,[cx,cy])}}
-const DENS={priv:[7,8,4],city:[24,30,6],neo:[24,30,6],beach:[22,28,6],town:[12,12,5],sub:[16,14,5],farm:[8,4,2],jung:[5,0,1],desert:[6,1,2],isl:[14,18,4]};
+const DENS={priv:[4,6,3],city:[24,30,6],neo:[24,30,6],beach:[22,28,6],town:[12,12,5],sub:[16,14,5],farm:[8,4,2],jung:[5,0,1],desert:[6,1,2],isl:[14,18,4]};
 
 /* ---------- 3D ---------- */
 const renderer=new THREE.WebGLRenderer({antialias:!isTouch,powerPreference:'high-performance'});
@@ -1032,7 +1066,9 @@ function islandDecor(b,ex){if(b.mount){const{x,y}=MTN;let h0=0;for(const[r0,r1,h
     ex.push([boxGeo(36,200,8,x-40,100,y+300),'#7fd3f0'],[cylG(90,90,1,x-40,.8,y+520,20),'#4fc3e8'],[boxGeo(3,30,3,x,h0+15,y),'#ffffff'],[boxGeo(26,14,1,x+13,h0+24,y),'#2f9e44'])}
   if(b.light){const[x,y]=b.light;ex.push([cylG(14,20,104,x,52,y,12),'#f4f4f4'],[cylG(15.5,18.5,14,x,32,y,12),'#d62828'],[cylG(14.5,16.5,14,x,74,y,12),'#d62828'],[cylG(16,16,4,x,106,y,12),'#3a3d44'],[cylG(10,10,14,x,115,y,10),'#ffd23f'],[pyr(30,18,30,x,131,y),'#d62828'])}}
 function beachDecor(b,ex){const h=(b.i*31+b.j*17)%7;if(b.marina||h>4)return;const x=b.x+60+h*25,y=b.y+80+(h*37)%120;ex.push([boxGeo(2,30,2,x,15,y),'#b0a89a'],[pyr(56,12,56,x,34,y),['#ffffff','#e63946','#2a9d8f','#ffd23f','#ff7a2f'][h]],[boxGeo(16,4,38,x-22,2,y+14),'#ffffff'],[boxGeo(16,4,38,x+22,2,y+14),'#ffffff']);if(h%2)ex.push([boxGeo(70,5,14,x+90,2.5,y+60),['#ff7a2f','#2e86de','#ffd23f'][h%3]],[boxGeo(16,6,9,x+90,5,y+60),'#1d1d1d'])}
-function blockDecor(b,ex,ne){if(b.estMain)estateDecor(ex,ne);if(b.mount||b.light)islandDecor(b,ex);if(b.isl===5&&b.beach)beachDecor(b,ex);if(b.marina)marinaDecor(b,ex);if(b.field)for(const[x,y,w,h,c]of b.field)ex.push([boxGeo(w,.8,h,x,.4,y),c]);
+function vipDecor(ex,ne){const d=AP[7].door,x=d.x,y=d.y;ex.push([boxGeo(46,.6,120,x,.5,y+60),'#8b0000']);for(let k=0;k<6;k++)for(const s of[-1,1]){const px=x+s*30,py=y+16+k*20;ex.push([cylG(1.2,1.6,14,px,7,py,8),'#d4af37'],[cylG(2.2,2.2,1.6,px,14.6,py,8),'#d4af37'])}
+  ex.push([boxGeo(4,40,4,x-70,20,y+30),'#111214'],[boxGeo(4,40,4,x+70,20,y+30),'#111214'],[boxGeo(150,16,3,x,44,y+30),'#111214'],[boxGeo(140,10,3.4,x,44,y+30),'#d4af37']);ne.push([boxGeo(130,2,3.6,x,37,y+30),'#fff2c0'])}
+function blockDecor(b,ex,ne){if(b.estMain)estateDecor(ex,ne);if(b.vip)vipDecor(ex,ne);if(b.mount||b.light)islandDecor(b,ex);if(b.isl===5&&b.beach)beachDecor(b,ex);if(b.marina)marinaDecor(b,ex);if(b.field)for(const[x,y,w,h,c]of b.field)ex.push([boxGeo(w,.8,h,x,.4,y),c]);
   if(b.silo){const[x,y]=b.silo;ex.push([cylG(14,14,64,x,32,y),'#c9ccd1'],[new THREE.SphereGeometry(14,12,6,0,PI*2,0,PI/2).translate(x,64,y),'#9aa0a6'])}
   if(b.canopy){const[x,y,w,h]=b.canopy;ex.push([boxGeo(w,4,h,x,40,y),'#f4f4f4'],[boxGeo(w+1,3,h+1,x,37,y),'#e63946']);for(const[dx,dy]of[[-1,-1],[1,-1],[-1,1],[1,1]])ex.push([boxGeo(5,38,5,x+dx*(w/2-10),19,y+dy*(h/2-10)),'#d9d9d9']);ex.push([boxGeo(10,14,24,x-20,10,y),'#3a3d44'],[boxGeo(10,14,24,x+20,10,y),'#3a3d44'])}
   if(b.ruin){const[x,y]=b.ruin;for(let l=0;l<5;l++)ex.push([boxGeo(150-l*28,12,150-l*28,x,6+l*12,y),'#8d8a78']);ex.push([boxGeo(28,20,28,x,70,y),'#77735f'])}
@@ -1168,6 +1204,18 @@ const CPROF={
   vette:{b:[[-1,4],[-1,11.6],[-.8,12.4],[-.45,12.8],[-.05,12.8],[.2,12.2],[.6,10.4],[.95,8.2],[1,6.6],[1,4]],g:[[-.44,12.6],[-.2,17],[.1,17],[.42,11.6]],gw:.8,wr:5.2,wu:.68},
   van:{b:[[-1,4.6],[-1,24],[-.96,25.6],[.78,25.6],[.93,23],[1,16],[1,4.6]],g:[[-.92,15.6],[-.92,23.6],[.76,23.6],[.93,21.6],[1.04,15.6]],gw:1.03,wr:5.2,wu:.7,flat:1},
   bus:{b:[[-1,5],[-1,30],[-.97,31.6],[.97,31.6],[1,30],[1,5]],g:[[-.95,17],[-.95,27.6],[.95,27.6],[1.04,26],[1.04,17]],gw:1.03,wr:6.4,wu:.7,flat:1},
+  hatch:{b:[[-1,4],[-1,13.6],[-.96,15.2],[-.82,16.2],[.42,16.4],[.62,14.6],[.95,12.4],[1,10.6],[1,4]],g:[[-.86,15.6],[-.8,22],[.18,22.4],[.5,15.6]],gw:.86,wr:4.8,wu:.68},
+  kei:{b:[[-1,4],[-1,15],[-.98,16],[.8,16],[.95,14.5],[1,12],[1,4]],g:[[-.96,15.6],[-.95,26],[.66,26.4],[.9,15.6]],gw:.9,wr:4.4,wu:.72},
+  minivan:{b:[[-1,4.6],[-1,16],[-.97,17],[.7,17],[.92,15.4],[1,13],[1,4.6]],g:[[-.95,16.6],[-.92,27],[.46,27.4],[.78,16.6]],gw:.88,wr:5.4,wu:.7},
+  coupe:{b:[[-1,4],[-1,11.6],[-.85,12.2],[-.5,12.2],[.25,12.4],[.6,11.6],[.95,9.8],[1,8.2],[1,4]],g:[[-.75,12],[-.32,17.4],[.08,17.6],[.34,12]],gw:.8,wr:5,wu:.66},
+  wedge:{b:[[-1,4],[-1,10.4],[-.7,11.2],[-.3,11.6],[.1,11.6],[.5,9.6],[.95,7],[1,5.6],[1,4]],g:[[-.36,11.4],[-.14,15.6],[.12,15.6],[.46,10]],gw:.76,wr:5.2,wu:.66},
+  round:{b:[[-1,4],[-1,12],[-.92,13.6],[-.7,14.4],[.5,14.4],[.78,13.4],[1,11],[1,4]],g:[[-.72,14],[-.46,21],[.2,21.4],[.5,14]],gw:.82,wr:5,wu:.64},
+  boxsuv:{b:[[-1,4.8],[-1,17],[.8,17],[.86,16.4],[1,15.6],[1,4.8]],g:[[-.96,16.8],[-.96,26.6],[.5,26.6],[.6,16.8]],gw:.9,wr:6.2,wu:.64},
+  pickup:{b:[[-1,5],[-1,15.6],[-.2,15.6],[-.2,16.4],[.56,16.6],[.84,15.8],[1,14],[1,5]],g:[[-.2,16.2],[-.16,25.4],[.28,25.6],[.54,16.2]],gw:.88,wr:6.4,wu:.66,bed:1},
+  roadster:{b:[[-1,4],[-1,11.6],[-.86,12.4],[.3,12.4],[.62,11.8],[.95,10],[1,8.6],[1,4]],g:[[.24,12.2],[.34,16.6],[.4,16.6],[.32,12.2]],gw:.84,wr:4.8,wu:.66,open:1},
+  cyber:{b:[[-1,4.6],[-1,15.6],[-.2,22],[.9,16],[1,15],[1,4.6]],g:[[-.5,17.2],[-.22,21.2],[.36,18.4],[.6,17]],gw:.9,wr:6.2,wu:.66,sharp:1},
+  beast:{b:[[-1,5.4],[-1,15.4],[-.94,16.8],[-.62,17.4],[.42,17.4],[.6,16.8],[.93,15.4],[1,13.4],[1,5.4]],g:[[-.6,17.2],[-.42,25.4],[.14,25.6],[.4,17.2]],gw:.8,wr:6.4,wu:.68},
+  golf:{b:[[-1,4],[-1,9],[.8,9],[1,8],[1,4]],g:[[.66,9],[.7,19],[.74,19],[.72,9]],gw:.9,wr:3.4,wu:.66,open:1,canopy:1},
   cvpi:{b:[[-1,4],[-1,12.2],[-.94,13],[-.66,13.4],[.36,13.4],[.52,13],[.94,12.2],[1,11],[1,4]],g:[[-.62,13.2],[-.42,19.6],[.12,19.8],[.34,13.2]],gw:.84,wr:5,wu:.64},
   charger:{b:[[-1,4],[-1,12.6],[-.9,13.2],[-.62,13.6],[.4,13.6],[.62,13.2],[.95,12],[1,10.6],[1,4]],g:[[-.6,13.4],[-.36,18.4],[.1,18.6],[.36,13.4]],gw:.82,wr:5.4,wu:.66},
   pius:{b:[[-1,4.6],[-1,15.4],[-.96,16.2],[.55,16.4],[.86,15.2],[1,13.6],[1,4.6]],g:[[-.93,16],[-.84,24],[.24,24.4],[.5,16]],gw:.86,wr:5.8,wu:.66},
@@ -1183,7 +1231,7 @@ const PD={pd:{shape:'cvpi',body:'#111214',door:'#f4f4f4',roof:'#f4f4f4',txt:'#11
   mia:{shape:'charger',body:'#f4f6f8',st:'#1f7a3a',st2:'#f2c230',txt:'#1f7a3a',bd:'#1f7a3a',en:'SUNSET BEACH POLICE'},sheriff:{shape:'tahoe',body:'#e9e2cf',door:'#3b4a2a',txt:'#f4efe0',bd:'#d4af37',star:1,en:'COUNTY SHERIFF'},
   port:{shape:'pius',body:'#1c2a44',door:'#f4f4f4',txt:'#1c2a44',bd:'#d4af37',en:'PORT POLICE'},island:{shape:'charger',body:'#f7fbff',st:'#1d6fb8',st2:'#2ec4b6',txt:'#1d6fb8',bd:'#1d6fb8',en:'CORAL ISLAND POLICE'},
   miyabi:{shape:'cvpi',body:'#141415',st:'#d4af37',txt:'#d4af37',bd:'#d4af37',en:'MIYABI POLICE'},pearl:{shape:'charger',body:'#f4f4f5',door:'#14213d',st2:'#d4af37',txt:'#f4f4f5',bd:'#d4af37',en:'PEARL ISLAND POLICE'},
-  emer:{shape:'tahoe',body:'#0f5132',st:'#d4af37',txt:'#d4af37',bd:'#d4af37',star:1,en:'EMERALD ISLAND POLICE'}};
+  emer:{shape:'boxsuv',body:'#111214',st:'#d4af37',txt:'#d4af37',bd:'#d4af37',star:1,en:'EMERALD SECURITY'}};
 for(const k in PD)CSPEC['pol_'+k]={p:PD[k].shape,gr:'police',tl:'pair',ic:'#2b2d31',lhd:1,pol:1,steel:1,clad:PD[k].shape==='tahoe'||PD[k].shape==='pius'};
 const DECAL={};function polDecal(k){if(DECAL[k])return DECAL[k];const d=PD[k],c=cvs(512,128,(g,w,h)=>{g.clearRect(0,0,w,h);
     if(d.star){g.fillStyle=d.bd;g.beginPath();for(let i=0;i<12;i++){const a=-PI/2+i*PI/6,r=i%2?22:50;g.lineTo(64+Math.cos(a)*r,64+Math.sin(a)*r)}g.closePath();g.fill();g.fillStyle='#fff';g.beginPath();g.arc(64,64,14,0,7);g.fill()}
@@ -1191,6 +1239,7 @@ const DECAL={};function polDecal(k){if(DECAL[k])return DECAL[k];const d=PD[k],c=
     g.fillStyle=d.txt;g.font='900 34px "Arial Black",Arial,sans-serif';g.textBaseline='middle';const t=d.en,sp=t.indexOf(' ',t.length/2-3);if(t.length>14&&sp>0){g.fillText(t.slice(0,sp),124,44);g.fillText(t.slice(sp+1),124,88)}else g.fillText(t,124,64)});
   const tx=new THREE.CanvasTexture(c);return DECAL[k]=tx}
 const MDTT=(()=>{const c=cvs(256,160,(g,w,h)=>{g.fillStyle='#0b1220';g.fillRect(0,0,w,h);g.fillStyle='#1d6fb8';g.fillRect(0,0,w,22);g.fillStyle='#fff';g.font='bold 15px sans-serif';g.fillText('MDT  UNIT 12',8,16);g.fillStyle='#2ee86a';g.font='12px monospace';['CALL 4  ACTIVE','PLATE CHECK  OK','STATUS  ON PATROL','BOLO  RED SPORT'].forEach((s,i)=>g.fillText(s,8,44+i*20));g.strokeStyle='#4dabf7';g.strokeRect(150,30,96,120);g.fillStyle='#e63946';g.beginPath();g.arc(196,90,5,0,7);g.fill()});return new THREE.CanvasTexture(c)})();
+for(const[k,n,sh,l,w,max,acc,mu,hp,m,gr,tl,ic,cols,pr,ex]of NEWCARS)CSPEC[k]=Object.assign({p:sh,gr,tl,ic},ex||{});
 const GLASSM=new THREE.MeshPhongMaterial({color:0x1a2633,shininess:110,specular:0x8899aa}),CARGEO={};
 function profGeo(pts,depth,bev){const sh=new THREE.Shape();pts.forEach(([x,y],i)=>i?sh.lineTo(x,y):sh.moveTo(x,y));const d=Math.max(.2,depth-2*bev),g=new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:bev>0,bevelThickness:bev,bevelSize:bev,bevelSegments:2,steps:1,curveSegments:2});g.translate(0,0,-d/2);g.computeVertexNormals();return g}
 function clipX(pts,x0){const out=[];for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length],ia=a[0]>=x0,ib=b[0]>=x0;if(ia)out.push(a);if(ia!==ib){const t=(x0-a[0])/(b[0]-a[0]);out.push([x0,a[1]+(b[1]-a[1])*t])}}return out}
@@ -1198,8 +1247,13 @@ function carGeo(type,L,W){const key=type+L+'x'+W;if(CARGEO[key])return CARGEO[ke
     det=[],bd=[],hd=[],tl=[],B=(w,h,d,x,y,z,c,list)=>{const g=new THREE.BoxGeometry(w,h,d);g.translate(x,y,z);(list||det).push(c?[g,c]:g)},Cy=(r,h,x,y,z,c,axis,list,seg=12)=>{const g=new THREE.CylinderGeometry(r,r,h,seg);if(axis==='z')g.rotateX(PI/2);else if(axis==='x')g.rotateZ(PI/2);g.translate(x,y,z);(list||det).push(c?[g,c]:g)},
     fx=hl+1.2,rx=-hl-1.2,bodyAt=x=>{let y=0;for(let i=0;i<Bp.length-1;i++){const a=Bp[i],b=Bp[i+1];if((a[0]-x)*(b[0]-x)<=0&&a[0]!==b[0])y=Math.max(y,a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]))}return y},fy=bodyAt(hl-.5);let ry=bodyAt(-hl+.5);if(type==='truck'){ry=29;det.push([new THREE.BoxGeometry(L*.56,24.4,W).translate(-hl+L*.28,4.6+12.2+1.4,0),'#e4ded2'],[new THREE.BoxGeometry(L*.58,1.6,W*.9).translate(-hl+L*.29,5.2,0),'#2b2b2b'])}
   const G={body:profGeo(Bp,W,1.2),glass:profGeo(Gp,pr.flat?W+.8:gw,pr.flat?.3:.8)};
-  if(!pr.flat){const a=Gp[1],b=Gp[2];G.roof=new THREE.BoxGeometry(b[0]-a[0]+2,1,gw+.6).translate((a[0]+b[0])/2,top+.45,0);const hc=clipX(Bp,Gp[Gp.length-1][0]);if(hc.length>2)G.hood=profGeo(hc,W,1.2);
-    B(1.6,top-Gp[0][1],gw+.5,(a[0]+b[0])/2-1.5,(top+Gp[0][1])/2,0,null,bd)}
+  if(!pr.flat){const a=Gp[1],b=Gp[2];if(!pr.open)G.roof=new THREE.BoxGeometry(b[0]-a[0]+2,1,gw+.6).translate((a[0]+b[0])/2,top+.45,0);const hc=clipX(Bp,Gp[Gp.length-1][0]);if(hc.length>2)G.hood=profGeo(hc,W,1.2);
+    if(!pr.open)B(1.6,top-Gp[0][1],gw+.5,(a[0]+b[0])/2-1.5,(top+Gp[0][1])/2,0,null,bd)}
+  if(pr.open){const bt=bodyAt(-hl*.25);for(const s of[-1,1]){B(7,3,W*.36,-hl*.22,bt+1,s*W*.22,sp.ic);B(1.6,8,W*.34,-hl*.22-4.2,bt+4.5,s*W*.22,sp.ic)}B(L*.36,.6,W*.8,-hl*.22,bt-.2,0,'#1d1d1d');if(!pr.canopy)B(1,4,W*.8,-hl*.58,bt+2.4,0,'#1d1d1d');
+    if(pr.canopy){for(const x of[-hl*.75,hl*.62])for(const s of[-1,1])B(.8,22-bt,.8,x,(22+bt)/2,s*W*.42,'#d0d4d8');B(hl*1.5,.8,W*.95,-hl*.06,22.4,0,'#f4f4f4')}}
+  if(sp.flags)for(const s of[-1,1]){const fx0=hl*.78,fz=s*W*.42,fy0=bodyAt(fx0);B(.4,9,.4,fx0,fy0+4.5,fz,'#d0d4d8');for(let q=0;q<5;q++)B(4.6,.8,.2,fx0-2.5,fy0+8.6-q*.8,fz,q%2?'#f4f4f4':'#b22234');B(2,2,.25,fx0-1.4,fy0+8.4,fz,'#3c3b6e')}
+  if(pr.bed){const bx0=-hl,bx1=-hl*.22;B(bx1-bx0-2,1,W-3,(bx0+bx1)/2,15.7,0,'#1d1d1d')}
+  if(sp.scoop)B(5,1.6,W*.3,hl*.45,bodyAt(hl*.45)+.6,0,'#111111');
   // タイヤとホイール
   const R_=pr.wr,wz=W/2-1.6;for(const u of[pr.wu,-pr.wu])for(const s of[-1,1]){Cy(R_,3.6,u*hl,R_,s*wz,'#141414','z');Cy(R_*.64,3.8,u*hl,R_,s*wz,sp.steel?'#1d1d1d':sp.red?'#2b2b2b':'#c9ccd1','z',det,10);Cy(R_*.2,4,u*hl,R_,s*wz,'#7d8590','z',det,6)}
   if(type==='truck')for(const s of[-1,1])Cy(R_,3.6,-pr.wu*hl+R_*2.2,R_,s*wz,'#141414','z');
@@ -1219,6 +1273,9 @@ function carGeo(type,L,W){const key=type+L+'x'+W;if(CARGEO[key])return CARGEO[ke
   else if(sp.gr==='spindle'){const sh=new THREE.Shape(),P_=[[-W*.18,gy+3],[W*.18,gy+3],[W*.1,gy+.6],[W*.31,gy-4],[-W*.31,gy-4],[-W*.1,gy+.6]];P_.forEach(([x,y],i)=>i?sh.lineTo(x,y):sh.moveTo(x,y));for(const[d,c,o]of[[.6,'#d0d4d8',0],[.8,'#141414',.15]]){const g=new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:false});if(o)g.scale(.92,.92,1);g.rotateY(PI/2);g.translate(fx+o,o?gy*.08:0,0);det.push([g,c])}}
   else if(sp.gr==='gtr'){B(.6,3.8,W*.62,fx,gy-1,0,'#141414');B(.7,.5,W*.64,fx+.05,gy+1,0,'#d0d4d8');B(.6,2,W*.9,fx,4.8,0,'#141414')}
   else if(sp.gr==='low'){B(.6,2.6,W*.72,fx,5.4,0,'#141414');B(.6,1.2,W*.4,fx,7.6,0,'#141414')}
+  else if(sp.gr==='kidney'){for(const s of[-1,1]){B(.6,3.6,W*.16,fx,gy,s*W*.1,'#d0d4d8');B(.7,2.8,W*.13,fx+.05,gy,s*W*.1,'#141414')}B(.6,2,W*.8,fx,5.2,0,'#1a1a1a')}
+  else if(sp.gr==='rolls'){B(.8,7.4,W*.36,fx+.2,gy+.4,0,'#e8eaec');for(let q=0;q<7;q++)B(.9,6.6,.35,fx+.3,gy+.4,(q-3)*W*.045,'#b8bcc0');B(.6,2,W*.9,fx,5,0,'#1a1a1a')}
+  else if(sp.gr==='none'){B(.6,1.8,W*.6,fx,5.4,0,'#1a1a1a')}
   else if(sp.gr==='police'){B(.6,3.6,W*.5,fx,gy,0,'#141414');for(const s of[-1,1]){B(1.2,7.5,1.2,fx+2.8,8.6,s*W*.2,'#111111');B(2.8,1,1,fx+1.4,7.6,s*W*.2,'#111111')}B(1.2,1.2,W*.52,fx+2.8,12,0,'#111111');B(1.2,1.2,W*.52,fx+2.8,6.2,0,'#111111');B(1,2.8,W*.46,fx+3.3,9,0,'#2b2b2b');
     if(!pr.flat){Cy(1.1,2,Gp[Gp.length-1][0]-1,Gp[0][1]+2.4,-(W/2+.8),'#c9ccd1','x',det,10);B(.3,7,.3,-hl*.55,top+3.4,W*.15,'#111111');B(.3,5,.3,-hl*.7,Gp[0][1]+2.4,-W*.25,'#111111')}}
   else if(sp.gr==='chrome'){B(.6,3.4,W*.5,fx,gy,0,'#d0d4d8');B(.7,2.4,W*.46,fx+.05,gy,0,'#2b2b2b')}
@@ -1394,7 +1451,7 @@ function carModel2(c){const lv=c.type==='police'?livOf(c.col):null,pdv=lv?PD[lv]
 const NAVT=(()=>{const c=cvs(256,160,(g,w,h)=>{g.fillStyle='#0d1a2b';g.fillRect(0,0,w,h);g.strokeStyle='#3d5a80';g.lineWidth=6;for(let q=0;q<6;q++){g.beginPath();g.moveTo(q*50-20,0);g.lineTo(q*50+30,h);g.stroke()}g.strokeStyle='#ffd23f';g.lineWidth=8;g.beginPath();g.moveTo(w/2,h);g.lineTo(w/2,h*.4);g.lineTo(w*.8,h*.2);g.stroke();g.fillStyle='#4dabf7';g.beginPath();g.moveTo(w/2,h*.78);g.lineTo(w/2-10,h*.92);g.lineTo(w/2+10,h*.92);g.fill();g.fillStyle='#fff';g.font='bold 18px sans-serif';g.fillText('ナビ',10,24)});return new THREE.CanvasTexture(c)})();
 const GAUGET=(()=>{const c=cvs(128,128,(g,w,h)=>{g.fillStyle='#0b0b0d';g.beginPath();g.arc(64,64,62,0,7);g.fill();g.strokeStyle='#e8e8e8';g.lineWidth=3;g.beginPath();g.arc(64,64,54,PI*.75,PI*2.25);g.stroke();for(let q=0;q<=10;q++){const a=PI*.75+q*PI*1.5/10;g.beginPath();g.moveTo(64+Math.cos(a)*54,64+Math.sin(a)*54);g.lineTo(64+Math.cos(a)*44,64+Math.sin(a)*44);g.stroke()}g.strokeStyle='#e63946';g.beginPath();g.arc(64,64,54,PI*1.95,PI*2.25);g.stroke()});return new THREE.CanvasTexture(c)})();
 function carCockpit(c){const sp=(c.type==='police'?CSPEC['pol_'+livOf(c.col)]:CSPEC[c.type])||CSPEC.sedan,pr=CPROF[sp.p],L=c.l,W=c.w,hl=L/2,Gp=pr.g.map(([u,y])=>[u*hl,y]),gw=W*pr.gw,top=Math.max(...pr.g.map(q=>q[1])),bl=pr.flat?top-9:Gp[0][1],
-    wsX=pr.flat?hl-1:Gp[Gp.length-1][0],rfX=pr.flat?hl-2:Gp[2][0],zd=(sp.lhd?-1:1)*gw*.25,ex=pr.flat?hl-7:rfX-3,ey=top-3.4,g=new THREE.Group(),ic=sp.ic,m=c=>mat(c),
+    wsX=pr.flat?hl-1:Gp[Gp.length-1][0],rfX=pr.flat?hl-2:Gp[2][0],zd=(sp.lhd?-1:1)*gw*.25,ex=pr.flat?hl-7:pr.open?wsX-9:rfX-3,ey=pr.open?Gp[0][1]+4.6:top-3.4,g=new THREE.Group(),ic=sp.ic,m=c=>mat(c),
     P_=(w,h,d,x,y,z,col)=>{const q=part(BOX,m(col),w,h,d,x,y,z,false);g.add(q);return q};
   const dx0=ex+5.2,dx1=wsX-.5,dash=sp.wood?'#2b2b2b':'#1f2226',dt=bl+.6;P_(dx1-dx0,4.6,gw-.6,(dx0+dx1)/2,dt-2.3,0,dash);P_(dx1-dx0-1,.5,gw-.8,(dx0+dx1)/2+.5,dt+.2,0,shade(dash,.08));if(sp.wood)P_(.4,.8,gw-1,dx0+.2,dt-1.4,0,'#7a4a2a');
   P_(1.4,.8,5.2,dx0+.3,dt+.5,zd,dash);
@@ -1413,8 +1470,8 @@ function carCockpit(c){const sp=(c.type==='police'?CSPEC['pol_'+livOf(c.col)]:CS
   for(const s of[-1,1]){P_(dx1-(ex-9),bl-4,.8,(dx1+ex-9)/2,(bl+4)/2,s*(gw/2-.2),ic);P_(dx1-(ex-9),.5,1.4,(dx1+ex-9)/2,bl+.2,s*(gw/2-.6),'#d0d4d8')}
   P_(6,1.6,5.2,ex-1,bl-4.4,-zd,ic);P_(1.4,8.5,5.2,ex-3.8,bl-.6,-zd,ic);P_(1.2,2,3.6,ex-3.9,bl+4.6,-zd,ic);
   if(!pr.flat){const a=Gp[Gp.length-1],b=Gp[2];for(const s of[-1,1]){const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy),pl=new THREE.Mesh(new THREE.BoxGeometry(len,.9,.9),m('#1f2226'));pl.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,s*(gw/2-.4));pl.rotation.z=Math.atan2(dy,dx);g.add(pl)}
-    P_(Gp[2][0]-Gp[1][0],.3,gw*.94,(Gp[1][0]+Gp[2][0])/2,top-.25,0,'#cfc8bc')}else{P_(1,.9,gw,wsX-1,top-1,0,'#1f2226');P_(L*.5,.3,gw*.94,hl-L*.25,top-.6,0,'#cfc8bc');for(const s of[-1,1])P_(.9,top-bl,.9,wsX-.6,(top+bl)/2,s*(gw/2-.4),'#1f2226')}
-  P_(.4,.9,2.8,rfX-.9,top-1.4,0,'#1b1b1b');P_(.2,.8,.2,rfX-.7,top-.6,0,'#1b1b1b');
+    if(!pr.open)P_(Gp[2][0]-Gp[1][0],.3,gw*.94,(Gp[1][0]+Gp[2][0])/2,top-.25,0,'#cfc8bc')}else{P_(1,.9,gw,wsX-1,top-1,0,'#1f2226');P_(L*.5,.3,gw*.94,hl-L*.25,top-.6,0,'#cfc8bc');for(const s of[-1,1])P_(.9,top-bl,.9,wsX-.6,(top+bl)/2,s*(gw/2-.4),'#1f2226')}
+  if(!pr.open){P_(.4,.9,2.8,rfX-.9,top-1.4,0,'#1b1b1b');P_(.2,.8,.2,rfX-.7,top-.6,0,'#1b1b1b')}
   if(sp.pol){const sg=Math.sign(zd)||1,mdt=new THREE.Mesh(new THREE.PlaneGeometry(2.9,1.9),new THREE.MeshBasicMaterial({map:MDTT}));mdt.position.set(ex+2.6,bl+.4,zd*-.05);mdt.rotation.set(0,Math.atan2(-.85,sg*.5),0);g.add(mdt);P_(.4,3.4,.4,ex+2.9,bl-1.8,zd*-.05,'#2b2b2b');P_(2.4,.25,1.7,ex+2.7,bl-.6,zd*-.05,'#1b1b1b');
     P_(1.2,1.8,3.2,dx0-.4,dt-3.6,0,'#1b1b1b');for(let q=0;q<6;q++){const b=new THREE.Mesh(new THREE.BoxGeometry(.2,.35,.6),new THREE.MeshBasicMaterial({color:[0xff2030,0x2a70ff,0xffffff,0xffb020,0xff2030,0x2a70ff][q]}));b.position.set(dx0-1.05,dt-3.3-(q>2?.6:0),-.9+(q%3)*.9);g.add(b)}
     P_(1,.8,2.6,dx0+.4,dt+.9,-zd*.4,'#1b1b1b');const rd=new THREE.Mesh(new THREE.PlaneGeometry(2.2,.5).rotateY(-PI/2),new THREE.MeshBasicMaterial({color:0xff3030}));rd.position.set(dx0-.12,dt+.9,-zd*.4);g.add(rd);
@@ -1426,7 +1483,7 @@ function syncCar(c,nk){let g=meshes.get(c);if(!g||c.repaint){if(g)scene.remove(g
   g.position.set(c.x,0,c.y);g.rotation.set(-clamp(c.lat/c.mu,-1,1)*.07,-c.a,clamp(c.lon/600,-1,1)*.04);
   if(c.dead&&!u.dead){u.dead=1;g.traverse(o=>{if(o.isMesh&&o.material!==beamMat)o.material=mat('#2a2724')})}
   if(u.tail&&!u.dead){const brk=(c.ctl[0]<0&&(c.vx*Math.cos(c.a)+c.vy*Math.sin(c.a))>5)||c.waitL;u.tail.emissive.setHex(brk?0xff2020:(nk>.2&&(c.ai||c.rwAi||c===P.car))?0x881010:0x330000)}
-  if(u.red){const on=(c.ai&&c.ai.kind==='chase')||(c.rw&&c.tg>0)||!!c.siren,f=Math.sin(time*18)>0;u.red.color.setHex(on&&f?0xff2030:0x661111);u.blue.color.setHex(on&&!f?0x2a70ff:0x112266)}if(u.rider)u.rider.visible=!c.dead&&!!(c.ai||c.rwAi||c===P.car)}
+  if(u.red){const on=(c.ai&&c.ai.kind==='chase')||(c.rw&&c.tg>0)||!!c.siren||!!c.esc,f=Math.sin(time*18)>0;u.red.color.setHex(on&&f?0xff2030:0x661111);u.blue.color.setHex(on&&!f?0x2a70ff:0x112266)}if(u.rider)u.rider.visible=!c.dead&&!!(c.ai||c.rwAi||c===P.car)}
 function airModel(type,col,police){const T=AT[type];return police||!T?heliR('b412',col,true):T.k==='heli'?heliR(type,col):T.jet?jetModel(type,col):planeR(col)}
 function syncAir(o,key){let g=meshes.get(key);if(!g){g=airModel(o.type,o.col,o.police);meshes.set(key,g)}g.userData.seen=frameNo;const u=g.userData;
   g.position.set(o.x,o.alt,o.y);g.rotation.set(o.roll||0,-o.a,o.pitch||0);if(u.rotor){u.rotor.rotation.y=o.rot;u.tr.rotation.z=o.rot*1.5}if(u.prop)u.prop.rotation.x=o.rot;airAnim(u,o.alt);
@@ -1559,6 +1616,51 @@ function dispatchCop(){const foot=R()<.4;
   else{let p=null,bd=1e9;for(const q of peds){if(q.rw||q.st==='down')continue;const d=hyp(q.x-P.x,q.y-P.y);if(d>450&&d<1100&&d<bd){bd=d;p=q}}if(!p){P.dutyT=2;return}
     p.sus=1;p.sh='#e63946';const g=meshes.get(p);if(g){scene.remove(g);meshes.delete(p)}mis={kind:'cop',sub:'foot',ped:p,time:120,max:120,hold:0,reward:Math.round((400+R()*400)/50)*50};toast('無線：ひったくり犯が逃走中！ 赤い服の男に近づいて逮捕しろ（車を降りて走ろう）','#4dabf7',4.5)}
   beep(520,.12,'square',.04);setTimeout(()=>beep(780,.12,'square',.04),140)}
+// エメラルド島：オーナーが着くとセキュリティが出迎え、車で走ると護衛する
+let escT=0;
+function islandTick(dt){const onI=islAt(P.x,P.y)===5,own=OWN.homes.includes('estate'),air=!!(P.flight||(P.air&&P.air.alt>8));
+  if(onI&&!air&&!P.islIn&&!over){P.islIn=true;if(own)welcomeHome();else toast('ここはプライベートアイランド。オーナー以外は立入禁止です','#ffb070',4)}
+  if(!onI&&P.islIn&&!P.flight)P.islIn=false;
+  const taxiOn=!!((P.ride&&P.ride.loc)||cars.some(q=>q.taxi&&!q.dead&&q.ai&&q.ai.st!=='park'));
+  if(!((P.islIn||taxiOn)&&own)||over){for(const c of cars)if(c.ai&&c.ai.kind==='escort'){c.ai=null;c.esc=0;c.parked=1}return}
+  if(stars>0&&P.islIn){stars=0;lostT=0;for(const c of cars)if(!c.rw&&chaseMe(c))aiWander(c);toast('セキュリティ「ご安心ください。警察はこの島には入れません」','#d4af37',3.5)}
+  const n=cars.filter(c=>c.ai&&c.ai.kind==='escort').length;escT-=dt;if(n<3&&escT<=0){escT=3;spawnEscort(n)}}
+// 道をたどる道順（交差点のつながりをたどって探す）
+function roadRoute(x0,y0,x1,y1){const near=(x,y)=>{let best=null,bd=1e9;const k0=Math.round((x-60)/B),m0=Math.round((y-60)/B);for(let r=0;r<6&&!best;r++)for(let k=k0-r;k<=k0+r;k++)for(let m=m0-r;m<=m0+r;m++){if(!validNode(k,m))continue;const[cx,cy]=nodeC(k,m),d=hyp(cx-x,cy-y);if(d<bd){bd=d;best=[k,m]}}return best};
+  const a=near(x0,y0),b=near(x1,y1);if(!a||!b)return null;const W1=N+1,id=(k,m)=>k*W1+m,prev=new Int32Array(W1*W1).fill(-1),q=[id(a[0],a[1])];prev[q[0]]=q[0];
+  for(let h=0;h<q.length;h++){const v=q[h];if(v===id(b[0],b[1]))break;const k=Math.floor(v/W1),m=v%W1;for(const[dk,dm]of DIRS){const nk=k+dk,nm=m+dm;if(!validNode(nk,nm))continue;const w=id(nk,nm);if(prev[w]>=0)continue;prev[w]=v;q.push(w)}}
+  let v=id(b[0],b[1]);if(prev[v]<0)return null;const path=[];while(true){path.push(nodeC(Math.floor(v/W1),v%W1));if(v===prev[v])break;v=prev[v]}path.reverse();path.push([x1,y1]);return path}
+function hasTaxi(){return OWN.homes.includes('estate')}
+function callTaxi(){if(!hasTaxi()){toast('専属タクシーはエメラルド島の超豪邸を買うと呼べる','#ff6b6b',3);return}if(P.car||P.air||P.ride||P.ins||P.flight){toast('外を歩いているときに呼べる','#ff6b6b');return}
+  let c=cars.find(q=>q.taxi&&!q.dead);if(!c){let pt=null;for(let n=0;n<60&&!pt;n++){const k=Math.round((P.x-60)/B)+((R()*9|0)-4),m=Math.round((P.y-60)/B)+((R()*9|0)-4);if(!validNode(k,m))continue;const q=nodeC(k,m),d=hyp(q[0]-P.x,q[1]-P.y);if(d>250&&d<1300&&roadRoute(q[0],q[1],P.x,P.y))pt=q}
+    if(!pt){let x=P.x+80,y=P.y+60;for(let k=0;k<5;k++){const r=pushOut(x,y,18);if(!r.length)break;for(const[nx,ny,pen]of r){x+=nx*pen;y+=ny*pen}}pt=[x,y]}
+    c=mkCar('beast',pt[0],pt[1],Math.atan2(P.y-pt[1],P.x-pt[0]));c.col='#111111';c.taxi=1;cars.push(c)}
+  c.parked=0;c.ai={kind:'chauffeur',st:'come',route:roadRoute(c.x,c.y,P.x,P.y)||[[P.x,P.y]],i:0,blk:0,ign:0};toast('専属タクシー（ビースト）がお迎えに向かっています。護衛もつきます','#d4af37',3.5);beep(660,.08,'sine',.05)}
+function enterLimo(c){P.ride={loc:c,car:c,name:'専属タクシー'};P.near=null;camYaw=c.a;c.ai.st='wait';toast('専属タクシーに乗った。行き先を選んでください（Eで降りる）','#d4af37',3);beep(330,.08);beep(440,.1,'square',.05);openTaxiMenu()}
+function openTaxiMenu(){const c=P.ride&&P.ride.loc;if(!c)return;openShop('専属タクシー：行き先',L=>{const go=(x,y,n)=>{const r=roadRoute(c.x,c.y,x,y);closeShop();if(!r){toast('そこへは道がつながっていません（空港から飛行機で行こう）','#ff6b6b',3.5);return}c.ai={kind:'chauffeur',st:'drive',route:r,i:0,blk:0,ign:0,dest:n,dx:x,dy:y};toast(`運転手「${n}へ向かいます」`,'#d4af37',3)};
+  let g=adSec(L,'自分の家');for(const d of DOORS)if(HOMEN[d.to]&&OWN.homes.includes(d.to))adBtn(g,HOMEN[d.to],()=>go(d.x,d.y+40,HOMEN[d.to]));
+  if(pin){g=adSec(L,'地図のピン');adBtn(g,'ピンを立てた場所',()=>go(pin[0],pin[1],pin[2]||'ピンの場所'))}
+  g=adSec(L,'空港');AP.forEach((a,k)=>{const d=DOORS.find(d=>d.to==='term'&&d.ap===k);if(d)adBtn(g,a.sh,()=>go(d.x,d.y+40,a.name))});
+  g=adSec(L,'街');for(const[n,i,j]of PLACES)adBtn(g,n,()=>go(i*B,j*B,n));
+  g=adSec(L,'お店');for(const k of['dealer','realty','cloth','gun','bank','hosp','police']){const d=DOORS.find(d=>d.to===k);if(d)adBtn(g,(POIK[k]||[0,0,k])[2],()=>go(d.x,d.y+40,(POIK[k]||[0,0,k])[2]))}})}
+function limoAI(c,dt){const ai=c.ai;if(ai.st==='wait'||ai.st==='park'){c.ctl=[hyp(c.vx,c.vy)>3?-1:0,0,1];if(ai.st==='park'){ai.tl=(ai.tl||20)-dt;if(ai.tl<=0&&!inView(c.x,c.y)){const i=cars.indexOf(c);if(i>=0)cars.splice(i,1)}}return}
+  const r=ai.route;if(ai.st==='come'&&ai.i>=r.length-1){r[r.length-1]=[P.x,P.y]}
+  let[tx,ty]=r[Math.min(ai.i,r.length-1)];const d=hyp(tx-c.x,ty-c.y),last=ai.i>=r.length-1;
+  if(!last&&d<45)ai.i++;
+  if(last&&d<(ai.st==='come'?55:60)){c.ctl=[hyp(c.vx,c.vy)>3?-1:0,0,1];if(ai.st==='come'){ai.st='wait';toast('運転手「お待たせしました。どうぞお乗りください」','#d4af37',3)}else{ai.st='wait';toast(`運転手「${ai.dest}に到着しました」（Eで降りる）`,'#9be15d',3.5);beep(523,.1);beep(784,.12)}return}
+  let turn=0;if(!last&&r[ai.i+1]){const n=r[ai.i+1],a1=Math.atan2(ty-c.y,tx-c.x),a2=Math.atan2(n[1]-ty,n[0]-tx);turn=Math.abs(wrapA(a2-a1))}
+  const lim=last?Math.min(200,d*1.4):(d<170&&turn>.5?120:330);let[thr,steer,vf]=steerTo(c,tx,ty,lim);
+  for(const o of cars){if(o===c||o.dead||o.esc)continue;const rx=o.x-c.x,ry=o.y-c.y;if(Math.abs(rx)>140||Math.abs(ry)>140)continue;const al=rx*Math.cos(c.a)+ry*Math.sin(c.a),lt=-rx*Math.sin(c.a)+ry*Math.cos(c.a);if(al>0&&al<c.l/2+60&&Math.abs(lt)<20){thr=vf>5?-1:0;break}}
+  c.ctl=[thr,steer,0];unstick(c,dt,thr,vf)}
+function spawnEscort(slot){const h=P.car?P.car.a:P.a;let x=P.x-Math.cos(h)*(220+slot*80)+Math.sin(h)*40*(slot-1),y=P.y-Math.sin(h)*(220+slot*80)-Math.cos(h)*40*(slot-1);for(let k=0;k<5;k++){const r=pushOut(x,y,16);if(!r.length)break;for(const[nx,ny,pen]of r){x+=nx*pen;y+=ny*pen}}
+  const c=mkCar('police',x,y,h);c.col=LIVC.emer;c.ai={kind:'escort',slot,blk:0,ign:0};c.esc=1;cars.push(c);return c}
+function welcomeHome(){toast('セキュリティ「おかえりなさいませ、オーナー。これより護衛につきます」','#d4af37',4.5);beep(660,.1,'sine',.05);setTimeout(()=>beep(880,.14,'sine',.05),150);for(let k=0;k<3;k++)spawnEscort(k);escT=3;
+  if(!P.car&&!P.air&&inAir(P.x,P.y)){let x=P.x+50,y=P.y+30;for(let k=0;k<5;k++){const r=pushOut(x,y,18);if(!r.length)break;for(const[nx,ny,pen]of r){x+=nx*pen;y+=ny*pen}}const c=mkCar('beast',x,y,0);c.col='#111111';c.taxi=1;c.ai={kind:'chauffeur',st:'wait',route:[[x,y]],i:0,blk:0,ign:0};cars.push(c);setTimeout(()=>toast('専属タクシー（ビースト）がお待ちしています。近づいてEで乗れます','#d4af37',4),1800)}}
+function escortAI(c,dt){const lim0=P.ride&&P.ride.loc?P.ride.loc:cars.find(q=>q.taxi&&q.ai&&q.ai.st==='come'),veh=P.car||lim0,ai=c.ai,tg=veh||P,h=veh?veh.a:P.a,ps=veh?hyp(veh.vx,veh.vy):0,off=[[-70,22],[-140,-22],[95,0]][ai.slot%3],
+    tx=tg.x+Math.cos(h)*off[0]-Math.sin(h)*off[1],ty=tg.y+Math.sin(h)*off[0]+Math.cos(h)*off[1],d=hyp(tx-c.x,ty-c.y),dp=hyp(tg.x-c.x,tg.y-c.y);
+  if(dp>1100&&!inView(c.x,c.y)){let x=tg.x-Math.cos(h)*260,y=tg.y-Math.sin(h)*260;for(let k=0;k<5;k++){const r=pushOut(x,y,16);if(!r.length)break;for(const[nx,ny,pen]of r){x+=nx*pen;y+=ny*pen}}c.x=x;c.y=y;c.a=h;c.vx=c.vy=c.av=0;return}
+  const lim=veh?Math.min(c.max*.95,ps+d*1.3+20):(d>70?Math.min(260,d*1.6):0);let[thr,steer,vf]=steerTo(c,tx,ty,lim);
+  if(dp<55&&vf>10&&Math.cos(Math.atan2(tg.y-c.y,tg.x-c.x)-c.a)>.5)thr=-1;if(!veh&&d<60)thr=vf>4?-1:0;c.ctl=[thr,steer,0];unstick(c,dt,thr,vf)}
 function copTick(dt){if(!P.duty||over)return;if(stars>0){stopDuty('犯罪をしたので勤務が取り消された');return}
   if(!mis){if(P.car&&P.car.type==='police'&&!P.ins&&!P.air){P.dutyT-=dt;if(P.dutyT<=0)dispatchCop()}return}if(mis.kind!=='cop')return;
   const ok=()=>{money+=mis.reward;OWN.arrests=(OWN.arrests||0)+1;save();toast(`${mis.sub==='car'?'逃走車を確保':'犯人を逮捕'}した！ +${fmt(mis.reward)}（逮捕 ${OWN.arrests}人）`,'#9be15d',4);[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.15),i*90));
@@ -1715,8 +1817,8 @@ function onEv(e){if(!e||typeof e!=='object'||!WS())return;const k=e.k,from=num(e
   else if(k==='airdrop'){const o=airs[num(e.i,0,airs.length-1,-1)|0];if(o&&o.used===from&&o!==P.air){o.x=num(e.x,-3000,W+3000,o.x);o.y=num(e.y,-3000,W+3000,o.y);o.a=num(e.a,-20,20,o.a);o.alt=0;o.v=o.vx=o.vy=o.vz=0;o.used=0}}}
 // 相乗り
 function startRide(q){if(riders(q.nid)>=(q.t==='bike'?1:3)){toast('もう満席です','#fff');return}P.ride={nid:q.nid,name:q.name,car:{vx:0,vy:0,a:q.a,type:q.t}};P.near=null;camYaw=q.a;toast(`${q.name}の車に乗った（Eで降りる・銃を持っていれば撃てる）`,'#7bdff2',3.5);beep(330,.08);beep(440,.1,'square',.05)}
-function stepRide(){const q=peerByNid(P.ride.nid);if(!q||q.m!=='c'){leaveRide(true);return}P.x=q.x;P.y=q.y;P.a=q.a;Object.assign(P.ride.car,{vx:q.vx||0,vy:q.vy||0,a:q.a,type:q.t})}
-function leaveRide(quiet){const a=P.ride?P.ride.car.a:P.a;P.ride=null;for(const s of[1,-1]){const x=P.x+Math.sin(a)*s*28,y=P.y-Math.cos(a)*s*28;if(!pushOut(x,y,8).length){P.x=x;P.y=y;break}}P.inv=.6;if(quiet)toast('車から降りた','#fff');beep(330,.08,'square',.05)}
+function stepRide(){if(P.ride.loc){const c=P.ride.loc;if(!cars.includes(c)||c.dead){leaveRide(true);return}P.x=c.x;P.y=c.y;P.a=c.a;return}const q=peerByNid(P.ride.nid);if(!q||q.m!=='c'){leaveRide(true);return}P.x=q.x;P.y=q.y;P.a=q.a;Object.assign(P.ride.car,{vx:q.vx||0,vy:q.vy||0,a:q.a,type:q.t})}
+function leaveRide(quiet){const a=P.ride?P.ride.car.a:P.a;if(P.ride&&P.ride.loc){const c=P.ride.loc;if(c.ai){c.ai.st='park';c.ai.tl=25}closeShop()}P.ride=null;for(const s of[1,-1]){const x=P.x+Math.sin(a)*s*28,y=P.y-Math.cos(a)*s*28;if(!pushOut(x,y,8).length){P.x=x;P.y=y;break}}P.inv=.6;if(quiet)toast('車から降りた','#fff');beep(330,.08,'square',.05)}
 // チャット
 function cleanChat(s){return typeof s==='string'?s.replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁠-⁯﻿]/g,'').trim().slice(0,60):''}
 function addChat(n,t,me){CHAT.push({n,t,me,time});if(CHAT.length>8)CHAT.shift()}
@@ -1733,7 +1835,7 @@ const CMDS={money:()=>giveMoney(10000),bigmoney:()=>giveMoney(100000),rich:()=>g
   help:()=>toast('コマンド：money・bigmoney・rich・heal・clean・guns・day・night・admin','#7bdff2',6)};
 for(const[a,b]of[['okane','money'],['おかね','money'],['nowanted','clean'],['かいふく','heal'],['じゅう','guns'],['かんり','admin'],['kanri','admin'],['へるぷ','help']])CMDS[a]=CMDS[b];
 // 管理者パネル
-const CARN={crown:'トヨタ クラウン',benz:'メルセデス・ベンツ Sクラス',lexus:'レクサス LX',gtr:'日産 GT-R',vette:'シボレー コルベット',sedan:'セダン',sport:'スポーツカー',super:'スーパーカー',truck:'トラック',bus:'バス',van:'バン',taxi:'タクシー',police:'パトカー',bike:'バイク'};
+const CARN={...Object.fromEntries(NEWCARS.map(q=>[q[0],q[1]])),crown:'トヨタ クラウン',benz:'メルセデス・ベンツ Sクラス',lexus:'レクサス LX',gtr:'日産 GT-R',vette:'シボレー コルベット',sedan:'セダン',sport:'スポーツカー',super:'スーパーカー',truck:'トラック',bus:'バス',van:'バン',taxi:'タクシー',police:'パトカー',bike:'バイク'};
 const ADCOL=['','#e0393e','#1d6fb8','#f2c230','#2a9d8f','#f7f7f7','#111111','#ff7a2f','#7b2cbf','#ff5fa2'];let adCol='';
 const PLACES=[['エメラルド島',67.5,88.3],['ハーバーシティ',3.3,4.3],['ネオシティ',66.3,8.3],['サンセットビーチ',3.3,38.3],['田舎町',32.15,32.4],['田舎',24.15,40.3],['ジャングル',48.15,58.3],['砂漠',66.15,55.4],['パール島',90.3,30.3]];
 function adBtn(par,t,f,cls){const b=document.createElement('button');b.className='ob'+(cls?' '+cls:'');b.textContent=t;b.onclick=f;par.appendChild(b);return b}
@@ -1752,7 +1854,7 @@ function openAdmin(){if(state!=='play')return;for(const k in keys)keys[k]=false;
 function setAdmBtn(on){try{localStorage.setItem('harbor-city-3d-admin',on?'1':'0')}catch(e){}$('bAdm').style.display=on?'':'none'}
 function closeAdmin(){$('admin').classList.add('hide')}
 /* ---------- お金の使い道：車・改造・不動産・服 ---------- */
-const CARP={crown:12000,benz:45000,lexus:60000,gtr:90000,vette:110000,sedan:3000,taxi:3500,bike:4000,van:5000,truck:12000,bus:20000,sport:25000,police:40000,super:80000};
+const CARP={...Object.fromEntries(NEWCARS.map(q=>[q[0],q[14]])),crown:12000,benz:45000,lexus:60000,gtr:90000,vette:110000,sedan:3000,taxi:3500,bike:4000,van:5000,truck:12000,bus:20000,sport:25000,police:40000,super:80000};
 const COLN={'#e0393e':'赤','#1d6fb8':'青','#f2c230':'黄','#2a9d8f':'緑','#f7f7f7':'白','#111111':'黒','#ff7a2f':'オレンジ','#7b2cbf':'むらさき','#ff5fa2':'ピンク'};
 const UPN={e:'エンジン',b:'ブレーキとタイヤ',a:'防弾ボディ'},UPP={e:[3000,8000,20000],b:[2000,5000,12000],a:[4000,10000,25000]};
 const PROPS=[{k:'beach',n:'サンセットビーチのアパート',p:20000,i:50},{k:'town',n:'田舎町のカフェ',p:40000,i:100},{k:'harbor',n:'ハーバーシティのマンション',p:60000,i:150},
@@ -1838,7 +1940,7 @@ function resize(){SW=innerWidth;SH=innerHeight;DPR=Math.min(devicePixelRatio||1,
 const rrect=(x,y,w,h,r)=>{ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h)};
 function txt(s,x,y,size,col,align='left',font='"M PLUS Rounded 1c"',w=800){ctx.font=`${w} ${size}px ${font},sans-serif`;ctx.textAlign=align;ctx.lineJoin='round';ctx.lineWidth=Math.max(3,size/5);ctx.strokeStyle='rgba(10,18,26,.85)';ctx.strokeText(s,x,y);ctx.fillStyle=col;ctx.fillText(s,x,y)}
 function star(x,y,r,fill,stroke){ctx.beginPath();for(let i=0;i<10;i++){const a=-PI/2+i*PI/5,rad=i%2?r*.45:r;ctx.lineTo(x+Math.cos(a)*rad,y+Math.sin(a)*rad)}ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1.5;ctx.stroke()}}
-let polShown=null,dutyShown=null;
+let polShown=null,dutyShown=null,taxiShown=null;
 function drawHud(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,SW,SH);if(state==='load')return;const L=14+sa.l,T=14+sa.t,small=SW<520;
   txt(fmt(money),L,T+(small?24:30),small?24:30,'#9be15d','left','"Dela Gothic One"',400);
   for(let i=0;i<5;i++){const on=i<stars,fl=on&&lostT>0&&Math.sin(time*10)>0;star(L+11+i*24,T+(small?44:54),10,on&&!fl?'#ffd23f':'rgba(0,0,0,.35)',on?'#7a5a00':'rgba(255,255,255,.55)')}
@@ -1849,7 +1951,8 @@ function drawHud(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,SW,SH);if
   else if(P.air){const o=P.air;bar(o.hp/o.hpMax,o.burn>0?'#ff8c42':'#7bdff2',AT[o.type].n);txt(`${Math.round(hyp(o.vx,o.vy)*.36)} km/h　高度 ${Math.round(o.alt/10)}m`,L,y+18,isTouch?15:20,'#fff','left','"Dela Gothic One"',400);
     if(o.kind==='plane'&&o.alt<1&&!P.flight)txt(o.v<(AT[o.type].vr||240)?`Wで加速（時速${Math.round((AT[o.type].vr||240)*.36)}km以上で離陸できる）`:'スペース（上昇ボタン）で離陸！',SW/2,SH*.8,16,'#7bdff2','center')}
   else txt(wpn==='fist'?'素手':`${WP[wpn].n}　弾 ${ammo[wpn]}`,L,y+16,15,wpn==='fist'?'#cfd8dc':'#ffd23f');if(P.duty)txt(`勤務中・逮捕 ${OWN.arrests||0}人${P.car&&P.car.siren?'　サイレン':''}`,L,y+34,14,'#4dabf7');
-  {const pol=!!(P.car&&P.car.type==='police'&&!P.ride&&state==='play');if(pol!==polShown||P.duty!==dutyShown){polShown=pol;dutyShown=P.duty;$('bSir').style.display=$('bDuty').style.display=pol?'':'none';$('bDuty').textContent=P.duty?'勤務終了':'出動'}}
+  {const pol=!!(P.car&&P.car.type==='police'&&!P.ride&&state==='play');if(pol!==polShown||P.duty!==dutyShown){polShown=pol;dutyShown=P.duty;$('bSir').style.display=$('bDuty').style.display=pol?'':'none';$('bDuty').textContent=P.duty?'勤務終了':'出動'}
+    const tx=state==='play'&&hasTaxi()&&!P.car&&!P.air&&!P.ins&&!P.flight,tl=P.ride&&P.ride.loc?'行き先':'タクシー';if(tx+tl!==taxiShown){taxiShown=tx+tl;$('bTaxi').style.display=tx?'':'none';$('bTaxi').textContent=tl}}
   if(P.loot>0)txt(small?`盗んだお金 ${fmt(P.loot)}`:`盗んだお金 ${fmt(P.loot)}（警察をまくと自分のものに）`,L,y+(P.car||P.air?40:34),14,'#9be15d');
   if(P.flight){const f=P.flight,PH={roll:'離陸中',air:'飛行中',final:'着陸態勢',land:'着陸'}[f.ph]||'';txt(`${AP[f.to].name}行き　${PH}`,SW/2,SH*.8,small?16:20,'#7bdff2','center');txt(isTouch?'視点ボタン：窓／外　スキップ：早送り':'V：窓／外の視点　E：到着まで早送り',SW/2,SH*.8+22,small?12:14,'#fff','center')}
   if(rob&&!over){const w=200,v=Math.min(1,rob.t/rob.s.dur);ctx.fillStyle='rgba(0,0,0,.5)';rrect(SW/2-w/2,SH*.72,w,12,6);ctx.fill();ctx.fillStyle='#9be15d';rrect(SW/2-w/2,SH*.72,w*v,12,6);ctx.fill();txt(`お金を詰めている… ${Math.round(v*100)}%（動くとやめる）`,SW/2,SH*.72-8,15,'#fff','center')}
@@ -1946,7 +2049,7 @@ function minimap(){const m=miniSize(),x0=SW-m-12-sa.r,y0=12+sa.t,v=P.car||P.air,
 /* ---------- 入力 ---------- */
 addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT'){if(e.target.id==='cmdIn'){if(e.key==='Enter'){e.preventDefault();runCmd()}else if(e.key==='Escape')closeCmd();return}if(e.target.id==='chatIn'){if(e.key==='Enter'){e.preventDefault();sendChat()}else if(e.key==='Escape')closeChat();return}if(e.key==='Enter')start();return}audioInit();const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' ','tab'].includes(k))e.preventDefault();if(state==='title'&&(k==='enter'||k===' ')){start();return}
   if(mapOpen&&state==='play'){if(!keys[k]&&(k==='tab'||k==='escape'))setMap(false);keys[k]=true;return}
-  if(!keys[k]){if(k==='e'||k==='enter')act('enter');if(k===' ')act('action');if(k==='q')cycleW();if(k==='r')cycleRadio();if(k==='escape'&&mapOpen)setMap(false);else if(k==='p'||k==='escape')togglePause();if(k==='m')setMute(!muted);if(k==='v')viewBtn();if(k==='tab'&&state==='play')setMap(!mapOpen);if(k==='t'&&state==='play')$('emo').classList.toggle('hide');if(k==='y'&&state==='play'){e.preventDefault();openChat();return}if(k==='h'&&state==='play')toggleSiren();if(k==='j'&&state==='play')toggleDuty();if(state==='play'&&k>='1'&&k<='6')sendEmo(+k-1)}keys[k]=true});
+  if(!keys[k]){if(k==='e'||k==='enter')act('enter');if(k===' ')act('action');if(k==='q')cycleW();if(k==='r')cycleRadio();if(k==='escape'&&mapOpen)setMap(false);else if(k==='p'||k==='escape')togglePause();if(k==='m')setMute(!muted);if(k==='v')viewBtn();if(k==='tab'&&state==='play')setMap(!mapOpen);if(k==='t'&&state==='play')$('emo').classList.toggle('hide');if(k==='y'&&state==='play'){e.preventDefault();openChat();return}if(k==='h'&&state==='play')toggleSiren();if(k==='k'&&state==='play'){if(P.ride&&P.ride.loc)openTaxiMenu();else callTaxi()}if(k==='j'&&state==='play')toggleDuty();if(state==='play'&&k>='1'&&k<='6')sendEmo(+k-1)}keys[k]=true});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});addEventListener('blur',()=>{for(const k in keys)keys[k]=false;btnA=btnD=false});
 const jEl=$('joy'),kEl=$('knob');function joyHome(){jEl.style.left=(26+65+sa.l)+'px';jEl.style.top=(SH-26-65-sa.b)+'px';kEl.style.transform='';jEl.classList.remove('on')}
 const view=renderer.domElement;
@@ -1958,7 +2061,7 @@ const pEnd=e=>{mapUp(e);if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;joyHo
 function btn(el,down,up){el.addEventListener('pointerdown',e=>{e.preventDefault();audioInit();el.classList.add('on');down()});const u=()=>{el.classList.remove('on');up&&up()};el.addEventListener('pointerup',u);el.addEventListener('pointercancel',u);el.addEventListener('pointerleave',u)}
 btn($('bE'),()=>act('enter'));btn($('bA'),()=>{btnA=true;act('action')},()=>btnA=false);btn($('bD'),()=>{btnD=true},()=>btnD=false);btn($('bW'),()=>cycleW());
 const setMute=m=>{muted=m;if(master)master.gain.value=m?0:1;$('bM').textContent=m?'消':'音'};
-$('bP').onclick=togglePause;$('bM').onclick=()=>{audioInit();setMute(!muted)};$('bR').onclick=cycleRadio;$('bV').onclick=viewBtn;$('tixX').onclick=closeTix;$('gmX').onclick=closeGuns;$('moneyTap').addEventListener('pointerdown',moneyTap);$('cmdGo').onclick=runCmd;$('cmdX').onclick=closeCmd;$('adX').onclick=closeAdmin;$('shX').onclick=closeShop;$('bT').onclick=()=>{$('emo').classList.toggle('hide')};$('bMap').onclick=()=>setMap(true);$('bSir').onclick=toggleSiren;$('bAdm').onclick=()=>{if(state==='play')openAdmin()};try{if(localStorage.getItem('harbor-city-3d-admin')==='1')$('bAdm').style.display=''}catch(e){}$('bDuty').onclick=toggleDuty;$('mapX').onclick=()=>setMap(false);$('mapIn').onclick=()=>zoomAt(SW/2,SH/2,MV.z*1.6);$('mapOut').onclick=()=>zoomAt(SW/2,SH/2,MV.z/1.6);$('mapMe').onclick=()=>mapMe(Math.max(MV.z,Math.min(SW,SH)/6000));$('mapAll').onclick=()=>{MV.x=MV.y=W/2;MV.z=mapFitZ()};$('mapPin').onclick=()=>{pin=null;toast('ピンを消した','#7bdff2')};for(const b of document.querySelectorAll('#mapNear button'))b.onclick=()=>nearPOI(b.dataset.k);view.addEventListener('wheel',e=>{if(!mapOpen)return;e.preventDefault();zoomAt(e.clientX,e.clientY,MV.z*Math.exp(-e.deltaY*.0015))},{passive:false});$('chatGo').onclick=sendChat;$('start').onclick=start;$('resume').onclick=togglePause;
+$('bP').onclick=togglePause;$('bM').onclick=()=>{audioInit();setMute(!muted)};$('bR').onclick=cycleRadio;$('bV').onclick=viewBtn;$('tixX').onclick=closeTix;$('gmX').onclick=closeGuns;$('moneyTap').addEventListener('pointerdown',moneyTap);$('cmdGo').onclick=runCmd;$('cmdX').onclick=closeCmd;$('adX').onclick=closeAdmin;$('shX').onclick=closeShop;$('bT').onclick=()=>{$('emo').classList.toggle('hide')};$('bMap').onclick=()=>setMap(true);$('bSir').onclick=toggleSiren;$('bTaxi').onclick=()=>{if(P.ride&&P.ride.loc)openTaxiMenu();else callTaxi()};$('bAdm').onclick=()=>{if(state==='play')openAdmin()};try{if(localStorage.getItem('harbor-city-3d-admin')==='1')$('bAdm').style.display=''}catch(e){}$('bDuty').onclick=toggleDuty;$('mapX').onclick=()=>setMap(false);$('mapIn').onclick=()=>zoomAt(SW/2,SH/2,MV.z*1.6);$('mapOut').onclick=()=>zoomAt(SW/2,SH/2,MV.z/1.6);$('mapMe').onclick=()=>mapMe(Math.max(MV.z,Math.min(SW,SH)/6000));$('mapAll').onclick=()=>{MV.x=MV.y=W/2;MV.z=mapFitZ()};$('mapPin').onclick=()=>{pin=null;toast('ピンを消した','#7bdff2')};for(const b of document.querySelectorAll('#mapNear button'))b.onclick=()=>nearPOI(b.dataset.k);view.addEventListener('wheel',e=>{if(!mapOpen)return;e.preventDefault();zoomAt(e.clientX,e.clientY,MV.z*Math.exp(-e.deltaY*.0015))},{passive:false});$('chatGo').onclick=sendChat;$('start').onclick=start;$('resume').onclick=togglePause;
 const drvBtn=()=>{$('oDrv').textContent=drvMode==='dir'?'方向式':'ハンドル式'};drvBtn();$('oDrv').onclick=()=>{drvMode=drvMode==='dir'?'wheel':'dir';drvBtn();try{localStorage.setItem('harbor-city-3d-drive',drvMode)}catch(e){}};
 const asBtn=()=>{$('oAs').textContent=assist?'オン':'オフ';$('oAs').classList.toggle('off',!assist)};asBtn();$('oAs').onclick=()=>{assist=!assist;asBtn();try{localStorage.setItem('harbor-city-3d-assist',assist?'1':'0')}catch(e){}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')togglePause()});
@@ -1976,7 +2079,7 @@ airs.push(mkAir('prop',AX0+260,AY0+465,0,'#f4f4f4'),mkAir('prop',AX0+260,AY0+705
 for(const[t,c,k]of[['b206','#d62828',0],['b412','#1d6fb8',1],['uh60','#4b5a35',2],['doc','#f4f4f4',3]])airs.push(mkAir(t,HPAD[k][0],HPAD[k][1],0,c));
 for(const[t,x]of STANDS)airs.push(mkAir(t,x,AY0+1060-AT[t].L/2,PI/2,'#f4f4f4'));
 for(let k=1;k<AP.length;k++)for(const[t,x,y,a,c]of AP[k].park)airs.push(mkAir(t,x,y,a,c));
-airs.push(mkAir('b412',ESTD.heli[0],ESTD.heli[1],0,'#d4af37'));
+airs.push(mkAir('b412',ESTD.heli[0],ESTD.heli[1],0,'#d4af37'));blockAt(AP[7].door.x,AP[7].door.y+60).vip=1;
 for(let i=0;i<30;i++){const c={};placeCash(c);cash.push(c)}for(let i=0;i<3;i++)placeJob('del');for(let i=0;i<2;i++)placeJob('race');placeJob('hit');for(let i=0;i<14;i++){const g={};placeGun(g);guns.push(g)}
 camera.position.set(P.x-60,40,P.y);camera.lookAt(P.x,10,P.y);camera.updateMatrixWorld();pm.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);frustum.setFromProjectionMatrix(pm);
 for(let i=0;i<18;i++)spawnCar(pickType(),150,1200,true);for(let i=0;i<4;i++)spawnCar(R()<.5?'bike':'sedan',150,1200,true,true);for(let i=0;i<26;i++)spawnPed(60,1000,true);
