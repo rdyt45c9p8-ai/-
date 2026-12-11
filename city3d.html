@@ -78,7 +78,7 @@ body.touch #tc{display:block}
 <div id="view"></div>
 <canvas id="hud"></canvas>
 <div id="sa"></div>
-<div id="top"><button class="sb" id="bP" aria-label="一時停止">II</button><button class="sb" id="bM" aria-label="音のオンオフ">音</button><button class="sb" id="bR" aria-label="ラジオ局の切りかえ">ラジオ</button><button class="sb" id="bV" aria-label="カメラの距離">視点</button><button class="sb" id="bT" aria-label="仲間に合図を送る">合図</button><button class="sb" id="bMap" aria-label="大きな地図を開く">地図</button><button class="sb" id="bTaxi" style="display:none" aria-label="専属タクシーを呼ぶ">タクシー</button><button class="sb" id="bCab" style="display:none" aria-label="リムジンの客室">客室</button><button class="sb" id="bSec" style="display:none" aria-label="セキュリティの応援を呼ぶ">応援</button><button class="sb" id="bAdm" style="display:none" aria-label="管理者パネルを開く">管理</button><button class="sb" id="bSir" style="display:none" aria-label="サイレン">サイレン</button><button class="sb" id="bDuty" style="display:none" aria-label="警察の仕事に出動">出動</button></div>
+<div id="top"><button class="sb" id="bP" aria-label="一時停止">II</button><button class="sb" id="bM" aria-label="音のオンオフ">音</button><button class="sb" id="bR" aria-label="ラジオ局の切りかえ">ラジオ</button><button class="sb" id="bV" aria-label="カメラの距離">視点</button><button class="sb" id="bT" aria-label="仲間に合図を送る">合図</button><button class="sb" id="bMap" aria-label="大きな地図を開く">地図</button><button class="sb" id="bTaxi" style="display:none" aria-label="専属タクシーを呼ぶ">タクシー</button><button class="sb" id="bCab" style="display:none" aria-label="リムジンの客室">客室</button><button class="sb" id="bSec" style="display:none" aria-label="セキュリティの応援を呼ぶ">応援</button><button class="sb" id="bPerk" style="display:none" aria-label="オーナー特典">特典</button><button class="sb" id="bAdm" style="display:none" aria-label="管理者パネルを開く">管理</button><button class="sb" id="bSir" style="display:none" aria-label="サイレン">サイレン</button><button class="sb" id="bDuty" style="display:none" aria-label="警察の仕事に出動">出動</button></div>
 <div id="mapUI"><div id="mapSide"><button class="ob" id="mapX" aria-label="地図を閉じる">✕</button><button class="ob" id="mapIn" aria-label="拡大">＋</button><button class="ob" id="mapOut" aria-label="縮小">－</button><button class="ob" id="mapMe">自分</button><button class="ob" id="mapAll">全体</button><button class="ob" id="mapPin">ピン消す</button></div><div id="mapNear"><span>近くの：</span><button class="ob" data-k="home"><i style="background:#2f9e44">家</i>自分の家</button><button class="ob" data-k="hosp"><i style="background:#d62828">＋</i>病院</button><button class="ob" data-k="police"><i style="background:#1f4e8c">警</i>警察</button><button class="ob" data-k="store"><i style="background:#c9a227">コ</i>コンビニ</button><button class="ob" data-k="gun"><i style="background:#8b2c2c">銃</i>ガン</button><button class="ob" data-k="gar"><i style="background:#d08a3c">修</i>修理</button><button class="ob" data-k="dealer"><i style="background:#2b6cb0">車</i>車屋</button><button class="ob" data-k="realty"><i style="background:#8a6a48">不</i>不動産</button><button class="ob" data-k="cloth"><i style="background:#d16ba5">服</i>服屋</button><button class="ob" data-k="bank"><i style="background:#2e86ab">銀</i>銀行</button><button class="ob" data-k="term"><i style="background:#0b7285">空</i>空港</button></div></div>
 <div id="emo" class="hide" role="menu" aria-label="合図"></div>
 <div id="cabin" class="hide"><div class="cw"></div><div class="cs"></div><div class="cl">窓側の席</div></div>
@@ -490,6 +490,7 @@ const AT={prop:{n:'小型プロペラ機',k:'plane',L:74,acc:150,vr:240,vmax:640
   a350:{n:'A350',k:'plane',jet:1,L:206,S:208,rf:9.5,en:5,eng:2,acc:86,vr:318,vmax:905,turn:.46,gt:.85,hp:640,r:56,wl:'curve',mask:1,tail:'#7d5ba6',line:'#7d5ba6'},
   b777:{n:'B777',k:'plane',jet:1,L:226,S:210,rf:10,en:5.6,eng:2,acc:82,vr:328,vmax:920,turn:.43,gt:.8,hp:700,r:60,wl:'',six:1,tail:'#2f9e44',line:'#2f9e44'},
   b747:{n:'B747',k:'plane',jet:1,L:236,S:215,rf:10.5,en:3.7,eng:4,acc:78,vr:338,vmax:940,turn:.4,gt:.75,hp:780,r:62,wl:'up',hump:1,tail:'#d62828',line:'#d62828'},
+  crj:{n:'プライベートジェット（CRJ型）',k:'plane',jet:1,L:112,S:86,rf:5.4,en:2.7,eng:2,acc:125,vr:260,vmax:860,turn:.7,gt:1.1,hp:380,r:34,wl:'up',rear:1,ttail:1,tail:'#0f5132',line:'#d4af37'},
   b206:{n:'ベル206',k:'heli',sz:.85,bl:2,shape:'bub',vmax:330,climb:170,turn:1.9,hp:130,r:20,near:80,tail:'#fff'},
   b412:{n:'ベル412',k:'heli',sz:1.1,bl:4,shape:'box',vmax:360,climb:160,turn:1.6,hp:200,r:24,near:90,tail:'#f6ae2d'},
   uh60:{n:'UH-60',k:'heli',sz:1.25,bl:4,shape:'box',mil:1,wheels:1,vmax:400,climb:190,turn:1.5,hp:300,r:28,near:100,tail:'#3b4a2a'},
@@ -572,7 +573,7 @@ function stepCar(c,dt){let[thr,steer,hb]=c.ctl;const drv=!!(c.ai||c===P.car)&&!c
   const g=onGrass(c.x,c.y),bike=c.type==='bike',wb=c.l*.62,af=wb/2,ar=wb/2,k2=af*ar*1.1,mu=c.mu*(g?.6:1)*(AS?1.25:1)*(1-.2*rain),cs=mu*2.6,SUB=4,h=dt/SUB;let slip=false,ayS=0,axS=0;
   for(let n=0;n<SUB;n++){const ca=Math.cos(c.a),sn=Math.sin(c.a),vf=c.vx*ca+c.vy*sn,vr=-c.vx*sn+c.vy*ca,sp=Math.abs(vf),d0=steer*(bike?.62:.55)/(1+sp/(bike?260:230)),dm=AS?Math.atan(.78*mu*wb/Math.max(1,sp*sp)):9,d=clamp(d0,-dm,dm);
     const brake=(thr<0&&vf>8)||(thr>0&&vf<-8);let ax=0;
-    if(brake)ax=-Math.sign(vf)*c.brk*Math.abs(thr);else if(thr>0){const q=Math.max(0,vf)/(c.max*(g?.6:1)*(AS&&isTouch?Math.min(.62,300/c.max):1));ax=c.acc*thr*Math.max(.04,1-q*q)}else if(thr<0)ax=vf>-c.max*.35?-c.acc*.6*(-thr):0;
+    if(brake)ax=-Math.sign(vf)*c.brk*Math.abs(thr);else if(thr>0){const q=Math.max(0,vf)/(c.max*(c===P.car&&perk('turbo')?1.15:1)*(g?.6:1)*(AS&&isTouch?Math.min(.62,300/c.max):1));ax=c.acc*thr*Math.max(.04,1-q*q)}else if(thr<0)ax=vf>-c.max*.35?-c.acc*.6*(-thr):0;
     if(hb)ax-=Math.sign(vf)*(drv?240:200);ax-=vf*(g?1.1:.035)+.00018*vf*sp;if((brake||hb||!thr)&&(sp<Math.abs(ax)*h*1.2||(!thr&&sp<3)))ax=-vf/h;
     const fl=vr+c.av*af,lw=fl*Math.cos(d)-vf*Math.sin(d),lg=Math.abs(vf*Math.cos(d)+fl*Math.sin(d)),aF=Math.atan2(lw,Math.max(lg,30)),aR=Math.atan2(vr-c.av*ar,Math.max(sp,30));
     const pw=thr>0&&!brake?thr:0,muF=mu/2*(brake?.85:1),muR=mu/2*(hb&&drv?.3:1)*(1-.3*pw*Math.min(1,sp/c.max)*(c.type==='sport'?1.5:1)),Ff=clamp(-cs*aF,-muF,muF),Fr=clamp(-cs*aR,-muR,muR);
@@ -587,7 +588,7 @@ function stepCar(c,dt){let[thr,steer,hb]=c.ctl;const drv=!!(c.ai||c===P.car)&&!c
   for(const sg of[1,-1]){const rx=ca*off*sg,ry=sn*off*sg;for(const[nx,ny,pen]of pushOut(c.x+rx,c.y+ry,r)){c.x+=nx*pen;c.y+=ny*pen;const cx=rx-nx*r,cy=ry-ny*r,vn=(c.vx-c.av*cy)*nx+(c.vy+c.av*cx)*ny;
     if(vn<0){const cr=cx*ny-cy*nx,j=-1.3*vn/(1+cr*cr/c.kI);c.vx+=nx*j;c.vy+=ny*j;c.av+=cr*j/c.kI;c.vx*=.95;c.vy*=.95;impact(c,-vn,c.x+cx,c.y+cy)}}}}
 function impact(c,s,x,y){if(s<80||c.rw||c.gh)return;if(c.type==='bike'&&c===P.car&&s>170&&!over){const vx=c.vx,vy=c.vy;hurt(Math.min(35,s*.06));if(over)return;exitCar();P.kx=vx*.6;P.ky=vy*.6;toast('バイクから投げ出された！','#ff8c42')}
-  c.hp-=(s-80)*.07;if(c.hp<=0&&!c.burn&&!c.dead){c.hp=0;c.burn=2.6;if(c===P.car)toast('車が燃えている！降りろ！','#ff8c42',3)}
+  c.hp-=(s-80)*.07*(c===P.car&&perk('tough')?.5:1);if(c.hp<=0&&!c.burn&&!c.dead){c.hp=0;c.burn=2.6;if(c===P.car)toast('車が燃えている！降りろ！','#ff8c42',3)}
   for(let i=0;i<Math.min(8,s/40);i++)puff('fire',x,8,y,rr(-150,150),rr(20,90),rr(-150,150),.3,2.5,0xffdc78);
   if(hyp(c.x-P.x,c.y-P.y)<500&&time-c.hit>.25){c.hit=time;noise(.18,Math.min(.5,s/900))}if(c===P.car&&s>140)shake=Math.min(.35,s/900)}
 function carCars(){const L=GH.length?cars.concat(GH):cars;for(let i=0;i<L.length;i++){const a=L[i];for(let j=i+1;j<L.length;j++){const b=L[j];if(Math.abs(a.x-b.x)>90||Math.abs(a.y-b.y)>90)continue;if((a.rw||a.gh)&&(b.rw||b.gh))continue;
@@ -652,7 +653,7 @@ function placeGun(g){for(let n=0;n<20;n++){const[x,y]=randWalkNear(ax,ay,2600);i
 
 /* ---------- 行動 ---------- */
 function policeNear(r){return cars.some(c=>c.type==='police'&&(c.ai||c.rw)&&!c.dead&&hyp(c.x-ax,c.y-ay)<r)}
-function addWanted(n){if(stars>=5){lostT=0;return}const s=stars;stars=Math.min(5,stars+n);lostT=0;if(stars>s){toast('手配度 '+'★'.repeat(stars)+(s===0?'　'+LIVN[livAt(ax,ay)]+'が追ってくる！':''),'#ffd23f');beep(880,.1);beep(660,.15,'square',.05)}}
+function addWanted(n){if(perk('cap3')){if(stars>=3){lostT=0;return}n=Math.min(n,3-stars)}if(stars>=5){lostT=0;return}const s=stars;stars=Math.min(5,stars+n);lostT=0;if(stars>s){toast('手配度 '+'★'.repeat(stars)+(s===0?'　'+LIVN[livAt(ax,ay)]+'が追ってくる！':''),'#ffd23f');beep(880,.1);beep(660,.15,'square',.05)}}
 function scare(x,y,r){for(const p of peds)if(p.st!=='down'&&hyp(p.x-x,p.y-y)<r){p.st='flee';p.tm=rr(2,4);const d=hyp(p.x-x,p.y-y)||1;p.vx=(p.x-x)/d*rr(100,140);p.vy=(p.y-y)/d*rr(100,140)}}
 function knock(p,vx,vy){p.st='down';p.tm=4;p.vx=vx;p.vy=vy}
 function lockTarget(rng){let best=null,bd=rng||430;const ck=t=>{const dx=t.x-P.x,dy=t.y-P.y,d=hyp(dx,dy);if(d>bd||d<4)return;if(Math.abs(wrapA(Math.atan2(dy,dx)-P.a))<.5){bd=d;best=t}};for(const p of peds)if(p.st!=='down')ck(p);for(const c of cars)if(!c.dead&&(c.ai||c.rwAi))ck(c);return best}
@@ -670,13 +671,13 @@ function updBullets(dt){for(const b of buls){for(let s=0;s<3&&b.l>0;s++){b.x+=b.
     for(const c of cars){if(c.dead||c===P.car||Math.abs(c.x-b.x)>c.l/2+4||Math.abs(c.y-b.y)>c.l/2+4)continue;const ca=Math.cos(c.a),sn=Math.sin(c.a),rx=b.x-c.x,ry=b.y-c.y;
       if(Math.abs(rx*ca+ry*sn)<c.l/2+1&&Math.abs(-rx*sn+ry*ca)<c.w/2+1){if(c.rw){b.l=0;sendEv({k:'cdmg',u:c.u,n:b.dmg});puff('fire',b.x,10,b.y,0,40,0,.25,4,0xffe696);if(c.type==='police'&&time-crimeT>1.5){crimeT=time;addWanted(1)}break}b.l=0;c.hp-=b.dmg;c.byP=1;puff('fire',b.x,10,b.y,0,40,0,.25,4,0xffe696);if(c.hp<=0&&!c.burn){c.hp=0;c.burn=1.6}
         if(c.type==='police'&&time-crimeT>1.5){crimeT=time;addWanted(1);if(c.ai&&c.ai.kind==='npc')c.ai={kind:'chase',nav:null}}else if(c.ai&&c.ai.kind==='npc')c.ai.spd=330;break}}}b.l-=dt}buls=buls.filter(b=>b.l>0)}
-function act(kind){if(state!=='play'||over)return;
+function act(kind){if(state!=='play'||over)return;if(kind==='enter'&&HS&&HS.ph==='wait'&&!P.car&&!P.ins&&!P.flight&&hyp(P.x-HS.o.x,P.y-HS.o.y)<160){openHeliMenu();return}
   if(P.flight){if(kind==='enter')skipFlight();return}
   if(kind==='enter'){if(P.ride){leaveRide();return}if(P.car){exitCar();return}if(P.air){exitAir();return}if(P.ins){if(P.spot)doSpot(P.spot);return}if(P.near){P.near.ride?startRide(P.near.ride):P.near.kind?enterAir(P.near):P.near.taxi?enterLimo(P.near):enterCar(P.near)}return}
   if(kind==='action'&&!P.car&&!P.air){if(wpn!=='fist'&&!P.ins){fire();return}if(P.ride)return;if(P.punch>0)return;P.punch=.3;beep(140,.08,'square',.05);const fx=Math.cos(P.a),fy=Math.sin(P.a);let hit=false;
     for(const p of peds){const dx=p.x-P.x,dy=p.y-P.y;if(p.st!=='down'&&hyp(dx,dy)<26&&dx*fx+dy*fy>0){if(p.rw)sendEv({k:'ped',u:p.u,vx:Math.round(fx*120),vy:Math.round(fy*120),n:4});knock(p,fx*120,fy*120);hit=true}}if(WS())for(const q of pv.values()){const dx=q.x-P.x,dy=q.y-P.y;if(q.nid&&q.m==='f'&&hyp(dx,dy)<26&&dx*fx+dy*fy>0){sendEv({k:'hit',to:q.nid,n:8});hit=true}}if(hit){noise(.12,.25);scare(P.x,P.y,180);if(policeNear(450))addWanted(1)}}}
 function cycleW(){if(state!=='play')return;const o=WORD;let i=o.indexOf(wpn);for(let n=0;n<o.length;n++){i=(i+1)%o.length;if(o[i]==='fist'||ammo[o[i]]>0)break}wpn=o[i];beep(520,.05,'square',.04)}
-function enterCar(c){if(c.rw){sendEv({k:'take',u:c.u});RW.delete(c.u);c.rw=0;if(c.rwAi&&!c.dead){if(c.type==='police'){addWanted(2);toast('パトカーを奪った！','#ff6b6b')}else if(policeNear(450))addWanted(1)}c.rwAi=false}
+function enterCar(c){if(perk('autofix')&&!c.rw&&c.hp<c.hpMax){c.hp=c.hpMax;c.burn=0;setTimeout(()=>toast('自動修理：車が直った','#d4af37',1.8),300)}if(c.rw){sendEv({k:'take',u:c.u});RW.delete(c.u);c.rw=0;if(c.rwAi&&!c.dead){if(c.type==='police'){addWanted(2);toast('パトカーを奪った！','#ff6b6b')}else if(policeNear(450))addWanted(1)}c.rwAi=false}
   if(c.ai){const p=mkPed(blockAt(c.x,c.y),0);p.x=c.x-Math.sin(c.a)*20;p.y=c.y+Math.cos(c.a)*20;p.st='flee';p.tm=3;const d=hyp(p.x-c.x,p.y-c.y)||1;p.vx=(p.x-c.x)/d*130;p.vy=(p.y-c.y)/d*130;peds.push(p);
     if(c.type==='police'){addWanted(2);toast('パトカーを奪った！','#ff6b6b')}else if(policeNear(450))addWanted(1)}
   c.ai=null;c.parked=0;P.car=c;P.near=null;camYaw=c.a;if(stn>=0){stn=R()*STN.length|0;radioToast()}beep(330,.08);beep(440,.1,'square',.05)}
@@ -691,20 +692,22 @@ function boom(x,z,y,byP){noise(.9,.7);beep(90,.6,'sawtooth',.12,30);
     if(!P.car&&!P.air&&!P.ins&&hyp(P.x-x,P.y-y)<100)hurt(40*(1-hyp(P.x-x,P.y-y)/100)+10)}
   if(byP&&time-crimeT>1){crimeT=time;addWanted(1)}if(hyp(x-ax,y-ay)<700)shake=.5}
 function carBoom(c){c.burn=0;c.dead=true;c.vx*=.2;c.vy*=.2;const inP=P.car===c;boom(c.x,0,c.y,c.byP);if(inP){exitCar();hurt(45)}}
-function hurt(n){if(P.inv>0||over)return;if(P.arm>0){const a=Math.min(P.arm,n*.7);P.arm-=a;n-=a}P.hp-=n;P.inv=.6;if(P.hp<=0){P.hp=0;gameOver('dead')}}
-function gameOver(k){over={k,t:3};const lose=k==='dead'?Math.min(money,Math.max(100,Math.round(money*.1))):Math.min(money,Math.max(200,Math.round(money*.15)));money-=lose;over.lose=lose;save();
+function hurt(n){if(perk('thick'))n*=.5;if(P.inv>0||over)return;if(P.arm>0){const a=Math.min(P.arm,n*.7);P.arm-=a;n-=a}P.hp-=n;P.inv=.6;if(P.hp<=0){P.hp=0;gameOver('dead')}}
+function gameOver(k){over={k,t:3};const lose=(k==='dead'?perk('noLoss'):perk('noFine'))?0:k==='dead'?Math.min(money,Math.max(100,Math.round(money*.1))):Math.min(money,Math.max(200,Math.round(money*.15)));money-=lose;over.lose=lose;save();
   if(mis&&mis.kind==='cop')copEnd();P.duty=false;if(mis){const k=mis.kind;if(mis.car)mis.car.bounty=0;mis=null;placeJob(k)}if(P.car){P.car.ctl=[0,0,1];P.car=null}P.air=null;if(P.ins)leaveRoom(true);P.ride=null;P.flight=null;FL=null;for(const k in ammo)ammo[k]=0;wpn='fist';rob=null;P.arm=0;if(P.loot){toast(`盗んだ $${P.loot} は没収された…`,'#ff6b6b',3.5);P.loot=0};beep(220,.5,'sawtooth',.1,80)}
 function homePt(){let best=null,bd=1e12;for(const d of DOORS)if(HOMEN[d.to]&&OWN.homes.includes(d.to)){const q=hyp(d.x-P.x,d.y-P.y);if(q<bd){bd=q;best=[d.x,d.y]}}return best}
 function respawn(){const hp_=over.k==='dead'?homePt():null,pt=hp_||(over.k==='dead'?hospPt:polPt);if(hp_)setTimeout(()=>toast('自分の家で目がさめた','#9be15d',3),50);P.x=pt[0];P.y=pt[1]+30;P.hp=100;P.car=null;P.air=null;stars=0;bustT=0;over=null;P.inv=1.5;for(const c of cars)if(!c.rw&&chaseMe(c))aiWander(c);if(!follower())cars=cars.filter(c=>hyp(c.x-P.x,c.y-P.y)<900||c.ai)}
 
 /* ---------- 建物に入る ---------- */
-function enterRoom(d){if(HOMEN[d.to]&&!OWN.homes.includes(d.to)){if(time-lockT>2.5){lockT=time;toast(`ここは「${HOMEN[d.to]}」。不動産屋で${d.to==='apt'?'借りる':'買う'}と入れます`,'#ffb070',3)}return}const r=ROOMS[d.to];P.ins=r.key;if(d.to==='term')P.termAp=d.ap||0;P.out={x:d.x,y:d.y+30};P.x=r.ox+r.ent[0];P.y=r.ent[1];P.a=-PI/2;camYaw=-PI/2;doorT=1;beep(660,.08,'sine',.05);toast((d.to==='term'?AP[d.ap||0].name:r.name)+'に入った','#ffd23f',1.8);if(d.to==='estate')setTimeout(()=>{if(P.ins==='estate')toast('執事「おかえりなさいませ、ご主人様。何なりとお申し付けください」','#d4af37',3.5)},900);
+function enterRoom(d){if(HOMEN[d.to]&&!OWN.homes.includes(d.to)){if(time-lockT>2.5){lockT=time;toast(`ここは「${HOMEN[d.to]}」。不動産屋で${d.to==='apt'?'借りる':'買う'}と入れます`,'#ffb070',3)}return}const r=ROOMS[d.to];P.ins=r.key;if(d.to==='term')P.termAp=d.ap||0;P.out={x:d.x,y:d.y+30};P.x=r.ox+r.ent[0];P.y=r.ent[1];P.a=-PI/2;camYaw=-PI/2;doorT=1;beep(660,.08,'sine',.05);toast((d.to==='term'?AP[d.ap||0].name:r.name)+'に入った','#ffd23f',1.8);if(d.to==='estate'){setTimeout(()=>{if(P.ins==='estate')toast('執事「おかえりなさいませ、ご主人様。何なりとお申し付けください」','#d4af37',3.5)},900);if(perk('fanfare'))[523,659,784,1047,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.2,'triangle',.06),i*160))}
+  else if(perk('vipShop')&&['dealer','realty','cloth','gun','bank','hosp','police','store','term'].includes(d.to))setTimeout(()=>toast('店員「いらっしゃいませ、オーナー様。いつもありがとうございます」','#d4af37',3),700);
   if(r.key==='police'&&stars>0){toast('警官「手配中のやつだ！捕まえろ！」','#ff6b6b',3)}}
-function leaveRoom(silent){if(P.taxiOut){P.taxiOut=0;setTimeout(()=>{if(!P.ins&&!P.car&&!P.ride)callTaxi()},600)}const o=P.out||{x:hospPt[0],y:hospPt[1]+30};if(P.ins==='term')TRIP.sec=false;closeTix();closeGuns();closeShop();P.watch=null;P.ins=null;P.x=o.x;P.y=o.y;P.a=PI/2;camYaw=PI/2;doorT=1;if(!silent)beep(523,.08,'sine',.05)}
+function leaveRoom(silent){if(P.taxiOut){P.taxiOut=0;setTimeout(()=>{if(!P.ins&&!P.car&&!P.ride)callTaxi('beast')},600)}const o=P.out||{x:hospPt[0],y:hospPt[1]+30};if(P.ins==='term')TRIP.sec=false;closeTix();closeGuns();closeShop();P.watch=null;P.ins=null;P.x=o.x;P.y=o.y;P.a=PI/2;camYaw=PI/2;doorT=1;if(!silent)beep(523,.08,'sine',.05)}
 function stepRob(dt){if(P.loot>0&&!stars&&!over&&!rob){money+=P.loot;save();toast(`逃げ切った！ 盗んだ $${P.loot} が自分のものに`,'#9be15d',4);beep(988,.08,'square',.05);setTimeout(()=>beep(1319,.15,'square',.05),90);P.loot=0}
   if(!rob)return;const s=rob.s,r=ROOMS[P.ins];if(!r||over||hyp(r.ox+s.x-P.x,s.y-P.y)>50){rob=null;toast('強盗をやめた','#fff');return}
   rob.t+=dt;if(rob.t>=s.dur){const amt=Math.round(rr(s.min,s.max)/10)*10;P.loot+=amt;robT[rob.k]=time+s.cd;rob=null;addWanted(s.st);toast(`$${amt} を奪った！ 警察をまけば自分のものになる`,'#9be15d',4);beep(784,.1);beep(1047,.14,'square',.05)}}
 function doSpot(s){const fn=s.fn;
+  if(perk('freeHeal')&&(fn==='heal'||fn==='onigiri'||fn==='coffee')){P.hp=Math.min(100,P.hp+(fn==='heal'?100:fn==='onigiri'?30:10));save();toast('オーナー様は無料です（体力回復）','#d4af37',2.5);return}
   if(fn==='heal'){if(P.hp>=100){toast('どこも悪くないみたい','#fff');return}if(money<50){toast('お金が足りない（$50）','#ff6b6b');return}money-=50;P.hp=100;save();toast('治療してもらった（体力満タン）','#9be15d');beep(880,.08,'sine')}
   else if(fn==='onigiri'||fn==='coffee'){const c=fn==='onigiri'?10:5,h=fn==='onigiri'?30:10;if(money<c){toast(`お金が足りない（$${c}）`,'#ff6b6b');return}money-=c;P.hp=Math.min(100,P.hp+h);save();toast(fn==='onigiri'?'おにぎりを食べた（体力+30）':'コーヒーを飲んだ（体力+10）','#7bdff2');beep(988,.06,'sine')}
   else if(fn==='surrender'){if(!stars){toast('警官「何か用かな？」','#fff');return}if(money<300){toast('お金が足りない（$300）','#ff6b6b');return}money-=300;if(P.loot){toast(`盗んだ $${P.loot} も返した`,'#fff',3);P.loot=0}rob=null;stars=0;bustT=0;for(const c of cars)if(!c.rw&&chaseMe(c))aiWander(c);save();toast('自首して罰金を払った。手配が消えた','#9be15d',3)}
@@ -731,6 +734,7 @@ function doSpot(s){const fn=s.fn;
   else if(fn==='ticket')openTix();
   else if(fn==='bag'){if(!TRIP.tkt){toast('先にチケットカウンターで航空券を買おう','#ff6b6b',2.5);return}if(TRIP.bag){toast('荷物はもう預けてある。次は保安検査へ','#fff');return}TRIP.bag=true;toast('手荷物を預けた（着いた空港で受け取れる）。次は保安検査へ','#7bdff2',3);beep(660,.08);beep(520,.1,'sine',.05)}
   else if(fn==='security'){if(!TRIP.tkt){toast('先に航空券を買おう','#ff6b6b');return}if(!TRIP.bag){toast('先に手荷物を預けよう','#ff6b6b');return}if(TRIP.sec){toast('保安検査は済んでいる。搭乗ゲートへ','#fff');return}
+    if(perk('vipGate')){TRIP.sec=true;toast('VIPのため保安検査は免除されました。搭乗ゲートへどうぞ','#d4af37',3);return}
     if(WORD.some(k=>k!=='fist'&&ammo[k]>0)){for(const k in ammo)ammo[k]=0;wpn='fist';beep(1300,.45,'square',.08);setTimeout(()=>beep(1300,.45,'square',.08),520);if(stars<3)addWanted(3-stars);else lostT=0;toast('ピーッ！ 金属探知機が鳴った！ 銃は没収され、警察に通報された（手配度3）','#ff6b6b',4.5);return}
     TRIP.sec=true;toast('保安検査を通過した。搭乗ゲートへ','#9be15d',3);beep(880,.08,'sine')}
   else if(fn==='board'){if(!TRIP.tkt){toast('航空券がない。チケットカウンターへ','#ff6b6b');return}if(TRIP.tkt.from!==(P.termAp||0)){toast(`この航空券は${AP[TRIP.tkt.from].name}発です`,'#ff6b6b');return}if(!TRIP.bag||!TRIP.sec){toast('先に手荷物を預けて、保安検査を受けよう','#ff6b6b',2.5);return}startFlight()}
@@ -823,8 +827,8 @@ function update(dt){time+=dt;weather(dt);const pc=clock;clock=(clock+dt*.1)%24;i
   if(OWN.homes.includes('apt')){rentT+=dt;if(rentT>=300){rentT=0;if(money>=50){money-=50;save();toast('ボロアパートの家賃 −$50','#ffb070',2.5)}else{OWN.homes=OWN.homes.filter(h=>h!=='apt');save();toast('家賃が払えず、ボロアパートを追い出された…','#ff6b6b',4)}}}
   propT+=dt;if(propT>=60){propT=0;const inc=propInc();if(inc>0&&!over){money+=inc;save();toast(`不動産の収入 +$${inc.toLocaleString()}`,'#9be15d',2.5);beep(988,.06,'sine',.04)}}
   missions(dt);if(pin&&!P.ins&&hyp(pin[0]-P.x,pin[1]-P.y)<60){pin=null;toast('目的地に着いた','#7bdff2')}
-  wanted(dt);copTick(dt);islandTick(dt);motorcadeTick(dt);
-  if(!stars&&P.hp<100&&!over){regen+=dt;if(regen>1){regen=0;P.hp=Math.min(100,P.hp+2)}}
+  wanted(dt);copTick(dt);islandTick(dt);motorcadeTick(dt);heliTick(dt);folTick(dt);if(time%3<dt)dailyTick();
+  if(!stars&&P.hp<100&&!over){regen+=dt;if(regen>1){regen=0;P.hp=Math.min(100,P.hp+(perk('regen')?6:2))}}
   populate();radioTick();
   if(AC){const t=AC.currentTime,v=P.car?P.car:P.air,sp=v?hyp(v.vx,v.vy):0;engG.gain.setTargetAtTime(v&&!over?(P.air?.06:.045):0,t,.1);
     if(P.car)engO.frequency.setTargetAtTime((45+sp*.2+(P.car.ctl[0]>0?15:0))*(P.car.type==='bike'?1.6:1),t,.05);if(P.air)engO.frequency.setTargetAtTime(P.air.kind==='heli'?28+Math.sin(time*40)*2:AT[P.air.type].jet?38+sp*.07:60+sp*.15,t,.05);
@@ -834,7 +838,7 @@ function wanted(dt){if(over)return;const want=[0,1,2,3,5,7][stars],F=follower();
     if(stars>=3&&d<380&&d>40&&!c.burn&&!P.ins&&!P.air){c.gunT=(c.gunT??rr(.5,1.2))-dt;if(c.gunT<=0){c.gunT=rr(.8,1.4)/(stars>=4?1.6:1);const a=Math.atan2(ay-c.y,ax-c.x)+rr(-.13,.13);buls.push({x:c.x+Math.cos(a)*30,y:c.y+Math.sin(a)*30,vx:Math.cos(a)*1100,vy:Math.sin(a)*1100,l:.45,dmg:5,own:'c'});if(d<600)noise(.06,.18)}}}
   if(copter&&hyp(copter.x-ax,copter.y-ay)<700&&!P.ins)seen=true;
   spawnT-=dt;if(!F&&stars&&n<want&&spawnT<=0){const c=spawnCar('police',650,1050,false);if(c){c.ai={kind:'chase',nav:null,tg:myNid()};spawnT=1.4}else spawnT=.3}
-  if(stars){if(seen||rob)lostT=0;else{lostT+=dt;if(lostT>6+stars*1.5){lostT=0;stars--;if(!stars){toast('警察をまいた！','#9be15d');for(const c of cars)if(!c.rw&&chaseMe(c))aiWander(c)}}}}
+  if(stars){if(seen||rob)lostT=0;else{lostT+=dt;if(lostT>(6+stars*1.5)*(perk('fastLose')?.5:1)){lostT=0;stars--;if(!stars){toast('警察をまいた！','#9be15d');for(const c of cars)if(!c.rw&&chaseMe(c))aiWander(c)}}}}
   let bust=false;if(stars&&!P.air){if(P.ins==='police')bust=true;else if(!P.ins){const ic=P.car||(P.ride&&P.ride.car);for(const c of cars){if(!chaseMe(c))continue;const d=hyp(c.x-P.x,c.y-P.y),cs=hyp(c.vx,c.vy);if(ic?(d<70&&hyp(ic.vx,ic.vy)<40):(d<48&&cs<160))bust=true}}}
   bustT=bust?bustT+dt:Math.max(0,bustT-dt*2);if(bustT>2.2){bustT=0;gameOver('bust')}}
 let relT=0;function relocate(){relT=0;for(const c of cash)if(hyp(c.x-ax,c.y-ay)>3800)placeCash(c);for(const g of guns)if(hyp(g.x-ax,g.y-ay)>3800)placeGun(g);for(const j of[...jobs])if(hyp(j.x-ax,j.y-ay)>6000){const k=j.kind;dropJob(j);placeJob(k)}}
@@ -1369,10 +1373,11 @@ function jetModel(type,col){const T=AT[type],g=new THREE.Group(),u={},L=T.L,S=T.
   const wing=new THREE.Mesh(extr([[xr,0],[xr-sw,hs],[xr-sw-ct,hs],[xr-cr,0],[xr-sw-ct,-hs],[xr-sw,-hs]],th).rotateX(PI/2),gr);wing.position.y=wy+th/2;wing.castShadow=true;
   {const p=wing.geometry.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,p.getY(i)+Math.abs(p.getZ(i))*dh);wing.geometry.computeVertexNormals()}g.add(wing);
   // 水平尾翼・垂直尾翼
-  const xs=-L/2+tc*1.05,cs=L*.1,hss=S*.17;const hst=new THREE.Mesh(extr([[xs,0],[xs-hss*.62,hss],[xs-hss*.62-cs*.4,hss],[xs-cs,0],[xs-hss*.62-cs*.4,-hss],[xs-hss*.62,-hss]],th*.7).rotateX(PI/2),gr);hst.position.y=cy+rf*.3;hst.castShadow=true;g.add(hst);
+  const xs=-L/2+tc*1.05,cs=L*.1,hss=S*.17;const hst=new THREE.Mesh(extr([[xs,0],[xs-hss*.62,hss],[xs-hss*.62-cs*.4,hss],[xs-cs,0],[xs-hss*.62-cs*.4,-hss],[xs-hss*.62,-hss]],th*.7).rotateX(PI/2),gr);hst.position.y=T.ttail?cy+rf*.55+rf*2.95:cy+rf*.3;if(T.ttail)hst.position.x=-rf*1.6;hst.castShadow=true;g.add(hst);
   const x0=-L/2+L*.17,cf=L*.14,hf=rf*3;const fin=new THREE.Mesh(extr([[x0,0],[x0-hf*.8,hf],[x0-hf*.8-cf*.42,hf],[x0-cf,0]],rf*.2),tl);fin.position.set(0,cy+rf*.55,-rf*.1);fin.castShadow=true;g.add(fin);
   // エンジン
-  const ef=T.eng===4?[.33,.64]:[.34],en=T.en;for(const fr of ef)for(const z of[-1,1]){const ex=xr-sw*fr+en*1.2,ez=z*hs*fr,ey=wy-en*.95+hs*fr*dh,len=en*3.3;
+  if(T.rear){const en2=T.en;for(const z of[-1,1]){const ex=-L/2+tc*1.75,ez=z*(rf+en2*1.15),ey=cy+rf*.35,len=en2*3.6;const nc=new THREE.Mesh(new THREE.CylinderGeometry(en2,en2*.8,len,18).rotateZ(PI/2).translate(ex,ey,ez),bodyP);nc.castShadow=true;g.add(nc);g.add(new THREE.Mesh(new THREE.CircleGeometry(en2*.82,18).rotateY(PI/2).translate(ex+len/2+.05,ey,ez),mat('#2b2f36')));g.add(new THREE.Mesh(new THREE.BoxGeometry(len*.5,en2*.35,en2*1.2).translate(ex,ey,z*(rf+en2*.25)),gr))}}
+  const ef=T.rear?[]:T.eng===4?[.33,.64]:[.34],en=T.en;for(const fr of ef)for(const z of[-1,1]){const ex=xr-sw*fr+en*1.2,ez=z*hs*fr,ey=wy-en*.95+hs*fr*dh,len=en*3.3;
     const np=[];for(let q=0;q<=14;q++){const t=1-q/14,r=en*(t<.15?.88+.12*t/.15:1-.3*Math.pow((t-.15)/.85,1.5));np.push(new THREE.Vector2(r,len/2-t*len))}const ng=new THREE.LatheGeometry(np,20);ng.rotateZ(-PI/2);ng.translate(ex,ey,ez);const nm=new THREE.Mesh(ng,new THREE.MeshPhongMaterial({color:0xdfe3e6,shininess:70,side:THREE.DoubleSide}));nm.castShadow=true;g.add(nm);
     g.add(new THREE.Mesh(new THREE.CircleGeometry(en*.84,20).rotateY(PI/2).translate(ex+len/2-1.2,ey,ez),mat('#2b2f36')));g.add(new THREE.Mesh(new THREE.ConeGeometry(en*.26,en*.7,12).rotateZ(-PI/2).translate(ex+len/2-.7,ey,ez),mat('#c3c9cf')));g.add(new THREE.Mesh(new THREE.ConeGeometry(en*.42,en*1.5,14).rotateZ(PI/2).translate(ex-len/2-en*.6,ey,ez),mat('#6b6f76')));g.add(part(BOX,gr,len*.6,en*.9,.8,ex-len*.15,ey+en*.85,ez,false))}
   // 翼端
@@ -1583,7 +1588,7 @@ function render(dt){frameNo++;chunkTick(false);const inside=!!P.ins,dk=inside?0:
   {const la=c?24+Math.min(90,sp*.18):24;camera.lookAt(tx+Math.cos(camYaw)*la,base+(c?14:17),ty+Math.sin(camYaw)*la)}camera.updateMatrixWorld();pm.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);frustum.setFromProjectionMatrix(pm);winCam();skyDome.position.copy(camera.position);{const d=tv.copy(sun.position).sub(sun.target.position).normalize();sunSpr.position.copy(camera.position).addScaledVector(d,6800);sunSpr.visible=!inside&&nk<.55&&rain<.5;sunSpr.material.opacity=1-nk*1.6}
   const sa2=(clock-6)/12*PI;sun.position.set(tx+Math.cos(sa2)*-900+300,base+Math.max(200,Math.sin(Math.max(.15,Math.min(PI-.15,sa2)))*1200),ty+500);sun.target.position.set(tx,base,ty);
   // 動くもの
-  for(const k of cars)syncCar(k,nk);for(const a of airs)if(a===P.air||!(a.used&&a.used!==myNid()))syncAir(a,a);fpCam();sirenTick();syncAir(skyJ,skyJ);if(P.flight)syncAir(P.flight.o,P.flight.o);if(copter)syncAir({kind:'heli',x:copter.x,y:copter.y,alt:copter.alt,a:copter.a,rot:copter.rot,col:'#f4f4f4',police:1,pitch:-.12,roll:0},copter);
+  for(const k of cars)syncCar(k,nk);for(const a of airs)if(a===P.air||!(a.used&&a.used!==myNid()))syncAir(a,a);fpCam();sirenTick();syncAir(skyJ,skyJ);folSync();neonTick();if(HS&&!(P.flight&&P.flight.heli))syncAir(HS.o,HS.o);if(P.flight)syncAir(P.flight.o,P.flight.o);if(copter)syncAir({kind:'heli',x:copter.x,y:copter.y,alt:copter.alt,a:copter.a,rot:copter.rot,col:'#f4f4f4',police:1,pitch:-.12,roll:0},copter);
   peds.forEach(p=>syncPed(p,p,p.sh,p.sk,p.hr,false));
   if(!P.car&&!P.air&&!P.ride&&!(over&&over.k==='dead'))syncPed(P,P,OWN.look.sh,'#f1c27d','#2b1d0e',P.punch>0,OWN.look.cap||undefined);{const pm2=meshes.get(P);if(pm2)pm2.visible=!fpWalk}
   if(P.ins==='estate')estateTick(1/60);if(P.ins){const r=ROOMS[P.ins];r.npc.forEach((n,i)=>syncPed({x:r.ox+n[0],y:n[1],a:Math.atan2(P.y-n[1],P.x-(r.ox+n[0])),ph:Math.sin(time*2+i)*.2,st:'idle'},r.key+i,n[2],'#e0ac69','#222',false,n[2]==='#1f3a68'?'#14213d':null))}
@@ -1725,8 +1730,106 @@ function limoGo(c,x,y,n,quiet){let pl=limoPlan(c,x,y),dest=n,far=false;
   toRoad(c,pl.W);c.parked=0;const ld=cars.find(q=>q.esc==='lead'&&!q.dead);c.ai={kind:'chauffeur',st:'drive',W:pl.W,i:0,dest,dx:x,dy:y,blk:0,ign:0,np:0,rr:0,ovt:0,bt:0};if(ld){const q=pathAhead(c,c.l/2+110);if(q){ld.x=q[0];ld.y=q[1];ld.a=q[2];ld.vx=ld.vy=ld.av=0;ld.rev=0}}if(!quiet)pin=[clamp(x,0,W),clamp(y,0,W),dest];
   const sec=Math.max(5,Math.round(pl.len/250));
   if(!quiet)toast(far?`運転手「${n}へは道がつながっていません。${dest}までお送りします。そこから飛行機でどうぞ」`:`運転手「${dest}まで ${kmTxt(pl.len)}、約${sec}秒です。覚えている道でいちばん良い道順で参ります」`,'#d4af37',4);return true}
+// ===== エメラルド島オーナーだけの特典（50個） =====
+const isOwner=()=>!!(OWN&&OWN.homes&&OWN.homes.includes('estate')),perk=id=>isOwner()&&!((OWN.poff||{})[id]);
+const PERKS=[
+ ['移動','beast','専属タクシー（ビースト）','超豪華リムジンが迎えに来る',()=>callTaxi('beast')],
+ ['移動','heli','専属ヘリ','着陸して、島へも直接飛んでくれる',()=>callHeli()],
+ ['移動','jet','プライベートジェット（CRJ型）','どの空港からも無料。手荷物と保安検査なし',null],
+ ['移動','vipGate','VIPゲート','空港の保安検査で銃を没収されない',null],
+ ['移動','warpHome','すぐに豪邸へ帰る','エメラルド島の豪邸の玄関へワープ',()=>perkWarp('home')],
+ ['移動','warpAir','島のプライベート空港へ','エメラルド島の空港へワープ',()=>perkWarp('air')],
+ ['移動','myCar','マイカーを呼ぶ','どこでもマイカーを出せる',()=>openMyGar()],
+ ['移動','beastAI','道をぜんぶ覚えた運転手','ビーストは一番いい道順で走る',null],
+ ['セキュリティ','motorcade','車列の護衛','ハンヴィー・SUV・SWAT装甲車が守る',null],
+ ['セキュリティ','uh60','上空のUH-60','ヘリ2機が上空から見守る',null],
+ ['セキュリティ','backup','応援要請','車3台とヘリを追加で呼べる',()=>callBackup()],
+ ['セキュリティ','clearRoad','前の車をどかす','兵士がロープで降りて道をあける',null],
+ ['セキュリティ','copRam','追ってくる警察を止める','護衛がパトカーに体当たり',null],
+ ['セキュリティ','islPolice','島の警察はセキュリティ','島ではセキュリティが出迎える',null],
+ ['セキュリティ','islSafe','島は安全地帯','島に入ると手配が消える',null],
+ ['セキュリティ','guards','ボディーガード','歩くと2人がついてくる（オン・オフ）',()=>perkToggle('guards')],
+ ['セキュリティ','lawyer','専属弁護士','手配をすぐに消す（3分に1回）',()=>perkLawyer()],
+ ['警察と体','fastLose','手配が早く消える','警察をまく時間が半分',null],
+ ['警察と体','cap3','手配度は3まで','星が4つ以上にならない',null],
+ ['警察と体','noFine','罰金なし','捕まってもお金が減らない',null],
+ ['警察と体','noLoss','治療費なし','倒れてもお金が減らない',null],
+ ['警察と体','regen','早い回復','体力の回復が3倍',null],
+ ['警察と体','armor','防弾ベスト（無料）','いつでも新品の防弾ベストを着る',()=>{P.arm=100;save();toast('防弾ベストを着た（無料）','#d4af37',2)}],
+ ['警察と体','thick','タフな体','受けるダメージが半分',null],
+ ['お金','income','島の収入','毎分 +$5,000',null],
+ ['お金','disc','オーナー割引','お店の買い物が20%オフ',null],
+ ['お金','daily','毎日のボーナス','1日1回 +$100,000（自動）',null],
+ ['お金','safe','豪邸の金庫','$250,000 を引き出す（10分に1回）',()=>perkSafe()],
+ ['お金','treasure','島の宝さがし','島で宝を探す（1分に1回）',()=>perkTreasure()],
+ ['お金','freeHeal','病院とコンビニが無料','治療・おにぎり・コーヒーが0円',null],
+ ['車','turbo','ターボ','自分で運転する車の最高速+15%',null],
+ ['車','tough','がんじょうな車','自分の車のダメージが半分',null],
+ ['車','autofix','自動修理','車に乗ると直る',null],
+ ['車','goldPaint','金色の塗装','乗っている車を金色に',()=>perkGold()],
+ ['車','emeraldCar','限定エメラルドカラー','エメラルド色のスーパーカーをもらう（1回）',()=>perkCar()],
+ ['車','neon','アンダーネオン','自分の車の下がエメラルド色に光る（オン・オフ）',()=>perkToggle('neon')],
+ ['楽しみ','fireworks','花火','どこでも花火を打ち上げる',()=>perkFireworks()],
+ ['楽しみ','confetti','紙ふぶき','まわりに紙ふぶき',()=>perkConfetti()],
+ ['楽しみ','pet','ゴールデンレトリバー','犬がついてくる（オン・オフ）',()=>perkToggle('pet')],
+ ['楽しみ','crown','金の王冠','金色の帽子をかぶる',()=>{OWN.look.cap='#d4af37';save();toast('金の王冠をかぶった','#d4af37',2)}],
+ ['楽しみ','suit','エメラルドのスーツ','エメラルド色の服を着る',()=>{OWN.look.sh='#0f5132';save();toast('エメラルドのスーツを着た','#d4af37',2)}],
+ ['楽しみ','title','オーナーの称号','画面に「エメラルド島オーナー」と出る',null],
+ ['楽しみ','weather','天気を変える','晴れ⇔雨',()=>{rainT=rainT>0?0:1;toast(rainT>0?'雨にした':'晴れにした','#7bdff2',2)}],
+ ['楽しみ','timeCtl','時間を変える','昼⇔夜',()=>{clock=clock>7&&clock<18?21:9;toast(clock>18?'夜にした':'朝にした','#7bdff2',2)}],
+ ['豪邸と島','butler','豪邸の執事','お世話・食事・飲み物',null],
+ ['豪邸と島','chef','専属シェフ','料理で体力回復',null],
+ ['豪邸と島','limo','リムジンの客室','執事・ゲスト・ぬいぐるみ・バー',null],
+ ['豪邸と島','estate','映画館・大水槽・プール','豪邸の楽しみ',null],
+ ['豪邸と島','fanfare','おかえりのファンファーレ','豪邸に入ると音楽が鳴る',null],
+ ['豪邸と島','vipShop','VIPのおもてなし','お店で「いらっしゃいませ、オーナー様」',null]];
+function openPerks(){if(!isOwner()){toast('特典はエメラルド島の超豪邸のオーナーだけです','#ff6b6b',3);return}openShop(`オーナー特典（${PERKS.length}個）`,L=>{let cat='',g;for(const[c,id,n,d,fn]of PERKS){if(c!==cat){cat=c;g=adSec(L,c)}const tg=['guards','neon','pet'].includes(id);adBtn(g,`${tg?((OWN.pon||{})[id]?'【オン】':'【オフ】'):fn?'▶ ':'✔ '}${n}`,()=>{if(fn){if(!tg)closeShop();fn();if(tg)openPerks()}else toast(`${n}：${d}（いつでも自動で使えます）`,'#d4af37',3)})}})}
+function perkToggle(id){OWN.pon=OWN.pon||{};OWN.pon[id]=!OWN.pon[id];save();toast(`${id==='guards'?'ボディーガード':id==='pet'?'ゴールデンレトリバー':'アンダーネオン'}：${OWN.pon[id]?'オン':'オフ'}`,'#d4af37',2)}
+const pon=id=>isOwner()&&!!(OWN.pon||{})[id];
+function perkWarp(k){if(P.car||P.air||P.ride||P.flight){toast('乗り物を降りてから使えます','#ff6b6b');return}if(P.ins)leaveRoom(true);let x,y;if(k==='home'){const d=DOORS.find(d=>d.to==='estate');x=d.x;y=d.y+60}else{const d=AP[EST_AP].door;x=d.x;y=d.y+50}for(let i=0;i<6;i++){const r=pushOut(x,y,10);if(!r.length)break;for(const[nx,ny,pen]of r){x+=nx*pen;y+=ny*pen}}P.x=x;P.y=y;ax=x;ay=y;chunkTick(true);toast(k==='home'?'豪邸の玄関に帰ってきた':'エメラルド島のプライベート空港に来た','#d4af37',2.5);beep(880,.1,'sine',.05)}
+function perkLawyer(){if(!stars){toast('弁護士「今は手配されていません」','#fff',2);return}if(time-(OWN.lawT||-999)<180&&OWN.lawT<=time){toast(`弁護士「あと${Math.ceil(180-(time-OWN.lawT))}秒お待ちください」`,'#ffb070',2);return}OWN.lawT=time;stars=0;lostT=0;for(const c of cars)if(!c.rw&&chaseMe(c))aiWander(c);toast('弁護士「話はつけました。手配は取り消されました」','#d4af37',3)}
+function perkSafe(){const now=Date.now();if(now-(OWN.safeT||0)<600000){toast(`金庫は ${Math.ceil((600000-(now-OWN.safeT))/60000)}分後に開けられます`,'#ffb070',2.5);return}OWN.safeT=now;money+=250000;save();toast('豪邸の金庫から +$250,000','#9be15d',3);beep(988,.08,'sine',.05);beep(1319,.1,'sine',.05)}
+function perkTreasure(){if(islAt(P.x,P.y)!==5||P.ins){toast('宝さがしはエメラルド島の外で（屋外）できます','#ff6b6b',2.5);return}if(time-(OWN.trT||-999)<60&&OWN.trT<=time){toast(`次の宝さがしまで ${Math.ceil(60-(time-OWN.trT))}秒`,'#ffb070',2);return}OWN.trT=time;const v=Math.round(rr(1000,50000)/100)*100;money+=v;save();for(let k=0;k<14;k++)puff('fire',P.x+rr(-8,8),4,P.y+rr(-8,8),rr(-30,30),rr(40,90),rr(-30,30),.8,3,0xffd23f);toast(`宝箱を見つけた！ +$${v.toLocaleString()}`,'#ffd23f',3);beep(784,.08);beep(1047,.12,'square',.04)}
+function perkGold(){if(!P.car){toast('車に乗っているときに使えます','#ff6b6b');return}P.car.col='#d4af37';P.car.repaint=1;if(P.car.own){P.car.own.col='#d4af37';save()}toast('車を金色に塗った','#d4af37',2)}
+function perkCar(){if(OWN.emCar){toast('限定カラーの車はもう受け取っています（マイカーにあります）','#ffb070',2.5);return}if(OWN.cars.length>=20){toast('マイカーは20台までです','#ff6b6b');return}OWN.emCar=1;OWN.cars.push({t:'aventa',col:'#0f5132',up:{e:3,b:3,a:3}});save();toast('限定エメラルドカラーのスーパーカー（改造すべてLv3）をもらった！','#d4af37',3.5);if(!P.car&&!P.ins&&!P.air)takeMyCar(OWN.cars.length-1)}
+function perkFireworks(){toast('花火を打ち上げた！','#ffd23f',2);const C=[0xff4d6d,0xffd23f,0x4dabf7,0x9be15d,0xd0bfff,0xffffff];for(let k=0;k<8;k++)setTimeout(()=>{const x=P.x+rr(-260,260),y=P.y+rr(-260,260),h=rr(220,360),c=C[k%C.length];for(let i=0;i<46;i++){const a=R()*PI*2,b=rr(-1,1),sp=rr(120,200);puff('fire',x,h,y,Math.cos(a)*sp*Math.sqrt(1-b*b),b*sp,Math.sin(a)*sp*Math.sqrt(1-b*b),rr(.9,1.4),rr(5,8),c)}noise(.3,.25);beep(140,.25,'sawtooth',.05,60)},k*450)}
+function perkConfetti(){const C=[0xff4d6d,0xffd23f,0x4dabf7,0x9be15d,0xd0bfff];for(let i=0;i<90;i++)puff('fire',P.x+rr(-60,60),rr(40,90),P.y+rr(-60,60),rr(-20,20),rr(-30,10),rr(-20,20),rr(1.6,2.6),rr(1.6,2.6),C[i%C.length]);toast('紙ふぶき！','#ffd23f',2);beep(988,.06,'sine',.04);beep(1319,.08,'sine',.04)}
+// ついてくる犬とボディーガード
+const FOL=[];
+function dogModel(){const g=new THREE.Group(),G='#d9a441',D='#b07b2a';g.add(part(BOX,mat(G),12,6,5,0,8,0));g.add(part(BOX,mat(G),5,5,4.6,7.5,11.5,0));g.add(part(BOX,mat(D),3,2.4,3,10.6,10.6,0));g.add(part(BOX,mat('#1b1b1b'),.8,.8,.8,12.1,11.4,0));for(const z of[-1,1])g.add(part(BOX,mat(D),1.6,3,1,7,13.6,z*2.2));const legs=[];for(const[x,z]of[[4.5,1.7],[4.5,-1.7],[-4.5,1.7],[-4.5,-1.7]]){const pv=new THREE.Group();pv.position.set(x,6,z);pv.add(part(BOX,mat(G),1.8,6,1.8,0,-3,0));g.add(pv);legs.push(pv)}const tail=new THREE.Group();tail.position.set(-6,10,0);tail.add(part(BOX,mat(G),5,1.4,1.4,-2.4,1,0));g.add(tail);g.userData={legs,tail};return g}
+function folTick(dt){const walk=!P.car&&!P.air&&!P.ride&&!P.ins&&!P.flight&&!over,want=[];if(pon('pet'))want.push('dog');if(pon('guards'))want.push('g1','g2');
+  for(let i=FOL.length-1;i>=0;i--)if(!want.includes(FOL[i].k)){if(FOL[i].m){scene.remove(FOL[i].m)}else{const g=meshes.get(FOL[i]);if(g){scene.remove(g);meshes.delete(FOL[i])}}FOL.splice(i,1)}
+  for(const k of want)if(!FOL.find(f=>f.k===k)){const f={k,x:P.x-30,y:P.y-30,a:P.a,ph:0,st:'idle',vx:0,vy:0};if(k==='dog'){f.m=dogModel();scene.add(f.m)}FOL.push(f)}
+  for(const f of FOL){const off=f.k==='dog'?[-26,22]:f.k==='g1'?[-38,-24]:[-52,24],ca=Math.cos(P.a),sa=Math.sin(P.a),tx=P.x+ca*off[0]-sa*off[1],ty=P.y+sa*off[0]+ca*off[1],d=hyp(tx-f.x,ty-f.y);
+    if(!walk||d>500){f.x=tx;f.y=ty;f.a=P.a}else if(d>6){const sp=Math.min(f.k==='dog'?300:260,d*3);f.x+=(tx-f.x)/d*sp*dt;f.y+=(ty-f.y)/d*sp*dt;f.a=Math.atan2(ty-f.y,tx-f.x);f.ph+=dt*sp*.06}else f.a+=wrapA(P.a-f.a)*Math.min(1,dt*4);
+    if(f.m){f.m.visible=walk;f.m.position.set(f.x,groundH(f.x,f.y),f.y);f.m.rotation.y=-f.a;const s2=Math.sin(f.ph)*.6;f.m.userData.legs.forEach((l,i)=>l.rotation.z=(i%2?s2:-s2));f.m.userData.tail.rotation.y=Math.sin(time*10)*.5}}}
+function folSync(){const walk=!P.car&&!P.air&&!P.ride&&!P.ins&&!P.flight&&!over;for(const f of FOL)if(!f.m){if(walk)syncPed(f,f,'#141414','#c68e5a','#111',false);const g=meshes.get(f);if(g)g.visible=walk}}
+function neonTick(){const c=P.car;for(const k of cars){if(k===c)continue;const g=meshes.get(k);if(g&&g.userData.neon)g.userData.neon.visible=false}if(!c)return;const g=meshes.get(c);if(!g)return;const on=pon('neon');if(on&&!g.userData.neon){const q=new THREE.Mesh(new THREE.PlaneGeometry(c.l*1.05,c.w*1.25).rotateX(-PI/2),new THREE.MeshBasicMaterial({color:0x2bd47d,transparent:true,opacity:.55,depthWrite:false}));q.position.y=.5;g.add(q);g.userData.neon=q}if(g.userData.neon)g.userData.neon.visible=on}
+function dailyTick(){if(!isOwner()||state!=='play')return;const t0=new Date(),d=t0.getFullYear()+'-'+(t0.getMonth()+1)+'-'+t0.getDate();if(OWN.dayB!==d){OWN.dayB=d;money+=100000;save();toast('オーナーの毎日ボーナス +$100,000','#9be15d',3.5)}}
+// ===== 専属ヘリ（オーナーだけ） =====
+let HS=null;
+function callHeli(){if(!hasTaxi())return;if(P.car||P.air||P.ride||P.ins||P.flight){toast('外を歩いているときに呼べる','#ff6b6b');return}if(HS&&HS.ph!=='leave'){toast('専属ヘリはもう向かっています','#ffb070',2);return}
+  let lx=P.x+70,ly=P.y;for(let k=0;k<8;k++){const r=pushOut(lx,ly,40);if(!r.length)break;for(const[nx,ny,pen]of r){lx+=nx*pen;ly+=ny*pen}}const a0=R()*PI*2,o=mkAir('b412',lx-Math.cos(a0)*1400,ly-Math.sin(a0)*1400,a0,'#0f5132');o.alt=320;HS={o,ph:'come',lx,ly,t:0};toast('専属ヘリがお迎えに向かっています（エメラルド島の緑と金）','#d4af37',3.5);beep(660,.08,'sine',.05)}
+function heliTo(o,tx,ty,talt,vmax,dt){const d=hyp(tx-o.x,ty-o.y),want=Math.atan2(ty-o.y,tx-o.x);if(d>20){const da=wrapA(want-o.a);o.a+=clamp(da,-1.4*dt,1.4*dt);o.roll+=(clamp(-da*.8,-.35,.35)-o.roll)*Math.min(1,dt*2)}else o.roll*=.9;const v=Math.min(vmax,d*1.1);o.v+=(v-o.v)*Math.min(1,dt*1.5);o.pitch+=(clamp(o.v/1800,0,.2)-o.pitch)*Math.min(1,dt*2);o.alt+=clamp(talt-o.alt,-70*dt,90*dt);o.vx=Math.cos(o.a)*o.v;o.vy=Math.sin(o.a)*o.v;o.x+=o.vx*dt;o.y+=o.vy*dt;o.rot+=dt*32;return d}
+function heliTick(dt){const h=HS;if(!h||P.flight&&P.flight.heli)return;const o=h.o;h.t+=dt;
+  if(h.ph==='come'){const d=heliTo(o,h.lx,h.ly,hyp(h.lx-o.x,h.ly-o.y)<260?0:260,460,dt);if(d<30&&o.alt<1){o.alt=0;o.v=0;h.ph='wait';toast('専属ヘリが着陸しました。近づいて「乗る」（E）','#d4af37',3.5)}}
+  else if(h.ph==='wait'){o.rot+=dt*20;o.pitch*=.9;o.roll*=.9;if(hyp(P.x-o.x,P.y-o.y)<110&&!P.car&&!P.ins&&!h.asked){h.asked=1;openHeliMenu()}if(hyp(P.x-o.x,P.y-o.y)>300)h.asked=0}
+  else if(h.ph==='leave'){heliTo(o,o.x+Math.cos(o.a)*900,o.y+Math.sin(o.a)*900,520,420,dt);if(h.t>9){const g=meshes.get(o);if(g){scene.remove(g);meshes.delete(o)}HS=null}}}
+function openHeliMenu(){if(!HS||HS.ph!=='wait')return;openShop('専属ヘリ：行き先（島へも飛べます）',L=>{const go=(x,y,n)=>{closeShop();startHeli(x,y,n)};
+  let g=adSec(L,'自分の家');for(const d of DOORS)if(HOMEN[d.to]&&OWN.homes.includes(d.to))adBtn(g,HOMEN[d.to],()=>go(d.x,d.y+60,HOMEN[d.to]));
+  if(pin){g=adSec(L,'地図のピン');adBtn(g,'ピンを立てた場所',()=>go(pin[0],pin[1],pin[2]||'ピンの場所'))}
+  g=adSec(L,'空港');AP.forEach((a,k)=>{const d=DOORS.find(d=>d.to==='term'&&d.ap===k);if(d)adBtn(g,a.sh,()=>go(d.x,d.y+60,a.name))});
+  g=adSec(L,'街と島');for(const[n,i,j]of PLACES)adBtn(g,n,()=>go(i*B,j*B,n));
+  g=adSec(L,'お店');for(const k of['dealer','realty','cloth','gun','bank','hosp','police']){const d=DOORS.find(d=>d.to===k);if(d)adBtn(g,(POIK[k]||[0,0,k])[2],()=>go(d.x,d.y+60,(POIK[k]||[0,0,k])[2]))}})}
+function startHeli(x,y,n){if(!HS||HS.ph!=='wait')return;if(hyp(P.x-HS.o.x,P.y-HS.o.y)>160){toast('ヘリのそばで選んでください','#ff6b6b');return}for(let k=0;k<10;k++){const r=pushOut(x,y,42);if(!r.length)break;for(const[nx,ny,pen]of r){x+=nx*pen;y+=ny*pen}}
+  const o=HS.o;HS.ph='fly';FL={o,heli:1,ph:'up',tx:x,ty:y,name:n,view:'out',t:0};P.flight=FL;P.air=o;P.x=o.x;P.y=o.y;camYaw=o.a;toast(`専属ヘリに乗った。パイロット「${n}へまいります」`,'#d4af37',3.5);beep(523,.1);beep(784,.14,'sine',.05)}
+function stepHeliFlight(f,dt){const o=f.o;f.t+=dt;const d=hyp(f.tx-o.x,f.ty-o.y);
+  if(f.ph==='up'){o.alt+=90*dt;o.rot+=dt*32;if(o.alt>=240)f.ph='cruise'}
+  else if(f.ph==='cruise'){heliTo(o,f.tx,f.ty,280,520,dt);if(d<500)f.ph='down'}
+  else{heliTo(o,f.tx,f.ty,d<90?0:Math.min(280,d*.5),520,dt);if(d<25&&o.alt<1){o.alt=0;o.v=0;FL=null;P.flight=null;P.air=null;let x=o.x+Math.cos(o.a+PI/2)*45,y=o.y+Math.sin(o.a+PI/2)*45;for(const[nx,ny,pen]of pushOut(x,y,8)){x+=nx*pen;y+=ny*pen}P.x=x;P.y=y;P.inv=1;camYaw=o.a;HS.ph='leave';HS.t=0;toast(`${f.name}に到着しました。パイロット「いってらっしゃいませ」`,'#9be15d',3.5);[523,659,784].forEach((q,i)=>setTimeout(()=>beep(q,.12,'sine',.05),i*90));return}}
+  P.x=o.x;P.y=o.y}
 function hasTaxi(){return OWN.homes.includes('estate')}
-function callTaxi(){if(!hasTaxi()){toast('専属タクシーはエメラルド島の超豪邸を買うと呼べる','#ff6b6b',3);return}if(P.car||P.air||P.ride||P.ins||P.flight){toast('外を歩いているときに呼べる','#ff6b6b');return}
+function callTaxi(kind){if(hasTaxi()&&!kind&&!P.car&&!P.air&&!P.ride&&!P.ins&&!P.flight){openShop('専属の乗り物を呼ぶ',L=>{const g=adSec(L,'どちらで行きますか？');adBtn(g,'ビースト（超豪華リムジン・護衛つき）',()=>{closeShop();callTaxi('beast')});adBtn(g,'専属ヘリ（島へも直接飛べる）',()=>{closeShop();callHeli()})});return}if(!hasTaxi()){toast('専属タクシーはエメラルド島の超豪邸を買うと呼べる','#ff6b6b',3);return}if(P.car||P.air||P.ride||P.ins||P.flight){toast('外を歩いているときに呼べる','#ff6b6b');return}
   let c=cars.find(q=>q.taxi&&!q.dead);if(!c){let pt=null;for(let n=0;n<60&&!pt;n++){const k=Math.round((P.x-60)/B)+((R()*9|0)-4),m=Math.round((P.y-60)/B)+((R()*9|0)-4);if(!validNode(k,m))continue;const q=nodeC(k,m),d=hyp(q[0]-P.x,q[1]-P.y);const pn=rnNearFast(P.x,P.y);if(d>250&&d<1300&&pn&&rnComp(k,m)===rnComp(pn[0],pn[1]))pt=q}
     if(!pt){let x=P.x+80,y=P.y+60;for(let k=0;k<5;k++){const r=pushOut(x,y,18);if(!r.length)break;for(const[nx,ny,pen]of r){x+=nx*pen;y+=ny*pen}}pt=[x,y]}
     c=mkCar('beast',pt[0],pt[1],Math.atan2(P.y-pt[1],P.x-pt[0]));c.col='#111111';c.taxi=1;cars.push(c)}
@@ -1886,7 +1989,7 @@ function copTick(dt){if(!P.duty||over)return;if(stars>0){stopDuty('犯罪をし�
   else{const p=mis.ped;if(!peds.includes(p))return ng('犯人を見失った…');const d=hyp(p.x-P.x,p.y-P.y);if(d>1600)return ng('犯人を見失った…');
     if(p.st!=='down'&&d<700){mis.rt=(mis.rt||0)-dt;if(mis.rt<=0){mis.rt=.4;const a=Math.atan2(p.y-P.y,p.x-P.x)+rr(-.5,.5);p.st='flee';p.tm=3;p.vx=Math.cos(a)*108;p.vy=Math.sin(a)*108}}
     if((!P.car&&d<26)||(P.car&&d<44&&hyp(P.car.vx,P.car.vy)<40)||(p.st==='down'&&d<40))return ok()}}
-function viewBtn(){if(P.flight){P.flight.view=P.flight.view==='win'?'out':'win';return}const v=(P.car&&!P.ride)||P.air||(P.ride&&P.ride.loc&&P.ride.loc.type==='beast')||(!P.car&&!P.air&&!P.ride&&!P.ins);
+function viewBtn(){if(P.flight&&P.flight.heli){toast('専属ヘリでは外からの視点です','#7bdff2',1.5);return}if(P.flight){P.flight.view=P.flight.view==='win'?'out':'win';return}const v=(P.car&&!P.ride)||P.air||(P.ride&&P.ride.loc&&P.ride.loc.type==='beast')||(!P.car&&!P.air&&!P.ride&&!P.ins);
   if(v&&P.fp){P.fp=false;camFar=0;toast('三人称にもどした','#7bdff2',1.5)}else if(v&&camFar===2){P.fp=true;toast(!P.car&&!P.air&&!P.ride?'一人称（歩き）。ドラッグで見回せる':P.ride&&P.ride.loc?'一人称（ビーストの後ろの席）':P.air?(AT[P.air.type].k==='heli'?'一人称（操縦席・ヘリのスティック）':/^a3/.test(P.air.type)?'一人称（操縦席・エアバスのサイドスティック）':'一人称（操縦席・ボーイングの操縦輪）'):'一人称（運転席）','#7bdff2',2)}else{P.fp=false;camFar=(camFar+1)%3}}
 // 飛行機・ヘリの操縦席：計器パネル・画面・スロットル・天井のスイッチ・窓わく、エアバスはサイドスティック、ボーイングと小型機は操縦輪（ヨーク）、ヘリはサイクリックとコレクティブ
 const PFDT=(()=>{const c=cvs(128,128,(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);g.fillStyle='#2e7fd0';g.fillRect(14,10,100,54);g.fillStyle='#8a5a2b';g.fillRect(14,64,100,54);g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(14,64);g.lineTo(114,64);g.stroke();g.strokeStyle='#ffd23f';g.lineWidth=4;g.beginPath();g.moveTo(40,64);g.lineTo(56,64);g.moveTo(72,64);g.lineTo(88,64);g.stroke();g.fillStyle='#333';g.fillRect(0,10,12,108);g.fillRect(116,10,12,108)});return new THREE.CanvasTexture(c)})();
@@ -1935,20 +2038,21 @@ function fpCam(){const lim=P.ride&&P.ride.loc&&P.ride.loc.type==='beast'?P.ride.
   g.updateMatrixWorld(true);fpV.set(ey[0],ey[1],ey[2]);g.localToWorld(fpV);camera.position.copy(fpV);g.getWorldQuaternion(fpQ);const head=c?c.a:o.a,yo=wrapA(camYaw-head);fpE.set(-(camPitch-.32)*1.1-(o?(AT[o.type].k==='heli'?.12:.22):.1),-PI/2-yo,0);if(ck.cab&&LIMO.tipsy>0){LIMO.tipsy-=LIMO.dt||0;fpE.z+=Math.sin(time*1.3)*.04*Math.min(1,LIMO.tipsy/6);fpE.x+=Math.sin(time*.9)*.02*Math.min(1,LIMO.tipsy/6)}camera.quaternion.copy(fpQ).multiply(new THREE.Quaternion().setFromEuler(fpE));
   camera.updateMatrixWorld();pm.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);frustum.setFromProjectionMatrix(pm)}
 function fare(k){const A=AP[P.termAp||0],D=AP[k];return Math.round((150+hyp((A.x0+A.x1-D.x0-D.x1)/2,(A.y0+A.y1-D.y0-D.y1)/2)/30)/10)*10}
-function openTix(){const L=$('tixL');L.textContent='';for(let k=0;k<AP.length;k++){if(k===(P.termAp||0))continue;const own=k===EST_AP&&OWN.homes.includes('estate'),pr=own?0:fare(k),b=document.createElement('button'),lock=k===EST_AP&&!own;b.className='ob';b.textContent=`${AP[k].name}（${ISL[AP[k].isl].n}）　${own?'自家用ジェット（無料）':'$'+pr+'　'+AT[ROUTE_T[k]].n}${lock?'（島のオーナー専用）':''}`;b.disabled=lock;b.onclick=()=>buyTix(k,pr);L.appendChild(b)}$('tix').classList.remove('hide')}
+function openTix(){const L=$('tixL');L.textContent='';const ownI=OWN.homes.includes('estate');if(ownI){const h=document.createElement('div');h.className='gmh';h.textContent='エメラルド島オーナー：VIP専用ゲートから、専用のプライベートジェット（CRJ型）で出発（無料・手荷物と保安検査なし）';L.appendChild(h)}
+  for(let k=0;k<AP.length;k++){if(k===(P.termAp||0))continue;const lock=k===EST_AP&&!ownI,pr=ownI?0:fare(k),b=document.createElement('button');b.className='ob';b.textContent=`${AP[k].name}（${ISL[AP[k].isl].n}）　${ownI?'プライベートジェット（無料）':'$'+pr+'　'+AT[ROUTE_T[k]].n}${lock?'（島のオーナー専用）':''}`;b.disabled=lock;b.onclick=()=>buyTix(k,pr,ownI);L.appendChild(b)}$('tix').classList.remove('hide')}
 function closeTix(){$('tix').classList.add('hide')}
 function openGuns(){const L=$('gmL');L.textContent='';for(const cat in WCAT){const h=document.createElement('div');h.className='gmh';h.textContent=WCAT[cat].c;L.appendChild(h);
     for(const k in WP){const w=WP[k];if(w.cat!==cat)continue;const b=document.createElement('button');b.className='ob';b.textContent=`${ammo[k]>0?'✔ ':''}${w.n}　$${w.price.toLocaleString()}　威力${w.dmg*w.pel}・弾${w.pick}発`;b.onclick=()=>buyGun(k);L.appendChild(b)}}
   $('gmenu').classList.remove('hide')}
 function closeGuns(){$('gmenu').classList.add('hide')}
 function buyGun(k){const w=WP[k];if(P.ins!=='gun'){closeGuns();return}if(money<w.price){toast(`お金が足りない（$${w.price.toLocaleString()}）`,'#ff6b6b');return}money-=w.price;ammo[k]+=w.pick;wpn=k;save();closeGuns();toast(`${w.n}を買った（弾 +${w.pick}）`,'#ffd23f',2.5);beep(660,.08);beep(990,.1,'square',.04)}
-function buyTix(k,pr){closeTix();if(P.ins!=='term')return;if(money<pr){toast(`お金が足りない（$${pr}）`,'#ff6b6b');return}money-=pr;save();TRIP.tkt={from:P.termAp||0,to:k};TRIP.bag=false;TRIP.sec=false;toast(`${AP[k].name}行きの航空券を買った（−$${pr}）。次は手荷物カウンターへ`,'#9be15d',4);beep(660,.08);beep(990,.1,'square',.04)}
-function startFlight(){const t=TRIP.tkt,A=AP[t.from],D=AP[t.to],type=ROUTE_T[t.to],rw=A.rw,a=Math.atan2(rw.y1-rw.y0,rw.x1-rw.x0);
+function buyTix(k,pr,priv){closeTix();if(P.ins!=='term')return;if(priv){TRIP.tkt={from:P.termAp||0,to:k,type:'crj',priv:1};toast(`VIP専用ゲートへご案内します。${AP[k].name}行きのプライベートジェットに搭乗します`,'#d4af37',3.5);beep(660,.08);beep(990,.1,'square',.04);setTimeout(()=>{if(TRIP.tkt&&TRIP.tkt.priv)startFlight()},1400);return}if(money<pr){toast(`お金が足りない（$${pr}）`,'#ff6b6b');return}money-=pr;save();TRIP.tkt={from:P.termAp||0,to:k};TRIP.bag=false;TRIP.sec=false;toast(`${AP[k].name}行きの航空券を買った（−$${pr}）。次は手荷物カウンターへ`,'#9be15d',4);beep(660,.08);beep(990,.1,'square',.04)}
+function startFlight(){const t=TRIP.tkt,A=AP[t.from],D=AP[t.to],type=t.type||ROUTE_T[t.to],rw=A.rw,a=Math.atan2(rw.y1-rw.y0,rw.x1-rw.x0);
   if(P.ins)leaveRoom(true);P.ride=null;const o=mkAir(type,rw.x0,rw.y0,a,'#f4f4f4');o.v=0;
   FL={o,from:t.from,to:t.to,ph:'roll',t:0,view:'win'};P.flight=FL;P.air=o;P.x=o.x;P.y=o.y;camYaw=a;TRIP.tkt=null;TRIP.bag=false;TRIP.sec=false;
-  toast(`${D.name}行き ${AT[type].n} に搭乗した。窓の外を見てみよう`,'#7bdff2',4);if(stn>=0){stn=R()*STN.length|0;radioToast()}beep(523,.1);beep(784,.14,'sine',.05)}
+  toast(t.priv?`${D.name}行きのプライベートジェットに搭乗した。客室乗務員「シャンパンをどうぞ」`:`${D.name}行き ${AT[type].n} に搭乗した。窓の外を見てみよう`,t.priv?'#d4af37':'#7bdff2',4);if(stn>=0){stn=R()*STN.length|0;radioToast()}beep(523,.1);beep(784,.14,'sine',.05)}
 function flightTgt(){const D=AP[FL.to].rw,a=Math.atan2(D.y1-D.y0,D.x1-D.x0);return{a,tx:D.x0,ty:D.y0,ax:D.x0-Math.cos(a)*2600,ay:D.y0-Math.sin(a)*2600}}
-function stepFlight(dt){const f=FL;if(!f)return;const o=f.o,T=AT[o.type],g=flightTgt();f.t+=dt;
+function stepFlight(dt){const f=FL;if(!f)return;if(f.heli){stepHeliFlight(f,dt);return}const o=f.o,T=AT[o.type],g=flightTgt();f.t+=dt;
   const turn=(want,rate)=>{const d=wrapA(want-o.a),st=clamp(d,-rate*dt,rate*dt);o.a+=st;o.roll+=(clamp(-d*1.2,-.45,.45)-o.roll)*Math.min(1,dt*1.5)};
   if(f.ph==='roll'){o.v=Math.min(T.vr+40,o.v+T.acc*1.2*dt);o.pitch+=((o.v>T.vr-50?.13:0)-o.pitch)*Math.min(1,dt*3);if(o.v>=T.vr){o.alt+=60*dt;if(o.alt>20)f.ph='air'}}
   else if(f.ph==='air'||f.ph==='final'){const fin=f.ph==='final',dT=hyp(g.tx-o.x,g.ty-o.y);o.v+=((fin?T.vr+50:Math.min(T.vmax,720))-o.v)*Math.min(1,dt*.6);
@@ -1957,7 +2061,7 @@ function stepFlight(dt){const f=FL;if(!f)return;const o=f.o,T=AT[o.type],g=fligh
     if(fin&&(dT<70||o.alt<3)){f.ph='land';toast('着陸！','#9be15d',1.5);noise(.25,.25)}}
   else{o.alt=Math.max(0,o.alt-80*dt);o.v=Math.max(0,o.v-150*dt);o.a+=wrapA(g.a-o.a)*Math.min(1,dt*2);o.pitch*=.9;o.roll*=.9;const D=AP[f.to];if(D.hz)o.y+=(D.ry-o.y)*Math.min(1,dt*2);else o.x+=(D.rx-o.x)*Math.min(1,dt*2);if(o.v<25){arrive();return}}
   o.vx=Math.cos(o.a)*o.v;o.vy=Math.sin(o.a)*o.v;o.x+=o.vx*dt;o.y+=o.vy*dt;o.rot+=dt*20;P.x=o.x;P.y=o.y}
-function skipFlight(){const f=FL;if(!f||f.ph==='land'||f.ph==='final')return;const g=flightTgt(),o=f.o,T=AT[o.type];o.x=g.ax-Math.cos(g.a)*400;o.y=g.ay-Math.sin(g.a)*400;o.a=g.a;o.alt=380;o.v=T.vr+60;o.roll=0;f.ph='final';toast('到着まで早送りした','#7bdff2',1.5)}
+function skipFlight(){const f=FL;if(!f||f.ph==='land'||f.ph==='final')return;if(f.heli){if(f.ph==='down')return;const o=f.o,a=Math.atan2(f.ty-o.y,f.tx-o.x);o.x=f.tx-Math.cos(a)*480;o.y=f.ty-Math.sin(a)*480;o.a=a;o.alt=280;f.ph='down';toast('到着まで早送りした','#7bdff2',1.5);return}const g=flightTgt(),o=f.o,T=AT[o.type];o.x=g.ax-Math.cos(g.a)*400;o.y=g.ay-Math.sin(g.a)*400;o.a=g.a;o.alt=380;o.v=T.vr+60;o.roll=0;f.ph='final';toast('到着まで早送りした','#7bdff2',1.5)}
 function arrive(){const D=AP[FL.to];FL=null;P.flight=null;P.air=null;const d=D.door;P.x=d.x+(D.hz?0:40);P.y=d.y+(D.hz?40:0);P.a=PI/2;camYaw=PI/2;for(const[nx,ny,pen]of pushOut(P.x,P.y,8)){P.x+=nx*pen;P.y+=ny*pen}P.inv=1;doorT=1.5;
   toast(`${D.name}に到着！ 手荷物を受け取った`,'#9be15d',4);[523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.12,'sine',.05),i*90))}
 // 窓側の席から外を見る（機体の中にカメラを置き、まわりを窓枠の絵でおおう）
@@ -2080,12 +2184,12 @@ const UPN={e:'エンジン',b:'ブレーキとタイヤ',a:'防弾ボディ'},UP
 const PROPS=[{k:'beach',n:'サンセットビーチのアパート',p:20000,i:50},{k:'town',n:'田舎町のカフェ',p:40000,i:100},{k:'harbor',n:'ハーバーシティのマンション',p:60000,i:150},
   {k:'desert',n:'砂漠のガソリンスタンド',p:90000,i:220},{k:'neo',n:'ネオシティのタワー最上階',p:250000,i:600},{k:'hangar',n:'ハーバー空港の格納庫',p:300000,i:700},
   {k:'pearl',n:'パール島の別荘',p:500000,i:1200},{k:'hotel',n:'ハーバーシティの高級ホテル',p:1000000,i:2500}];
-const propInc=()=>PROPS.reduce((a,q)=>a+(OWN.props.includes(q.k)?q.i:0),0);
+const propInc=()=>PROPS.reduce((a,q)=>a+(OWN.props.includes(q.k)?q.i:0),0)+(perk('income')?5000:0);
 let dCol='',shopFn=null;
 function openShop(t,fn){if(state!=='play')return;for(const k in keys)keys[k]=false;btnA=btnD=false;closeGuns();closeAdmin();shopFn=fn;$('shT').textContent=t;redrawShop();$('shop').classList.remove('hide')}
 function redrawShop(){if(!shopFn)return;const L=$('shL'),sc=L.scrollTop;L.textContent='';$('shM').textContent='持っているお金：'+fmt(money);shopFn(L);L.scrollTop=sc}
 function closeShop(){$('shop').classList.add('hide');shopFn=null}
-function pay(n){if(money<n){toast(`お金が足りない（$${n.toLocaleString()}）`,'#ff6b6b');beep(200,.12,'square',.04);return false}money-=n;save();beep(660,.08);beep(990,.1,'square',.04);return true}
+function pay(n){if(perk('disc'))n=Math.round(n*.8);if(money<n){toast(`お金が足りない（$${n.toLocaleString()}）`,'#ff6b6b');beep(200,.12,'square',.04);return false}money-=n;save();beep(660,.08);beep(990,.1,'square',.04);return true}
 function swatches(L,title,cur,pick,price){const g=adSec(L,title);for(const c of Object.keys(COLN)){const b=adBtn(g,'',()=>pick(c),'sw');b.style.background=c;b.setAttribute('aria-label',COLN[c]+(price?`（$${price}）`:''));if(c===cur)b.classList.add('sel')}return g}
 function applyUp(c){const t=CT[c.type],u=c.up||{e:0,b:0,a:0},r=c.hpMax?c.hp/c.hpMax:1;c.max=t.max*(1+.1*u.e);c.acc=t.acc*(1+.15*u.e);c.mu=t.mu*(1+.12*u.b);c.brk=t.brk*(1+.12*u.b);c.hpMax=Math.round(t.hp*(1+.5*u.a));c.hp=c.hpMax*r}
 const upTxt=u=>(u.e||u.b||u.a)?`（エンジン${u.e}・ブレーキ${u.b}・防弾${u.a}）`:'';
@@ -2162,7 +2266,7 @@ function txt(s,x,y,size,col,align='left',font='"M PLUS Rounded 1c"',w=800){ctx.f
 function star(x,y,r,fill,stroke){ctx.beginPath();for(let i=0;i<10;i++){const a=-PI/2+i*PI/5,rad=i%2?r*.45:r;ctx.lineTo(x+Math.cos(a)*rad,y+Math.sin(a)*rad)}ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1.5;ctx.stroke()}}
 let polShown=null,dutyShown=null,taxiShown=null;
 function drawHud(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,SW,SH);if(state==='load')return;const L=14+sa.l,T=14+sa.t,small=SW<520;
-  txt(fmt(money),L,T+(small?24:30),small?24:30,'#9be15d','left','"Dela Gothic One"',400);
+  txt(fmt(money),L,T+(small?24:30),small?24:30,'#9be15d','left','"Dela Gothic One"',400);if(perk('title'))txt('エメラルド島オーナー',L+(small?170:210),T+(small?18:22),small?11:13,'#d4af37');
   for(let i=0;i<5;i++){const on=i<stars,fl=on&&lostT>0&&Math.sin(time*10)>0;star(L+11+i*24,T+(small?44:54),10,on&&!fl?'#ffd23f':'rgba(0,0,0,.35)',on?'#7a5a00':'rgba(255,255,255,.55)')}
   {const hh=Math.floor(clock),mm=Math.floor(clock%1*6)*10,lab=hh<5||hh>=20?'夜':hh<10?'朝':hh<17?'昼':'夕';txt(`${lab} ${hh}:${String(mm).padStart(2,'0')}`,L+128,T+(small?49:59),14,lab==='夜'?'#a9c1ff':lab==='夕'?'#ffb070':'#fff')}
   let y=T+(small?62:72);const bar=(v,c,lab)=>{ctx.fillStyle='rgba(0,0,0,.45)';rrect(L,y,128,10,5);ctx.fill();ctx.fillStyle=c;rrect(L,y,Math.max(0,128*v),10,5);ctx.fill();txt(lab,L+136,y+10,12,'#fff');y+=16};
@@ -2173,9 +2277,9 @@ function drawHud(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,SW,SH);if
   else txt(wpn==='fist'?'素手':`${WP[wpn].n}　弾 ${ammo[wpn]}`,L,y+16,15,wpn==='fist'?'#cfd8dc':'#ffd23f');if(P.duty)txt(`勤務中・逮捕 ${OWN.arrests||0}人${P.car&&P.car.siren?'　サイレン':''}`,L,y+34,14,'#4dabf7');
   {const pol=!!(P.car&&P.car.type==='police'&&!P.ride&&state==='play');if(pol!==polShown||P.duty!==dutyShown){polShown=pol;dutyShown=P.duty;$('bSir').style.display=$('bDuty').style.display=pol?'':'none';$('bDuty').textContent=P.duty?'勤務終了':'出動'}
     const tx=state==='play'&&hasTaxi()&&!P.car&&!P.air&&!P.ins&&!P.flight,tl=P.ride&&P.ride.loc?'行き先':'タクシー';if(tx+tl!==taxiShown){taxiShown=tx+tl;$('bTaxi').style.display=tx?'':'none';$('bTaxi').textContent=tl;$('bCab').style.display=P.ride&&P.ride.loc&&P.ride.loc.type==='beast'?'':'none'}
-    const sv=state==='play'&&inLimo()&&OWN.homes.includes('estate')?'':'none';if($('bSec').style.display!==sv)$('bSec').style.display=sv}
+    const sv=state==='play'&&inLimo()&&OWN.homes.includes('estate')?'':'none';if($('bSec').style.display!==sv)$('bSec').style.display=sv;const pv=state==='play'&&isOwner()&&!P.flight?'':'none';if($('bPerk').style.display!==pv)$('bPerk').style.display=pv}
   if(P.loot>0)txt(small?`盗んだお金 ${fmt(P.loot)}`:`盗んだお金 ${fmt(P.loot)}（警察をまくと自分のものに）`,L,y+(P.car||P.air?40:34),14,'#9be15d');
-  if(P.flight){const f=P.flight,PH={roll:'離陸中',air:'飛行中',final:'着陸態勢',land:'着陸'}[f.ph]||'';txt(`${AP[f.to].name}行き　${PH}`,SW/2,SH*.8,small?16:20,'#7bdff2','center');txt(isTouch?'視点ボタン：窓／外　スキップ：早送り':'V：窓／外の視点　E：到着まで早送り',SW/2,SH*.8+22,small?12:14,'#fff','center')}
+  if(P.flight){const f=P.flight,PH={roll:'離陸中',air:'飛行中',final:'着陸態勢',land:'着陸'}[f.ph]||'';txt(f.heli?`専属ヘリ：${f.name}へ`:`${AP[f.to].name}行き　${PH}`,SW/2,SH*.8,small?16:20,f.heli?'#d4af37':'#7bdff2','center');txt(isTouch?'視点ボタン：窓／外　スキップ：早送り':'V：窓／外の視点　E：到着まで早送り',SW/2,SH*.8+22,small?12:14,'#fff','center')}
   if(rob&&!over){const w=200,v=Math.min(1,rob.t/rob.s.dur);ctx.fillStyle='rgba(0,0,0,.5)';rrect(SW/2-w/2,SH*.72,w,12,6);ctx.fill();ctx.fillStyle='#9be15d';rrect(SW/2-w/2,SH*.72,w*v,12,6);ctx.fill();txt(`お金を詰めている… ${Math.round(v*100)}%（動くとやめる）`,SW/2,SH*.72-8,15,'#fff','center')}
   {const by=SH-34-sa.b-(isTouch?150:0),cl=CHAT.filter(c=>time-c.time<30).slice(-6);cl.forEach((c,i)=>{ctx.globalAlpha=Math.min(1,(30-(time-c.time))/3);txt(`${c.n}：${c.t}`,L,by-(cl.length-1-i)*(isTouch?18:21),isTouch?13:15,c.me?'#ffd23f':'#fff');ctx.globalAlpha=1})}
   txt(netText(),L,SH-14-sa.b-(isTouch?150:0),13,room&&online?'#7bdff2':net==='wait'?'#ffd23f':'#9fbac4');
@@ -2285,7 +2389,7 @@ let tapS=null;const pEnd=e=>{if(tapS&&tapS.id===e.pointerId&&e.type==='pointerup
 function btn(el,down,up){el.addEventListener('pointerdown',e=>{e.preventDefault();audioInit();el.classList.add('on');down()});const u=()=>{el.classList.remove('on');up&&up()};el.addEventListener('pointerup',u);el.addEventListener('pointercancel',u);el.addEventListener('pointerleave',u)}
 btn($('bE'),()=>act('enter'));btn($('bA'),()=>{btnA=true;act('action')},()=>btnA=false);btn($('bD'),()=>{btnD=true},()=>btnD=false);btn($('bW'),()=>cycleW());
 const setMute=m=>{muted=m;if(master)master.gain.value=m?0:1;$('bM').textContent=m?'消':'音'};
-$('bP').onclick=togglePause;$('bM').onclick=()=>{audioInit();setMute(!muted)};$('bR').onclick=cycleRadio;$('bV').onclick=viewBtn;$('tixX').onclick=closeTix;$('gmX').onclick=closeGuns;$('moneyTap').addEventListener('pointerdown',moneyTap);$('cmdGo').onclick=runCmd;$('cmdX').onclick=closeCmd;$('adX').onclick=closeAdmin;$('shX').onclick=closeShop;$('bT').onclick=()=>{$('emo').classList.toggle('hide')};$('bMap').onclick=()=>setMap(true);$('bSir').onclick=toggleSiren;$('bCab').onclick=()=>openCabin();$('bSec').onclick=()=>callBackup();$('bTaxi').onclick=()=>{if(P.ride&&P.ride.loc)openTaxiMenu();else callTaxi()};$('bAdm').onclick=()=>{if(state==='play')openAdmin()};try{if(localStorage.getItem('harbor-city-3d-admin')==='1')$('bAdm').style.display=''}catch(e){}$('bDuty').onclick=toggleDuty;$('mapX').onclick=()=>setMap(false);$('mapIn').onclick=()=>zoomAt(SW/2,SH/2,MV.z*1.6);$('mapOut').onclick=()=>zoomAt(SW/2,SH/2,MV.z/1.6);$('mapMe').onclick=()=>mapMe(Math.max(MV.z,Math.min(SW,SH)/6000));$('mapAll').onclick=()=>{MV.x=MV.y=W/2;MV.z=mapFitZ()};$('mapPin').onclick=()=>{pin=null;toast('ピンを消した','#7bdff2')};for(const b of document.querySelectorAll('#mapNear button'))b.onclick=()=>nearPOI(b.dataset.k);view.addEventListener('wheel',e=>{if(!mapOpen)return;e.preventDefault();zoomAt(e.clientX,e.clientY,MV.z*Math.exp(-e.deltaY*.0015))},{passive:false});$('chatGo').onclick=sendChat;$('start').onclick=start;$('resume').onclick=togglePause;
+$('bP').onclick=togglePause;$('bM').onclick=()=>{audioInit();setMute(!muted)};$('bR').onclick=cycleRadio;$('bV').onclick=viewBtn;$('tixX').onclick=closeTix;$('gmX').onclick=closeGuns;$('moneyTap').addEventListener('pointerdown',moneyTap);$('cmdGo').onclick=runCmd;$('cmdX').onclick=closeCmd;$('adX').onclick=closeAdmin;$('shX').onclick=closeShop;$('bT').onclick=()=>{$('emo').classList.toggle('hide')};$('bMap').onclick=()=>setMap(true);$('bSir').onclick=toggleSiren;$('bCab').onclick=()=>openCabin();$('bSec').onclick=()=>callBackup();$('bPerk').onclick=()=>openPerks();$('bTaxi').onclick=()=>{if(P.ride&&P.ride.loc)openTaxiMenu();else callTaxi()};$('bAdm').onclick=()=>{if(state==='play')openAdmin()};try{if(localStorage.getItem('harbor-city-3d-admin')==='1')$('bAdm').style.display=''}catch(e){}$('bDuty').onclick=toggleDuty;$('mapX').onclick=()=>setMap(false);$('mapIn').onclick=()=>zoomAt(SW/2,SH/2,MV.z*1.6);$('mapOut').onclick=()=>zoomAt(SW/2,SH/2,MV.z/1.6);$('mapMe').onclick=()=>mapMe(Math.max(MV.z,Math.min(SW,SH)/6000));$('mapAll').onclick=()=>{MV.x=MV.y=W/2;MV.z=mapFitZ()};$('mapPin').onclick=()=>{pin=null;toast('ピンを消した','#7bdff2')};for(const b of document.querySelectorAll('#mapNear button'))b.onclick=()=>nearPOI(b.dataset.k);view.addEventListener('wheel',e=>{if(!mapOpen)return;e.preventDefault();zoomAt(e.clientX,e.clientY,MV.z*Math.exp(-e.deltaY*.0015))},{passive:false});$('chatGo').onclick=sendChat;$('start').onclick=start;$('resume').onclick=togglePause;
 const drvBtn=()=>{$('oDrv').textContent=drvMode==='dir'?'方向式':'ハンドル式'};drvBtn();$('oDrv').onclick=()=>{drvMode=drvMode==='dir'?'wheel':'dir';drvBtn();try{localStorage.setItem('harbor-city-3d-drive',drvMode)}catch(e){}};
 const asBtn=()=>{$('oAs').textContent=assist?'オン':'オフ';$('oAs').classList.toggle('off',!assist)};asBtn();$('oAs').onclick=()=>{assist=!assist;asBtn();try{localStorage.setItem('harbor-city-3d-assist',assist?'1':'0')}catch(e){}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')togglePause()});
