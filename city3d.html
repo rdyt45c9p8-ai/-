@@ -521,7 +521,7 @@ function stepCar(c,dt){let[thr,steer,hb]=c.ctl;const drv=!!(c.ai||c===P.car)&&!c
   const g=onGrass(c.x,c.y),bike=c.type==='bike',wb=c.l*.62,af=wb/2,ar=wb/2,k2=af*ar*1.1,mu=c.mu*(g?.6:1)*(AS?1.25:1)*(1-.2*rain),cs=mu*2.6,SUB=4,h=dt/SUB;let slip=false,ayS=0,axS=0;
   for(let n=0;n<SUB;n++){const ca=Math.cos(c.a),sn=Math.sin(c.a),vf=c.vx*ca+c.vy*sn,vr=-c.vx*sn+c.vy*ca,sp=Math.abs(vf),d0=steer*(bike?.62:.55)/(1+sp/(bike?260:230)),dm=AS?Math.atan(.78*mu*wb/Math.max(1,sp*sp)):9,d=clamp(d0,-dm,dm);
     const brake=(thr<0&&vf>8)||(thr>0&&vf<-8);let ax=0;
-    if(brake)ax=-Math.sign(vf)*c.brk*Math.abs(thr);else if(thr>0){const q=Math.max(0,vf)/(c.max*(g?.6:1));ax=c.acc*thr*Math.max(.04,1-q*q)}else if(thr<0)ax=vf>-c.max*.35?-c.acc*.6*(-thr):0;
+    if(brake)ax=-Math.sign(vf)*c.brk*Math.abs(thr);else if(thr>0){const q=Math.max(0,vf)/(c.max*(g?.6:1)*(AS&&isTouch?Math.min(.62,300/c.max):1));ax=c.acc*thr*Math.max(.04,1-q*q)}else if(thr<0)ax=vf>-c.max*.35?-c.acc*.6*(-thr):0;
     if(hb)ax-=Math.sign(vf)*(drv?240:200);ax-=vf*(g?1.1:.035)+.00018*vf*sp;if((brake||hb||!thr)&&(sp<Math.abs(ax)*h*1.2||(!thr&&sp<3)))ax=-vf/h;
     const fl=vr+c.av*af,lw=fl*Math.cos(d)-vf*Math.sin(d),lg=Math.abs(vf*Math.cos(d)+fl*Math.sin(d)),aF=Math.atan2(lw,Math.max(lg,30)),aR=Math.atan2(vr-c.av*ar,Math.max(sp,30));
     const pw=thr>0&&!brake?thr:0,muF=mu/2*(brake?.85:1),muR=mu/2*(hb&&drv?.3:1)*(1-.3*pw*Math.min(1,sp/c.max)*(c.type==='sport'?1.5:1)),Ff=clamp(-cs*aF,-muF,muF),Fr=clamp(-cs*aR,-muR,muR);
@@ -719,10 +719,18 @@ function update(dt){time+=dt;weather(dt);const pc=clock;clock=(clock+dt*.1)%24;i
   else if(P.ride){stepRide();if(wpn!=='fist'&&hb)fire()}
   else if(P.car){const c=P.car,vf=c.vx*Math.cos(c.a)+c.vy*Math.sin(c.a);let thr=ky,steer=kx;
     if(jOn&&drvMode==='dir'){const want=camYaw+Math.atan2(joy.x,-joy.y),df=wrapA(want-c.a);if(Math.abs(df)<2.2||vf>60){thr=jm;steer=clamp(df*2,-1,1);if(Math.abs(df)>1.3&&vf>200)thr=-.4}else{thr=-jm;steer=clamp(-wrapA(want+PI-c.a)*2,-1,1)}}
-    else if(jOn){const jy=-joy.y,jx=joy.x;thr=Math.abs(jy)<.18?0:clamp((jy-Math.sign(jy)*.18)*1.4,-1,1);steer=Math.abs(jx)<.1?0:clamp((jx-Math.sign(jx)*.1)*1.35,-1,1);if(!thr&&vf>25&&!hb)thr=-.12}
+    else if(jOn){const jy=-joy.y,jx=joy.x,ay=Math.min(1,Math.max(0,Math.abs(jy)-.18)/.7);thr=Math.sign(jy)*Math.pow(ay,1.6);steer=Math.abs(jx)<.1?0:clamp((jx-Math.sign(jx)*.1)*1.4,-1,1);if(!thr&&vf>25&&!hb)thr=-.12}
     else if(isTouch&&!hb)thr=vf>25?-.35:0;
     // ハンドルは少しずつ切って、離すと早めにまっすぐ戻る（速いほどゆっくり）
-    {const cur=c.stS||0,back=steer===0||Math.sign(steer)!==Math.sign(cur),rate=(back?7.5:3.6)/(1+Math.abs(vf)/700);c.stS=cur+clamp(steer-cur,-rate*dt,rate*dt);steer=c.stS}
+    {const cur=c.stS||0,back=steer===0||Math.sign(steer)!==Math.sign(cur),rate=(back?7.5:isTouch?6:3.6)/(1+Math.abs(vf)/700);c.stS=cur+clamp(steer-cur,-rate*dt,rate*dt);steer=c.stS}
+    if(assist&&isTouch&&!hb){const sp=Math.abs(vf),ca=Math.cos(c.a),sn=Math.sin(c.a);
+      // 曲がるときは自動でスピードを落とす
+      const vt=Math.min(c.max*.62,300)*(1-.6*Math.min(1,Math.abs(steer)));if(thr>0&&vf>vt)thr=vf>vt+30?(Math.abs(steer)>.4?-1:-.5):0;
+      // ハンドルをほぼまっすぐにしているときは、道の向き（東西南北）に少しずつ合わせる
+      if(Math.abs(steer)<.15&&sp>50){const df=wrapA(Math.round(c.a/(PI/2))*(PI/2)-c.a);if(Math.abs(df)<.4)steer+=clamp(df*2.4,-.5,.5)}
+      // 前に車や建物が近いと自動ブレーキ
+      if(vf>40){const look=26+vf*.5;let hit=false;for(const o of cars){if(o===c||o.dead)continue;const rx=o.x-c.x,ry=o.y-c.y;if(Math.abs(rx)>look+40||Math.abs(ry)>look+40)continue;const al=rx*ca+ry*sn,lt=-rx*sn+ry*ca;if(al>c.l/2&&al<look+c.l/2&&Math.abs(lt)<c.w*.9){const ov=o.vx*ca+o.vy*sn;if(ov<vf-30){hit=true;break}}}
+        let wall=false;if(!hit&&Math.abs(steer)<.3)for(const f of[.5,1]){const L2=c.l/2+(18+vf*.35)*f;if(pushOut(c.x+ca*L2,c.y+sn*L2,6).length){wall=true;break}}if(hit&&thr>=0){thr=-1;c.aeb=time}else if(wall&&thr>=0){thr=vf>120?-.7:0;c.aeb=time}}}
     c.ctl=[thr,steer,hb?1:0];c.byP=1}
   else{let mx=0,my=0,run=false;
     if(jOn){const fx=Math.cos(camYaw),fy=Math.sin(camYaw),f=-joy.y,s2=joy.x;mx=fx*f-fy*s2;my=fy*f+fx*s2;run=jm>.96}
@@ -1443,7 +1451,7 @@ function render(dt){frameNo++;chunkTick(false);const inside=!!P.ins,dk=inside?0:
   let d=camDist;const hgt=ch+Math.sin(camPitch)*camDist*.9;if(!inside&&!o)for(let s=1;s<=6;s++){const f=s/6,x=tx-Math.cos(camYaw)*camDist*f,y=ty-Math.sin(camYaw)*camDist*f;if(bldTop(x,y)>hgt*f+10){d=camDist*(s-1)/6;break}}
   const shk=shake>0?shake*6:0;shake=Math.max(0,shake-dt);d=Math.max(d,14);
   camera.position.set(tx-Math.cos(camYaw)*d+rr(-shk,shk),base+(c?12:16)+hgt*d/camDist+rr(-shk,shk),ty-Math.sin(camYaw)*d);
-  camera.lookAt(tx+Math.cos(camYaw)*24,base+(c?14:17),ty+Math.sin(camYaw)*24);camera.updateMatrixWorld();pm.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);frustum.setFromProjectionMatrix(pm);winCam();skyDome.position.copy(camera.position);{const d=tv.copy(sun.position).sub(sun.target.position).normalize();sunSpr.position.copy(camera.position).addScaledVector(d,6800);sunSpr.visible=!inside&&nk<.55&&rain<.5;sunSpr.material.opacity=1-nk*1.6}
+  {const la=c?24+Math.min(90,sp*.18):24;camera.lookAt(tx+Math.cos(camYaw)*la,base+(c?14:17),ty+Math.sin(camYaw)*la)}camera.updateMatrixWorld();pm.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);frustum.setFromProjectionMatrix(pm);winCam();skyDome.position.copy(camera.position);{const d=tv.copy(sun.position).sub(sun.target.position).normalize();sunSpr.position.copy(camera.position).addScaledVector(d,6800);sunSpr.visible=!inside&&nk<.55&&rain<.5;sunSpr.material.opacity=1-nk*1.6}
   const sa2=(clock-6)/12*PI;sun.position.set(tx+Math.cos(sa2)*-900+300,base+Math.max(200,Math.sin(Math.max(.15,Math.min(PI-.15,sa2)))*1200),ty+500);sun.target.position.set(tx,base,ty);
   // 動くもの
   for(const k of cars)syncCar(k,nk);for(const a of airs)if(a===P.air||!(a.used&&a.used!==myNid()))syncAir(a,a);fpCam();sirenTick();syncAir(skyJ,skyJ);if(P.flight)syncAir(P.flight.o,P.flight.o);if(copter)syncAir({kind:'heli',x:copter.x,y:copter.y,alt:copter.alt,a:copter.a,rot:copter.rot,col:'#f4f4f4',police:1,pitch:-.12,roll:0},copter);
