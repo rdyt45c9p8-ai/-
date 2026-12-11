@@ -678,6 +678,83 @@ const MMSG={ram16:'メモリは16GB以上で。',ram32:'メモリは32GB以上�
 const RMSG={ram:'電源は入るのに、ピーピー鳴って画面が出ないんです…',c24:'電源ボタンを押しても、うんともすんとも言いません。',c8:'ファンは回るのに、画面が真っ暗なんです。',cgpu:'ファンは回るけど、モニターに何も映りません。',csata:'「Boot device not found」って出て起動しないんです。',sto:'「Boot device not found」って出て起動しないんです。',dust:'ゲームをしていると急に電源が切れちゃいます。ずっと掃除してないかも…',paste:'何年も使っていたら、すぐ熱くなって落ちるようになりました。',psu:'起動はするけど、重い作業をすると急に電源が落ちます。なんか焦げくさい…'};
 const FNAME={ram:'メモリのゆるみ',c24:'24ピンケーブルの抜け',c8:'CPU補助電源の抜け',cgpu:'グラボ補助電源の抜け',csata:'SATAケーブルの抜け',sto:'SSDのゆるみ',dust:'クーラーのホコリ',paste:'グリスの劣化',psu:'電源ユニットの故障'};
 const LOOSE=['ram','c24','c8','cgpu','csata','sto'];
+/* デスク用品・ガジェット（実在の製品名。見た目は形と色だけで表現） */
+const DSL=[['mon','モニター'],['kb','キーボード'],['ms','マウス'],['mp','マウスパッド'],['hs','ヘッドセット'],['ctl','コントローラー'],['cbl','充電ケーブル'],['chg','充電器'],['cam','Webカメラ'],['mic','マイク'],['bar','モニターライト'],['sd','ストリームデッキ']];
+const DESK=[
+ {id:'dm1',s:'mon',brand:'iiyama',name:'G-MASTER GB2470HSU',d:'23.8インチ・165Hz',price:18000,in:23.8,col:'#16171a'},
+ {id:'dm2',s:'mon',brand:'ASUS',name:'TUF Gaming VG249Q3A',d:'23.8インチ・180Hz',price:20000,in:23.8,col:'#1b1c1f'},
+ {id:'dm3',s:'mon',brand:'Pixio',name:'PX248 Wave ホワイト',d:'23.8インチ・180Hz・白いモニター',price:25000,in:23.8,col:'#eceef0'},
+ {id:'dm4',s:'mon',brand:'MSI',name:'MAG 274QRF QD E2',d:'27インチ・180Hz',price:38000,in:27,col:'#17181b'},
+ {id:'dm5',s:'mon',brand:'BenQ',name:'MOBIUZ EX2710Q',d:'27インチ・165Hz',price:45000,in:27,col:'#2a2b2e'},
+ {id:'dm6',s:'mon',brand:'BenQ ZOWIE',name:'XL2546X',d:'24.5インチ・240Hz・プロゲーマー向け',price:65000,in:24.5,col:'#1e1f22',acc:'#d4202c'},
+ {id:'dm7',s:'mon',brand:'Samsung',name:'Odyssey OLED G6',d:'27インチ・有機EL・360Hz',price:95000,in:27,col:'#c9ccd0'},
+ {id:'dm8',s:'mon',brand:'LG',name:'UltraGear 27GR95QE-B',d:'27インチ・有機EL・240Hz',price:110000,in:27,col:'#1a1b1d',acc:'#d4202c'},
+ {id:'dm9',s:'mon',brand:'Dell',name:'Alienware AW2725DF',d:'27インチ・有機EL・360Hz',price:115000,in:27,col:'#2c2e31'},
+ {id:'dm10',s:'mon',brand:'Dell',name:'Alienware AW3423DWF',d:'34インチ・ウルトラワイド・有機EL',price:120000,in:34,uw:1,col:'#2c2e31'},
+ {id:'dm11',s:'mon',brand:'ASUS',name:'ROG Swift OLED PG27UCDM',d:'27インチ・4K・有機EL・240Hz',price:180000,in:27,col:'#121314',acc:'#d4202c'},
+ {id:'dm12',s:'mon',brand:'ASUS',name:'ROG Swift OLED PG32UCDM',d:'32インチ・4K・有機EL・240Hz',price:200000,in:32,col:'#121314',acc:'#d4202c'},
+ {id:'dk1',s:'kb',brand:'Logicool G',name:'G213 Prodigy',d:'フルサイズ・光る',price:6000,sz:'full',col:'#151618',rgb:1},
+ {id:'dk2',s:'kb',brand:'Corsair',name:'K70 RGB PRO',d:'フルサイズ・メカニカル・光る',price:22000,sz:'full',col:'#141517',rgb:1},
+ {id:'dk3',s:'kb',brand:'Razer',name:'BlackWidow V4 Pro',d:'フルサイズ・リストレスト付き・光る',price:33000,sz:'full',col:'#111214',rgb:1,rest:1},
+ {id:'dk4',s:'kb',brand:'東プレ',name:'REALFORCE R3',d:'フルサイズ・静電容量無接点',price:30000,sz:'full',col:'#1b1c1e',key:'#2a2b2e'},
+ {id:'dk5',s:'kb',brand:'Logicool G',name:'PRO X TKL LIGHTSPEED',d:'テンキーレス・無線・光る',price:28000,sz:'tkl',col:'#141517',rgb:1},
+ {id:'dk6',s:'kb',brand:'Logicool G',name:'G913 TKL ホワイト',d:'テンキーレス・薄型・光る',price:26000,sz:'tkl',col:'#eceef0',key:'#f6f7f8',rgb:1},
+ {id:'dk7',s:'kb',brand:'SteelSeries',name:'Apex Pro TKL',d:'テンキーレス・ラピッドトリガー・光る',price:30000,sz:'tkl',col:'#17181a',rgb:1},
+ {id:'dk8',s:'kb',brand:'Keychron',name:'Q1 Max',d:'75%・アルミ',price:30000,sz:'75',col:'#5c6066',key:'#2c2e32'},
+ {id:'dk9',s:'kb',brand:'PFU',name:'HHKB Professional HYBRID Type-S',d:'60%・静電容量無接点',price:36000,sz:'60',col:'#d9d6cf',key:'#efece6'},
+ {id:'dk10',s:'kb',brand:'Wooting',name:'60HE+',d:'60%・ラピッドトリガー・光る',price:27000,sz:'60',col:'#16171a',rgb:1},
+ {id:'dk11',s:'kb',brand:'Razer',name:'Huntsman V3 Pro Mini',d:'60%・光る',price:24000,sz:'60',col:'#111214',rgb:1},
+ {id:'ds1',s:'ms',brand:'Logicool G',name:'G304',d:'無線・軽い',price:4000,col:'#1d1e21'},
+ {id:'ds2',s:'ms',brand:'Logicool G',name:'PRO X SUPERLIGHT 2 ブラック',d:'無線・60g',price:24000,col:'#151618'},
+ {id:'ds3',s:'ms',brand:'Logicool G',name:'PRO X SUPERLIGHT 2 ホワイト',d:'無線・60g',price:24000,col:'#eceef0'},
+ {id:'ds4',s:'ms',brand:'Logicool G',name:'G502 X PLUS',d:'無線・光る',price:22000,col:'#151618',rgb:1,big:1},
+ {id:'ds5',s:'ms',brand:'Razer',name:'DeathAdder V3 Pro',d:'無線・63g',price:22000,col:'#121314'},
+ {id:'ds6',s:'ms',brand:'Razer',name:'Viper V3 Pro ホワイト',d:'無線・54g',price:24000,col:'#eceef0'},
+ {id:'ds7',s:'ms',brand:'BenQ ZOWIE',name:'EC2-CW',d:'無線・左右非対称',price:20000,col:'#17181a'},
+ {id:'ds8',s:'ms',brand:'SteelSeries',name:'Aerox 5 Wireless',d:'無線・穴あき・光る',price:17000,col:'#1a1b1d',rgb:1},
+ {id:'dp1',s:'mp',brand:'Logicool G',name:'G640',d:'ふつうサイズ',price:3500,col:'#141517'},
+ {id:'dp2',s:'mp',brand:'ARTISAN',name:'零 XSOFT L',d:'ふつうサイズ・日本製',price:6000,col:'#1b1b1e',edge:'#c8202a'},
+ {id:'dp3',s:'mp',brand:'BenQ ZOWIE',name:'G-SR-SE Rouge',d:'ふつうサイズ・赤',price:6000,col:'#7d1a23'},
+ {id:'dp4',s:'mp',brand:'Logicool G',name:'G840 XL',d:'机いっぱいの大きいマット',price:5000,big:1,col:'#141517'},
+ {id:'dp5',s:'mp',brand:'Razer',name:'Strider XXL',d:'机いっぱいの大きいマット',price:6000,big:1,col:'#111214',edge:'#44d62c'},
+ {id:'dp6',s:'mp',brand:'SteelSeries',name:'QcK Heavy XXL',d:'机いっぱいの大きいマット',price:7000,big:1,col:'#18191b',edge:'#ff5200'},
+ {id:'dp7',s:'mp',brand:'Corsair',name:'MM700 RGB Extended',d:'大きいマット・ふちが光る',price:9000,big:1,col:'#121314',rgb:1},
+ {id:'dh1',s:'hs',brand:'HyperX',name:'Cloud III',d:'有線・ゲーミング',price:16000,col:'#141517',acc:'#d4202c'},
+ {id:'dh2',s:'hs',brand:'Corsair',name:'HS80 RGB WIRELESS',d:'無線・光る',price:20000,col:'#17181a',rgb:1},
+ {id:'dh3',s:'hs',brand:'Razer',name:'BlackShark V2 Pro',d:'無線・ゲーミング',price:24000,col:'#121314',acc:'#44d62c'},
+ {id:'dh4',s:'hs',brand:'Logicool G',name:'PRO X 2 LIGHTSPEED',d:'無線・プロゲーマー向け',price:30000,col:'#151618'},
+ {id:'dh5',s:'hs',brand:'Sony',name:'INZONE H9',d:'無線・ノイズキャンセリング',price:30000,col:'#eceef0',acc:'#1a1b1d'},
+ {id:'dh6',s:'hs',brand:'SteelSeries',name:'Arctis Nova Pro Wireless',d:'無線・ノイズキャンセリング',price:50000,col:'#17181a',acc:'#ff5200'},
+ {id:'dc1',s:'ctl',brand:'Microsoft',name:'Xbox ワイヤレス コントローラー（カーボン ブラック）',d:'PCにそのままつながる',price:7500,t:'xbox',col:'#1c1d20'},
+ {id:'dc2',s:'ctl',brand:'Microsoft',name:'Xbox ワイヤレス コントローラー（ロボット ホワイト）',d:'PCにそのままつながる',price:7500,t:'xbox',col:'#eceef0'},
+ {id:'dc3',s:'ctl',brand:'Sony',name:'DualSense ワイヤレスコントローラー',d:'振動がすごい',price:9500,t:'ds',col:'#eef0f2',col2:'#1a1b1e'},
+ {id:'dc4',s:'ctl',brand:'Sony',name:'DualSense Edge',d:'背面ボタン付き',price:30000,t:'ds',col:'#eef0f2',col2:'#1a1b1e'},
+ {id:'dc5',s:'ctl',brand:'任天堂',name:'Nintendo Switch 2 Proコントローラー',d:'しっかり持てる',price:10000,t:'xbox',col:'#2a2c30'},
+ {id:'dc6',s:'ctl',brand:'8BitDo',name:'Ultimate 2 Wireless',d:'スティックが光る',price:8000,t:'xbox',col:'#1d1e21',rgb:1},
+ {id:'dc7',s:'ctl',brand:'Razer',name:'Wolverine V3 Pro',d:'背面ボタン付き',price:30000,t:'xbox',col:'#111214',acc:'#44d62c'},
+ {id:'db1',s:'cbl',brand:'Anker',name:'PowerLine III Flow USB-C（ミントグリーン）',d:'やわらかいシリコン',price:2000,col:'#9fd8c3'},
+ {id:'db2',s:'cbl',brand:'Anker',name:'PowerLine III Flow USB-C（コーラルピンク）',d:'やわらかいシリコン',price:2000,col:'#f29a8e'},
+ {id:'db3',s:'cbl',brand:'CIO',name:'やわらかシリコンケーブル（ブルー）',d:'からまりにくい',price:1800,col:'#4a86d8'},
+ {id:'db4',s:'cbl',brand:'Apple',name:'240W USB-C充電ケーブル',d:'編み込み・白',price:3000,col:'#f2f2f2',braid:1},
+ {id:'db5',s:'cbl',brand:'Belkin',name:'BoostCharge Pro USB-C 編み込みケーブル',d:'編み込み・黒',price:3000,col:'#1c1d20',braid:1},
+ {id:'dg1',s:'chg',brand:'Anker',name:'Nano Charger 20W',d:'小さい充電器',price:2500,col:'#f2f2f2'},
+ {id:'dg2',s:'chg',brand:'Apple',name:'20W USB-C電源アダプタ',d:'小さい充電器',price:2800,col:'#f7f7f7'},
+ {id:'dg3',s:'chg',brand:'CIO',name:'NovaPort TRIO 67W',d:'3台同時に充電',price:5000,col:'#1c1d20'},
+ {id:'dg4',s:'chg',brand:'Anker',name:'Prime Charger 100W',d:'3台同時に充電',price:9000,col:'#2a2c30'},
+ {id:'dw1',s:'cam',brand:'Logicool',name:'C920n',d:'フルHD',price:8000,col:'#141517'},
+ {id:'dw2',s:'cam',brand:'Razer',name:'Kiyo Pro',d:'フルHD・暗くても明るい',price:18000,col:'#111214'},
+ {id:'dw3',s:'cam',brand:'Elgato',name:'Facecam MK.2',d:'フルHD・配信向け',price:20000,col:'#1a1b1d'},
+ {id:'dw4',s:'cam',brand:'Logicool',name:'MX Brio',d:'4K',price:30000,col:'#3a3c40'},
+ {id:'dq1',s:'mic',brand:'Elgato',name:'Wave:3',d:'USBマイク・配信向け',price:20000,t:'up',col:'#141517'},
+ {id:'dq2',s:'mic',brand:'Logicool G',name:'Yeti GX',d:'USBマイク・光る',price:22000,t:'up',col:'#16171a',rgb:1},
+ {id:'dq3',s:'mic',brand:'HyperX',name:'QuadCast 2',d:'USBマイク・光る',price:25000,t:'up',col:'#141517',rgb:1},
+ {id:'dq4',s:'mic',brand:'Shure',name:'MV7+',d:'ポッドキャスト・配信向け',price:40000,t:'side',col:'#1b1c1e'},
+ {id:'dl1',s:'bar',brand:'Xiaomi',name:'モニターライトバー',d:'手元を照らす',price:6000,col:'#1c1d20'},
+ {id:'dl2',s:'bar',brand:'BenQ',name:'ScreenBar Halo',d:'手元を照らす・後ろも光る',price:25000,col:'#2a2c30',halo:1},
+ {id:'de1',s:'sd',brand:'Elgato',name:'Stream Deck MK.2',d:'15個のボタン',price:23000,n:15},
+ {id:'de2',s:'sd',brand:'Elgato',name:'Stream Deck XL',d:'32個のボタン',price:38000,n:32}];
+const dfind=id=>DESK.find(d=>d.id===id),deq=sl=>{const id=PF.desk&&PF.desk[sl];return id?dfind(id):null};
+
 const FURN=[
  {id:'w0',n:'もとの壁（グレー）',price:0,wall:'#4b505a'},
  {id:'wN',n:'壁紙：ネイビー',price:18000,wall:'#2a3650'},
@@ -705,7 +782,7 @@ function beep(f=620,d=.08,v=.04,type='square'){if(!sound)return;try{AC=AC||new (
 function loadSave(){try{return JSON.parse(localStorage.getItem(SAVE))}catch(e){return null}}
 function save(){if(G.mode!=='story')return;try{localStorage.setItem(SAVE,JSON.stringify({money:G.money,idx:G.idx,stars:G.stars,endless:!!G.endless}))}catch(e){}}
 /* プロフィール（図鑑・実績・部屋）：セーブとは別に残る */
-function loadProf(){let p=null;try{p=JSON.parse(localStorage.getItem(PROFK))}catch(e){}p=p||{};return {seen:p.seen||[],ach:p.ach||{},furn:p.furn||[],wall:p.wall||'w0',cnt:Object.assign({repair:0,photo:0,sale:0},p.cnt||{}),my:p.my||null}}
+function loadProf(){let p=null;try{p=JSON.parse(localStorage.getItem(PROFK))}catch(e){}p=p||{};return {seen:p.seen||[],ach:p.ach||{},furn:p.furn||[],wall:p.wall||'w0',cnt:Object.assign({repair:0,photo:0,sale:0},p.cnt||{}),my:p.my||null,dk:p.dk||[],desk:p.desk||{}}}
 let PF=loadProf();
 function saveProf(){try{localStorage.setItem(PROFK,JSON.stringify(PF))}catch(e){}}
 const has=id=>PF.furn.includes(id),wallCol=()=>(FURN.find(f=>f.id===PF.wall)||FURN[0]).wall;
@@ -732,6 +809,8 @@ const ACH=[
  {id:'night',n:'夜の鑑賞会',d:'鑑賞モードで部屋を暗くしてPCを眺める'},
  {id:'game',n:'ゲーム開始！',d:'鑑賞モードで組んだPCでゲームを遊ぶ'},
  {id:'my',n:'自慢の一台',d:'組んだPCを部屋に飾る'},
+ {id:'desk1',n:'はじめてのガジェット',d:'デスク用品かガジェットを1つ買う'},
+ {id:'deskAll',n:'最強のデスク',d:'デスク用品とガジェットを12種類ぜんぶ机に置く'},
  {id:'dex50',n:'パーツコレクター',d:'図鑑に50種類のせる'},
  {id:'dexAll',n:'パーツ博士',d:`図鑑を${DEXN}種類ぜんぶうめる`}];
 let toastQ=[],toastOn=false;
@@ -1115,17 +1194,81 @@ function buildRoom(g,o,l){
   const r=hash('mt');for(const [c,b] of [['#3b2a5a',.62],['#231a3a',.74],['#120e22',.86]]){x.fillStyle=c;x.beginPath();x.moveTo(0,h);let X=0;while(X<=w){x.lineTo(X,h*b-r()*90);X+=40+r()*60}x.lineTo(w,h);x.fill()}
   x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,0,w,46);txt(x,'PCビルダー工房',26,23,'#fff',w,'bold','left',18);txt(x,'240 FPS',26,23,'#7dff9a',w,'bold','right',w-18);x.fillStyle='rgba(255,255,255,.85)';x.fillRect(w/2-12,h/2-1,24,2);x.fillRect(w/2-1,h/2-12,2,24)});
  if(!MC.has('scr'))MC.set('scr',new THREE.MeshBasicMaterial({map:scr,toneMapped:false}));screenM=MC.get('scr');
- const mb=mat('#15161a',{m:.4,r:.4});rbox(g,24,1.2,18,V(85,top+.6,-30),mb,.5,'y');box(g,4,22,2.5,V(85,top+12,-34),mb);rbox(g,64,38,2.4,V(85,top+31,-31.5),mb,.6);
- const sp=new THREE.Mesh(keep('scrp',()=>new THREE.PlaneGeometry(61,34.3)),screenM);sp.position.set(85,top+31.8,-30.28);g.add(sp);
- // キーボード・マウス
- const kt=tex('keys',512,160,(x,w,h)=>{x.fillStyle='#0c0d0f';x.fillRect(0,0,w,h);const rows=[14,14,13,12,11];rows.forEach((n,j)=>{const kw=(w-20)/15;for(let i=0;i<n;i++){const X=10+i*kw+(15-n)*kw/2*(j>0?.3:0),Y=8+j*30;x.fillStyle='#24262b';x.fillRect(X+1,Y,kw-4,26);x.fillStyle=`hsla(${(i*18+j*30)%360},90%,65%,.75)`;x.fillRect(X+6,Y+9,6,4)}});x.fillStyle='#24262b';x.fillRect(150,128,200,26)});
- rbox(g,44,1.6,14,V(82,top+.8,12),mat('#18191c',{m:.5,r:.35}),.4,'y');decal(g,42,12.6,V(82,top+1.62,12),kt,'y',{r:.4});
- const mp=tex('pad',256,200,(x,w,h)=>{x.fillStyle='#17181b';x.fillRect(0,0,w,h);x.strokeStyle='#e2a524';x.lineWidth=3;x.strokeRect(6,6,w-12,h-12)});decal(g,30,24,V(112,top+.03,13),mp,'y',{r:.9});
- rbox(g,6,3.2,10.5,V(112,top+1.6,14),mat('#1b1c1f',{m:.2,r:.3}),2,'y');
+ buildDesk(g,top);
  // 小物：観葉植物・マグカップ・ドライバー
  const px=has('mon2')?-66:-62,pz=has('mon2')?6:-32;cyl(g,4.5,8,V(px,top+4,pz),mat('#e8e4dc',{r:.6}),'y',24);const lf=[];for(let i=0;i<9;i++){const a=i*2.4;lf.push({p:V(px+Math.cos(a)*3,top+12+(i%3)*2.5,pz+Math.sin(a)*3),rz:Math.cos(a)*.6,rx:Math.sin(a)*.6})}inst(g,keep('leaf',()=>{const ge=new THREE.SphereGeometry(3.4,12,8);ge.scale(.45,1.4,.2);return ge}),mat('#3f7d3a',{r:.6}),lf);
  cyl(g,3.6,8.5,V(-52,top+4.25,18),mat('#f2f0ea',{r:.25}),'y',28);const hd=new THREE.Mesh(keep('mug',()=>new THREE.TorusGeometry(2.2,.55,8,20,Math.PI)),mat('#f2f0ea',{r:.25}));hd.rotation.z=-Math.PI/2;hd.position.set(-48.4,top+4.5,18);g.add(hd);
  cyl(g,1,9,V(-36,top+1.05,22),mat('#d8392b',{r:.45}),'x',16);cyl(g,.25,8,V(-27.5,top+1.05,22),mat('#d3d7db',{m:.95,r:.2}),'x',10);buildFurn(g,top,fy)}
+
+/* 机の上（モニター・キーボード・マウス・ガジェット） */
+function brandT(key,t,bg,fg,w=256,h=48,px=28){return label('bt'+key,[{t,px,y:.52,c:fg,a:'center'}],bg,w,h)}
+function poolM(){if(!MC.has('pool'))MC.set('pool',new THREE.MeshBasicMaterial({map:tex('pool',128,128,(x,w,h)=>{const gr=x.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);gr.addColorStop(0,'rgba(255,214,150,.55)');gr.addColorStop(1,'rgba(255,214,150,0)');x.fillStyle=gr;x.fillRect(0,0,w,h)}),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));return MC.get('pool')}
+function glowOwn(c){const m=own(c);rgbs.push(m);return m}
+function buildDesk(g,top){
+ // モニター
+ const M=deq('mon'),inch=M?M.in:27,uw=M&&M.uw,sw=inch*2.54*(uw?.919:.8716),sh=inch*2.54*(uw?.394:.4903),mx=85,mz=-31.5,cy=top+13.9+sh/2,fw=sw+3,fh=sh+3.7,mc=M?M.col:'#15161a',wh=mc>'#8',mb=mat(mc,{m:.4,r:.4});
+ rbox(g,uw?30:24,1.2,18,V(mx,top+.6,mz+1.5),mb,.5,'y');const ph=cy-top-8;box(g,4,ph,2.5,V(mx,top+1+ph/2,mz-2.5),mb);rbox(g,fw,fh,2.4,V(mx,cy,mz),mb,.6);
+ const sp=new THREE.Mesh(keep('scrp',()=>new THREE.PlaneGeometry(61,34.3)),screenM);sp.scale.set(sw/61,sh/34.3,1);sp.position.set(mx,cy+.8,mz+1.22);g.add(sp);
+ if(M){decal(g,Math.min(14,sw*.3),1.4,V(mx,cy-fh/2+1.05,mz+1.21),brandT(M.id,M.brand.toUpperCase(),mc,wh?'#55595e':'#c9ced3'),'z',{r:.5});if(M.acc){const a=box(g,fw*.3,.25,.1,V(mx,top+1.3,mz+10.4),glowOwn(M.acc))}}
+ const mtop=cy+fh/2;
+ // マウスパッド
+ const PD=deq('mp');
+ if(PD&&PD.big){const t=tex('mpb'+PD.id,1024,440,(x,w,h)=>{x.fillStyle=PD.col;x.fillRect(0,0,w,h);if(PD.edge){x.strokeStyle=PD.edge;x.lineWidth=8;x.strokeRect(6,6,w-12,h-12)}txt(x,PD.brand.toUpperCase(),40,h-40,'rgba(255,255,255,.35)',w,'900','right',w-40)});decal(g,100,40,V(85,top+.04,12),t,'y',{r:.92});
+  if(PD.rgb){for(const [w,d,x,z] of [[100,.5,85,32.2],[100,.5,85,-8.2],[.5,40,135.2,12],[.5,40,34.8,12]])box(g,w,.25,d,V(x,top+.12,z),glowOwn('#fff'))}}
+ else{const t=PD?tex('mps'+PD.id,256,200,(x,w,h)=>{x.fillStyle=PD.col;x.fillRect(0,0,w,h);if(PD.edge){x.strokeStyle=PD.edge;x.lineWidth=5;x.strokeRect(4,4,w-8,h-8)}txt(x,PD.brand.toUpperCase(),20,h-18,'rgba(255,255,255,.4)',w,'900','right',w-14)}):tex('pad',256,200,(x,w,h)=>{x.fillStyle='#17181b';x.fillRect(0,0,w,h);x.strokeStyle='#e2a524';x.lineWidth=3;x.strokeRect(6,6,w-12,h-12)});decal(g,30,24,V(112,top+.03,13),t,'y',{r:.9})}
+ // キーボード
+ const K=deq('kb'),sz=K?K.sz:'full',KW={full:44,tkl:36,'75':32,'60':29}[sz],KD={full:14,tkl:13.4,'75':13,'60':10.4}[sz],kx=sz==='full'?82:78,kc=K?K.col:'#18191c',kk=K?K.key||(kc>'#8'?'#f4f5f6':'#24262b'):'#24262b',rgb=K?!!K.rgb:true;
+ const kt=tex('keys'+(K?K.id:''),512,Math.round(512*KD/KW),(x,w,h)=>{x.fillStyle=kc;x.fillRect(0,0,w,h);const cols={full:21,tkl:17,'75':15,'60':14.5}[sz],rows=sz==='60'?5:6,kw=(w-14)/cols,kh=(h-10)/rows;
+  for(let j=0;j<rows;j++)for(let i=0;i<Math.floor(cols);i++){if(sz==='full'&&(i===14||i===18&&j<1)&&j>0)continue;if(j===0&&sz!=='60'&&i%5===4)continue;const X=7+i*kw,Y=5+j*kh;x.fillStyle=kk;x.fillRect(X+1,Y+1,kw-3,kh-3);if(rgb){x.fillStyle=`hsla(${(i*18+j*30)%360},90%,62%,.8)`;x.fillRect(X+kw*.3,Y+kh*.35,kw*.3,kh*.2)}else{x.fillStyle=kk>'#8'?'#777':'#bbb';x.fillRect(X+kw*.25,Y+kh*.3,kw*.2,kh*.15)}}
+  x.fillStyle=kk;x.fillRect(7+kw*3,5+(rows-1)*kh+1,kw*6-3,kh-3)});
+ rbox(g,KW,1.6,KD,V(kx,top+.8,12),mat(kc,{m:.5,r:.35}),.4,'y');decal(g,KW-1.6,KD-1.2,V(kx,top+1.62,12),kt,'y',{r:.4});
+ if(K&&K.rgb)box(g,KW-1,.2,KD-1,V(kx,top+.12,12),glowOwn('#fff'));
+ if(K&&K.rest)rbox(g,KW,1,6,V(kx,top+.5,22.5),mat('#1d1e21',{r:.8}),.5,'y');
+ if(K)decal(g,8,1.1,V(kx-KW/2+5,top+1.63,12-KD/2+.9),brandT('k'+K.id,K.brand.toUpperCase(),kc,kc>'#8'?'#55595e':'#c9ced3'),'y',{r:.5});
+ // マウス
+ const MS=deq('ms'),mcol=MS?MS.col:'#1b1c1f',msx=PD&&PD.big?118:112,big=MS&&MS.big;
+ rbox(g,big?7:6,3.2,big?12:10.5,V(msx,top+1.6,14),mat(mcol,{m:.2,r:.3}),2,'y');box(g,.15,.2,3.4,V(msx,top+3.22,11.4),mat(mcol>'#8'?'#c9ccd0':'#08090a',{r:.5}));
+ if(MS&&MS.rgb)cyl(g,.9,.2,V(msx,top+3.15,15.5),glowOwn('#fff'),'y',16);
+ // ヘッドセット（スタンドにかける）
+ const HS=deq('hs');if(HS){const q=new THREE.Group();q.position.set(119,top,-14);q.rotation.y=-.5;g.add(q);const st=mat('#1c1d20',{m:.6,r:.35}),hc=mat(HS.col,{r:.45,m:.2}),ac=HS.acc?mat(HS.acc,{r:.4}):hc;
+  cyl(q,4.5,1,V(0,.5,0),st,'y',24);cyl(q,.7,24,V(0,12.5,0),st,'y',12);rbox(q,7,1,3,V(0,24.8,0),st,.4);
+  const bd=new THREE.Mesh(keep('hband',()=>new THREE.TorusGeometry(7.2,.9,10,28,Math.PI)),hc);bd.position.set(0,18.6,0);bd.castShadow=true;q.add(bd);
+  for(const sx of [-7.2,7.2]){cyl(q,4.4,3,V(sx,15.6,0),hc,'x',28);cyl(q,3.6,.3,V(sx+(sx>0?1.55:-1.55),15.6,0),ac,'x',24);if(HS.rgb){const r=new THREE.Mesh(keep('hsr',()=>new THREE.TorusGeometry(3.7,.25,8,28)),glowOwn('#fff'));r.rotation.y=Math.PI/2;r.position.set(sx+(sx>0?1.6:-1.6),15.6,0);q.add(r)}}
+  if(HS.brand==='HyperX'||HS.acc){const m=box(q,.3,2.2,.4,V(0,25.8,0),ac)}}
+ // コントローラー
+ const C=deq('ctl');if(C){const q=new THREE.Group();q.position.set(50,top,20);q.rotation.y=.35;g.add(q);const b1=mat(C.col,{r:.42,m:.1}),b2=mat(C.col2||C.col,{r:.42,m:.1}),dk=mat('#141517',{r:.5});
+  rbox(q,12,2.6,6.4,V(0,1.9,-.6),b1,1.1,'y');for(const sx of [-1,1]){const gr=mesh(q,keep('cgrip',()=>{const ge=new THREE.SphereGeometry(2.6,16,12);ge.scale(1,.75,1.7);return ge}),b1,V(sx*4.6,1.6,2.6));gr.rotation.y=sx*.35}
+  if(C.t==='ds'){rbox(q,5.4,.3,3.6,V(0,3.2,-.8),b2,.4,'y')}
+  for(const [x,z] of C.t==='ds'?[[-2.4,1.6],[2.4,1.6]]:[[-3.8,-1.3],[1.9,1.6]])cyl(q,.95,.9,V(x,3.4,z),dk,'y',16);
+  const bt=[['#2fbf4f',0,1],['#d23a3a',1,0],['#2f6be0',-1,0],['#e8c02a',0,-1]];if(C.t==='ds')bt.forEach(b=>b[0]='#c9ccd0');for(const [c,dx,dz] of bt)cyl(q,.42,.4,V(3.9+dx*.85,3.25,-1.2+dz*.85),mat(c,{r:.35}),'y',12);
+  for(const [dx,dz] of [[0,-1],[0,1],[-1,0],[1,0]])box(q,.6,.35,.6,V((C.t==='ds'?-3.9:-2.1)+dx*.6,3.25,(C.t==='ds'?-1.2:1.6)+dz*.6),dk);
+  if(C.rgb)for(const x of [-3.8,1.9]){const r=new THREE.Mesh(keep('ctr',()=>new THREE.TorusGeometry(1.1,.15,8,20)),glowOwn('#fff'));r.rotation.x=Math.PI/2;r.position.set(x,3.05,x<0?-1.3:1.6);q.add(r)}
+  if(C.acc)box(q,10,.2,.2,V(0,2.2,-3.9),glowOwn(C.acc))}
+ // スマホと充電ケーブル・充電器
+ const CB=deq('cbl'),CH=deq('chg');if(CB||CH){const px=40,pz=-4,cz=-44;
+  const ph=rbox(g,7.4,.8,15.4,V(px,top+.4,pz),mat('#1a1b1e',{m:.5,r:.3}),1,'y');if(!MC.has('phs'))MC.set('phs',new THREE.MeshBasicMaterial({map:tex('phone',160,320,(x,w,h)=>{const gr=x.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#3a4fd8');gr.addColorStop(1,'#d64fa0');x.fillStyle=gr;x.fillRect(0,0,w,h);txt(x,'20:30',44,h*.22,'#fff',w,'bold','center');x.fillStyle='rgba(255,255,255,.85)';x.fillRect(w*.3,h*.93,w*.4,4);x.fillStyle='#4cd964';x.fillRect(w-34,10,18,8)}),toneMapped:false}));
+  const scr=new THREE.Mesh(keep('phsp',()=>new THREE.PlaneGeometry(6.8,14.6)),MC.get('phs'));scr.rotation.x=-Math.PI/2;scr.position.set(px,top+.81,pz);g.add(scr);
+  const chc=CH?CH.col:'#f2f2f2';rbox(g,CH&&CH.w>=60?5:3.6,3.4,3.6,V(px+3,top+1.7,cz),mat(chc,{r:.35,m:.1}),.5);if(CH)decal(g,3.2,1,V(px+3,top+2.6,cz+1.82),brandT('c'+CH.id,CH.brand.toUpperCase(),chc,chc>'#8'?'#55595e':'#c9ced3',192,48,26),'z',{r:.5});
+  const cc=CB?CB.col:'#f2f2f2',pts=[V(px,top+.4,pz+7.9),V(px+1.5,top+.45,pz+12),V(px+9,top+.45,pz+6),V(px+10,top+.45,-22),V(px+4,top+.5,cz+4),V(px+3,top+1.4,cz+1.9)];cable(g,pts,.28,cc,CB&&CB.braid?'braid':'wire')}
+ // マイク
+ const Q=deq('mic');if(Q){const q=new THREE.Group();q.position.set(33,top,8);q.rotation.y=-.5;g.add(q);const m=mat(Q.col,{m:.55,r:.3}),gr=mat('#2b2d31',{m:.7,r:.4});
+  cyl(q,4,1.2,V(0,.6,0),m,'y',28);
+  if(Q.t==='side'){cyl(q,.6,9,V(0,5.5,0),m,'y',12);const b=cyl(q,2.4,14,V(0,11,2),m,'z',24);cyl(q,2.3,.4,V(0,11,9.1),gr,'z',24)}
+  else{cyl(q,.8,6,V(0,4,0),m,'y',12);cyl(q,2.9,14,V(0,13.5,0),m,'y',28);const gl=mesh(q,keep('micg',()=>new THREE.SphereGeometry(2.9,20,12,0,Math.PI*2,0,Math.PI/2)),gr,V(0,20.5,0));
+   if(Q.rgb){const r=new THREE.Mesh(keep('micr',()=>new THREE.CylinderGeometry(2.95,2.95,6,28,1,true)),glowOwn('#fff'));r.material.transparent=true;r.material.opacity=.55;r.position.set(0,16.5,0);q.add(r)}}}
+ // Webカメラ（モニターの上）
+ const W=deq('cam');if(W){const wc=mat(W.col,{m:.3,r:.4});rbox(g,9,3,3.2,V(mx,mtop+1.6,mz+.4),wc,1);cyl(g,1.1,.3,V(mx,mtop+1.6,mz+2.05),mat('#0a0b0c',{r:.1,m:.6}),'z',20);cyl(g,.55,.32,V(mx,mtop+1.6,mz+2.1),mat('#2a3f7a',{r:.05,m:.8}),'z',16);box(g,6,.4,3,V(mx,mtop+.2,mz-.8),wc)}
+ // モニターライト
+ const B=deq('bar');if(B){const bx=W?mx+14:mx;const bc=mat(B.col,{m:.7,r:.3});cyl(g,1.1,Math.min(45,sw*.75),V(bx,mtop+1.2,mz+1.6),bc,'x',16);box(g,3,.5,3.6,V(bx,mtop+.25,mz),bc);
+  if(!MC.has('barL'))MC.set('barL',new THREE.MeshBasicMaterial({color:lin('#fff4dc'),toneMapped:false}));const L=box(g,Math.min(43,sw*.72),.15,.9,V(bx,mtop+.12,mz+1.9),MC.get('barL'));L.castShadow=false;
+  {const pl=new THREE.Mesh(keep('poolp',()=>new THREE.PlaneGeometry(34,34)),poolM());pl.rotation.x=-Math.PI/2;pl.scale.set(2,1.2,1);pl.position.set(bx,top+.09,-6);g.add(pl)}
+  if(B.halo){const h=box(g,Math.min(40,sw*.7),.2,.4,V(bx,mtop+.6,mz-.6),glowOwn('#fff'))}}
+ // ストリームデッキ
+ const SD=deq('sd');if(SD){const q=new THREE.Group();q.position.set(62,top,-6);q.rotation.y=.25;g.add(q);const n=SD.n,cols=n>15?8:5,rows=n>15?4:3,w=cols*2.1+1.2,d=rows*2.1+1.2;
+  const b=rbox(q,w,1.6,d,V(0,1.8,0),mat('#141517',{m:.3,r:.4}),.4,'y');b.rotation.x=Math.PI/2+.45;box(q,w*.5,1,4,V(0,.5,1),mat('#141517',{r:.5}));
+  const kt=tex('sdk'+n,cols*64,rows*64,(x,W,H)=>{x.fillStyle='#050505';x.fillRect(0,0,W,H);const cs=['#ff4fb0','#2fd8ff','#ffd21f','#7dff9a','#a04bff','#ff8a1a','#2f6bff','#f2f4ff'];for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){x.fillStyle='#1b1d22';x.fillRect(i*64+5,j*64+5,54,54);x.fillStyle=cs[(i*3+j*5)%cs.length];x.beginPath();x.arc(i*64+32,j*64+30,13,0,7);x.fill()}});
+  if(!MC.has('sdk'+n))MC.set('sdk'+n,new THREE.MeshBasicMaterial({map:kt,toneMapped:false}));const p=new THREE.Mesh(keep('sdp'+n,()=>new THREE.PlaneGeometry(w-1.2,d-1.2)),MC.get('sdk'+n));p.rotation.x=-(Math.PI/2-.45);p.position.set(0,1.8+Math.cos(.45)*.82,Math.sin(.45)*.82);q.add(p)}
+}
 /* もようがえの家具 */
 function buildFurn(g,top,fy){
  if(has('rug')){const t=tex('rug',512,340,(x,w,h)=>{x.fillStyle='#7a3b2e';x.fillRect(0,0,w,h);const c=['#d9b26a','#7a3b2e','#2f4b5e','#e8dcc4','#9a4a36'];for(let i=0;i<5;i++){x.strokeStyle=c[i];x.lineWidth=12;x.strokeRect(22+i*24,22+i*24,w-44-i*48,h-44-i*48)}x.fillStyle='#e8dcc4';for(let i=0;i<w;i+=10){x.fillRect(i,0,4,8);x.fillRect(i,h-8,4,8)}});
@@ -1545,13 +1688,23 @@ function renderEnd(){
 
 /* もようがえ */
 function furnList(){return FURN.map(f=>{const o=f.price===0||has(f.id),use=f.wall&&PF.wall===f.id;return `<div class="furn"><span><b>${esc(f.n)}</b><br><span class="small mute">${f.wall?'壁の色を変える':esc(f.d)}</span></span>${o?f.wall?`<button data-act="furn" data-k="${f.id}" ${use?'disabled':''}>${use?'使用中':'使う'}</button>`:'<span class="small okc">設置ずみ</span>':`<button class="${G.money>=f.price?'pri':''}" data-act="furn" data-k="${f.id}" ${G.money>=f.price?'':'disabled'}>買う ${yen(f.price)}</button>`}</div>`}).join('')}
+let roomTab='furn',deskSl='mon';
+function deskList(){const can=G&&G.money!==Infinity,eq=PF.desk[deskSl];
+ return `<div class="chips" style="margin-bottom:8px">${DSL.map(([k,n])=>`<button class="fc ${k===deskSl?'on':''}" data-act="dsl" data-k="${k}">${n}${PF.desk[k]?' ✓':''}</button>`).join('')}</div>`+
+ DESK.filter(d=>d.s===deskSl).map(d=>{const o=PF.dk.includes(d.id),use=eq===d.id;return `<div class="furn"><span><span class="bt">${esc(d.brand)}</span> <b>${esc(d.name)}</b><br><span class="small mute">${esc(d.d)}</span></span>${o?`<button data-act="deq" data-k="${d.id}">${use?'外す':'置く'}</button>`:`<button class="${can&&G.money>=d.price?'pri':''}" data-act="dbuy" data-k="${d.id}" ${can&&G.money>=d.price?'':'disabled'}>買う ${yen(d.price)}</button>`}</div>`}).join('')}
+function roomPanel(){return `<div class="seg" style="margin-bottom:10px"><button data-act="rtab" data-k="furn" aria-pressed="${roomTab==='furn'}">家具・壁紙</button><button data-act="rtab" data-k="desk" aria-pressed="${roomTab==='desk'}">デスク・ガジェット</button></div>`+
+ (roomTab==='furn'?`<p class="small mute">稼いだお金で工房を飾ろう。置いた家具は、はじめからやり直しても残ります。</p><div id="furn">${furnList()}</div>`:`<p class="small mute">実在メーカーのモニターやキーボード、コントローラーや充電ケーブルをそろえて、机を自分好みに。買ったものはやり直しても残ります。</p><div id="furn">${deskList()}</div>`)}
 function renderRoom(){
- $('#sRoom').innerHTML=`<div class="bgrid"><div class="stage card"><div class="view" id="roomView"><div class="vbtns"><button data-act="zin">拡大</button><button data-act="zout">縮小</button><button data-act="vreset">視点リセット</button><button data-act="photo">写真</button></div><div class="vhelp">ドラッグで部屋を見回そう・ホイールやピンチで拡大</div></div></div>
-<aside class="card"><h2>部屋のもようがえ</h2><p class="small mute">稼いだお金で工房を飾ろう。置いた家具は、はじめからやり直しても残ります。</p><p>所持金 <b class="dot" id="rMoney">${yen(G.money)}</b></p><div id="furn">${furnList()}</div><div class="btns"><button data-act="toOrder">依頼にもどる</button></div></aside></div>`;
+ $('#sRoom').innerHTML=`<div class="bgrid"><div class="stage card"><div class="view" id="roomView"><div class="vbtns"><button data-act="zin">拡大</button><button data-act="zout">縮小</button><button data-act="vreset">視点リセット</button><button data-act="deskv">机に寄る</button><button data-act="photo">写真</button></div><div class="vhelp">ドラッグで部屋を見回そう・ホイールやピンチで拡大</div></div></div>
+<aside class="card"><h2>部屋のもようがえ</h2><p>所持金 <b class="dot" id="rMoney">${yen(G.money)}</b></p><div id="rpanel">${roomPanel()}</div><div class="btns"><button data-act="toOrder">依頼にもどる</button></div></aside></div>`;
  show('sRoom');attach('room')}
+function deskCam(){const S=curState(),top=-S.o.case.H/2-1.02;cs.goal={tr:V(70,top+16,-6),r:150,th:.08,ph:.42}}
+function buyDesk(id){const d=dfind(id);if(!d||PF.dk.includes(id)||G.money<d.price)return;G.money-=d.price;PF.dk.push(id);PF.desk[d.s]=id;save();saveProf();beep(880,.1);unlock('desk1');deskDone();hud();$('#rMoney').textContent=yen(G.money);$('#rpanel').innerHTML=roomPanel();rebuild()}
+function equipDesk(id){const d=dfind(id);if(!d||!PF.dk.includes(id))return;if(PF.desk[d.s]===id)delete PF.desk[d.s];else PF.desk[d.s]=id;saveProf();deskDone();$('#rpanel').innerHTML=roomPanel();beep(620,.05,.03);rebuild()}
+function deskDone(){if(DSL.every(([k])=>PF.desk[k]))unlock('deskAll')}
 function buyFurn(id){const f=FURN.find(x=>x.id===id);if(!f)return;
  if(!(f.price===0||has(id))){if(G.money<f.price)return;G.money-=f.price;PF.furn.push(id);save();beep(880,.1);if(!f.wall)unlock('room1');if(FURN.every(x=>x.price===0||has(x.id)))unlock('roomAll')}
- if(f.wall)PF.wall=id;saveProf();hud();$('#rMoney').textContent=yen(G.money);$('#furn').innerHTML=furnList();rebuild()}
+ if(f.wall)PF.wall=id;saveProf();hud();$('#rMoney').textContent=yen(G.money);$('#rpanel').innerHTML=roomPanel();rebuild()}
 /* 鑑賞モード */
 const LCOL=[['赤','#ff2a3a'],['オレンジ','#ff8a1a'],['黄','#ffd21f'],['緑','#2fe06a'],['水色','#2fd8ff'],['青','#2f6bff'],['紫','#a04bff'],['ピンク','#ff4fb0'],['白','#f2f4ff']];
 const LITS=[['rainbow','レインボー'],['wave','ウェーブ'],['breath','ゆっくり点滅'],['static','1色'],['music','音楽に合わせる'],['off','消灯']];
@@ -1662,6 +1815,11 @@ document.addEventListener('click',e=>{
   case 'dtab':renderDex(k);break;
   case 'room':renderRoom();break;
   case 'furn':buyFurn(k);break;
+  case 'rtab':roomTab=k;$('#rpanel').innerHTML=roomPanel();break;
+  case 'dsl':deskSl=k;$('#rpanel').innerHTML=roomPanel();break;
+  case 'dbuy':buyDesk(k);break;
+  case 'deq':equipDesk(k);break;
+  case 'deskv':deskCam();break;
   case 'endless':G.endless=true;save();startOrder();break;
   case 'acceptR':G.msg={t:'お客さんのPCを預かった。まず電源を入れて症状を確かめよう。',c:''};renderBuild();break;
   case 'declineR':if(G.mode==='repair')startRepair();else{G.job=null;startOrder()}break;
