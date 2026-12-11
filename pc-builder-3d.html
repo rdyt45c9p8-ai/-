@@ -753,7 +753,8 @@ const DESK=[
  {id:'dl2',s:'bar',brand:'BenQ',name:'ScreenBar Halo',d:'手元を照らす・後ろも光る',price:25000,col:'#2a2c30',halo:1},
  {id:'de1',s:'sd',brand:'Elgato',name:'Stream Deck MK.2',d:'15個のボタン',price:23000,n:15},
  {id:'de2',s:'sd',brand:'Elgato',name:'Stream Deck XL',d:'32個のボタン',price:38000,n:32}];
-const dfind=id=>DESK.find(d=>d.id===id),deq=sl=>{const id=PF.desk&&PF.desk[sl];return id?dfind(id):null};
+const isFree=()=>!!(G&&G.mode==='free'),dsk=()=>isFree()?PF.fdesk:PF.desk;
+const dfind=id=>DESK.find(d=>d.id===id),deq=sl=>{const D=dsk(),id=D&&D[sl];return id?dfind(id):null};
 
 const FURN=[
  {id:'w0',n:'もとの壁（グレー）',price:0,wall:'#4b505a'},
@@ -782,7 +783,7 @@ function beep(f=620,d=.08,v=.04,type='square'){if(!sound)return;try{AC=AC||new (
 function loadSave(){try{return JSON.parse(localStorage.getItem(SAVE))}catch(e){return null}}
 function save(){if(G.mode!=='story')return;try{localStorage.setItem(SAVE,JSON.stringify({money:G.money,idx:G.idx,stars:G.stars,endless:!!G.endless}))}catch(e){}}
 /* プロフィール（図鑑・実績・部屋）：セーブとは別に残る */
-function loadProf(){let p=null;try{p=JSON.parse(localStorage.getItem(PROFK))}catch(e){}p=p||{};return {seen:p.seen||[],ach:p.ach||{},furn:p.furn||[],wall:p.wall||'w0',cnt:Object.assign({repair:0,photo:0,sale:0},p.cnt||{}),my:p.my||null,dk:p.dk||[],desk:p.desk||{}}}
+function loadProf(){let p=null;try{p=JSON.parse(localStorage.getItem(PROFK))}catch(e){}p=p||{};return {seen:p.seen||[],ach:p.ach||{},furn:p.furn||[],wall:p.wall||'w0',cnt:Object.assign({repair:0,photo:0,sale:0},p.cnt||{}),my:p.my||null,dk:p.dk||[],desk:p.desk||{},fdesk:p.fdesk||{}}}
 let PF=loadProf();
 function saveProf(){try{localStorage.setItem(PROFK,JSON.stringify(PF))}catch(e){}}
 const has=id=>PF.furn.includes(id),wallCol=()=>(FURN.find(f=>f.id===PF.wall)||FURN[0]).wall;
@@ -1334,7 +1335,8 @@ function attach(m){mode3=m;if(!hasGL||!R){initGL()}const h=host();if(!h)return;
  h.prepend(R.domElement);active=true;resize();rebuild();resetView()}
 function resize(){if(!R||!active)return;const h=host();if(!h)return;const w=h.clientWidth,hh=h.clientHeight;if(!w||!hh)return;R.setSize(w,hh,false);cam.aspect=w/hh;cam.updateProjectionMatrix()}
 const myPC=()=>PF.my&&CATS.every(([k])=>k==='deco'||(PF.my[k]&&find(k,PF.my[k])))?PF.my:null;
-function curState(){if(mode3==='title'||mode3==='room')return {o:objs(myPC()||{cpu:'c12',mobo:'m12',ram:'r11',cooler:'k10',gpu:'g6',sto:'s11',psu:'p4',case:'x3',deco:'d7'}),ins:Object.fromEntries(STEPS.map(k=>[k,true])),on:true};return {o:objs(G.owned),ins:G.ins,on:G.on}}
+const FPC=['cpu','mobo','ram','cooler','sto','psu','case'];
+function curState(){if(mode3==='room'&&isFree()&&FPC.every(k=>G.owned&&G.owned[k]))return {o:objs(G.owned),ins:Object.fromEntries(STEPS.map(k=>[k,true])),on:true};if(mode3==='title'||mode3==='room')return {o:objs(myPC()||{cpu:'c12',mobo:'m12',ram:'r11',cooler:'k10',gpu:'g6',sto:'s11',psu:'p4',case:'x3',deco:'d7'}),ins:Object.fromEntries(STEPS.map(k=>[k,true])),on:true};return {o:objs(G.owned),ins:G.ins,on:G.on}}
 function resetView(){cs.goal=null;if(mode3==='room'){cs.tr.set(25,-40,0);cs.r=335;cs.th=.18;cs.ph=.3;cs.auto=false;return}cs.tr.set(0,-2,0);const S=curState(),c=S.o.case,a=cam.aspect||1.4,rh=(c.H*.78)/Math.tan(18*Math.PI/180),rw=(c.W*.72)/(Math.tan(18*Math.PI/180)*a);cs.r=Math.max(rh,rw);cs.th=mode3==='title'?.6:.42;cs.ph=.2;cs.auto=mode3==='title'}
 function disposeG(g){g.traverse(o=>{if(o.geometry&&!o.geometry.userData.keep)o.geometry.dispose();if(o.isInstancedMesh&&o.dispose)o.dispose();if(o.material&&!Array.isArray(o.material)&&o.material.userData.own)o.material.dispose()});scene.remove(g)}
 function rebuild(){
@@ -1509,7 +1511,7 @@ function renderShop(){
  const lab=!S.rebuy?`購入して組み立てへ（${yen(S.net)}）`:S.net>0?`差額を払って組み立てへ（${yen(S.net)}）`:S.net<0?`返金を受けて組み立てへ（+${yen(-S.net)}）`:'組み立てへ';
  const why=!S.done?'すべての種類のパーツを選んでください（グラボと装飾は「なし」でもOK）':lack?'お金が足りません':'';
  $('#sShop').innerHTML=`<div class="shop"><div>
-<h2>パーツ屋さん</h2><p class="mute">${o&&o.repair?`${o.name}のPCを修理中：交換したい部品だけ選び直そう`:o?`${o.name}の依頼：${USES[o.use].n}・必要スコア ${o.min}${o.must.length?'・'+o.must.map(m=>MUST[m].n).join('・'):''}`:'フリー組み立て：お金は気にせず好きに組もう'}</p>
+<h2>パーツ屋さん</h2><p class="mute">${o&&o.repair?`${o.name}のPCを修理中：交換したい部品だけ選び直そう`:o?`${o.name}の依頼：${USES[o.use].n}・必要スコア ${o.min}${o.must.length?'・'+o.must.map(m=>MUST[m].n).join('・'):''}`:'フリー組み立て：お金は気にせず好きに組もう'}</p>${isFree()?'<div class="btns" style="margin:0 0 12px"><button data-act="room">🖥 机のガジェットをそろえる</button></div>':''}
 <div class="tabs">${tabs}</div>${fil}<div class="parts">${list}</div>
 <p class="small mute" style="margin-top:14px">ヒント：CPUとマザーボードは「ソケット」（AM4 / AM5 / LGA1700 / LGA1851）、メモリは「DDR4 / DDR5」をそろえよう。${S.rebuy?'買い替えると、手放すパーツは70%で引き取ってもらえます。':''}価格と性能はゲーム用のおおよその値です。</p></div>
 <aside class="card sum"><h3>見積もり</h3>
@@ -1689,18 +1691,18 @@ function renderEnd(){
 /* もようがえ */
 function furnList(){return FURN.map(f=>{const o=f.price===0||has(f.id),use=f.wall&&PF.wall===f.id;return `<div class="furn"><span><b>${esc(f.n)}</b><br><span class="small mute">${f.wall?'壁の色を変える':esc(f.d)}</span></span>${o?f.wall?`<button data-act="furn" data-k="${f.id}" ${use?'disabled':''}>${use?'使用中':'使う'}</button>`:'<span class="small okc">設置ずみ</span>':`<button class="${G.money>=f.price?'pri':''}" data-act="furn" data-k="${f.id}" ${G.money>=f.price?'':'disabled'}>買う ${yen(f.price)}</button>`}</div>`}).join('')}
 let roomTab='furn',deskSl='mon';
-function deskList(){const can=G&&G.money!==Infinity,eq=PF.desk[deskSl];
- return `<div class="chips" style="margin-bottom:8px">${DSL.map(([k,n])=>`<button class="fc ${k===deskSl?'on':''}" data-act="dsl" data-k="${k}">${n}${PF.desk[k]?' ✓':''}</button>`).join('')}</div>`+
- DESK.filter(d=>d.s===deskSl).map(d=>{const o=PF.dk.includes(d.id),use=eq===d.id;return `<div class="furn"><span><span class="bt">${esc(d.brand)}</span> <b>${esc(d.name)}</b><br><span class="small mute">${esc(d.d)}</span></span>${o?`<button data-act="deq" data-k="${d.id}">${use?'外す':'置く'}</button>`:`<button class="${can&&G.money>=d.price?'pri':''}" data-act="dbuy" data-k="${d.id}" ${can&&G.money>=d.price?'':'disabled'}>買う ${yen(d.price)}</button>`}</div>`}).join('')}
-function roomPanel(){return `<div class="seg" style="margin-bottom:10px"><button data-act="rtab" data-k="furn" aria-pressed="${roomTab==='furn'}">家具・壁紙</button><button data-act="rtab" data-k="desk" aria-pressed="${roomTab==='desk'}">デスク・ガジェット</button></div>`+
+function deskList(){const fr=isFree(),D=dsk(),can=G&&G.money!==Infinity,eq=D[deskSl];
+ return `<div class="chips" style="margin-bottom:8px">${DSL.map(([k,n])=>`<button class="fc ${k===deskSl?'on':''}" data-act="dsl" data-k="${k}">${n}${D[k]?' ✓':''}</button>`).join('')}</div>`+
+ DESK.filter(d=>d.s===deskSl).map(d=>{const o=fr||PF.dk.includes(d.id),use=eq===d.id;return `<div class="furn"><span><span class="bt">${esc(d.brand)}</span> <b>${esc(d.name)}</b><br><span class="small mute">${esc(d.d)}</span></span>${o?`<button data-act="deq" data-k="${d.id}">${use?'外す':'置く'}</button>`:`<button class="${can&&G.money>=d.price?'pri':''}" data-act="dbuy" data-k="${d.id}" ${can&&G.money>=d.price?'':'disabled'}>買う ${yen(d.price)}</button>`}</div>`}).join('')}
+function roomPanel(){if(isFree())return `<p class="small mute">フリー組み立てでは、どのガジェットも無料で置けます。依頼モードの机とは別にそろえられます。組み立てたPCの電源を入れて「電源を入れたまま眺める」と、この机で鑑賞できます。</p><div id="furn">${deskList()}</div>`;return `<div class="seg" style="margin-bottom:10px"><button data-act="rtab" data-k="furn" aria-pressed="${roomTab==='furn'}">家具・壁紙</button><button data-act="rtab" data-k="desk" aria-pressed="${roomTab==='desk'}">デスク・ガジェット</button></div>`+
  (roomTab==='furn'?`<p class="small mute">稼いだお金で工房を飾ろう。置いた家具は、はじめからやり直しても残ります。</p><div id="furn">${furnList()}</div>`:`<p class="small mute">実在メーカーのモニターやキーボード、コントローラーや充電ケーブルをそろえて、机を自分好みに。買ったものはやり直しても残ります。</p><div id="furn">${deskList()}</div>`)}
 function renderRoom(){
  $('#sRoom').innerHTML=`<div class="bgrid"><div class="stage card"><div class="view" id="roomView"><div class="vbtns"><button data-act="zin">拡大</button><button data-act="zout">縮小</button><button data-act="vreset">視点リセット</button><button data-act="deskv">机に寄る</button><button data-act="photo">写真</button></div><div class="vhelp">ドラッグで部屋を見回そう・ホイールやピンチで拡大</div></div></div>
-<aside class="card"><h2>部屋のもようがえ</h2><p>所持金 <b class="dot" id="rMoney">${yen(G.money)}</b></p><div id="rpanel">${roomPanel()}</div><div class="btns"><button data-act="toOrder">依頼にもどる</button></div></aside></div>`;
+<aside class="card"><h2>${isFree()?'デスク・ガジェット':'部屋のもようがえ'}</h2>${isFree()?'':`<p>所持金 <b class="dot" id="rMoney">${yen(G.money)}</b></p>`}<div id="rpanel">${roomPanel()}</div><div class="btns"><button data-act="toOrder">${isFree()?'パーツ屋さんにもどる':'依頼にもどる'}</button></div></aside></div>`;
  show('sRoom');attach('room')}
 function deskCam(){const S=curState(),top=-S.o.case.H/2-1.02;cs.goal={tr:V(70,top+16,-6),r:150,th:.08,ph:.42}}
 function buyDesk(id){const d=dfind(id);if(!d||PF.dk.includes(id)||G.money<d.price)return;G.money-=d.price;PF.dk.push(id);PF.desk[d.s]=id;save();saveProf();beep(880,.1);unlock('desk1');deskDone();hud();$('#rMoney').textContent=yen(G.money);$('#rpanel').innerHTML=roomPanel();rebuild()}
-function equipDesk(id){const d=dfind(id);if(!d||!PF.dk.includes(id))return;if(PF.desk[d.s]===id)delete PF.desk[d.s];else PF.desk[d.s]=id;saveProf();deskDone();$('#rpanel').innerHTML=roomPanel();beep(620,.05,.03);rebuild()}
+function equipDesk(id){const d=dfind(id),fr=isFree(),D=dsk();if(!d||!(fr||PF.dk.includes(id)))return;if(D[d.s]===id)delete D[d.s];else D[d.s]=id;saveProf();if(!fr)deskDone();$('#rpanel').innerHTML=roomPanel();beep(620,.05,.03);rebuild()}
 function deskDone(){if(DSL.every(([k])=>PF.desk[k]))unlock('deskAll')}
 function buyFurn(id){const f=FURN.find(x=>x.id===id);if(!f)return;
  if(!(f.price===0||has(id))){if(G.money<f.price)return;G.money-=f.price;PF.furn.push(id);save();beep(880,.1);if(!f.wall)unlock('room1');if(FURN.every(x=>x.price===0||has(x.id)))unlock('roomAll')}
@@ -1834,7 +1836,7 @@ document.addEventListener('click',e=>{
   case 'title':closeModal();renderTitle();break;
   case 'accept':renderShop();show('sShop');break;
   case 'decline':G.stars.push(0);G.idx++;save();startOrder();break;
-  case 'toOrder':renderOrder();show('sOrder');break;
+  case 'toOrder':if(isFree()){renderShop();show('sShop')}else{renderOrder();show('sOrder')}break;
   case 'tab':G.tab=k;G.filt='all';renderShop();break;
   case 'filt':G.filt=k;renderShop();break;
   case 'pick':G.cart[k]=b.dataset.id;beep(520,.03,.02);renderShop();break;
