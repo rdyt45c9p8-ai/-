@@ -39,7 +39,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#14202b;color:#fff;fon
 .small{font-size:13px;color:#9fbac4;margin-top:16px}
 #msg{color:#ffb4a8;font-size:14px;min-height:1.5em;margin:10px 0 0}
 body.touch .kb,body:not(.touch) .tc{display:none}
-#top{position:fixed;right:calc(12px + env(safe-area-inset-right));display:flex;gap:8px;z-index:5}
+#top{position:fixed;right:calc(12px + env(safe-area-inset-right));display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;z-index:5;max-width:calc(100vw - 24px - env(safe-area-inset-right) - env(safe-area-inset-left))}#top .sb{white-space:nowrap}
 .sb{min-width:44px;padding:0 9px;height:44px;border-radius:12px;border:2px solid rgba(255,255,255,.5);background:rgba(10,20,30,.6);color:#fff;font:800 15px "M PLUS Rounded 1c",sans-serif;cursor:pointer}
 #tc{display:none}
 body.touch #tc{display:block}
@@ -1692,7 +1692,7 @@ function islandTick(dt){const onI=islAt(P.x,P.y)===5,own=OWN.homes.includes('est
   if(onI&&!air&&!P.islIn&&!over){P.islIn=true;if(own)welcomeHome();else toast('ここはプライベートアイランド。オーナー以外は立入禁止です','#ffb070',4)}
   if(!onI&&P.islIn&&!P.flight)P.islIn=false;
   const taxiOn=!!((P.ride&&P.ride.loc)||cars.some(q=>q.taxi&&!q.dead&&q.ai&&q.ai.st!=='park'));
-  if(!((P.islIn||taxiOn)&&own)||over){for(const c of cars)if(c.ai&&(c.ai.kind==='escort'||c.ai.kind==='lead')){c.ai=null;c.esc=0;c.parked=1}return}
+  if(!((P.islIn||taxiOn||ownBeast())&&own)||over){for(const c of cars)if(c.ai&&(c.ai.kind==='escort'||c.ai.kind==='lead')){c.ai=null;c.esc=0;c.parked=1}return}
   if(!taxiOn)for(const c of cars)if(c.ai&&c.ai.kind==='lead'){c.ai=null;c.esc=0;c.parked=1}
   if(stars>0&&P.islIn){stars=0;lostT=0;for(const c of cars)if(!c.rw&&chaseMe(c))aiWander(c);toast('セキュリティ「ご安心ください。警察はこの島には入れません」','#d4af37',3.5)}
   escT-=dt;if(escT<=0){const have=new Set(cars.filter(c=>c.ai&&(c.ai.kind==='escort'||c.ai.kind==='lead')&&!c.dead).map(c=>c.ai.role));for(const r of(taxiOn?['lead','suv','swat','hum']:['suv','swat','hum']))if(!have.has(r)){escT=1.5;spawnEscort(r);break}}}
@@ -1796,6 +1796,7 @@ function openCabin(sec){if(!(P.ride&&P.ride.loc&&P.ride.loc.type==='beast'))retu
     g=adSec(L,'テレビ・行き先');adBtn(g,LIMO.tv==='movie'?'テレビ：行き先の案内にする':'テレビ：映画を流す',()=>{LIMO.tv=LIMO.tv==='movie'?'info':'movie';openCabin()});adBtn(g,'行き先を選ぶ',()=>{closeShop();openTaxiMenu()})})}
 function cabTap(x,y){const ck=limoCab();if(!ck||!P.fp||!ck.g.visible)return false;const rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vector2(x/SW*2-1,-(y/SH)*2+1),camera);let best=null,bd=1e9;for(const it of ck.items){const h=rc.intersectObject(it.o,true)[0];if(h&&h.distance<bd){bd=h.distance;best=it}}if(best){cabTouch(best);return true}return false}
 function limoNow(){return P.ride&&P.ride.loc?P.ride.loc:cars.find(q=>q.taxi&&!q.dead&&q.ai&&q.ai.st!=='park')||null}
+const ownBeast=()=>!!(P.car&&P.car.type==='beast'&&!P.ride&&!P.car.dead);const inLimo=()=>!!((P.ride&&P.ride.loc&&P.ride.loc.type==='beast')||ownBeast());
 function pathAhead(c,dist){const ai=c.ai;if(!ai||!ai.W||!ai.W.length)return null;let px=c.x,py=c.y,rem=dist;for(let j=Math.min(ai.i,ai.W.length-1);j<ai.W.length;j++){const q=ai.W[j],L=hyp(q.x-px,q.y-py);if(rem<=L&&L>0)return[px+(q.x-px)*rem/L,py+(q.y-py)*rem/L,Math.atan2(q.y-py,q.x-px)];rem-=L;px=q.x;py=q.y}const n=ai.W.length,a=n>1?Math.atan2(ai.W[n-1].y-ai.W[n-2].y,ai.W[n-1].x-ai.W[n-2].x):c.a;return[px,py,a,1]}
 function leadAI(c,dt){const L=limoNow(),ca=Math.cos(c.a),sa=Math.sin(c.a),vf=c.vx*ca+c.vy*sa;if(!L||!L.ai||!L.ai.W){c.ctl=[vf>3?-1:0,0,1];return}
   const bv=Math.max(0,L.vx*Math.cos(L.a)+L.vy*Math.sin(L.a)),al=(c.x-L.x)*Math.cos(L.a)+(c.y-L.y)*Math.sin(L.a),slot=pathAhead(L,L.l/2+110);
@@ -1809,7 +1810,7 @@ function leadAI(c,dt){const L=limoNow(),ca=Math.cos(c.a),sa=Math.sin(c.a),vf=c.v
 function mcHeli(x,y,k){const g=heliR('uh60','#1b1d21');scene.add(g);return{g,x,y,alt:320,a:0,rot:0,k,vx:0,vy:0,roll:0,tx:x,ty:y,talt:170}}
 function soldierM(){return personModel('#1b1f24','#c68e5a','#222','#2b3324')}
 function mcClear(){const e=MCD.ev;if(!e)return;for(const q of e.sol)scene.remove(q.g);for(const r of e.ropes)scene.remove(r);MCD.ev=null}
-function motorcadeTick(dt){const L=limoNow(),on=!!(L&&OWN.homes.includes('estate')&&!over);
+function motorcadeTick(dt){const L=limoNow()||(ownBeast()?P.car:null),on=!!(L&&OWN.homes.includes('estate')&&!over);
   if(on&&!MCD.on){MCD.on=true;for(let k=0;k<2;k++)MCD.helis.push(mcHeli(L.x-Math.cos(L.a)*700+(k?90:-90),L.y-Math.sin(L.a)*700,k));toast('セキュリティ「上空にUH-60を2機つけます」','#d4af37',3)}
   if(!on&&MCD.on){MCD.on=false;mcClear();for(const h of MCD.helis)h.leave=1}
   MCD.cd-=dt;
@@ -1837,7 +1838,7 @@ function motorcadeTick(dt){const L=limoNow(),on=!!(L&&OWN.homes.includes('estate
     const v=hyp(h.vx,h.vy),want=v>40?Math.atan2(h.vy,h.vx):(L?L.a:h.a);h.a+=wrapA(want-h.a)*Math.min(1,dt*2);const lat=(-ax2*Math.sin(h.a)+ay2*Math.cos(h.a))/Math.max(dt,1e-3);h.roll+=((clamp(lat/900,-.35,.35))-h.roll)*Math.min(1,dt*3);const pitch=clamp(v/1600,0,.25);
     h.rot+=dt*40;const u=h.g.userData;h.g.position.set(h.x,h.alt,h.y);h.g.rotation.set(h.roll,-h.a,-pitch);if(u.rotor){u.rotor.rotation.y=h.rot;u.tr.rotation.z=h.rot*1.5}airAnim(u,h.alt)}}
 // セキュリティの応援（リムジンに乗っているとき）
-function callBackup(){const L=limoNow();if(!(P.ride&&P.ride.loc&&L)){toast('応援はリムジンに乗っているときに呼べます','#ff6b6b',2.5);return}
+function callBackup(){const L=limoNow()||(ownBeast()?P.car:null);if(!L||!inLimo()){toast('応援はリムジン（ビースト）に乗っているときに呼べます','#ff6b6b',2.5);return}if(!OWN.homes.includes('estate')){toast('セキュリティはエメラルド島の超豪邸のオーナーが呼べます','#ff6b6b',3);return}
   const bk=cars.filter(c=>c.ai&&c.ai.role==='bk'&&!c.dead).length;if(bk>=6){toast('セキュリティ本部「これ以上の応援は出せません（最大6台）」','#ffb070',3);return}if(time-(MCD.bkT||-99)<15){toast(`セキュリティ本部「応援は出動中です。あと${Math.ceil(15-(time-MCD.bkT))}秒お待ちください」`,'#ffb070',2.5);return}MCD.bkT=time;
   toast('セキュリティ本部「了解。応援の車3台とヘリを送ります」','#d4af37',3.5);beep(880,.08,'square',.05);setTimeout(()=>beep(1100,.1,'square',.05),130);
   const h=L.a;let n=0;for(const t of['police','swat','humvee']){if(bk+n>=6)break;const slot=3+bk+n;n++;let x=L.x-Math.cos(h)*(420+n*90),y=L.y-Math.sin(h)*(420+n*90);const q=rnNearFast(x,y);if(q){const cc=nodeC(q[0],q[1]);x=cc[0];y=cc[1]}for(let k=0;k<5;k++){const r=pushOut(x,y,16);if(!r.length)break;for(const[nx,ny,pen]of r){x+=nx*pen;y+=ny*pen}}
@@ -2156,7 +2157,8 @@ function drawHud(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,SW,SH);if
     if(o.kind==='plane'&&o.alt<1&&!P.flight)txt(o.v<(AT[o.type].vr||240)?`Wで加速（時速${Math.round((AT[o.type].vr||240)*.36)}km以上で離陸できる）`:'スペース（上昇ボタン）で離陸！',SW/2,SH*.8,16,'#7bdff2','center')}
   else txt(wpn==='fist'?'素手':`${WP[wpn].n}　弾 ${ammo[wpn]}`,L,y+16,15,wpn==='fist'?'#cfd8dc':'#ffd23f');if(P.duty)txt(`勤務中・逮捕 ${OWN.arrests||0}人${P.car&&P.car.siren?'　サイレン':''}`,L,y+34,14,'#4dabf7');
   {const pol=!!(P.car&&P.car.type==='police'&&!P.ride&&state==='play');if(pol!==polShown||P.duty!==dutyShown){polShown=pol;dutyShown=P.duty;$('bSir').style.display=$('bDuty').style.display=pol?'':'none';$('bDuty').textContent=P.duty?'勤務終了':'出動'}
-    const tx=state==='play'&&hasTaxi()&&!P.car&&!P.air&&!P.ins&&!P.flight,tl=P.ride&&P.ride.loc?'行き先':'タクシー';if(tx+tl!==taxiShown){taxiShown=tx+tl;$('bTaxi').style.display=tx?'':'none';$('bTaxi').textContent=tl;$('bCab').style.display=$('bSec').style.display=P.ride&&P.ride.loc&&P.ride.loc.type==='beast'?'':'none'}}
+    const tx=state==='play'&&hasTaxi()&&!P.car&&!P.air&&!P.ins&&!P.flight,tl=P.ride&&P.ride.loc?'行き先':'タクシー';if(tx+tl!==taxiShown){taxiShown=tx+tl;$('bTaxi').style.display=tx?'':'none';$('bTaxi').textContent=tl;$('bCab').style.display=P.ride&&P.ride.loc&&P.ride.loc.type==='beast'?'':'none'}
+    const sv=state==='play'&&inLimo()&&OWN.homes.includes('estate')?'':'none';if($('bSec').style.display!==sv)$('bSec').style.display=sv}
   if(P.loot>0)txt(small?`盗んだお金 ${fmt(P.loot)}`:`盗んだお金 ${fmt(P.loot)}（警察をまくと自分のものに）`,L,y+(P.car||P.air?40:34),14,'#9be15d');
   if(P.flight){const f=P.flight,PH={roll:'離陸中',air:'飛行中',final:'着陸態勢',land:'着陸'}[f.ph]||'';txt(`${AP[f.to].name}行き　${PH}`,SW/2,SH*.8,small?16:20,'#7bdff2','center');txt(isTouch?'視点ボタン：窓／外　スキップ：早送り':'V：窓／外の視点　E：到着まで早送り',SW/2,SH*.8+22,small?12:14,'#fff','center')}
   if(rob&&!over){const w=200,v=Math.min(1,rob.t/rob.s.dur);ctx.fillStyle='rgba(0,0,0,.5)';rrect(SW/2-w/2,SH*.72,w,12,6);ctx.fill();ctx.fillStyle='#9be15d';rrect(SW/2-w/2,SH*.72,w*v,12,6);ctx.fill();txt(`お金を詰めている… ${Math.round(v*100)}%（動くとやめる）`,SW/2,SH*.72-8,15,'#fff','center')}
