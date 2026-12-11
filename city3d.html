@@ -79,7 +79,7 @@ body.touch #tc{display:block}
 <canvas id="hud"></canvas>
 <div id="sa"></div>
 <div id="top"><button class="sb" id="bP" aria-label="一時停止">II</button><button class="sb" id="bM" aria-label="音のオンオフ">音</button><button class="sb" id="bR" aria-label="ラジオ局の切りかえ">ラジオ</button><button class="sb" id="bV" aria-label="カメラの距離">視点</button><button class="sb" id="bT" aria-label="仲間に合図を送る">合図</button><button class="sb" id="bMap" aria-label="大きな地図を開く">地図</button><button class="sb" id="bTaxi" style="display:none" aria-label="専属タクシーを呼ぶ">タクシー</button><button class="sb" id="bCab" style="display:none" aria-label="リムジンの客室">客室</button><button class="sb" id="bSec" style="display:none" aria-label="セキュリティの応援を呼ぶ">応援</button><button class="sb" id="bPerk" style="display:none" aria-label="オーナー特典">特典</button><button class="sb" id="bAdm" style="display:none" aria-label="管理者パネルを開く">管理</button><button class="sb" id="bSir" style="display:none" aria-label="サイレン">サイレン</button><button class="sb" id="bDuty" style="display:none" aria-label="警察の仕事に出動">出動</button></div>
-<div id="mapUI"><div id="mapSide"><button class="ob" id="mapX" aria-label="地図を閉じる">✕</button><button class="ob" id="mapIn" aria-label="拡大">＋</button><button class="ob" id="mapOut" aria-label="縮小">－</button><button class="ob" id="mapMe">自分</button><button class="ob" id="mapAll">全体</button><button class="ob" id="mapPin">ピン消す</button></div><div id="mapNear"><span>近くの：</span><button class="ob" data-k="lm"><i style="background:#e8590c">★</i>観光名所</button><button class="ob" data-k="home"><i style="background:#2f9e44">家</i>自分の家</button><button class="ob" data-k="hosp"><i style="background:#d62828">＋</i>病院</button><button class="ob" data-k="police"><i style="background:#1f4e8c">警</i>警察</button><button class="ob" data-k="store"><i style="background:#c9a227">コ</i>コンビニ</button><button class="ob" data-k="gun"><i style="background:#8b2c2c">銃</i>ガン</button><button class="ob" data-k="gar"><i style="background:#d08a3c">修</i>修理</button><button class="ob" data-k="dealer"><i style="background:#2b6cb0">車</i>車屋</button><button class="ob" data-k="realty"><i style="background:#8a6a48">不</i>不動産</button><button class="ob" data-k="cloth"><i style="background:#d16ba5">服</i>服屋</button><button class="ob" data-k="bank"><i style="background:#2e86ab">銀</i>銀行</button><button class="ob" data-k="term"><i style="background:#0b7285">空</i>空港</button></div></div>
+<div id="mapUI"><div id="mapSide"><button class="ob" id="mapX" aria-label="地図を閉じる">✕</button><button class="ob" id="mapIn" aria-label="拡大">＋</button><button class="ob" id="mapOut" aria-label="縮小">－</button><button class="ob" id="mapMe">自分</button><button class="ob" id="mapAll">全体</button><button class="ob" id="mapPin">ピン消す</button></div><div id="mapNear"><span>近くの：</span><button class="ob" data-k="mall"><i style="background:#ae3ec9">モ</i>モール</button><button class="ob" data-k="lm"><i style="background:#e8590c">★</i>観光名所</button><button class="ob" data-k="home"><i style="background:#2f9e44">家</i>自分の家</button><button class="ob" data-k="hosp"><i style="background:#d62828">＋</i>病院</button><button class="ob" data-k="police"><i style="background:#1f4e8c">警</i>警察</button><button class="ob" data-k="store"><i style="background:#c9a227">コ</i>コンビニ</button><button class="ob" data-k="gun"><i style="background:#8b2c2c">銃</i>ガン</button><button class="ob" data-k="gar"><i style="background:#d08a3c">修</i>修理</button><button class="ob" data-k="dealer"><i style="background:#2b6cb0">車</i>車屋</button><button class="ob" data-k="realty"><i style="background:#8a6a48">不</i>不動産</button><button class="ob" data-k="cloth"><i style="background:#d16ba5">服</i>服屋</button><button class="ob" data-k="bank"><i style="background:#2e86ab">銀</i>銀行</button><button class="ob" data-k="term"><i style="background:#0b7285">空</i>空港</button></div></div>
 <div id="emo" class="hide" role="menu" aria-label="合図"></div>
 <div id="cabin" class="hide"><div class="cw"></div><div class="cs"></div><div class="cl">窓側の席</div></div>
 <div id="gmenu" class="hide" role="menu" aria-label="ガンショップ"><b>ガンショップ（50種類）</b><div id="gmL"></div><button class="ob" id="gmX">やめる</button></div>
@@ -365,6 +365,35 @@ const ROOMS={
   cloth:{ox:-39000,w:420,h:300,name:'服屋',floor:'#f6eef2',wall:'#d16ba5',ent:[210,255],
     furn:[[30,40,24,120,'#e94f37',30],[90,40,24,120,'#3f88c5',30],[306,40,24,120,'#44bba4',30],[366,40,24,120,'#7d5ba6',30],[150,90,120,26,'#8a6d5a',22]],
     spots:[{x:210,y:160,lab:'レジ：服や帽子を買う',sh:'服',fn:'cloth'}],npc:[[210,70,'#d16ba5']]},
+
+  // 大型店：倉庫型スーパー・北欧家具の大型店・ショッピングモール
+  whs:{ox:-57000,w:1000,h:700,name:'ハーバー・ホールセール（倉庫型スーパー）',floor:'#c9cdd1',wall:'#5c636a',ent:[500,650],
+    furn:[...[90,200,310,420].flatMap(y=>[[60,y,250,34,'#e67700',70],[360,y,250,34,'#e67700',70],[660,y,250,34,'#e67700',70]]),...[100,300,400,500,700,800].map(x=>[x,60,60,40,'#c08a4a',22]),[620,540,40,60,'#868e96',20],[700,540,40,60,'#868e96',20],[780,540,40,60,'#868e96',20],[60,520,220,30,'#d9480f',24]],
+    items:[...[90,200,310,420].flatMap(y=>[110,410,710].map(x=>I('box',x,y-14,40,14,'n','#d2a45a'))),I('table',80,590,50,40,'n','#ced4da'),I('table',160,590,50,40,'n','#ced4da'),I('table',240,590,50,40,'n','#ced4da'),I('plant',940,600,24,24)],
+    spots:[{x:170,y:570,lab:'フードコート：ホットドッグやピザを食べる',sh:'フードコート',fn:'bigFood',m:'whs'},{x:720,y:620,lab:'レジ：まとめ買い（救急箱・防弾ベスト・花火など）',sh:'まとめ買い',fn:'whsBuy'},{x:500,y:160,lab:'大きなカートを押して売り場を歩く',sh:'カート',fn:'bigFun',t:'大きなカートに山ほど積んだ。全部は持って帰れない…'}],
+    npc:[[640,600,'#d9480f'],[720,600,'#d9480f'],[170,500,'#1c7ed6'],[480,250,'#495057'],[820,360,'#6741d9']]},
+  nord:{ox:-60500,w:1100,h:760,name:'ノルディック家具（北欧家具の大型店）',floor:'#efe7d8',wall:'#1c5aa8',trim:'#ffd43b',ent:[550,710],furn:[],
+    floors:[[40,40,300,260,'carpet'],[380,40,320,260,'wood'],[740,40,320,260,'tile'],[40,340,380,240,'wood']],
+    items:[I('bed',80,80,140,150,'n','#e9ecef'),I('nstand',230,80,26,26),I('lamp',236,84,14,14),I('rug',70,230,200,60,'n','#74c0fc'),I('wardrobe',260,240,70,40,'n','#f1f3f5'),
+      I('sofa',420,80,200,50,'n','#ffd43b'),I('table',470,160,100,50,'n','#f1f3f5'),I('tv',450,262,140,20,'s'),I('plant',650,80,24,24),I('rug',410,140,240,110,'n','#e9ecef'),
+      I('counter',760,60,280,50,'n','#ffffff',{sink:1,stove:1}),I('fridge',990,130,50,50,'w','#e9ecef'),I('table',820,170,140,70,'n','#c8a27a'),I('stool',830,250,16,16),I('stool',900,250,16,16),
+      I('desk',80,380,140,60,'n','#f1f3f5'),I('chair',130,450,30,30,'n','#343a40'),I('shelf',260,370,140,40,'n','#f8f9fa'),I('lamp',240,470,14,14),I('plant',380,540,24,24),
+      ...[480,600,720].map(x=>I('table',x,420,80,60,'n','#f1f3f5')),...[480,600,720].map(x=>I('chair',x+25,490,30,30,'n','#ffd43b')),I('counter',860,400,180,50,'n','#ffffff'),
+      ...[80,220,360,500,640,780,920].map(x=>I('box',x,620,90,40,'n','#d2b48c'))],
+    spots:[{x:640,y:380,lab:'レストラン：ミートボールやシナモンロールを食べる',sh:'レストラン',fn:'bigFood',m:'nord'},{x:550,y:575,lab:'家具を買う（自宅に配送）',sh:'家具',fn:'nordBuy'},{x:150,y:260,lab:'ショールームのベッドで寝ころぶ（体力回復）',sh:'寝ころぶ',fn:'bigFun',t:'ふかふかのベッドで少し休んだ（体力+20）',hp:20},{x:520,y:200,lab:'ショールームのソファに座る',sh:'ソファ',fn:'bigFun',t:'このソファ、すわり心地がいい…（体力+10）',hp:10}],
+    npc:[[940,370,'#1c5aa8'],[660,575,'#ffd43b'],[300,180,'#495057'],[880,320,'#e64980']]},
+  mall:{ox:-64000,w:1400,h:900,name:'ハーバー・モール（大きなショッピングモール）',floor:'#eceff1',wall:'#ae3ec9',trim:'#ffffff',ent:[700,850],furn:[],
+    floors:[[500,250,400,400,'bmarble'],[40,40,420,300,'tile'],[940,40,420,300,'carpet'],[40,560,420,300,'wood'],[940,560,420,300,'tile']],
+    items:[I('fountainI',640,390,120,120),I('planter',520,270,40,40),I('planter',840,270,40,40),I('planter',520,590,40,40),I('planter',840,590,40,40),I('chand',680,430,40,40),
+      ...[60,160,260,360].map(x=>I('shelf',x,60,80,30,'n','#f8f9fa')),I('counter',80,250,300,40,'n','#ffffff'),
+      ...[980,1080,1180,1280].map(x=>I('box',x,70,60,50,'n',['#ff6b6b','#4dabf7','#ffd43b','#69db7c'][(x/100|0)%4])),I('tv',1000,250,300,20,'n'),
+      ...[80,200,320].flatMap(x=>[I('table',x,600,70,50,'n','#ffffff'),I('chair',x+20,660,30,30,'n','#ff922b')]),I('counter',60,800,360,40,'n','#ffe8cc'),
+      ...[980,1080,1180,1280].map(x=>I('wardrobe',x,600,70,40,'n',['#e64980','#4dabf7','#ffd43b','#ae3ec9'][(x/100|0)%4])),I('counter',1000,780,300,40,'n','#ffffff'),
+      I('plant',480,820,24,24),I('plant',900,820,24,24),I('statue',690,280,20,20)],
+    spots:[{x:250,y:740,lab:'フードコート：ラーメン・お寿司・クレープなど',sh:'フードコート',fn:'bigFood',m:'mall'},{x:220,y:200,lab:'スーパー：食べ物を買う',sh:'スーパー',fn:'bigFood',m:'super'},
+      {x:1150,y:740,lab:'洋服のお店：服や帽子を着がえる',sh:'洋服',fn:'cloth'},{x:1150,y:200,lab:'ゲームセンター：UFOキャッチャー（$10）',sh:'ゲーセン',fn:'mallGame'},
+      {x:1150,y:330,lab:'映画館：映画を見る（$15、2時間たつ）',sh:'映画館',fn:'mallMovie'},{x:700,y:560,lab:'噴水の前で写真をとる',sh:'写真',fn:'bigFun',t:'噴水の前で記念写真をとった！'}],
+    npc:[[700,240,'#ae3ec9'],[260,300,'#2b8a3e'],[1200,300,'#f08c00'],[1130,820,'#e64980'],[600,700,'#1c7ed6'],[820,480,'#495057'],[300,560,'#868e96']]},
   // ボロアパート：ベッドと小さなキッチン、トイレとシャワーだけの古い1K
   apt:{ox:-42000,w:400,h:300,name:'ボロアパート',floor:'#9c8f78',wall:'#8a8070',ent:[200,255],furn:[],
     floors:[[0,0,400,300,'oldwood'],[298,0,102,110,'tile']],
@@ -452,6 +481,15 @@ const LM=[];
     if(k==='pyramid')for(let q=0;q<7;q++)b.trees.push({x:b.x+IN-70+Math.cos(q)*40,y:b.y+70+Math.sin(q)*40,r:16,palm:1});
     if(k==='park'||k==='castle'||k==='heart')for(let q=0;q<6;q++)b.trees.push({x:b.x+20+(q%3)*((IN-40)/2),y:q<3?b.y+18:b.y+IN-18,r:12,palm:k==='heart'});
     LM.push({k,n,d,x:cx,y:cy,b,h,spotR:k==='tower'||k==='neo'?200:230})}}
+
+// ===== 大型店の建物（郊外に3つ） =====
+const BIGS=[['whs','ハーバー・ホールセール',17,12,'#e9ecef','#d9480f','#1c7ed6'],['nord','ノルディック家具',56,18,'#1c5aa8','#ffd43b','#ffd43b'],['mall','ハーバー・モール',12,30,'#f8f0fc','#ae3ec9','#ffffff']],BIGB=[];
+{const okB=b=>b&&b.isl===0&&!['air','estate','sea','hosp','pol','gar'].includes(b.type)&&!b.home&&!b.lm&&!b.airClr&&!b.pad&&!b.bl.some(o=>o.label)&&!DOORS.some(d=>d.x>b.x-30&&d.x<b.x+IN+30&&d.y>b.y-30&&d.y<b.y+IN+30);
+  for(const[k,n,i0,j0,col,c2,c3]of BIGS){let b=null;for(let r=0;r<6&&!b;r++)for(let i=i0-r;i<=i0+r&&!b;i++)for(let j=j0-r;j<=j0+r&&!b;j++){const q=blk(i,j);if(okB(q))b=q}if(!b)continue;
+    const lx=b.x+SWK,ly=b.y+SWK,ls=IN-2*SWK,mh=ls*.56,main={x:lx+8,y:ly+8,w:ls-16,h:mh,h3:k==='mall'?78:58,col,label:n,plain:1,s1:.4};b.bl=[main];b.trees=[];b.crane=null;b.chim=null;b.pool=null;b.neon=null;b.type='bld';b.big=k;
+    const CC=['#e03131','#f8f9fa','#1c1c1c','#1971c2','#868e96','#f08c00'];for(let q=0;q<7;q++)if(srnd2()<.75)b.bl.push({x:lx+14+q*34,y:ly+mh+40+(q%2)*44,w:24,h:40,h3:11,col:CC[q%6],plain:1,s1:.5});
+    for(let q=0;q<4;q++)b.trees.push({x:q<2?lx+4:lx+ls-4,y:ly+mh+30+(q%2)*80,r:12});
+    DOORS.push({to:k,x:main.x+main.w/2,y:main.y+main.h+16});BIGB.push({k,n,b,main,c2,c3})}}
 
 const GATE=[AX0+260,AY0+330];AP[0].gate=GATE;
 
@@ -727,7 +765,7 @@ function respawn(){const hp_=over.k==='dead'?homePt():null,pt=hp_||(over.k==='de
 
 /* ---------- 建物に入る ---------- */
 function enterRoom(d){if(HOMEN[d.to]&&!OWN.homes.includes(d.to)){if(time-lockT>2.5){lockT=time;toast(`ここは「${HOMEN[d.to]}」。不動産屋で${d.to==='apt'?'借りる':'買う'}と入れます`,'#ffb070',3)}return}const r=ROOMS[d.to];P.ins=r.key;if(d.to==='term')P.termAp=d.ap||0;P.out={x:d.x,y:d.y+30};P.x=r.ox+r.ent[0];P.y=r.ent[1];P.a=-PI/2;camYaw=-PI/2;doorT=1;beep(660,.08,'sine',.05);toast((d.to==='term'?AP[d.ap||0].name:r.name)+'に入った','#ffd23f',1.8);if(d.to==='estate'){setTimeout(()=>{if(P.ins==='estate')toast('執事「おかえりなさいませ、ご主人様。何なりとお申し付けください」','#d4af37',3.5)},900);if(perk('fanfare'))[523,659,784,1047,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.2,'triangle',.06),i*160))}
-  else if(perk('vipShop')&&['dealer','realty','cloth','gun','bank','hosp','police','store','term'].includes(d.to))setTimeout(()=>toast('店員「いらっしゃいませ、オーナー様。いつもありがとうございます」','#d4af37',3),700);
+  else if(perk('vipShop')&&['dealer','realty','cloth','gun','bank','hosp','police','store','term','whs','nord','mall'].includes(d.to))setTimeout(()=>toast('店員「いらっしゃいませ、オーナー様。いつもありがとうございます」','#d4af37',3),700);
   if(r.key==='police'&&stars>0){toast('警官「手配中のやつだ！捕まえろ！」','#ff6b6b',3)}}
 function leaveRoom(silent){if(P.taxiOut){P.taxiOut=0;setTimeout(()=>{if(!P.ins&&!P.car&&!P.ride)callTaxi('beast')},600)}const o=P.out||{x:hospPt[0],y:hospPt[1]+30};if(P.ins==='term')TRIP.sec=false;closeTix();closeGuns();closeShop();P.watch=null;P.ins=null;P.x=o.x;P.y=o.y;P.a=PI/2;camYaw=PI/2;doorT=1;if(!silent)beep(523,.08,'sine',.05)}
 function stepRob(dt){if(P.loot>0&&!stars&&!over&&!rob){money+=P.loot;save();toast(`逃げ切った！ 盗んだ $${P.loot} が自分のものに`,'#9be15d',4);beep(988,.08,'square',.05);setTimeout(()=>beep(1319,.15,'square',.05),90);P.loot=0}
@@ -754,7 +792,7 @@ function doSpot(s){const fn=s.fn;
   else if(fn==='pool'){P.hp=Math.min(100,P.hp+20);toast('プールでひと泳ぎ。海がきれいだ（体力+20）','#7bdff2',3);beep(880,.06,'sine',.04)}
   else if(fn==='cinema'){const r=ROOMS[P.ins];P.x=r.ox+285;P.y=430;P.a=-PI/2;camYaw=-PI/2;P.watch=[P.x,P.y];lookT=time;toast('映画館の席に座った。映画「ハーバーシティ物語」が上映中','#ffd23f',3.5)}
   else if(fn==='tank'){P.a=-PI/2;camYaw=-PI/2;P.watch=[P.x,P.y];lookT=time;toast(['イルカがこっちを見ている！','ウミガメがのんびり泳いでいる','熱帯魚の群れがきらきら光る'][R()*3|0],'#7bdff2',3);beep(990,.06,'sine',.04)}
-  else if(fn==='dealer')openDealer();else if(fn==='realty')openRealty();else if(fn==='cloth')openCloth();
+  else if(fn==='dealer')openDealer();else if(fn==='bigFood')openBigFood(s.m);else if(fn==='whsBuy')openWhsBuy();else if(fn==='nordBuy')openNordBuy();else if(fn==='mallGame')mallGame();else if(fn==='mallMovie')mallMovie();else if(fn==='bigFun'){if(s.hp){if(time-(P.funT||-99)<20){toast('少し休んだばかり','#fff');return}P.funT=time;P.hp=Math.min(100,P.hp+s.hp)}toast(s.t,'#ffd23f',2.5);beep(659,.08,'sine',.04)}else if(fn==='realty')openRealty();else if(fn==='cloth')openCloth();
   else if(fn==='armor'){if(P.arm>=100){toast('防弾ベストはもう新品です','#7bdff2');return}if(money<500){toast('お金が足りない（$500）','#ff6b6b');return}money-=500;P.arm=100;save();toast('防弾ベストを着た（ダメージが減る）−$500','#ffd23f',2.5);beep(520,.08);beep(780,.1,'square',.04)}
   else if(fn==='buy'){const w=WP[s.k];if(money<w.price){toast(`お金が足りない（$${w.price}）`,'#ff6b6b');return}money-=w.price;ammo[s.k]+=w.pick;wpn=s.k;save();toast(`${w.n}を買った（弾 +${w.pick}）`,'#ffd23f',2.5);beep(660,.08);beep(990,.1,'square',.04)}
   else if(fn==='ammo'){const own=WORD.filter(k=>k!=='fist'&&ammo[k]>0);if(!own.length){toast('弾を補充できる銃を持っていない','#fff');return}if(money<100){toast('お金が足りない（$100）','#ff6b6b');return}money-=100;for(const k of own)ammo[k]+=WP[k].pick;save();toast('持っている銃の弾を補充した','#ffd23f');beep(520,.06)}
@@ -1211,7 +1249,7 @@ function chunkTick(all){const cx=Math.floor(ax/CHW),cz=Math.floor(ay/CHW),R_=2;
   for(const[key,g]of CHUNKS){const[a,c]=key.split(',').map(Number);if(Math.abs(a-cx)>R_+1||Math.abs(c-cz)>R_+1){disposeChunk(g);CHUNKS.delete(key)}}
   for(let n=0;n<(all?99:1);n++){let best=null,bd=1e9;for(let a=cx-R_;a<=cx+R_;a++)for(let c=cz-R_;c<=cz+R_;c++){if(a<0||c<0||a>=NC||c>=NC||CHUNKS.has(a+','+c))continue;const d=(a-cx)**2+(c-cz)**2;if(d<bd){bd=d;best=[a,c]}}if(!best)break;CHUNKS.set(best[0]+','+best[1],buildChunk(best[0],best[1]))}}
 // 入口の輪と看板（数が少ないので全部いつも置く）
-{  const shopL={apt:'ボロアパート',condo:'高級マンション',villa:'大豪邸',estate:'超豪邸 入口',dealer:'カーディーラー',realty:'不動産屋',cloth:'服屋',term:'ターミナル 入口',store:'コンビニ',bank:'ハーバー銀行',gun:'ガンショップ',police:'警察署 入口',hosp:'病院 入口',term:'ターミナル 入口'};
+{  const shopL={apt:'ボロアパート',condo:'高級マンション',villa:'大豪邸',estate:'超豪邸 入口',dealer:'カーディーラー',realty:'不動産屋',cloth:'服屋',term:'ターミナル 入口',store:'コンビニ',bank:'ハーバー銀行',gun:'ガンショップ',police:'警察署 入口',hosp:'病院 入口',term:'ターミナル 入口',whs:'倉庫型スーパー 入口',nord:'家具の大型店 入口',mall:'ショッピングモール 入口'};
   for(const d of DOORS){const r=new THREE.Mesh(new THREE.RingGeometry(10,15,24).rotateX(-PI/2),new THREE.MeshBasicMaterial({color:0xffd23f,transparent:true,opacity:.85}));r.position.set(d.x,4,d.y);scene.add(r);d.ring=r;
     const s=textSprite(d.to==='term'?AP[d.ap||0].sh+' 入口':shopL[d.to],'#14202b','#ffd23f',d.to==='store'||d.to==='gun'?46:52);s.position.set(d.x,40,d.y);scene.add(s)}}
 // 橋の街灯
@@ -1758,6 +1796,17 @@ function limoGo(c,x,y,n,quiet){let pl=limoPlan(c,x,y),dest=n,far=false;
   toRoad(c,pl.W);c.parked=0;const ld=cars.find(q=>q.esc==='lead'&&!q.dead);c.ai={kind:'chauffeur',st:'drive',W:pl.W,i:0,dest,dx:x,dy:y,blk:0,ign:0,np:0,rr:0,ovt:0,bt:0};if(ld){const q=pathAhead(c,c.l/2+110);if(q){ld.x=q[0];ld.y=q[1];ld.a=q[2];ld.vx=ld.vy=ld.av=0;ld.rev=0}}if(!quiet)pin=[clamp(x,0,W),clamp(y,0,W),dest];
   const sec=Math.max(5,Math.round(pl.len/250));
   if(!quiet)toast(far?`運転手「${n}へは道がつながっていません。${dest}までお送りします。そこから飛行機でどうぞ」`:`運転手「${dest}まで ${kmTxt(pl.len)}、約${sec}秒です。覚えている道でいちばん良い道順で参ります」`,'#d4af37',4);return true}
+// ===== 大型店の買い物 =====
+const BIGFOOD={whs:[['ホットドッグとドリンクのセット',2,30],['ピザひと切れ',3,35],['ソフトクリーム',2,15],['チキンベイク',4,35]],nord:[['ミートボール（10個）',6,40],['サーモンのプレート',8,45],['シナモンロール',1,10],['ソフトクリーム',1,8]],
+  mall:[['ラーメン',8,40],['回転ずし',12,50],['たこ焼き',5,25],['クレープ',5,20],['タピオカドリンク',5,15]],super:[['お弁当',6,35],['おにぎり2個',3,20],['フルーツの詰め合わせ',8,25],['パン',2,12]]};
+function openBigFood(m){const L0=BIGFOOD[m]||[];openShop({whs:'フードコート',nord:'レストラン',mall:'フードコート',super:'スーパー'}[m]||'食べ物',L=>{const g=adSec(L,'メニュー（体力が回復）');for(const[n,pr,hp]of L0){const p2=OWN.member&&m==='whs'?Math.max(1,Math.round(pr/2)):pr;adBtn(g,`${n}　$${p2}（体力+${hp}）`,()=>{if(!pay(p2))return;P.hp=Math.min(100,P.hp+hp);save();closeShop();toast(`${n}を食べた。おいしい！（体力+${hp}）`,'#9be15d',2.5);beep(659,.08,'sine',.04);beep(784,.1,'sine',.04)})}})}
+function openWhsBuy(){openShop('まとめ買い（倉庫型スーパー）',L=>{let g=adSec(L,OWN.member?'会員カード：持っています（フードコートが半額）':'会員になるとフードコートが半額');if(!OWN.member)adBtn(g,'会員になる（$60）',()=>{if(!pay(60))return;OWN.member=1;save();toast('会員カードを作った！','#9be15d',2.5);openWhsBuy()});
+  g=adSec(L,'まとめ買い');const IT=[['救急箱（体力満タン）',80,()=>{P.hp=100}],['防弾ベスト（新品）',350,()=>{P.arm=100}],['花火セット（その場で打ち上げ）',200,()=>perkFireworks()],['大袋のお菓子（体力+20）',15,()=>{P.hp=Math.min(100,P.hp+20)}],['ペットボトルの水 24本（体力+15）',10,()=>{P.hp=Math.min(100,P.hp+15)}],['キャンプ用品セット',300,()=>{OWN.camp=(OWN.camp||0)+1}]];
+  for(const[n,pr,fn2]of IT)adBtn(g,`${n}　$${pr}`,()=>{if(!pay(pr))return;fn2();save();closeShop();toast(`${n}を買った！`,'#ffd23f',2.5);beep(660,.08);beep(990,.1,'square',.04)})})}
+const NFURN=[['ソファ「ヨーナス」',499],['ベッド「ソルベルグ」',699],['照明「リューメン」',49],['観葉植物',19],['本棚「ビブリオ」',129],['ダイニングセット',399],['クッション3個',15],['北欧ラグ',89]];
+function openNordBuy(){openShop(`家具を買う（自宅に配送・今まで ${(OWN.nfurn||[]).length}点）`,L=>{const g=adSec(L,'北欧家具');for(const[n,pr]of NFURN)adBtn(g,`${(OWN.nfurn||[]).includes(n)?'✔ ':''}${n}　$${pr}`,()=>{if(!pay(pr))return;OWN.nfurn=(OWN.nfurn||[]).concat(n);save();closeShop();toast(`${n}を買った。ご自宅に配送しました（家具 ${OWN.nfurn.length}点）`,'#ffd23f',3);beep(660,.08);beep(990,.1,'square',.04)})})}
+function mallGame(){if(!pay(10))return;save();toast('UFOキャッチャーに挑戦…','#fff',1.5);beep(880,.06,'square',.04);setTimeout(()=>{const r=R();if(r<.35){const PR=['クマのぬいぐるみ','ネコのぬいぐるみ','大きなお菓子','キーホルダー','フィギュア'],n=PR[R()*PR.length|0];OWN.prizes=(OWN.prizes||0)+1;save();toast(`やった！ ${n}をゲット！（景品 ${OWN.prizes}個）`,'#9be15d',3);[784,988,1175].forEach((f,i)=>setTimeout(()=>beep(f,.1,'sine',.05),i*90))}else{toast('おしい！ アームから落ちた…','#ffb070',2);beep(220,.2,'sawtooth',.04)}},1300)}
+function mallMovie(){if(!pay(15))return;clock=(clock+2)%24;P.hp=Math.min(100,P.hp+10);save();toast('映画「ハーバーシティ物語」を見た。おもしろかった！（2時間たった・体力+10）','#ffd23f',3.5)}
 // ===== 観光名所の形と動き =====
 let LMB=false;
 function lmBuild(){LMB=true;const M=c=>new THREE.MeshLambertMaterial({color:c}),E=c=>new THREE.MeshBasicMaterial({color:c}),bx=(g,w,h,d,x,y,z,c,ry)=>{const q=new THREE.Mesh(BOX,M(c));q.scale.set(w,h,d);q.position.set(x,y,z);if(ry)q.rotation.y=ry;g.add(q);return q},
@@ -1784,7 +1833,11 @@ function lmBuild(){LMB=true;const M=c=>new THREE.MeshLambertMaterial({color:c}),
     else if(k==='park'){const pts=[];for(let i=0;i<40;i++){const t=i/40*PI*2;pts.push(new THREE.Vector3(Math.cos(t)*120,30+Math.sin(t*3)*24+(Math.cos(t)>0.6?50:0),Math.sin(t)*70))}const cur=new THREE.CatmullRomCurve3(pts,true);const tube=new THREE.Mesh(new THREE.TubeGeometry(cur,200,2.4,6,true),M('#e03131'));g.add(tube);for(let i=0;i<40;i+=3){const p2=pts[i];const q=new THREE.Mesh(BOX,M('#dee2e6'));q.scale.set(2,p2.y,2);q.position.set(p2.x,p2.y/2,p2.z);g.add(q)}
       const cart=new THREE.Group();for(let i=0;i<3;i++){const q=new THREE.Mesh(BOX,M(['#ffd23f','#4dabf7','#69db7c'][i]));q.scale.set(9,5,7);q.position.x=-i*10;cart.add(q)}g.add(cart);const car2=new THREE.Group();car2.position.set(80,0,90);cy_(car2,30,30,6,0,0,0,'#f8f9fa',24);cone(car2,34,22,0,34,0,'#e64980',24);for(let i=0;i<8;i++){const a=i/8*PI*2;const q=new THREE.Mesh(BOX,M(['#ffd23f','#ffffff','#74c0fc','#ff8787'][i%4]));q.scale.set(5,8,9);q.position.set(Math.cos(a)*22,12,Math.sin(a)*22);car2.add(q);const pl=new THREE.Mesh(BOX,M('#ced4da'));pl.scale.set(1,30,1);pl.position.set(Math.cos(a)*22,20,Math.sin(a)*22);car2.add(pl)}g.add(car2);L.anim.coaster={cur,cart,t:0};L.anim.carousel=car2}
     else if(k==='statue'){bx(g,60,40,60,0,20,0,'#ced4da');const S='#e9e4d8';cone(g,20,70,0,40,0,S,16);cy_(g,10,8,26,0,104,0,S,12);const hd=new THREE.Mesh(SPH,M(S));hd.scale.setScalar(10);hd.position.y=140;g.add(hd);const arm=new THREE.Mesh(BOX,M(S));arm.scale.set(5,40,5);arm.position.set(8,140,0);arm.rotation.z=-.25;g.add(arm);const pr=new THREE.Mesh(SPH,E(0xfffef0));pr.scale.setScalar(8);pr.position.set(14,164,0);g.add(pr);L.anim.pearl=pr}
-    g.traverse(q=>{if(q.isMesh)q.castShadow=false})}}
+    g.traverse(q=>{if(q.isMesh)q.castShadow=false})}
+  for(const S of BIGB){const m=S.main,g=new THREE.Group();g.position.set(m.x+m.w/2,0,m.y+m.h);scene.add(g);const cv=document.createElement('canvas');cv.width=1024;cv.height=160;const c2=cv.getContext('2d');c2.fillStyle=S.c2;c2.fillRect(0,0,1024,160);c2.fillStyle=S.c3==='#ffffff'&&S.c2==='#ae3ec9'?'#ffffff':S.k==='nord'?'#1c5aa8':'#ffffff';if(S.k==='whs'){c2.fillStyle='#1c7ed6';c2.fillRect(0,110,1024,50);c2.fillStyle='#ffffff'}c2.font='bold 96px sans-serif';c2.textAlign='center';c2.textBaseline='middle';c2.fillText(S.n,512,S.k==='whs'?58:82);
+    const tx=new THREE.CanvasTexture(cv),pl=new THREE.Mesh(new THREE.PlaneGeometry(Math.min(m.w*.86,240),38),new THREE.MeshBasicMaterial({map:tx}));pl.position.set(0,(S.k==='mall'?78:58)-24,1.2);g.add(pl);
+    const st=new THREE.Mesh(new THREE.PlaneGeometry(m.w,6),new THREE.MeshBasicMaterial({color:S.k==='nord'?0xffd43b:S.k==='whs'?0xd9480f:0xae3ec9}));st.position.set(0,8,1.1);g.add(st);
+    const dr=new THREE.Mesh(new THREE.PlaneGeometry(40,26),new THREE.MeshBasicMaterial({color:0x9fd3ff}));dr.position.set(0,13,1.15);g.add(dr)}}
 function lmTick(dt){if(!LMB)lmBuild();const cx=camera.position.x,cz=camera.position.z;
   for(const L of LM){const g=L.g;if(!g)continue;g.visible=hyp(L.x-cx,L.y-cz)<9000;if(!g.visible)continue;const A=L.anim;
     if(A.light)A.light.visible=(time%1.6)<.8;if(A.wheel){A.wheel.hub.rotation.z+=dt*.08;for(const gp of A.wheel.gs)gp.rotation.z=-A.wheel.hub.rotation.z}
@@ -1885,7 +1938,7 @@ function openHeliMenu(){if(!HS||HS.ph!=='wait')return;openShop('専属ヘリ：�
   if(pin){g=adSec(L,'地図のピン');adBtn(g,'ピンを立てた場所',()=>go(pin[0],pin[1],pin[2]||'ピンの場所'))}
   g=adSec(L,'空港');AP.forEach((a,k)=>{const d=DOORS.find(d=>d.to==='term'&&d.ap===k);if(d)adBtn(g,a.sh,()=>go(d.x,d.y+60,a.name))});
   g=adSec(L,'街と島');for(const[n,i,j]of PLACES)adBtn(g,n,()=>go(i*B,j*B,n));g=adSec(L,'観光名所');for(const q of LM)adBtn(g,q.n,()=>go(q.x,q.y+IN/2+40,q.n));
-  g=adSec(L,'お店');for(const k of['dealer','realty','cloth','gun','bank','hosp','police']){const d=DOORS.find(d=>d.to===k);if(d)adBtn(g,(POIK[k]||[0,0,k])[2],()=>go(d.x,d.y+60,(POIK[k]||[0,0,k])[2]))}})}
+  g=adSec(L,'お店');for(const k of['mall','whs','nord','dealer','realty','cloth','gun','bank','hosp','police']){const d=DOORS.find(d=>d.to===k);if(d)adBtn(g,(POIK[k]||[0,0,k])[2],()=>go(d.x,d.y+60,(POIK[k]||[0,0,k])[2]))}})}
 function startHeli(x,y,n){if(!HS||HS.ph!=='wait')return;if(hyp(P.x-HS.o.x,P.y-HS.o.y)>160){toast('ヘリのそばで選んでください','#ff6b6b');return}for(let k=0;k<10;k++){const r=pushOut(x,y,42);if(!r.length)break;for(const[nx,ny,pen]of r){x+=nx*pen;y+=ny*pen}}
   const o=HS.o;HS.ph='fly';FL={o,heli:1,ph:'up',tx:x,ty:y,name:n,view:'out',t:0};P.flight=FL;P.air=o;P.x=o.x;P.y=o.y;camYaw=o.a;toast(`専属ヘリに乗った。パイロット「${n}へまいります」`,'#d4af37',3.5);beep(523,.1);beep(784,.14,'sine',.05)}
 function stepHeliFlight(f,dt){const o=f.o;f.t+=dt;const d=hyp(f.tx-o.x,f.ty-o.y);
@@ -1905,7 +1958,7 @@ function openTaxiMenu(){const c=P.ride&&P.ride.loc;if(!c)return;openShop('専属
   if(pin){g=adSec(L,'地図のピン');adBtn(g,'ピンを立てた場所',()=>go(pin[0],pin[1],pin[2]||'ピンの場所'))}
   g=adSec(L,'空港');AP.forEach((a,k)=>{const d=DOORS.find(d=>d.to==='term'&&d.ap===k);if(d)adBtn(g,a.sh,()=>go(d.x,d.y+40,a.name))});
   g=adSec(L,'街');for(const[n,i,j]of PLACES)adBtn(g,n,()=>go(i*B,j*B,n));g=adSec(L,'観光名所');for(const q of LM)adBtn(g,q.n,()=>go(q.x,q.y+IN/2+20,q.n));
-  g=adSec(L,'お店');for(const k of['dealer','realty','cloth','gun','bank','hosp','police']){const d=DOORS.find(d=>d.to===k);if(d)adBtn(g,(POIK[k]||[0,0,k])[2],()=>go(d.x,d.y+40,(POIK[k]||[0,0,k])[2]))}})}
+  g=adSec(L,'お店');for(const k of['mall','whs','nord','dealer','realty','cloth','gun','bank','hosp','police']){const d=DOORS.find(d=>d.to===k);if(d)adBtn(g,(POIK[k]||[0,0,k])[2],()=>go(d.x,d.y+40,(POIK[k]||[0,0,k])[2]))}})}
 function limoAI(c,dt){const ai=c.ai;if(ai.st==='wait'||ai.st==='park'){c.ctl=[hyp(c.vx,c.vy)>3?-1:0,0,1];if(ai.st==='park'){ai.tl=(ai.tl||20)-dt;if(ai.tl<=0&&!inView(c.x,c.y)){const i=cars.indexOf(c);if(i>=0)cars.splice(i,1)}}return}
   if(ai.st==='come'){ai.rp-=dt;const e=ai.W[ai.W.length-1];if(ai.rp<=0){ai.rp=3;if(hyp(e.x-P.x,e.y-P.y)>260){const pl=limoPlan(c,P.x,P.y);if(pl&&pl.W){ai.W=pl.W;ai.i=0}}}}
   const Wp=ai.W,ca=Math.cos(c.a),sa=Math.sin(c.a),vf=c.vx*ca+c.vy*sa;
@@ -2366,7 +2419,7 @@ function drawHud(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,SW,SH);if
 // 大きな地図：ドラッグで移動、ホイール・ピンチ・＋−で拡大縮小、施設のアイコンをタップで目的地ピン
 const MV={x:0,y:0,z:.02},mapPtr=new Map();let mapDrag=null,mapPinch=null,POIS=null;
 const POIK={hosp:['＋','#d62828','病院'],police:['警','#1f4e8c','警察署'],store:['コ','#c9a227','コンビニ'],gun:['銃','#8b2c2c','ガンショップ'],gar:['修','#d08a3c','修理・改造'],
-  dealer:['車','#2b6cb0','カーディーラー'],realty:['不','#8a6a48','不動産屋'],apt:['家','#2f9e44','ボロアパート'],condo:['家','#2f9e44','高級マンション'],villa:['家','#2f9e44','大豪邸'],estate:['家','#2f9e44','超豪邸'],lm:['★','#e8590c','観光名所'],cloth:['服','#d16ba5','服屋'],bank:['銀','#2e86ab','銀行'],term:['空','#0b7285','空港']};
+  dealer:['車','#2b6cb0','カーディーラー'],whs:['倉','#d9480f','倉庫型スーパー'],nord:['具','#1c5aa8','家具の大型店'],mall:['モ','#ae3ec9','ショッピングモール'],realty:['不','#8a6a48','不動産屋'],apt:['家','#2f9e44','ボロアパート'],condo:['家','#2f9e44','高級マンション'],villa:['家','#2f9e44','大豪邸'],estate:['家','#2f9e44','超豪邸'],lm:['★','#e8590c','観光名所'],cloth:['服','#d16ba5','服屋'],bank:['銀','#2e86ab','銀行'],term:['空','#0b7285','空港']};
 function getPOIS(){if(POIS)return POIS;POIS=[];for(const d of DOORS)if(POIK[d.to])POIS.push({k:d.to,x:d.x,y:d.y,n:d.to==='term'?AP[d.ap||0].name:POIK[d.to][2]});
   for(const b of blocks)if(b.pad)POIS.push({k:'gar',x:b.pad.x+b.pad.w/2,y:b.pad.y+b.pad.h/2,n:POIK.gar[2]});for(const L of LM)POIS.push({k:'lm',x:L.x,y:L.y+IN/2+10,n:L.n});return POIS}
 const mapFitZ=()=>Math.min(SW,SH)*.9/W,mapMaxZ=()=>Math.min(SW,SH)/1400;
