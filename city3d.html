@@ -1470,6 +1470,52 @@ function carModel2(c){const lv=c.type==='police'?livOf(c.col):null,pdv=lv?PD[lv]
 // 運転席（一人称のときだけ作って見せる）：ダッシュボード・メーター・ハンドル・ウインカーとワイパーのレバー・シフトレバー・ナビ・ドア・助手席・柱・ルームミラー
 const NAVT=(()=>{const c=cvs(256,160,(g,w,h)=>{g.fillStyle='#0d1a2b';g.fillRect(0,0,w,h);g.strokeStyle='#3d5a80';g.lineWidth=6;for(let q=0;q<6;q++){g.beginPath();g.moveTo(q*50-20,0);g.lineTo(q*50+30,h);g.stroke()}g.strokeStyle='#ffd23f';g.lineWidth=8;g.beginPath();g.moveTo(w/2,h);g.lineTo(w/2,h*.4);g.lineTo(w*.8,h*.2);g.stroke();g.fillStyle='#4dabf7';g.beginPath();g.moveTo(w/2,h*.78);g.lineTo(w/2-10,h*.92);g.lineTo(w/2+10,h*.92);g.fill();g.fillStyle='#fff';g.font='bold 18px sans-serif';g.fillText('ナビ',10,24)});return new THREE.CanvasTexture(c)})();
 const GAUGET=(()=>{const c=cvs(128,128,(g,w,h)=>{g.fillStyle='#0b0b0d';g.beginPath();g.arc(64,64,62,0,7);g.fill();g.strokeStyle='#e8e8e8';g.lineWidth=3;g.beginPath();g.arc(64,64,54,PI*.75,PI*2.25);g.stroke();for(let q=0;q<=10;q++){const a=PI*.75+q*PI*1.5/10;g.beginPath();g.moveTo(64+Math.cos(a)*54,64+Math.sin(a)*54);g.lineTo(64+Math.cos(a)*44,64+Math.sin(a)*44);g.stroke()}g.strokeStyle='#e63946';g.beginPath();g.arc(64,64,54,PI*1.95,PI*2.25);g.stroke()});return new THREE.CanvasTexture(c)})();
+// ビーストの後ろの席（豪華な客室）
+const CABT=(()=>{const c=document.createElement('canvas');c.width=512;c.height=256;const t=new THREE.CanvasTexture(c);t.cv=c;return t})();
+function cabScreen(c){const cv=CABT.cv,g=cv.getContext('2d'),ai=c.ai||{};g.fillStyle='#07090f';g.fillRect(0,0,512,256);const gr=g.createLinearGradient(0,0,512,0);gr.addColorStop(0,'#b8892c');gr.addColorStop(.5,'#f3d27a');gr.addColorStop(1,'#b8892c');g.fillStyle=gr;g.fillRect(0,0,512,6);g.fillRect(0,250,512,6);
+  g.fillStyle='#f3d27a';g.font='bold 30px sans-serif';g.textAlign='left';g.fillText('THE BEAST',24,48);g.font='22px sans-serif';g.fillStyle='#cfd6e4';const hh=Math.floor(clock),mm=Math.floor((clock-hh)*60);g.textAlign='right';g.fillText(`${hh}:${String(mm).padStart(2,'0')}`,488,46);g.textAlign='left';
+  let rem=0;if(ai.W&&ai.st==='drive'){rem=hyp(ai.W[Math.min(ai.i,ai.W.length-1)].x-c.x,ai.W[Math.min(ai.i,ai.W.length-1)].y-c.y);for(let j=ai.i+1;j<ai.W.length;j++)rem+=hyp(ai.W[j].x-ai.W[j-1].x,ai.W[j].y-ai.W[j-1].y)}
+  g.font='bold 34px sans-serif';g.fillStyle='#ffffff';g.fillText(ai.st==='drive'?`目的地：${ai.dest}`:'行き先を選んでください',24,112);g.font='26px sans-serif';g.fillStyle='#9be15d';
+  g.fillText(ai.st==='drive'?`あと ${kmTxt(rem)}　約${Math.max(1,Math.round(rem/250))}秒`:ai.dest?`${ai.dest}に到着しました`:'',24,160);g.fillStyle='#cfd6e4';g.font='22px sans-serif';g.fillText(`${Math.round(hyp(c.vx,c.vy)*.36)} km/h　護衛 ${cars.filter(q=>q.esc&&!q.dead).length}台・ヘリ ${MCD.helis.filter(h=>!h.leave).length}機`,24,212);CABT.needsUpdate=true}
+function limoCabin(c){const sp=CSPEC.beast,pr=CPROF.beast,L=c.l,W=c.w,hl=L/2,Gp=pr.g.map(([u,y])=>[u*hl,y]),gw=W*pr.gw,top=Math.max(...pr.g.map(q=>q[1])),bl=Gp[0][1],fl=bl-9,g=new THREE.Group(),
+    P_=(w,h,d,x,y,z,col,em)=>{const q=part(BOX,em?new THREE.MeshBasicMaterial({color:col}):mat(col),w,h,d,x,y,z,false);g.add(q);return q},
+    CR='#efe3c8',CR2='#e2d2b0',WD='#5a3218',WD2='#3b2010',GD='#d4af37',zv=-(sp.lhd?-1:1)*gw*.22,x0=-15,x1=1.6,xm=(x0+x1)/2,lx=x1-x0;
+  // 床（ふかふかのじゅうたん）と足もとの明かり
+  P_(lx+1,.4,gw-1,xm,fl,0,'#e8dcc0');for(const s2 of[-1,1])P_(lx,.12,.25,xm,fl+.35,s2*(gw/2-1.2),'#ffd27a',1);
+  // ドアの内張り：革・木・金の線・光る線
+  for(const s2 of[-1,1]){const zz=s2*(gw/2-.3);P_(lx,bl-fl,.8,xm,(bl+fl)/2,zz,CR2);P_(lx,.9,1.8,xm,bl+.2,s2*(gw/2-.9),WD);P_(lx,.22,.15,xm,bl-.7,s2*(gw/2-.75),GD);P_(lx,.18,.12,xm,bl-3.2,s2*(gw/2-.72),'#ffcf6b',1);
+    for(const xx of[-10,-4])P_(1.6,.5,.3,xx,bl-2,s2*(gw/2-.85),GD);
+    // うしろの柱（プライバシー）と窓のカーテン
+    P_(3.4,top-bl,1,x0+1.6,(top+bl)/2,s2*(gw/2-.5),CR);P_(.5,top-bl-1.6,1.4,x0+3.6,(top+bl)/2-.4,s2*(gw/2-.9),'#6b1f2a')}
+  // 天井：夜空のような星の天井
+  P_(lx+2,.3,gw-1,xm,top-.45,0,'#0b1026');P_(lx+2,.25,.6,xm,top-.75,0,GD);
+  const N2=260,pos=new Float32Array(N2*3);for(let i=0;i<N2;i++){pos[i*3]=x0+1+R()*(lx-2);pos[i*3+1]=top-.7;pos[i*3+2]=(R()-.5)*(gw-2.2)}const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(pos,3));g.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xfff4d6,size:.07})));
+  // うしろの壁
+  P_(.8,top-fl,gw-1,x0-.6,(top+fl)/2,0,CR2);P_(.3,.3,gw-1.5,x0-.2,bl+1,0,GD);
+  // 革のキャプテンシート2つ（金のパイピング）
+  for(const z of[zv,-zv]){P_(7.4,2.6,7,-9.5,fl+4.2,z,CR);const bk=P_(2.4,10.5,7,-13.2,fl+10.2,z,CR);bk.rotation.z=-.12;P_(1.8,2.6,5,-13.9,fl+16.6,z,CR);
+    for(const ss of[-1,1])P_(7,.25,.2,-9.5,fl+5.6,z+ss*3.6,GD);P_(.3,8,.3,-12,fl+10,z+3.3,CR2);P_(6.5,1.8,.9,-9.5,fl+7,z+(z>0?-4:4),CR2)}
+  // まん中のコンソール：木と金、シャンパンとグラス、電話
+  P_(10,4.4,3.4,-8,fl+2.6,0,WD);P_(10,.3,3.6,-8,fl+4.9,0,GD);P_(4,.2,2.4,-10.5,fl+5.1,0,WD2);
+  const cyl=(r,h,x,y,z,col,op)=>{const q=new THREE.Mesh(CYL,op?new THREE.MeshPhongMaterial({color:col,transparent:true,opacity:op,shininess:90}):new THREE.MeshPhongMaterial({color:col,shininess:70}));q.scale.set(r,h,r);q.position.set(x,y,z);g.add(q);return q};
+  cyl(.9,2.2,-5,fl+6.1,0,'#c9ccd1');cyl(.42,3.2,-5,fl+7.2,0,'#1f3d24');cyl(.24,1,-5,fl+9.2,0,GD);for(const zz of[-1,1]){cyl(.06,1,-6.8,fl+5.5,zz*.9,'#ffffff');cyl(.32,1.1,-6.8,fl+6.5,zz*.9,'#f6f0d0',.45)}
+  P_(1.6,.5,.9,-11,fl+5.4,0,'#1b1b1b');
+  // 前との仕切り：木・金のふち・ガラス・画面・エンブレム
+  P_(.9,bl-fl+1,gw-1,x1,(bl+fl+1)/2,0,WD);P_(1,.3,gw-1,x1-.1,bl+1.1,0,GD);
+  const gl=new THREE.Mesh(new THREE.PlaneGeometry(gw-2.4,top-bl-2.2).rotateY(-PI/2),new THREE.MeshPhongMaterial({color:'#9fb6cc',transparent:true,opacity:.18,shininess:100,depthWrite:false}));gl.position.set(x1,(top+bl)/2+.4,0);g.add(gl);
+  for(const yy of[bl+1.3,top-.9])P_(.4,.3,gw-1.6,x1-.1,yy,0,GD);for(const zz of[-1,1])P_(.4,top-bl-1.6,.3,x1-.1,(top+bl)/2+.2,zz*(gw/2-.9),GD);
+  const scr=new THREE.Mesh(new THREE.PlaneGeometry(7.2,3.6).rotateY(-PI/2),new THREE.MeshBasicMaterial({map:CABT}));scr.position.set(x1-.75,bl-2.6,0);g.add(scr);P_(.3,4.2,7.8,x1-.45,bl-2.6,0,GD);
+  const emb=new THREE.Mesh(new THREE.CircleGeometry(1.1,24).rotateY(-PI/2),new THREE.MeshBasicMaterial({color:0xf3d27a}));emb.position.set(x1-.62,bl-6.3,0);g.add(emb);
+  // 前の席と運転手（ガラスごしに見える）
+  for(const z of[zv,-zv])P_(1.6,9,6,x1+3.2,fl+8.5,z,'#1b1b1b');const dr=personModel('#141414','#c68e5a','#222','#141414');dr.position.set(x1+6,fl-5.5,-zv);dr.rotation.y=0;g.add(dr);
+  // 前の部分：天井・柱・ダッシュボード・ボンネット（外が見えるように窓は空けておく）
+  const wsX=Gp[Gp.length-1][0],rfX=Gp[2][0];P_(rfX-x1+.4,.3,gw-1,(rfX+x1)/2,top-.45,0,'#0b1026');
+  for(const s2 of[-1,1]){const zz=s2*(gw/2-.4);P_(1.6,top-bl,1,x1+.2,(top+bl)/2,zz,'#1b1b1b');P_(wsX-x1,bl-fl,.8,(wsX+x1)/2,(bl+fl)/2,zz,'#1b1b1b');P_(wsX-x1,.6,1.4,(wsX+x1)/2,bl+.2,s2*(gw/2-.8),WD);
+    const dx=rfX-wsX,dy=top-bl,len=Math.hypot(dx,dy),pl=new THREE.Mesh(new THREE.BoxGeometry(len,1.1,1.1),mat('#1b1b1b'));pl.position.set((wsX+rfX)/2,(bl+top)/2,zz);pl.rotation.z=Math.atan2(dy,dx);g.add(pl)}
+  P_(4,3.2,gw-1,wsX-2,bl-1.2,0,'#1b1b1b');P_(4,.3,gw-1.2,wsX-2,bl+.5,0,WD);P_(10,.5,gw-.4,wsX+5,bl-1.6,0,'#111111');
+  // 天井の金のふちと、ドアの上の手すり
+  for(const s2 of[-1,1])P_(lx+rfX-x1,.35,.5,(x0+rfX)/2,top-1,s2*(gw/2-.6),GD);
+  return{g,eye:[-8.6,fl+12.4,zv],cab:1,t:0}}
 function carCockpit(c){const sp=(c.type==='police'?CSPEC['pol_'+livOf(c.col)]:CSPEC[c.type])||CSPEC.sedan,pr=CPROF[sp.p],L=c.l,W=c.w,hl=L/2,Gp=pr.g.map(([u,y])=>[u*hl,y]),gw=W*pr.gw,top=Math.max(...pr.g.map(q=>q[1])),bl=pr.flat?top-9:Gp[0][1],
     wsX=pr.flat?hl-1:Gp[Gp.length-1][0],rfX=pr.flat?hl-2:Gp[2][0],zd=(sp.lhd?-1:1)*gw*.25,ex=pr.flat?hl-7:pr.open?wsX-9:rfX-3,ey=pr.open?Gp[0][1]+4.6:top-3.4,g=new THREE.Group(),ic=sp.ic,m=c=>mat(c),
     P_=(w,h,d,x,y,z,col)=>{const q=part(BOX,m(col),w,h,d,x,y,z,false);g.add(q);return q};
@@ -1781,8 +1827,8 @@ function copTick(dt){if(!P.duty||over)return;if(stars>0){stopDuty('犯罪をし�
   else{const p=mis.ped;if(!peds.includes(p))return ng('犯人を見失った…');const d=hyp(p.x-P.x,p.y-P.y);if(d>1600)return ng('犯人を見失った…');
     if(p.st!=='down'&&d<700){mis.rt=(mis.rt||0)-dt;if(mis.rt<=0){mis.rt=.4;const a=Math.atan2(p.y-P.y,p.x-P.x)+rr(-.5,.5);p.st='flee';p.tm=3;p.vx=Math.cos(a)*108;p.vy=Math.sin(a)*108}}
     if((!P.car&&d<26)||(P.car&&d<44&&hyp(P.car.vx,P.car.vy)<40)||(p.st==='down'&&d<40))return ok()}}
-function viewBtn(){if(P.flight){P.flight.view=P.flight.view==='win'?'out':'win';return}const v=(P.car&&!P.ride)||P.air;
-  if(v&&P.fp){P.fp=false;camFar=0;toast('三人称にもどした','#7bdff2',1.5)}else if(v&&camFar===2){P.fp=true;toast(P.air?(AT[P.air.type].k==='heli'?'一人称（操縦席・ヘリのスティック）':/^a3/.test(P.air.type)?'一人称（操縦席・エアバスのサイドスティック）':'一人称（操縦席・ボーイングの操縦輪）'):'一人称（運転席）','#7bdff2',2)}else{P.fp=false;camFar=(camFar+1)%3}}
+function viewBtn(){if(P.flight){P.flight.view=P.flight.view==='win'?'out':'win';return}const v=(P.car&&!P.ride)||P.air||(P.ride&&P.ride.loc&&P.ride.loc.type==='beast');
+  if(v&&P.fp){P.fp=false;camFar=0;toast('三人称にもどした','#7bdff2',1.5)}else if(v&&camFar===2){P.fp=true;toast(P.ride&&P.ride.loc?'一人称（ビーストの後ろの席）':P.air?(AT[P.air.type].k==='heli'?'一人称（操縦席・ヘリのスティック）':/^a3/.test(P.air.type)?'一人称（操縦席・エアバスのサイドスティック）':'一人称（操縦席・ボーイングの操縦輪）'):'一人称（運転席）','#7bdff2',2)}else{P.fp=false;camFar=(camFar+1)%3}}
 // 飛行機・ヘリの操縦席：計器パネル・画面・スロットル・天井のスイッチ・窓わく、エアバスはサイドスティック、ボーイングと小型機は操縦輪（ヨーク）、ヘリはサイクリックとコレクティブ
 const PFDT=(()=>{const c=cvs(128,128,(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);g.fillStyle='#2e7fd0';g.fillRect(14,10,100,54);g.fillStyle='#8a5a2b';g.fillRect(14,64,100,54);g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(14,64);g.lineTo(114,64);g.stroke();g.strokeStyle='#ffd23f';g.lineWidth=4;g.beginPath();g.moveTo(40,64);g.lineTo(56,64);g.moveTo(72,64);g.lineTo(88,64);g.stroke();g.fillStyle='#333';g.fillRect(0,10,12,108);g.fillRect(116,10,12,108)});return new THREE.CanvasTexture(c)})();
 const NDT=(()=>{const c=cvs(128,128,(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(64,110,80,PI*1.2,PI*1.8);g.stroke();g.strokeStyle='#ff3df2';g.lineWidth=3;g.beginPath();g.moveTo(64,110);g.lineTo(70,60);g.lineTo(96,30);g.stroke();g.fillStyle='#2ee86a';g.font='bold 12px sans-serif';g.fillText('GS 280',6,16);g.fillStyle='#7bdff2';g.fillText('HDG',90,16)});return new THREE.CanvasTexture(c)})();
@@ -1811,14 +1857,15 @@ function airCockpit(o){const T=AT[o.type],g=new THREE.Group(),m=c=>mat(c),k=T.k=
     const co=new THREE.Group();co.position.set(ex-1*sz,ey-6.6*sz,ez-2.4*sz);co.rotation.z=.5;g.add(co);co.add(new THREE.Mesh(new THREE.BoxGeometry(4.6*sz,.35*sz,.35*sz).translate(2.3*sz,0,0),m('#1b1b1b')));co.add(new THREE.Mesh(new THREE.BoxGeometry(.8*sz,.6*sz,.6*sz).translate(4.6*sz,0,0),m('#2b2b2b')));ref.col=co}
   g.visible=false;ref.g=g;ref.eye=eye;return ref}
 const fpQ=new THREE.Quaternion(),fpE=new THREE.Euler(0,0,0,'YXZ'),fpV=new THREE.Vector3();let fpWas=false;
-function fpCam(){const c=P.car&&!P.ride?P.car:null,o=P.air,on=!!(P.fp&&(c||o)&&!P.ins&&!over&&!P.flight);
+function fpCam(){const lim=P.ride&&P.ride.loc&&P.ride.loc.type==='beast'?P.ride.loc:null,c=P.car&&!P.ride?P.car:lim,o=P.air,on=!!(P.fp&&(c||o)&&!P.ins&&!over&&!P.flight);
   const fv=on?(o?74:70):62;if(on!==fpWas||camera.fov!==fv){camera.near=on?.25:3;camera.fov=fv;camera.updateProjectionMatrix();fpWas=on}
   const veh=c||o;if(!veh)return;const g=meshes.get(veh);if(!g)return;const u=g.userData;
   if(c&&c.type==='bike'){if(u.rider)u.rider.visible=!on;if(!u.cock)u.cock={eye:[2,21,0],bike:1}}
-  else if(c){if(on&&!u.cock){u.cock=carCockpit(c);g.add(u.cock.g)}if(u.cock)u.cock.g.visible=on;if(u.body)u.body.visible=!on;if(u.hood)u.hood.visible=on}
+  else if(c){const K=c===lim?'cab':'cock';if(on&&!u[K]){u[K]=K==='cab'?limoCabin(c):carCockpit(c);g.add(u[K].g)}for(const k2 of['cab','cock'])if(u[k2])u[k2].g.visible=on&&k2===K;if(u.body)u.body.visible=!on;if(u.hood)u.hood.visible=on&&K==='cock';const co=on&&K==='cab';if(u.cabOn!==co){u.cabOn=co;for(const q of g.children){if(u.cab&&q===u.cab.g)continue;if(co){q.userData.pv=q.visible;q.visible=false}else if(q.userData.pv!==undefined){q.visible=q.userData.pv;delete q.userData.pv}}if(!co&&u.body)u.body.visible=!on;if(u.cab)u.cab.g.visible=co}}
   else{if(on&&!u.cock){u.cock=airCockpit(o);g.add(u.cock.g)}if(u.cock)u.cock.g.visible=on;if(u.fpOn!==on){u.fpOn=on;g.traverse(q=>{if(q.isMesh&&(q.userData.win||q.material===glass||q.material===GLASSM))q.visible=!on})}}
-  if(!on)return;const ck=u.cock,ey=ck.eye;
-  if(c&&!ck.bike){const st=clamp(c.ctl[1]||0,-1,1);ck.ss=(ck.ss||0)+(st*2.6-(ck.ss||0))*.15;ck.spin.rotation.z=-ck.ss;const kmh=hyp(c.vx,c.vy)*.36;ck.nd[0].rotation.x=-(1.15-Math.min(1,kmh/300)*2.3);const rpm=.15+((kmh%60)/60)*.75*(c.ctl[0]>0?1:.6);ck.nd[1].rotation.x=-(1.15-rpm*2.3)}
+  if(!on)return;const ck=c&&c===lim?u.cab:u.cock,ey=ck.eye;
+  if(ck.cab){ck.t-=1/30;if(ck.t<=0){ck.t=.5;cabScreen(c)}}
+  else if(c&&!ck.bike){const st=clamp(c.ctl[1]||0,-1,1);ck.ss=(ck.ss||0)+(st*2.6-(ck.ss||0))*.15;ck.spin.rotation.z=-ck.ss;const kmh=hyp(c.vx,c.vy)*.36;ck.nd[0].rotation.x=-(1.15-Math.min(1,kmh/300)*2.3);const rpm=.15+((kmh%60)/60)*.75*(c.ctl[0]>0?1:.6);ck.nd[1].rotation.x=-(1.15-rpm*2.3)}
   else{const ci=o.ci||[0,0,0],T=AT[o.type];if(ck.thr)for(const lv of ck.thr)lv.rotation.z=-.5+clamp(o.v/(T.vmax||600),0,1)*1;
     if(ck.ctl)for(const c_ of ck.ctl){if(c_.userData.yk){c_.userData.yk.rotation.x=-ci[1]*.8;c_.rotation.z=-ci[0]*.15}else{c_.rotation.x=-ci[1]*.35;c_.rotation.z=-(ck.cyc?ci[0]:ci[0])*.3}}if(ck.col)ck.col.rotation.z=.5+ci[2]*.25}
   g.updateMatrixWorld(true);fpV.set(ey[0],ey[1],ey[2]);g.localToWorld(fpV);camera.position.copy(fpV);g.getWorldQuaternion(fpQ);const head=c?c.a:o.a,yo=wrapA(camYaw-head);fpE.set(-(camPitch-.32)*1.1-(o?(AT[o.type].k==='heli'?.12:.22):.1),-PI/2-yo,0);camera.quaternion.copy(fpQ).multiply(new THREE.Quaternion().setFromEuler(fpE));
