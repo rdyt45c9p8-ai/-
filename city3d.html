@@ -413,8 +413,9 @@ const ROOMS={
       I('car',1010,690,92,44,'n','#e0393e'),I('car',1160,690,92,44,'n','#111111'),I('car',1010,780,92,44,'n','#f2c230'),I('shelf',1360,640,40,160,'e','#5a5f66',{tools:1}),I('column',440,440,26,26),I('column',820,440,26,26),I('column',440,700,26,26),I('column',820,700,26,26),I('column',560,760,26,26),I('column',820,760,26,26),I('fountainI',672,700,56,56),I('chand',590,540,100,100),I('chand',1060,420,90,90),I('chand',90,600,80,80),I('chand',660,770,70,70),I('chand',250,120,70,70),I('statue',600,820,36,36,'s'),I('statue',764,820,36,36,'s'),I('vase',500,400,16,16),I('vase',460,400,16,16),I('vase',800,400,16,16),I('vase',240,880,16,16),I('vase',960,880,16,16),I('sconce',0,620,4,10,'w'),I('sconce',0,780,4,10,'w'),I('sconce',1396,300,4,10,'e'),I('sconce',1396,470,4,10,'e'),I('sconce',30,60,4,10,'w'),I('sconce',30,300,4,10,'w'),I('neon',34,440,505,3,'s','#ff3df2'),I('neon',34,34,3,410,'w','#ff3df2'),I('neon',860,336,510,3,'s','#00e5ff'),I('neon',1000,527,200,3,'s','#d4af37'),I('planter',330,860,200,24,'s'),I('planter',900,860,60,24,'s'),I('art',1396,700,4,90,'e','#d4af37')],
     spots:[{x:285,y:400,lab:'映画館：映画を見る（席に座る）',sh:'映画館',fn:'cinema'},{x:705,y:300,lab:'プール（海が見える）：泳ぐ',sh:'プール',fn:'pool'},{x:1115,y:380,lab:'大水槽：イルカ・ウミガメ・熱帯魚を見る',sh:'大水槽',fn:'tank'},
       {x:255,y:640,lab:'ベッドで寝る（体力回復・朝になる）',sh:'寝る',fn:'sleep'},{x:130,y:800,lab:'ウォークインクローゼット：服を着がえる（無料）',sh:'クローゼット',fn:'closet'},{x:385,y:590,lab:'グランドピアノを弾く',sh:'ピアノ',fn:'piano'},
-      {x:1240,y:800,lab:'ガレージ：マイカーを出す',sh:'ガレージ',fn:'mygar'}],
-    npc:[[620,780,'#2d3047'],[1100,440,'#ffffff']]}};
+      {x:1240,y:800,lab:'ガレージ：マイカーを出す',sh:'ガレージ',fn:'mygar'},
+      {x:760,y:786,lab:'執事に頼む（飲み物・食事・お世話）',sh:'執事',fn:'butler'},{x:620,y:746,lab:'執事に頼む（飲み物・食事・お世話）',sh:'執事',fn:'butler'},{x:612,y:330,lab:'プールの執事に頼む（飲み物）',sh:'執事',fn:'butler'},{x:1100,y:412,lab:'シェフに料理を頼む',sh:'シェフ',fn:'chef'}],
+    npc:[[620,780,'#2c3550'],[1100,440,'#ffffff'],[760,820,'#2c3550'],[580,330,'#2c3550']]}};
 for(const k in ROOMS){const r=ROOMS[k];r.key=k;r.oy=0;r.rects=[{x:r.ox-20,y:-20,w:r.w+40,h:20},{x:r.ox-20,y:r.h,w:r.w+40,h:20},{x:r.ox-20,y:0,w:20,h:r.h},{x:r.ox+r.w,y:0,w:20,h:r.h}];
   for(const f of r.furn)r.rects.push({x:r.ox+f[0],y:f[1],w:f[2],h:f[3]});for(const f of r.solid||[])r.rects.push({x:r.ox+f[0],y:f[1],w:f[2],h:f[3]});for(const it of r.items||[])if(FSOLID.has(it.t)&&it.w&&it.h)r.rects.push({x:r.ox+it.x,y:it.y,w:it.w,h:it.h});for(const n of r.npc)r.rects.push({x:r.ox+n[0]-7,y:n[1]-7,w:14,h:14})}
 const roomAt=x=>{for(const k in ROOMS){const r=ROOMS[k];if(x>r.ox-100&&x<r.ox+r.w+100)return r}return null};
@@ -697,9 +698,9 @@ function homePt(){let best=null,bd=1e12;for(const d of DOORS)if(HOMEN[d.to]&&OWN
 function respawn(){const hp_=over.k==='dead'?homePt():null,pt=hp_||(over.k==='dead'?hospPt:polPt);if(hp_)setTimeout(()=>toast('自分の家で目がさめた','#9be15d',3),50);P.x=pt[0];P.y=pt[1]+30;P.hp=100;P.car=null;P.air=null;stars=0;bustT=0;over=null;P.inv=1.5;for(const c of cars)if(!c.rw&&chaseMe(c))aiWander(c);if(!follower())cars=cars.filter(c=>hyp(c.x-P.x,c.y-P.y)<900||c.ai)}
 
 /* ---------- 建物に入る ---------- */
-function enterRoom(d){if(HOMEN[d.to]&&!OWN.homes.includes(d.to)){if(time-lockT>2.5){lockT=time;toast(`ここは「${HOMEN[d.to]}」。不動産屋で${d.to==='apt'?'借りる':'買う'}と入れます`,'#ffb070',3)}return}const r=ROOMS[d.to];P.ins=r.key;if(d.to==='term')P.termAp=d.ap||0;P.out={x:d.x,y:d.y+30};P.x=r.ox+r.ent[0];P.y=r.ent[1];P.a=-PI/2;camYaw=-PI/2;doorT=1;beep(660,.08,'sine',.05);toast((d.to==='term'?AP[d.ap||0].name:r.name)+'に入った','#ffd23f',1.8);
+function enterRoom(d){if(HOMEN[d.to]&&!OWN.homes.includes(d.to)){if(time-lockT>2.5){lockT=time;toast(`ここは「${HOMEN[d.to]}」。不動産屋で${d.to==='apt'?'借りる':'買う'}と入れます`,'#ffb070',3)}return}const r=ROOMS[d.to];P.ins=r.key;if(d.to==='term')P.termAp=d.ap||0;P.out={x:d.x,y:d.y+30};P.x=r.ox+r.ent[0];P.y=r.ent[1];P.a=-PI/2;camYaw=-PI/2;doorT=1;beep(660,.08,'sine',.05);toast((d.to==='term'?AP[d.ap||0].name:r.name)+'に入った','#ffd23f',1.8);if(d.to==='estate')setTimeout(()=>{if(P.ins==='estate')toast('執事「おかえりなさいませ、ご主人様。何なりとお申し付けください」','#d4af37',3.5)},900);
   if(r.key==='police'&&stars>0){toast('警官「手配中のやつだ！捕まえろ！」','#ff6b6b',3)}}
-function leaveRoom(silent){const o=P.out||{x:hospPt[0],y:hospPt[1]+30};if(P.ins==='term')TRIP.sec=false;closeTix();closeGuns();closeShop();P.watch=null;P.ins=null;P.x=o.x;P.y=o.y;P.a=PI/2;camYaw=PI/2;doorT=1;if(!silent)beep(523,.08,'sine',.05)}
+function leaveRoom(silent){if(P.taxiOut){P.taxiOut=0;setTimeout(()=>{if(!P.ins&&!P.car&&!P.ride)callTaxi()},600)}const o=P.out||{x:hospPt[0],y:hospPt[1]+30};if(P.ins==='term')TRIP.sec=false;closeTix();closeGuns();closeShop();P.watch=null;P.ins=null;P.x=o.x;P.y=o.y;P.a=PI/2;camYaw=PI/2;doorT=1;if(!silent)beep(523,.08,'sine',.05)}
 function stepRob(dt){if(P.loot>0&&!stars&&!over&&!rob){money+=P.loot;save();toast(`逃げ切った！ 盗んだ $${P.loot} が自分のものに`,'#9be15d',4);beep(988,.08,'square',.05);setTimeout(()=>beep(1319,.15,'square',.05),90);P.loot=0}
   if(!rob)return;const s=rob.s,r=ROOMS[P.ins];if(!r||over||hyp(r.ox+s.x-P.x,s.y-P.y)>50){rob=null;toast('強盗をやめた','#fff');return}
   rob.t+=dt;if(rob.t>=s.dur){const amt=Math.round(rr(s.min,s.max)/10)*10;P.loot+=amt;robT[rob.k]=time+s.cd;rob=null;addWanted(s.st);toast(`$${amt} を奪った！ 警察をまけば自分のものになる`,'#9be15d',4);beep(784,.1);beep(1047,.14,'square',.05)}}
@@ -715,6 +716,7 @@ function doSpot(s){const fn=s.fn;
   else if(fn==='duty'){if(stars>0){toast('手配中は出動できない（受付で自首しよう）','#ff6b6b');return}leaveRoom(true);let x=P.x,y=P.y+36;for(let n=0;n<4;n++){const r=pushOut(x,y,16);if(!r.length)break;for(const[nx,ny,pen]of r){x+=nx*pen;y+=ny*pen}}
     const c=mkCar('police',x,y,0);c.col=LIVC[livAt(x,y)];cars.push(c);enterCar(c);c.siren=0;P.duty=false;toggleDuty()}
   else if(fn==='sleep'){if(stars>0){toast('警察に追われていて眠れない…','#ff6b6b');return}P.hp=100;clock=7;rainT=0;save();toast('ぐっすり眠った。朝になった（体力満タン）','#9be15d',3);beep(523,.1,'sine',.05);beep(659,.12,'sine',.05)}
+  else if(fn==='butler')openButler();else if(fn==='chef')openButler('chef');
   else if(fn==='piano'){toast('♪ ピアノを弾いた','#ffd23f',2.5);[523,659,784,1047,784,659].forEach((f,i)=>setTimeout(()=>beep(f,.22,'triangle',.05),i*180))}
   else if(fn==='bar'){P.hp=Math.min(100,P.hp+10);toast('バーでノンアルコールのカクテルを一杯（体力+10）','#9be15d',3);beep(700,.06,'sine',.04)}
   else if(fn==='view'){toast('ネオシティの夜景がきらめいている','#a9c1ff',3)}
@@ -1764,6 +1766,19 @@ function limoAI(c,dt){const ai=c.ai;if(ai.st==='wait'||ai.st==='park'){c.ctl=[hy
 const ESC_T={lead:'humvee',suv:'police',swat:'swat',hum:'humvee'},ESC_SLOT={suv:0,swat:1,hum:2};
 // ===== 車列：先導のハンヴィー、上空のUH-60が2機、前に車が来たらヘリから兵士が降りて排除 =====
 const MCD={helis:[],ev:null,cd:0,on:false};
+// ===== 豪邸の執事とシェフ =====
+const MEALS=[['シェフ特製ステーキ',30],['お寿司の盛り合わせ',30],['トリュフのパスタ',25],['ロブスターのグリル',30],['フルーツパフェ',20],['マカロンと紅茶',15]];
+function serve(who,n,hp,alc){toast(`${who}「かしこまりました。${n}をご用意いたします」`,'#d4af37',2.2);beep(523,.08,'sine',.04);setTimeout(()=>{P.hp=Math.min(100,P.hp+hp);if(alc)LIMO.tipsy=Math.min(40,LIMO.tipsy+12);toast(`${n}をいただいた。おいしい！ 体力+${hp}${alc?'（ほろ酔い）':''}`,'#9be15d',2.8);beep(659,.08,'sine',.04);beep(784,.1,'sine',.04)},1500)}
+function openButler(chef){openShop(chef?'シェフ':'執事',L=>{let g;
+  if(!chef){g=adSec(L,'お世話');
+    adBtn(g,'お風呂の用意（体力満タン）',()=>{closeShop();toast('執事「お風呂の用意ができております」','#d4af37',2.2);setTimeout(()=>{P.hp=100;toast('大理石のお風呂でゆっくりした（体力満タン）','#7bdff2',3)},1400)});
+    adBtn(g,'マイカーを出す',()=>{closeShop();openMyGar()});
+    adBtn(g,'専属タクシー（ビースト）を玄関に呼ぶ',()=>{closeShop();P.taxiOut=1;toast('執事「玄関を出ましたら、ビーストがお迎えにまいります」','#d4af37',3)});
+    adBtn(g,'朝にする（カーテンを開ける）',()=>{closeShop();clock=8;rainT=0;toast('執事「おはようございます。よいお天気でございます」','#d4af37',2.5)});
+    adBtn(g,'夜にする（明かりをともす）',()=>{closeShop();clock=21;toast('執事「夜景がきれいでございます」','#d4af37',2.5)});
+    adBtn(g,'服を着がえる',()=>{closeShop();openCloth(true)})}
+  g=adSec(L,chef?'お料理':'お食事（シェフが作ります）');for(const[m,hp]of MEALS)adBtn(g,m,()=>{closeShop();serve(chef?'シェフ':'執事',m,hp,0)});
+  if(!chef)for(const cat of['お酒','ジュース','高級ワイン']){g=adSec(L,`お飲み物：${cat}`);for(const d of DRINKS)if(d[0]===cat)adBtn(g,d[1],()=>{closeShop();serve('執事',d[1],d[3],d[4])})}})}
 // ===== リムジンの客室：さわる・執事・ゲスト =====
 const DRINKS=[['お酒','シャンパン','#f2d36b',10,1],['お酒','ウイスキー（ロック）','#b5651d',10,1],['お酒','カクテル','#ff6b9a',10,1],['ジュース','オレンジジュース','#ffa02f',15,0],['ジュース','りんごジュース','#f5d36b',15,0],['ジュース','ぶどうジュース','#6b2d5c',15,0],['ジュース','レモネード','#fff3a0',15,0],
   ['高級ワイン','赤ワイン「シャトー・エメラルド 1982」','#6b0f1a',25,1],['高級ワイン','白ワイン「エメラルド・ブラン 1995」','#f1e6a6',25,1],['高級ワイン','ロゼ「ハーバー・ロゼ 2001」','#f4a3b4',20,1]];
