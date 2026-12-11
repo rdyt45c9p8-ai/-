@@ -127,6 +127,7 @@ body.touch #tc{display:block}
 </div>
 <div class="ov hide" id="pause"><div class="card"><h2 class="logo" style="font-size:44px">一時停止</h2><p class="sub" id="pstat"></p><button class="go" id="resume">つづける</button>
   <div class="opt"><span>運転アシスト</span><button class="ob" id="oAs">オン</button><small>オンだと滑りにくく、まっすぐ走りやすい</small></div>
+  <div class="opt"><span>スマホの運転</span><button class="ob" id="oDrv">ハンドル式</button><small>ハンドル式：左右で曲がる・上でアクセル・下でブレーキ／方向式：行きたい方向にたおす</small></div>
   <h3 style="margin:22px 0 4px;color:#ffd23f">いま街にいる人</h3><p class="small" id="onl" style="margin:0"></p><ul id="plist"></ul>
 </div></div>
 
@@ -465,7 +466,7 @@ const WLIST=[['g17','GLOCK 17','hg',20,1.1,250],['g18','GLOCK 18','hg',17,2.8,90
   ['m249','M249','lmg',15,1,4500],['pkm','PKM','lmg',19,.85,5000],['rpk','RPK','lmg',18,.85,4000],['m60','M60','lmg',20,.8,5500]];
 const WP={};for(const[k,n,cat,dmg,rf,price,ex]of WLIST){const C=WCAT[cat];WP[k]=Object.assign({n,cat,dmg,price,rate:C.rate/rf,spr:C.spr,spd:C.spd,life:C.life,pick:C.pick,snd:C.snd,len:C.len,rng:C.rng,pel:C.pel||1},ex||{})}
 const WORD=['fist',...Object.keys(WP)],ammo={};for(const k in WP)ammo[k]=0;let rob=null;const robT={};
-let assist=true;try{assist=localStorage.getItem('harbor-city-3d-assist')!=='0'}catch(e){}
+let assist=true,drvMode='wheel';try{assist=localStorage.getItem('harbor-city-3d-assist')!=='0';if(localStorage.getItem('harbor-city-3d-drive')==='dir')drvMode='dir'}catch(e){}
 try{const s=JSON.parse(localStorage.getItem('harbor-city-save')||'null');if(s&&s.money>=0)money=s.money}catch(e){}
 // 買った車・不動産・服（このブラウザに保存）
 const OWN={cars:[],props:[],homes:[],look:{sh:'#ffd23f',cap:''}};let propT=0,rentT=0,lockT=-9;
@@ -518,16 +519,16 @@ function radioToast(){if(stn>=0)toast(`ラジオ：${STN[stn].n}（${STN[stn].g}
 function stepCar(c,dt){let[thr,steer,hb]=c.ctl;const drv=!!(c.ai||c===P.car)&&!c.dead&&!(c.burn>0);if(!drv){thr=0;steer=0;hb=1}
   const AS=assist&&c===P.car&&drv;if(AS&&!hb){const vr0=-c.vx*Math.sin(c.a)+c.vy*Math.cos(c.a);if(Math.abs(vr0)>45&&thr>0)thr*=.45}
   const g=onGrass(c.x,c.y),bike=c.type==='bike',wb=c.l*.62,af=wb/2,ar=wb/2,k2=af*ar*1.1,mu=c.mu*(g?.6:1)*(AS?1.25:1)*(1-.2*rain),cs=mu*2.6,SUB=4,h=dt/SUB;let slip=false,ayS=0,axS=0;
-  for(let n=0;n<SUB;n++){const ca=Math.cos(c.a),sn=Math.sin(c.a),vf=c.vx*ca+c.vy*sn,vr=-c.vx*sn+c.vy*ca,sp=Math.abs(vf),d=steer*(bike?.62:.55)/(1+sp/(bike?260:230));
+  for(let n=0;n<SUB;n++){const ca=Math.cos(c.a),sn=Math.sin(c.a),vf=c.vx*ca+c.vy*sn,vr=-c.vx*sn+c.vy*ca,sp=Math.abs(vf),d0=steer*(bike?.62:.55)/(1+sp/(bike?260:230)),dm=AS?Math.atan(.78*mu*wb/Math.max(1,sp*sp)):9,d=clamp(d0,-dm,dm);
     const brake=(thr<0&&vf>8)||(thr>0&&vf<-8);let ax=0;
     if(brake)ax=-Math.sign(vf)*c.brk*Math.abs(thr);else if(thr>0){const q=Math.max(0,vf)/(c.max*(g?.6:1));ax=c.acc*thr*Math.max(.04,1-q*q)}else if(thr<0)ax=vf>-c.max*.35?-c.acc*.6*(-thr):0;
     if(hb)ax-=Math.sign(vf)*(drv?240:200);ax-=vf*(g?1.1:.035)+.00018*vf*sp;if((brake||hb||!thr)&&(sp<Math.abs(ax)*h*1.2||(!thr&&sp<3)))ax=-vf/h;
     const fl=vr+c.av*af,lw=fl*Math.cos(d)-vf*Math.sin(d),lg=Math.abs(vf*Math.cos(d)+fl*Math.sin(d)),aF=Math.atan2(lw,Math.max(lg,30)),aR=Math.atan2(vr-c.av*ar,Math.max(sp,30));
     const pw=thr>0&&!brake?thr:0,muF=mu/2*(brake?.85:1),muR=mu/2*(hb&&drv?.3:1)*(1-.3*pw*Math.min(1,sp/c.max)*(c.type==='sport'?1.5:1)),Ff=clamp(-cs*aF,-muF,muF),Fr=clamp(-cs*aR,-muR,muR);
     if(sp>55&&(Math.abs(cs*aR)>muR*1.25||Math.abs(cs*aF)>muF*1.4||(hb&&drv)))slip=true;
-    const ay=Ff*Math.cos(d)+Fr;c.av+=(Ff*Math.cos(d)*af-Fr*ar)/k2*h;const t=clamp((sp-15)/35,0,1);if(t<1)c.av=c.av*t+vf*Math.tan(d)/wb*(1-t);
-    c.vx+=(ca*ax-sn*ay)*h;c.vy+=(sn*ax+ca*ay)*h;c.a+=c.av*h;c.x+=c.vx*h;c.y+=c.vy*h;ayS+=ay/SUB;axS+=ax/SUB}
-  if(AS&&!hb){const ca=Math.cos(c.a),sn=Math.sin(c.a),vf=c.vx*ca+c.vy*sn,vr=(-c.vx*sn+c.vy*ca)*Math.exp(-3*dt);c.vx=ca*vf-sn*vr;c.vy=sn*vf+ca*vr;c.av*=Math.exp(-.8*dt)}
+    const ay=Ff*Math.cos(d)+Fr;c.av+=(Ff*Math.cos(d)*af-Fr*ar)/k2*h;if(AS&&!hb){const lim=mu*.95/Math.max(40,sp),avT=clamp(vf*Math.tan(d)/wb,-lim,lim);c.av+=(avT-c.av)*Math.min(1,h*12)}const t=clamp((sp-15)/35,0,1);if(t<1)c.av=c.av*t+vf*Math.tan(d)/wb*(1-t);
+    c.vx+=(ca*ax-sn*ay)*h;c.vy+=(sn*ax+ca*ay)*h;c.a+=c.av*h;if(AS&&!hb){const c2=Math.cos(c.a),s2=Math.sin(c.a),f2=c.vx*c2+c.vy*s2,r2=(-c.vx*s2+c.vy*c2)*Math.exp(-9*h);c.vx=c2*f2-s2*r2;c.vy=s2*f2+c2*r2}c.x+=c.vx*h;c.y+=c.vy*h;ayS+=ay/SUB;axS+=ax/SUB}
+  if(AS&&!hb){const ca=Math.cos(c.a),sn=Math.sin(c.a),vf=c.vx*ca+c.vy*sn,vr=(-c.vx*sn+c.vy*ca)*Math.exp(-7*dt);c.vx=ca*vf-sn*vr;c.vy=sn*vf+ca*vr;c.av*=Math.exp(-(Math.abs(steer)<.05?2.6:.9)*dt);const mx=Math.abs(vf)/(c.l*.62)*.62+.3;c.av=clamp(c.av,-mx,mx)}
   c.av*=Math.exp(-.6*dt);c.lat+=(ayS-c.lat)*Math.min(1,dt*7);c.lon+=(clamp(axS,-900,900)-c.lon)*Math.min(1,dt*7);
   const ca=Math.cos(c.a),sn=Math.sin(c.a);
   if(slip&&R()<.85){const bx=c.x-ca*c.l*.35,by=c.y-sn*c.l*.35,ox=-sn*c.w*.4,oy=ca*c.w*.4;addSkid(bx+ox,by+oy,c.a);addSkid(bx-ox,by-oy,c.a);if(R()<(c===P.car?.35:.12))puff('smoke',bx,4,by,rr(-20,20),rr(5,20),rr(-20,20),.9,10,0xdddddd);c.screech=time}
@@ -717,8 +718,12 @@ function update(dt){time+=dt;weather(dt);const pc=clock;clock=(clock+dt*.1)%24;i
     if(o.kind==='heli'&&!jOn&&!ky&&!kx)f=0;o._in=[f,t,l]}
   else if(P.ride){stepRide();if(wpn!=='fist'&&hb)fire()}
   else if(P.car){const c=P.car,vf=c.vx*Math.cos(c.a)+c.vy*Math.sin(c.a);let thr=ky,steer=kx;
-    if(jOn){const want=camYaw+Math.atan2(joy.x,-joy.y),df=wrapA(want-c.a);if(Math.abs(df)<2.2||vf>60){thr=jm;steer=clamp(df*2,-1,1);if(Math.abs(df)>1.3&&vf>200)thr=-.4}else{thr=-jm;steer=clamp(-wrapA(want+PI-c.a)*2,-1,1)}}
-    else if(isTouch&&!hb)thr=vf>25?-.35:0;c.ctl=[thr,steer,hb?1:0];c.byP=1}
+    if(jOn&&drvMode==='dir'){const want=camYaw+Math.atan2(joy.x,-joy.y),df=wrapA(want-c.a);if(Math.abs(df)<2.2||vf>60){thr=jm;steer=clamp(df*2,-1,1);if(Math.abs(df)>1.3&&vf>200)thr=-.4}else{thr=-jm;steer=clamp(-wrapA(want+PI-c.a)*2,-1,1)}}
+    else if(jOn){const jy=-joy.y,jx=joy.x;thr=Math.abs(jy)<.18?0:clamp((jy-Math.sign(jy)*.18)*1.4,-1,1);steer=Math.abs(jx)<.1?0:clamp((jx-Math.sign(jx)*.1)*1.35,-1,1);if(!thr&&vf>25&&!hb)thr=-.12}
+    else if(isTouch&&!hb)thr=vf>25?-.35:0;
+    // ハンドルは少しずつ切って、離すと早めにまっすぐ戻る（速いほどゆっくり）
+    {const cur=c.stS||0,back=steer===0||Math.sign(steer)!==Math.sign(cur),rate=(back?7.5:3.6)/(1+Math.abs(vf)/700);c.stS=cur+clamp(steer-cur,-rate*dt,rate*dt);steer=c.stS}
+    c.ctl=[thr,steer,hb?1:0];c.byP=1}
   else{let mx=0,my=0,run=false;
     if(jOn){const fx=Math.cos(camYaw),fy=Math.sin(camYaw),f=-joy.y,s2=joy.x;mx=fx*f-fy*s2;my=fy*f+fx*s2;run=jm>.96}
     else{if(time-lookT>.2)camYaw+=kx*2.4*dt;mx=Math.cos(camYaw)*ky;my=Math.sin(camYaw)*ky;if(kx&&!ky)P.a=P.a+wrapA(camYaw-P.a)*Math.min(1,dt*10);run=!!keys.shift}
@@ -1431,7 +1436,7 @@ function render(dt){frameNo++;chunkTick(false);const inside=!!P.ins,dk=inside?0:
   if(frameNo%3===0)for(const g of CHUNKS.values()){const u=g.userData;if(!u.sig)continue;u.sgl.forEach((q,n)=>u.sig.setColorAt(n,SIGC[sig(q.k,q.m,q.d)]));u.sig.instanceColor.needsUpdate=true}
   // カメラ
   const c=P.car||(P.ride&&P.ride.car),o=P.air,tx=P.x,ty=P.y,sp=c?hyp(c.vx,c.vy):o?hyp(o.vx,o.vy):0,base=o?o.alt:0;
-  if(time-lookT>1.1){if(c){const want=sp>40?Math.atan2(c.vy,c.vx):c.a,vf=c.vx*Math.cos(c.a)+c.vy*Math.sin(c.a);camYaw+=wrapA((vf<-20?c.a:want)-camYaw)*Math.min(1,dt*3.2)}
+  if(time-lookT>1.1){if(c){const vf=c.vx*Math.cos(c.a)+c.vy*Math.sin(c.a),want=sp>40&&vf>0?c.a+clamp(wrapA(Math.atan2(c.vy,c.vx)-c.a),-.3,.3)*.5:c.a;camYaw+=wrapA(want-camYaw)*Math.min(1,dt*(P.fp?6:2.8))}
     else if(o)camYaw+=wrapA(o.a-camYaw)*Math.min(1,dt*2.6);
     else if(hyp(joy.x,joy.y)>.3&&joy.y<.5)camYaw+=wrapA(P.a-camYaw)*Math.min(1,dt*2.2);camPitch+=(.32-camPitch)*Math.min(1,dt*2)}
   const wv=inside&&P.watch&&hyp(P.x-P.watch[0],P.y-P.watch[1])<30,far=wv?1:[1,1.55,.7][camFar],dist=(wv?150:inside?84:o?AT[o.type].cam:c?95+sp*.1+(c.type==='truck'||c.type==='bus'?30:0):62)*far,ch=(wv?22:inside?100:o?Math.max(40,AT[o.type].ah*.8):c?34:26)*far;camDist+=(dist-camDist)*Math.min(1,dt*3);
@@ -1944,6 +1949,7 @@ function btn(el,down,up){el.addEventListener('pointerdown',e=>{e.preventDefault(
 btn($('bE'),()=>act('enter'));btn($('bA'),()=>{btnA=true;act('action')},()=>btnA=false);btn($('bD'),()=>{btnD=true},()=>btnD=false);btn($('bW'),()=>cycleW());
 const setMute=m=>{muted=m;if(master)master.gain.value=m?0:1;$('bM').textContent=m?'消':'音'};
 $('bP').onclick=togglePause;$('bM').onclick=()=>{audioInit();setMute(!muted)};$('bR').onclick=cycleRadio;$('bV').onclick=viewBtn;$('tixX').onclick=closeTix;$('gmX').onclick=closeGuns;$('moneyTap').addEventListener('pointerdown',moneyTap);$('cmdGo').onclick=runCmd;$('cmdX').onclick=closeCmd;$('adX').onclick=closeAdmin;$('shX').onclick=closeShop;$('bT').onclick=()=>{$('emo').classList.toggle('hide')};$('bMap').onclick=()=>setMap(true);$('bSir').onclick=toggleSiren;$('bDuty').onclick=toggleDuty;$('mapX').onclick=()=>setMap(false);$('mapIn').onclick=()=>zoomAt(SW/2,SH/2,MV.z*1.6);$('mapOut').onclick=()=>zoomAt(SW/2,SH/2,MV.z/1.6);$('mapMe').onclick=()=>mapMe(Math.max(MV.z,Math.min(SW,SH)/6000));$('mapAll').onclick=()=>{MV.x=MV.y=W/2;MV.z=mapFitZ()};$('mapPin').onclick=()=>{pin=null;toast('ピンを消した','#7bdff2')};for(const b of document.querySelectorAll('#mapNear button'))b.onclick=()=>nearPOI(b.dataset.k);view.addEventListener('wheel',e=>{if(!mapOpen)return;e.preventDefault();zoomAt(e.clientX,e.clientY,MV.z*Math.exp(-e.deltaY*.0015))},{passive:false});$('chatGo').onclick=sendChat;$('start').onclick=start;$('resume').onclick=togglePause;
+const drvBtn=()=>{$('oDrv').textContent=drvMode==='dir'?'方向式':'ハンドル式'};drvBtn();$('oDrv').onclick=()=>{drvMode=drvMode==='dir'?'wheel':'dir';drvBtn();try{localStorage.setItem('harbor-city-3d-drive',drvMode)}catch(e){}};
 const asBtn=()=>{$('oAs').textContent=assist?'オン':'オフ';$('oAs').classList.toggle('off',!assist)};asBtn();$('oAs').onclick=()=>{assist=!assist;asBtn();try{localStorage.setItem('harbor-city-3d-assist',assist?'1':'0')}catch(e){}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')togglePause()});
 {let n='';try{n=localStorage.getItem('harbor-city-3d-name')||''}catch(e){}$('nm').value=n||('ドライバー'+(100+R()*900|0))}
