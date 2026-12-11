@@ -1630,6 +1630,8 @@ function roadRoute(x0,y0,x1,y1){const near=(x,y)=>{let best=null,bd=1e9;const k0
   const a=near(x0,y0),b=near(x1,y1);if(!a||!b)return null;const W1=N+1,id=(k,m)=>k*W1+m,prev=new Int32Array(W1*W1).fill(-1),q=[id(a[0],a[1])];prev[q[0]]=q[0];
   for(let h=0;h<q.length;h++){const v=q[h];if(v===id(b[0],b[1]))break;const k=Math.floor(v/W1),m=v%W1;for(const[dk,dm]of DIRS){const nk=k+dk,nm=m+dm;if(!validNode(nk,nm))continue;const w=id(nk,nm);if(prev[w]>=0)continue;prev[w]=v;q.push(w)}}
   let v=id(b[0],b[1]);if(prev[v]<0)return null;const path=[];while(true){path.push(nodeC(Math.floor(v/W1),v%W1));if(v===prev[v])break;v=prev[v]}path.reverse();path.push([x1,y1]);return path}
+function lineBlocked(x0,y0,x1,y1){const L=hyp(x1-x0,y1-y0),n=Math.max(1,Math.ceil(L/20));for(let k=1;k<n;k++){const t=k/n;if(pushOut(x0+(x1-x0)*t,y0+(y1-y0)*t,14).length)return true}return false}
+function toRoad(c,r){if(!r||!r.length||!lineBlocked(c.x,c.y,r[0][0],r[0][1]))return;const q=r[0],n=r[Math.min(1,r.length-1)];c.x=q[0];c.y=q[1];c.a=Math.atan2(n[1]-q[1],n[0]-q[0])||c.a;c.vx=c.vy=0;c.rev=0}
 function hasTaxi(){return OWN.homes.includes('estate')}
 function callTaxi(){if(!hasTaxi()){toast('専属タクシーはエメラルド島の超豪邸を買うと呼べる','#ff6b6b',3);return}if(P.car||P.air||P.ride||P.ins||P.flight){toast('外を歩いているときに呼べる','#ff6b6b');return}
   let c=cars.find(q=>q.taxi&&!q.dead);if(!c){let pt=null;for(let n=0;n<60&&!pt;n++){const k=Math.round((P.x-60)/B)+((R()*9|0)-4),m=Math.round((P.y-60)/B)+((R()*9|0)-4);if(!validNode(k,m))continue;const q=nodeC(k,m),d=hyp(q[0]-P.x,q[1]-P.y);if(d>250&&d<1300&&roadRoute(q[0],q[1],P.x,P.y))pt=q}
@@ -1637,7 +1639,7 @@ function callTaxi(){if(!hasTaxi()){toast('専属タクシーはエメラルド�
     c=mkCar('beast',pt[0],pt[1],Math.atan2(P.y-pt[1],P.x-pt[0]));c.col='#111111';c.taxi=1;cars.push(c)}
   c.parked=0;c.ai={kind:'chauffeur',st:'come',route:roadRoute(c.x,c.y,P.x,P.y)||[[P.x,P.y]],i:0,blk:0,ign:0};toast('専属タクシー（ビースト）がお迎えに向かっています。護衛もつきます','#d4af37',3.5);beep(660,.08,'sine',.05)}
 function enterLimo(c){P.ride={loc:c,car:c,name:'専属タクシー'};P.near=null;camYaw=c.a;c.ai.st='wait';toast('専属タクシーに乗った。行き先を選んでください（Eで降りる）','#d4af37',3);beep(330,.08);beep(440,.1,'square',.05);openTaxiMenu()}
-function openTaxiMenu(){const c=P.ride&&P.ride.loc;if(!c)return;openShop('専属タクシー：行き先',L=>{const go=(x,y,n)=>{const r=roadRoute(c.x,c.y,x,y);closeShop();if(!r){toast('そこへは道がつながっていません（空港から飛行機で行こう）','#ff6b6b',3.5);return}c.ai={kind:'chauffeur',st:'drive',route:r,i:0,blk:0,ign:0,dest:n,dx:x,dy:y};toast(`運転手「${n}へ向かいます」`,'#d4af37',3)};
+function openTaxiMenu(){const c=P.ride&&P.ride.loc;if(!c)return;openShop('専属タクシー：行き先',L=>{const go=(x,y,n)=>{const r=roadRoute(c.x,c.y,x,y);closeShop();if(!r){toast('そこへは道がつながっていません（空港から飛行機で行こう）','#ff6b6b',3.5);return}toRoad(c,r);c.ai={kind:'chauffeur',st:'drive',route:r,i:0,blk:0,ign:0,dest:n,dx:x,dy:y};toast(`運転手「${n}へ向かいます」`,'#d4af37',3)};
   let g=adSec(L,'自分の家');for(const d of DOORS)if(HOMEN[d.to]&&OWN.homes.includes(d.to))adBtn(g,HOMEN[d.to],()=>go(d.x,d.y+40,HOMEN[d.to]));
   if(pin){g=adSec(L,'地図のピン');adBtn(g,'ピンを立てた場所',()=>go(pin[0],pin[1],pin[2]||'ピンの場所'))}
   g=adSec(L,'空港');AP.forEach((a,k)=>{const d=DOORS.find(d=>d.to==='term'&&d.ap===k);if(d)adBtn(g,a.sh,()=>go(d.x,d.y+40,a.name))});
@@ -1646,21 +1648,26 @@ function openTaxiMenu(){const c=P.ride&&P.ride.loc;if(!c)return;openShop('専属
 function limoAI(c,dt){const ai=c.ai;if(ai.st==='wait'||ai.st==='park'){c.ctl=[hyp(c.vx,c.vy)>3?-1:0,0,1];if(ai.st==='park'){ai.tl=(ai.tl||20)-dt;if(ai.tl<=0&&!inView(c.x,c.y)){const i=cars.indexOf(c);if(i>=0)cars.splice(i,1)}}return}
   const r=ai.route;if(ai.st==='come'&&ai.i>=r.length-1){r[r.length-1]=[P.x,P.y]}
   let[tx,ty]=r[Math.min(ai.i,r.length-1)];const d=hyp(tx-c.x,ty-c.y),last=ai.i>=r.length-1;
-  if(!last&&d<45)ai.i++;
-  if(last&&d<(ai.st==='come'?55:60)){c.ctl=[hyp(c.vx,c.vy)>3?-1:0,0,1];if(ai.st==='come'){ai.st='wait';toast('運転手「お待たせしました。どうぞお乗りください」','#d4af37',3)}else{ai.st='wait';toast(`運転手「${ai.dest}に到着しました」（Eで降りる）`,'#9be15d',3.5);beep(523,.1);beep(784,.12)}return}
+  if(!last&&d<45){ai.i++;ai.bd=1e9;ai.np=0}
+  if(last&&(d<(ai.st==='come'?55:60)||(ai.np>2.5&&d<500))){c.ctl=[hyp(c.vx,c.vy)>3?-1:0,0,1];if(ai.st==='come'){ai.st='wait';toast('運転手「お待たせしました。どうぞお乗りください」','#d4af37',3)}else{ai.st='wait';toast(`運転手「${ai.dest}に到着しました」（Eで降りる）`,'#9be15d',3.5);beep(523,.1);beep(784,.12)}return}
   let turn=0;if(!last&&r[ai.i+1]){const n=r[ai.i+1],a1=Math.atan2(ty-c.y,tx-c.x),a2=Math.atan2(n[1]-ty,n[0]-tx);turn=Math.abs(wrapA(a2-a1))}
   const lim=last?Math.min(200,d*1.4):(d<170&&turn>.5?120:330);let[thr,steer,vf]=steerTo(c,tx,ty,lim);
   for(const o of cars){if(o===c||o.dead||o.esc)continue;const rx=o.x-c.x,ry=o.y-c.y;if(Math.abs(rx)>140||Math.abs(ry)>140)continue;const al=rx*Math.cos(c.a)+ry*Math.sin(c.a),lt=-rx*Math.sin(c.a)+ry*Math.cos(c.a);if(al>0&&al<c.l/2+60&&Math.abs(lt)<20){thr=vf>5?-1:0;break}}
+  if(c.rev>0){c.rev-=dt;thr=-1;steer=-steer}
+  // 進めないときは道を探し直し、それでもだめなら次の交差点へ移す
+  if(d<(ai.bd??1e9)-4){ai.bd=d;ai.np=0}else{ai.np=(ai.np||0)+dt;if(ai.np>6){ai.np=0;ai.bd=1e9;ai.rr=(ai.rr||0)+1;const gx=ai.st==='come'?P.x:ai.dx,gy=ai.st==='come'?P.y:ai.dy;
+    if(ai.rr>=3){const q=r[Math.min(ai.i,r.length-1)],n=r[Math.min(ai.i+1,r.length-1)];c.x=q[0];c.y=q[1];c.a=Math.atan2(n[1]-q[1],n[0]-q[0])||c.a;c.vx=c.vy=0;c.rev=0;ai.rr=0}
+    else{const nr=roadRoute(c.x,c.y,gx,gy);if(nr){ai.route=nr;ai.i=0}}}}
   c.ctl=[thr,steer,0];unstick(c,dt,thr,vf)}
 function spawnEscort(slot){const h=P.car?P.car.a:P.a;let x=P.x-Math.cos(h)*(220+slot*80)+Math.sin(h)*40*(slot-1),y=P.y-Math.sin(h)*(220+slot*80)-Math.cos(h)*40*(slot-1);for(let k=0;k<5;k++){const r=pushOut(x,y,16);if(!r.length)break;for(const[nx,ny,pen]of r){x+=nx*pen;y+=ny*pen}}
   const c=mkCar('police',x,y,h);c.col=LIVC.emer;c.ai={kind:'escort',slot,blk:0,ign:0};c.esc=1;cars.push(c);return c}
 function welcomeHome(){toast('セキュリティ「おかえりなさいませ、オーナー。これより護衛につきます」','#d4af37',4.5);beep(660,.1,'sine',.05);setTimeout(()=>beep(880,.14,'sine',.05),150);for(let k=0;k<3;k++)spawnEscort(k);escT=3;
   if(!P.car&&!P.air&&inAir(P.x,P.y)){let x=P.x+50,y=P.y+30;for(let k=0;k<5;k++){const r=pushOut(x,y,18);if(!r.length)break;for(const[nx,ny,pen]of r){x+=nx*pen;y+=ny*pen}}const c=mkCar('beast',x,y,0);c.col='#111111';c.taxi=1;c.ai={kind:'chauffeur',st:'wait',route:[[x,y]],i:0,blk:0,ign:0};cars.push(c);setTimeout(()=>toast('専属タクシー（ビースト）がお待ちしています。近づいてEで乗れます','#d4af37',4),1800)}}
-function escortAI(c,dt){const lim0=P.ride&&P.ride.loc?P.ride.loc:cars.find(q=>q.taxi&&q.ai&&q.ai.st==='come'),veh=P.car||lim0,ai=c.ai,tg=veh||P,h=veh?veh.a:P.a,ps=veh?hyp(veh.vx,veh.vy):0,off=[[-70,22],[-140,-22],[95,0]][ai.slot%3],
+function escortAI(c,dt){const lim0=P.ride&&P.ride.loc?P.ride.loc:cars.find(q=>q.taxi&&q.ai&&q.ai.st==='come'),veh=P.car||lim0,ai=c.ai,tg=veh||P,h=veh?veh.a:P.a,ps=veh?hyp(veh.vx,veh.vy):0,off=[[-95,20],[-175,-20],[-255,20]][ai.slot%3],
     tx=tg.x+Math.cos(h)*off[0]-Math.sin(h)*off[1],ty=tg.y+Math.sin(h)*off[0]+Math.cos(h)*off[1],d=hyp(tx-c.x,ty-c.y),dp=hyp(tg.x-c.x,tg.y-c.y);
   if(dp>1100&&!inView(c.x,c.y)){let x=tg.x-Math.cos(h)*260,y=tg.y-Math.sin(h)*260;for(let k=0;k<5;k++){const r=pushOut(x,y,16);if(!r.length)break;for(const[nx,ny,pen]of r){x+=nx*pen;y+=ny*pen}}c.x=x;c.y=y;c.a=h;c.vx=c.vy=c.av=0;return}
   const lim=veh?Math.min(c.max*.95,ps+d*1.3+20):(d>70?Math.min(260,d*1.6):0);let[thr,steer,vf]=steerTo(c,tx,ty,lim);
-  if(dp<55&&vf>10&&Math.cos(Math.atan2(tg.y-c.y,tg.x-c.x)-c.a)>.5)thr=-1;if(!veh&&d<60)thr=vf>4?-1:0;c.ctl=[thr,steer,0];unstick(c,dt,thr,vf)}
+  if(veh){const al=(c.x-tg.x)*Math.cos(h)+(c.y-tg.y)*Math.sin(h);if(al>off[0]-10){steer=clamp(wrapA(h-c.a)*2.5,-1,1);thr=vf>Math.max(0,ps*(al>-50?.5:.85))?-1:0}}if(dp<85&&vf>5&&Math.cos(Math.atan2(tg.y-c.y,tg.x-c.x)-c.a)>.5)thr=-1;if(!veh&&d<60)thr=vf>4?-1:0;if(c.rev>0){c.rev-=dt;thr=-1;steer=-steer}c.ctl=[thr,steer,0];unstick(c,dt,thr,vf)}
 function copTick(dt){if(!P.duty||over)return;if(stars>0){stopDuty('犯罪をしたので勤務が取り消された');return}
   if(!mis){if(P.car&&P.car.type==='police'&&!P.ins&&!P.air){P.dutyT-=dt;if(P.dutyT<=0)dispatchCop()}return}if(mis.kind!=='cop')return;
   const ok=()=>{money+=mis.reward;OWN.arrests=(OWN.arrests||0)+1;save();toast(`${mis.sub==='car'?'逃走車を確保':'犯人を逮捕'}した！ +${fmt(mis.reward)}（逮捕 ${OWN.arrests}人）`,'#9be15d',4);[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.15),i*90));
