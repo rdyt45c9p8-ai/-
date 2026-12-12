@@ -53,6 +53,37 @@ import java.util.EnumSet;
 
 /** 小人たちの共通クラス */
 public abstract class KobitoEntity extends PathfinderMob {
+    /** この距離（ブロック）より近くにプレイヤーがいれば、毎回考える */
+    public static final double NEAR_PLAYER = 48.0;
+    /** 遠くの小人が考える間隔（tick） */
+    public static final int FAR_AI_RATE = 3;
+    private boolean farFromPlayers;
+    private boolean aiThrottled;
+
+    /** 遠くの小人は、考える処理をときどき休む */
+    @Override
+    public boolean isEffectiveAi() {
+        return super.isEffectiveAi() && !aiThrottled;
+    }
+
+    /** 遠くで止まっている小人は、考えるのを休んでいるあいだ、体の動きの計算も休む */
+    @Override
+    public void travel(net.minecraft.world.phys.Vec3 input) {
+        if (aiThrottled && onGround() && !isInWater() && getNavigation().isDone()
+                && getDeltaMovement().horizontalDistanceSqr() < 1.0E-4) return;
+        super.travel(input);
+    }
+
+    /** 考えるのを休んでいるときも、体はサーバーが動かす */
+    @Override
+    public boolean isControlledByLocalInstance() {
+        if (!aiThrottled) return super.isControlledByLocalInstance();
+        aiThrottled = false;
+        boolean r = super.isControlledByLocalInstance();
+        aiThrottled = true;
+        return r;
+    }
+
     private static final EntityDataAccessor<Integer> NATION_ID =
             SynchedEntityData.defineId(KobitoEntity.class, EntityDataSerializers.INT);
 
@@ -237,7 +268,16 @@ public abstract class KobitoEntity extends PathfinderMob {
 
     @Override
     public void aiStep() {
+        // 軽くする工夫：プレイヤーから遠い小人は、考える処理（AI）を3回に1回だけにする。
+        // 体の動き（歩く・落ちる）は毎回するので、遠くでもちゃんと進む。
+        if (!level().isClientSide) {
+            if ((tickCount + getId()) % 20 == 0 || tickCount < 2) {
+                farFromPlayers = !level().hasNearbyAlivePlayer(getX(), getY(), getZ(), NEAR_PLAYER);
+            }
+            aiThrottled = farFromPlayers && (tickCount + getId()) % FAR_AI_RATE != 0;
+        }
         super.aiStep();
+        aiThrottled = false;
         if (!level().isClientSide && tickCount % 100 == 0) {
             if (getHealth() < getMaxHealth()) heal(1.0f);
             if (getNationId() >= 0) {

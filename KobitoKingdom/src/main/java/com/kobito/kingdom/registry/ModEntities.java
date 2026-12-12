@@ -82,7 +82,7 @@ public class ModEntities {
     public static final RegistryObject<EntityType<CarEntity>> CAR = ENTITIES.register("car",
             () -> EntityType.Builder.<CarEntity>of(CarEntity::new, MobCategory.MISC)
                     .sized(0.4f, 0.25f)
-                    .clientTrackingRange(8)
+                    .clientTrackingRange(6)
                     .updateInterval(2)
                     .build("car"));
 
@@ -96,14 +96,14 @@ public class ModEntities {
     public static final RegistryObject<EntityType<BulletEntity>> BULLET = ENTITIES.register("bullet",
             () -> EntityType.Builder.<BulletEntity>of(BulletEntity::new, MobCategory.MISC)
                     .sized(0.15f, 0.15f)
-                    .clientTrackingRange(8)
-                    .updateInterval(1)
+                    .clientTrackingRange(4)   // 軽くする工夫：弾は近くだけ。まっすぐ飛ぶので、位置はたまに送れば十分
+                    .updateInterval(10)
                     .build("bullet"));
 
     private static <T extends KobitoEntity> RegistryObject<EntityType<T>> kobito(String name, EntityType.EntityFactory<T> factory) {
         return ENTITIES.register(name, () -> EntityType.Builder.of(factory, MobCategory.MISC)
                 .sized(0.2f, 0.42f)
-                .clientTrackingRange(10)
+                .clientTrackingRange(5)   // 軽くする工夫：小人は80ブロックより遠くには送らない（そもそも小さくて見えない）
                 .build(name));
     }
 

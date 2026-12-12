@@ -63,7 +63,10 @@ public class MinimapOverlay implements IGuiOverlay {
             mc.getTextureManager().register(TEX, texture);
         }
         long now = level.getGameTime();
-        if (now - lastDraw >= 10 || zoom != lastZoom || Math.abs(px - lastX) >= zoom || Math.abs(pz - lastZ) >= zoom) {
+        // 軽くする工夫：地形の絵をつくりなおすのは、多くても0.25秒に1回。
+        // そのあいだに動いたぶんは、絵をずらして見せる
+        boolean moved = Math.abs(px - lastX) >= zoom || Math.abs(pz - lastZ) >= zoom;
+        if (zoom != lastZoom || now - lastDraw >= 40 || (moved && now - lastDraw >= 5) || now < lastDraw) {
             drawTerrain(level, texture.getPixels(), px, pz, zoom);
             texture.upload();
             lastDraw = now;
@@ -75,8 +78,8 @@ public class MinimapOverlay implements IGuiOverlay {
         // わく
         g.fill(x - 2, y - 2, x + SIZE + 2, y + SIZE + 2, 0xFF3B2A1A);
         g.fill(x - 1, y - 1, x + SIZE + 1, y + SIZE + 1, 0xFFD8C08A);
-        g.blit(TEX, x, y, 0, 0, SIZE, SIZE, SIZE, SIZE);
         g.enableScissor(x, y, x + SIZE, y + SIZE);
+        g.blit(TEX, x - Math.floorDiv(px - lastX, zoom), y - Math.floorDiv(pz - lastZ, zoom), 0, 0, SIZE, SIZE, SIZE, SIZE);
         // 領地と首都
         String here = null;
         if (data != null) {
