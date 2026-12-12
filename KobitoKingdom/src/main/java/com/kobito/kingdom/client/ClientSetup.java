@@ -29,5 +29,9 @@ public class ClientSetup {
         event.registerEntityRenderer(ModEntities.BULLET.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(ModEntities.SAILOR.get(), ctx -> new KobitoRenderer<>(ctx, "sailor"));
         event.registerEntityRenderer(ModEntities.SHIP.get(), ctx -> new BoatRenderer(ctx, false));
+        event.registerEntityRenderer(ModEntities.DOCTOR.get(), ctx -> new KobitoRenderer<>(ctx, "doctor"));
+        event.registerEntityRenderer(ModEntities.MERCHANT.get(), ctx -> new KobitoRenderer<>(ctx, "merchant"));
+        event.registerEntityRenderer(ModEntities.MINER.get(), ctx -> new KobitoRenderer<>(ctx, "miner"));
+        event.registerEntityRenderer(ModEntities.GRENADE.get(), ThrownItemRenderer::new);
     }
 }

@@ -11,6 +11,13 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import com.kobito.kingdom.entity.CitizenEntity;
+import com.kobito.kingdom.entity.DoctorEntity;
+import com.kobito.kingdom.entity.MerchantEntity;
+import com.kobito.kingdom.entity.MinerEntity;
+import com.kobito.kingdom.nation.BuildingType;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.monster.Pillager;
+import net.minecraft.world.level.levelgen.Heightmap;
 import com.kobito.kingdom.entity.FarmerEntity;
 import com.kobito.kingdom.entity.KobitoEntity;
 import com.kobito.kingdom.entity.PilotEntity;
@@ -46,7 +53,6 @@ import java.util.List;
  * 人口調査、経済、選挙、兵士などの募集、首都の防衛、外交（戦争と平和）。
  */
 public class NationCoreBlockEntity extends BlockEntity {
-    private static final int RECRUIT_FOOD = 8;
 
     private int nationId = -1;
     private int timer;
@@ -79,7 +85,7 @@ public class NationCoreBlockEntity extends BlockEntity {
         boolean bigTick = be.timer % 400 == 0;
 
         // ---- 1. 人口調査
-        int sol = 0, far = 0, cit = 0, pil = 0, pre = 0, bui = 0, sai = 0;
+        int sol = 0, far = 0, cit = 0, pil = 0, pre = 0, bui = 0, sai = 0, doc = 0, mer = 0, min = 0;
         for (KobitoEntity k : sl.getEntities(EntityTypeTest.forClass(KobitoEntity.class),
                 e -> e.isAlive() && e.getNationId() == n.id)) {
             if (k instanceof SoldierEntity) sol++;
@@ -88,6 +94,9 @@ public class NationCoreBlockEntity extends BlockEntity {
             else if (k instanceof PresidentEntity) pre++;
             else if (k instanceof BuilderEntity) bui++;
             else if (k instanceof SailorEntity) sai++;
+            else if (k instanceof DoctorEntity) doc++;
+            else if (k instanceof MerchantEntity) mer++;
+            else if (k instanceof MinerEntity) min++;
             else if (k instanceof CitizenEntity) cit++;
         }
         n.soldiers = sol;
@@ -97,11 +106,16 @@ public class NationCoreBlockEntity extends BlockEntity {
         n.presidents = pre;
         n.builders = bui;
         n.sailors = sai;
+        n.doctors = doc;
+        n.merchants = mer;
+        n.miners = min;
         int pop = n.population();
+        int houses = n.count(BuildingType.HOUSE);
 
         // ---- 2. 経済（20秒ごと）
         if (bigTick) {
-            n.money += cit + pre * 2 + n.houses.size(); // 税金（家が多いと少しふえる）
+            n.money += cit + pre * 2 + houses + 3 * n.count(BuildingType.MARKET)
+                    + (n.has(BuildingType.SCHOOL) ? 2 : 0); // 税金（家・市場・学校でふえる）
             n.food -= (pop + 3) / 4;             // みんなでごはん
             if (n.food < 0) n.food = 0;
             if (n.food < 10 && n.money >= 15) {  // 食料を輸入
@@ -135,32 +149,62 @@ public class NationCoreBlockEntity extends BlockEntity {
             n.presidentlessTicks = 0;
         }
 
-        // ---- 4. 国民の募集（10秒ごとに1人）
-        if (be.timer % 200 == 0 && pre > 0 && pop < n.maxPopulation() && n.food >= RECRUIT_FOOD) {
-            int wantSoldiers = (n.atWar() ? 8 : 3) + 3 * Math.min(2, n.bases.size());
+        // ---- 4. 国民の募集（10秒ごとに1人。学校があると安く育つ）
+        int recruitFood = n.has(BuildingType.SCHOOL) ? 5 : 8;
+        BuildingType next = HouseBuilder.chooseNext(n);
+        if (be.timer % 200 == 0 && pre > 0 && pop < n.maxPopulation() && n.food >= recruitFood) {
+            int wantSoldiers = (n.atWar() ? 8 : 3) + 3 * Math.min(2, n.bases.size()) + n.count(BuildingType.TOWER);
             int wantPilots = n.airports.isEmpty() ? 0 : 1;
-            int wantBuilders = n.houses.size() >= HouseBuilder.MAX_HOUSES ? 0 : (n.money >= 60 ? 2 : 1);
-            int wantCitizens = 4 + 2 * n.houses.size();
+            int wantBuilders = next == null && n.buildSite == null ? 0 : (n.money >= 60 ? 2 : 1);
+            int wantCitizens = 4 + 2 * houses;
             int wantSailors = n.harbors.isEmpty() ? 0 : 1;
+            int wantDoctors = n.has(BuildingType.HOSPITAL) ? 2 : (pop >= 12 ? 1 : 0);
+            int wantMerchants = n.count(BuildingType.MARKET);
+            int wantMiners = pop >= 10 ? (n.rank >= 2 ? 2 : 1) : 0;
             EntityType<? extends KobitoEntity> type = null;
             if (far < 3) type = ModEntities.FARMER.get();
             else if (sol < wantSoldiers) type = ModEntities.SOLDIER.get();
             else if (bui < wantBuilders) type = ModEntities.BUILDER.get();
+            else if (doc < wantDoctors) type = ModEntities.DOCTOR.get();
+            else if (mer < wantMerchants) type = ModEntities.MERCHANT.get();
             else if (pil < wantPilots) type = ModEntities.PILOT.get();
             else if (sai < wantSailors) type = ModEntities.SAILOR.get();
+            else if (min < wantMiners) type = ModEntities.MINER.get();
             else if (cit < wantCitizens) type = ModEntities.CITIZEN.get();
             if (type != null) {
-                n.food -= RECRUIT_FOOD;
+                n.food -= recruitFood;
                 KobitoEntity.spawnFor(type, sl, n);
             }
         }
 
-        // ---- 5. 家の建築（平和で、大統領と大工がいて、お金があるとき）
-        if (bigTick && pre > 0 && bui > 0 && !n.atWar() && n.buildSite == null
-                && n.houses.size() < HouseBuilder.MAX_HOUSES && n.money >= HouseBuilder.HOUSE_COST
-                && (n.houses.size() < 2 || pop >= n.maxPopulation() - 6)) {
-            HouseBuilder.startProject(sl, n, mgr, true);
+        // ---- 5. 建物の建築（平和で、大統領と大工がいて、お金があるとき）
+        if (bigTick && pre > 0 && bui > 0 && !n.atWar() && n.buildSite == null && next != null
+                && n.money >= next.cost
+                && (next != BuildingType.HOUSE || houses < 2 || pop >= n.maxPopulation() - 6)) {
+            if (!HouseBuilder.startProject(sl, n, mgr, next, true)) {
+                // 予定の建物が入らないときは、入る大きさの別の建物にする
+                List<BuildingType> others = new ArrayList<>(List.of(BuildingType.values()));
+                others.sort(java.util.Comparator.comparingInt(t -> t.size));
+                for (BuildingType t : others) {
+                    if (t == next || n.count(t) >= t.max() || n.money < t.cost) continue;
+                    if (t.size >= next.size) continue; // 大きいものは、どうせ入らない
+                    if (HouseBuilder.startProject(sl, n, mgr, t, true)) break;
+                }
+            }
         }
+
+        // ---- 5b. ランクアップ（村 → 町 → 都市 → 大国）
+        int newRank = n.computeRank();
+        if (newRank > n.rank) {
+            n.rank = newRank;
+            NationManager.broadcast(server, Component.literal("🎉 ").withStyle(ChatFormatting.GOLD)
+                    .append(n.displayName())
+                    .append(Component.literal(" が【" + n.rankName() + "】になりました！").withStyle(ChatFormatting.GOLD)));
+            NationManager.celebrate(sl, n);
+        }
+
+        // ---- 5c. できごと（豊作・盗賊）
+        if (bigTick) randomEvents(sl, n, sol, r);
 
         // ---- 6. 首都の防衛
         int attackers = 0, defenders = 0;
@@ -183,8 +227,8 @@ public class NationCoreBlockEntity extends BlockEntity {
                                 .withStyle(ChatFormatting.RED)));
             }
             if (n.capitalHp <= 0) mgr.surrender(server, n, attackerNation);
-        } else if (attackers == 0 && n.capitalHp < Nation.MAX_CAPITAL_HP) {
-            n.capitalHp++;
+        } else if (attackers == 0 && n.capitalHp < n.maxCapitalHp()) {
+            n.capitalHp = Math.min(n.maxCapitalHp(), n.capitalHp + (n.has(BuildingType.CASTLE) ? 2 : 1));
         }
 
         // ---- 7. 外交（大統領がいるときだけ、20秒ごと）
@@ -198,9 +242,17 @@ public class NationCoreBlockEntity extends BlockEntity {
                     if (wt >= 12000 && r.nextInt(5) == 0) {
                         mgr.makePeace(server, n, o, "長い戦争に疲れたからです。");
                     }
+                } else if (n.isAlliedWith(o.id)) {
+                    n.tension.put(o.id, 0); // 同盟国とは仲よし
                 } else {
+                    // 仲がよくて、どちらも平和なら、ときどき同盟を結ぶ
+                    if (n.tension.getOrDefault(o.id, 0) <= 10 && !n.atWar() && !o.atWar()
+                            && o.presidents > 0 && r.nextInt(150) == 0) {
+                        mgr.formAlliance(server, n, o);
+                        continue;
+                    }
                     double distance = Math.sqrt(n.corePos.distSqr(o.corePos));
-                    int add = r.nextInt(5) + (distance < 150 ? 2 : 0);
+                    int add = r.nextInt(5) + (distance < 150 ? 2 : 0) - (n.has(BuildingType.SCHOOL) ? 1 : 0); // 学校があると少しおだやか
                     n.addTension(o.id, add);
                     if (n.tension.getOrDefault(o.id, 0) >= 100) {
                         if (sol >= 2) {
@@ -216,20 +268,98 @@ public class NationCoreBlockEntity extends BlockEntity {
         mgr.setDirty();
     }
 
+    /** 豊作と盗賊のできごと（20秒ごとに1回、くじ引き） */
+    private static void randomEvents(ServerLevel sl, Nation n, int soldiers, RandomSource r) {
+        if (r.nextInt(150) == 0) harvest(sl, n);
+        if (sl.isNight() && soldiers >= 3 && r.nextInt(120) == 0) bandits(sl, n);
+        if (!n.atWar() && n.presidents > 0 && r.nextInt(300) == 0) festival(sl, n);
+    }
+
+    /** 豊作：食料 +30 */
+    public static void harvest(ServerLevel sl, Nation n) {
+        n.food += 30;
+        NationManager.broadcast(sl.getServer(), Component.literal("🌾 ").withStyle(ChatFormatting.GREEN)
+                .append(n.displayName())
+                .append(Component.literal(" は今年は豊作です！ 食料 +30").withStyle(ChatFormatting.GREEN)));
+    }
+
+    /** お祭り：花火が上がって、緊張がやわらぎ、お金が少しふえる */
+    public static void festival(ServerLevel sl, Nation n) {
+        n.money += 10;
+        for (Integer id : new ArrayList<>(n.tension.keySet())) n.tension.put(id, Math.max(0, n.tension.get(id) - 20));
+        NationManager.broadcast(sl.getServer(), Component.literal("🎆 ").withStyle(ChatFormatting.LIGHT_PURPLE)
+                .append(n.displayName())
+                .append(Component.literal(" でお祭りが開かれています！ みんな楽しそう！ お金 +10、ほかの国との緊張度 -20")
+                        .withStyle(ChatFormatting.LIGHT_PURPLE)));
+        NationManager.celebrate(sl, n);
+        for (KobitoEntity k : sl.getEntitiesOfClass(KobitoEntity.class, new AABB(n.corePos).inflate(24),
+                k -> k.getNationId() == n.id)) {
+            k.getJumpControl().jump();
+            sl.sendParticles(ParticleTypes.NOTE, k.getX(), k.getY() + 1.1, k.getZ(), 1, 0, 0, 0, 0);
+        }
+    }
+
+    /** 盗賊（略奪者）が2〜4人あらわれる。出せなかったら0 */
+    public static int bandits(ServerLevel sl, Nation n) {
+        MinecraftServer server = sl.getServer();
+        RandomSource r = sl.getRandom();
+        {
+            int count = 2 + r.nextInt(3);
+            double ang = r.nextDouble() * Math.PI * 2;
+            int x = n.corePos.getX() + (int) (Math.cos(ang) * 22);
+            int z = n.corePos.getZ() + (int) (Math.sin(ang) * 22);
+            if (!sl.isLoaded(new BlockPos(x, 0, z))) return 0;
+            int y = sl.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            int made = 0;
+            for (int i = 0; i < count; i++) {
+                Pillager p = EntityType.PILLAGER.create(sl);
+                if (p == null) continue;
+                p.moveTo(x + r.nextInt(3) - 1 + 0.5, y, z + r.nextInt(3) - 1 + 0.5, r.nextFloat() * 360f, 0);
+                p.finalizeSpawn(sl, sl.getCurrentDifficultyAt(p.blockPosition()), MobSpawnType.EVENT, null, null);
+                p.setCustomName(Component.literal("盗賊").withStyle(ChatFormatting.DARK_RED));
+                p.setPersistenceRequired();
+                sl.addFreshEntity(p);
+                made++;
+            }
+            if (made > 0) {
+                NationManager.broadcast(server, Component.literal("🏴 ").withStyle(ChatFormatting.DARK_RED)
+                        .append(n.displayName())
+                        .append(Component.literal(" に盗賊が" + made + "人あらわれました！ 兵士たちが迎え撃ちます！")
+                                .withStyle(ChatFormatting.RED)));
+            }
+            return made;
+        }
+    }
+
     /** 軍事基地の機関銃：近くの敵の兵士やモンスターを撃つ（1秒ごと） */
     private static void fireTurrets(ServerLevel sl, int nationId) {
         NationManager mgr = NationManager.get(sl);
         Nation n = mgr.getNation(nationId);
-        if (n == null || n.bases.isEmpty()) return;
+        if (n == null) return;
         n.bases.removeIf(b -> sl.isLoaded(b) && !sl.getBlockState(b).is(ModBlocks.MILITARY_BASE.get()));
+        List<Vec3> guns = new ArrayList<>();
+        List<Double> ranges = new ArrayList<>();
         for (BlockPos base : n.bases) {
             if (!sl.isLoaded(base)) continue;
-            Vec3 gun = new Vec3(base.getX() + 0.5, base.getY() + 1.4, base.getZ() + 0.5);
+            guns.add(new Vec3(base.getX() + 0.5, base.getY() + 1.4, base.getZ() + 0.5));
+            ranges.add(MilitaryBaseBlock.TURRET_RANGE);
+        }
+        for (Nation.Building b : n.buildings) {   // 見張り塔のてっぺんからも撃つ
+            if (b.type() != BuildingType.TOWER) continue;
+            BlockPos top = b.center().above(9);
+            if (!sl.isLoaded(top)) continue;
+            guns.add(new Vec3(top.getX() + 0.5, top.getY() + 0.6, top.getZ() + 0.5));
+            ranges.add(18.0);
+        }
+        for (int gi = 0; gi < guns.size(); gi++) {
+            Vec3 gun = guns.get(gi);
+            double range = ranges.get(gi);
+            BlockPos base = BlockPos.containing(gun);
             LivingEntity target = null;
-            double best = MilitaryBaseBlock.TURRET_RANGE * MilitaryBaseBlock.TURRET_RANGE;
+            double best = range * range;
             for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class,
-                    new AABB(base).inflate(MilitaryBaseBlock.TURRET_RANGE), LivingEntity::isAlive)) {
-                boolean enemy = (e instanceof Monster && !(e instanceof Creeper))
+                    new AABB(base).inflate(range), LivingEntity::isAlive)) {
+                boolean enemy = (e instanceof Monster && !(e instanceof Creeper) && !(e instanceof KobitoEntity))
                         || (e instanceof SoldierEntity s && n.isAtWarWith(s.getNationId()));
                 if (!enemy) continue;
                 double d = e.distanceToSqr(gun);

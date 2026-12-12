@@ -15,6 +15,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -52,6 +53,13 @@ public class PresidentEntity extends KobitoEntity {
         return 7.0;
     }
 
+    /** お城があれば、お城に住む */
+    @Override
+    public BlockPos homePos(Nation n) {
+        Nation.Building castle = n.nearestBuilding(com.kobito.kingdom.nation.BuildingType.CASTLE, blockPosition());
+        return castle != null ? castle.center() : n.corePos;
+    }
+
     @Override
     protected String getTitle() {
         return "大統領";
@@ -65,6 +73,7 @@ public class PresidentEntity extends KobitoEntity {
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
+        if (getNationId() >= 0 && isGift(player.getItemInHand(hand))) return super.mobInteract(player, hand);
         if (!level().isClientSide && level() instanceof ServerLevel sl) {
             Nation n = getNation();
             if (n == null) {

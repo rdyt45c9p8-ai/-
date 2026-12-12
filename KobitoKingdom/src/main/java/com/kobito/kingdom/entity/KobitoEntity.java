@@ -1,6 +1,14 @@
 package com.kobito.kingdom.entity;
 
+import com.kobito.kingdom.nation.BuildingType;
 import com.kobito.kingdom.nation.Nation;
+import com.kobito.kingdom.registry.ModItems;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.ai.goal.OpenDoorGoal;
+import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
+import net.minecraft.world.item.Items;
 import com.kobito.kingdom.nation.NationManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -58,6 +66,7 @@ public abstract class KobitoEntity extends PathfinderMob {
     protected KobitoEntity(EntityType<? extends KobitoEntity> type, Level level) {
         super(type, level);
         this.setPersistenceRequired();
+        if (getNavigation() instanceof GroundPathNavigation nav) nav.setCanOpenDoors(true);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -78,6 +87,8 @@ public abstract class KobitoEntity extends PathfinderMob {
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         addWorkGoals();
+        this.goalSelector.addGoal(2, new OpenDoorGoal(this, true));
+        if (sleepsAtNight()) this.goalSelector.addGoal(5, new SleepGoal(this));
         this.goalSelector.addGoal(6, new ReturnHomeGoal(this));
         this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 0.7));
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 6.0f));
@@ -111,6 +122,11 @@ public abstract class KobitoEntity extends PathfinderMob {
     }
 
     protected void setupEquipment(int color) {
+    }
+
+    /** 夜は家に帰って休むか（兵士は見張りをするのでfalse） */
+    protected boolean sleepsAtNight() {
+        return true;
     }
 
     // ---------------------------------------------------------------- 国
@@ -227,7 +243,14 @@ public abstract class KobitoEntity extends PathfinderMob {
             if (getNationId() >= 0) {
                 Nation n = getNation();
                 if (n == null) joinNation(null); // 国が滅んだ
-                else refreshName(n);
+                else {
+                    refreshName(n);
+                    // 病院の近くでは、ケガが早く治る
+                    if (getHealth() < getMaxHealth()) {
+                        Nation.Building h = n.nearestBuilding(BuildingType.HOSPITAL, blockPosition());
+                        if (h != null && h.center().closerToCenterThan(position(), 12.0)) heal(2.0f);
+                    }
+                }
             }
         }
     }
@@ -235,12 +258,63 @@ public abstract class KobitoEntity extends PathfinderMob {
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
+        ItemStack held = player.getItemInHand(hand);
+        if (getNationId() >= 0 && isGift(held)) {
+            if (!level().isClientSide && level() instanceof ServerLevel sl) receiveGift(sl, player, held);
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
         if (!level().isClientSide) {
             Nation n = getNation();
             player.sendSystemMessage(Component.literal("<" + kobitoName + "> " + greeting(n))
                     .withStyle(Style.EMPTY.withColor(n == null ? 0xFFFFFF : n.color)));
         }
         return InteractionResult.sidedSuccess(level().isClientSide);
+    }
+
+    // ---------------------------------------------------------------- プレゼント
+
+    /** 食べ物・小麦・エメラルドは国へのプレゼントになる */
+    protected boolean isGift(ItemStack stack) {
+        return stack.isEdible() || stack.is(Items.WHEAT) || stack.is(Items.EMERALD);
+    }
+
+    /** プレゼントをもらって、国の食料やお金がふえる。たくさんくれた人は名誉国民になる */
+    protected void receiveGift(ServerLevel sl, Player player, ItemStack held) {
+        Nation n = getNation();
+        if (n == null) return;
+        NationManager mgr = NationManager.get(sl);
+        int points;
+        String what;
+        if (held.is(Items.EMERALD)) {
+            n.money += 10;
+            points = 5;
+            what = "お金 +10";
+        } else {
+            int food = held.is(Items.WHEAT) ? 2 : Math.max(1, held.getFoodProperties(this) == null ? 1
+                    : held.getFoodProperties(this).getNutrition());
+            n.food += food;
+            points = food;
+            what = "食料 +" + food;
+        }
+        if (!player.getAbilities().instabuild) held.shrink(1);
+        playSound(SoundEvents.VILLAGER_YES, 1.0f, 1.5f);
+        sl.sendParticles(ParticleTypes.HEART, getX(), getY() + 0.9, getZ(), 3, 0.3, 0.2, 0.3, 0.0);
+        swing(InteractionHand.MAIN_HAND);
+        int total = n.donations.merge(player.getUUID(), points, Integer::sum);
+        player.sendSystemMessage(Component.literal("<" + kobitoName + "> ありがとう！ " + n.name + " の" + what
+                + "（あなたの貢献ポイント: " + total + "）").withStyle(Style.EMPTY.withColor(n.color)));
+        if (total >= 50 && n.honorary.add(player.getUUID())) {
+            ItemStack medal = new ItemStack(ModItems.MEDAL.get());
+            medal.getOrCreateTag().putString("Nation", n.name);
+            if (!player.getInventory().add(medal)) player.drop(medal, false);
+            NationManager.broadcast(sl.getServer(), Component.literal("🏅 ").withStyle(ChatFormatting.GOLD)
+                    .append(player.getDisplayName())
+                    .append(Component.literal(" さんが ").withStyle(ChatFormatting.GOLD))
+                    .append(n.displayName())
+                    .append(Component.literal(" の名誉国民になりました！ 勲章がおくられました。").withStyle(ChatFormatting.GOLD)));
+            NationManager.celebrate(sl, n);
+        }
+        mgr.setDirty();
     }
 
     @Override
@@ -260,6 +334,70 @@ public abstract class KobitoEntity extends PathfinderMob {
         super.readAdditionalSaveData(tag);
         if (tag.contains("NationId")) setNationId(tag.getInt("NationId"));
         kobitoName = tag.getString("KobitoName");
+    }
+
+    // ---------------------------------------------------------------- 夜は家で休むAI
+
+    static class SleepGoal extends Goal {
+        private final KobitoEntity mob;
+        private BlockPos bed;
+        private int recalc;
+
+        SleepGoal(KobitoEntity mob) {
+            this.mob = mob;
+            setFlags(EnumSet.of(Flag.MOVE, Flag.JUMP));
+        }
+
+        private boolean night() {
+            long t = mob.level().getDayTime() % 24000L;
+            return t >= 13000L && t < 23000L;
+        }
+
+        @Override
+        public boolean canUse() {
+            if (mob.isPassenger() || mob.getTarget() != null || !night() || mob.getRandom().nextInt(40) != 0) return false;
+            Nation n = mob.getNation();
+            if (n == null || !n.isIn(mob.level()) || n.atWar()) return false;
+            // 家はたくさんあるので、小人ごとに決まった家に帰る
+            java.util.List<Nation.Building> houses = new java.util.ArrayList<>();
+            for (Nation.Building b : n.buildings) if (b.type() == BuildingType.HOUSE) houses.add(b);
+            if (houses.isEmpty()) return false;
+            int i = (int) Math.floorMod(mob.getUUID().getMostSignificantBits(), (long) houses.size());
+            bed = houses.get(i).center();
+            return true;
+        }
+
+        @Override
+        public void start() {
+            recalc = 0;
+        }
+
+        @Override
+        public void tick() {
+            if (bed.closerToCenterThan(mob.position(), 1.5)) {
+                mob.getNavigation().stop();
+                if (mob.getRandom().nextInt(60) == 0 && mob.level() instanceof ServerLevel sl) {
+                    sl.sendParticles(ParticleTypes.NOTE, mob.getX(), mob.getY() + 1.0, mob.getZ(), 1, 0, 0, 0, 0);
+                }
+                return;
+            }
+            if (--recalc <= 0) {
+                recalc = 40;
+                mob.walkToward(bed, 0.8);
+            }
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            Nation n = mob.getNation();
+            return bed != null && night() && mob.getTarget() == null && n != null && !n.atWar() && mob.getLastHurtByMob() == null;
+        }
+
+        @Override
+        public void stop() {
+            mob.getNavigation().stop();
+            bed = null;
+        }
     }
 
     // ---------------------------------------------------------------- 首都に帰るAI

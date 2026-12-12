@@ -22,6 +22,13 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import java.util.UUID;
 
 import javax.annotation.Nullable;
 import java.util.EnumSet;
@@ -30,6 +37,13 @@ import java.util.EnumSet;
 public class SoldierEntity extends KobitoEntity implements RangedAttackMob {
 
     private static final float SOLDIER_DAMAGE = 3.0f;
+    /** 金インゴットで雇ったときに、守ってくれる時間（5分） */
+    private static final int GUARD_TIME = 6000;
+
+    @Nullable
+    private UUID guardOwner;
+    private int guardTicks;
+    private int grenadeCooldown;
 
     public SoldierEntity(EntityType<? extends SoldierEntity> type, Level level) {
         super(type, level);
@@ -46,6 +60,7 @@ public class SoldierEntity extends KobitoEntity implements RangedAttackMob {
     @Override
     protected void addWorkGoals() {
         this.goalSelector.addGoal(2, new RangedAttackGoal(this, 1.0, 20, 30, 16.0f));
+        this.goalSelector.addGoal(3, new GuardGoal(this));
         this.goalSelector.addGoal(4, new MarchGoal(this));
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, KobitoEntity.class, 5, true, false, this::isEnemy));
@@ -66,8 +81,77 @@ public class SoldierEntity extends KobitoEntity implements RangedAttackMob {
         double dx = target.getX() - getX();
         double dy = target.getY(0.5) - (getEyeY() - 0.1);
         double dz = target.getZ() - getZ();
+        // 遠くの敵の小人には、ときどき手りゅう弾を投げる（近くに仲間がいないときだけ）
+        if (grenadeCooldown <= 0 && target instanceof KobitoEntity && distanceToSqr(target) > 36
+                && getRandom().nextInt(8) == 0 && level().getEntitiesOfClass(KobitoEntity.class,
+                target.getBoundingBox().inflate(4.0), k -> k.getNationId() == getNationId()).isEmpty()) {
+            GrenadeEntity g = new GrenadeEntity(level(), this);
+            double dist = Math.sqrt(dx * dx + dz * dz);
+            g.shoot(dx, dy + dist * 0.2, dz, 1.0f, 2.0f);
+            level().addFreshEntity(g);
+            playSound(SoundEvents.SNOWBALL_THROW, 1.0f, 0.6f);
+            grenadeCooldown = 200;
+            swing(InteractionHand.MAIN_HAND);
+            return;
+        }
         KobitoGunItem.shoot(level(), this, dx, dy, dz, SOLDIER_DAMAGE, 3.0f);
         swing(InteractionHand.MAIN_HAND);
+    }
+
+    @Override
+    protected boolean sleepsAtNight() {
+        return false;
+    }
+
+    @Override
+    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        ItemStack held = player.getItemInHand(hand);
+        if (hand != InteractionHand.MAIN_HAND || !held.is(Items.GOLD_INGOT) || getNationId() < 0)
+            return super.mobInteract(player, hand);
+        if (!level().isClientSide) {
+            Nation n = getNation();
+            if (n != null && n.atWar() && isDefender()) {
+                player.sendSystemMessage(Component.literal("<" + kobitoName + "> ごめんね、いまは首都を守らないといけないんだ！")
+                        .withStyle(Style.EMPTY.withColor(n.color)));
+                return InteractionResult.CONSUME;
+            }
+            if (!player.getAbilities().instabuild) held.shrink(1);
+            guardOwner = player.getUUID();
+            guardTicks = GUARD_TIME;
+            if (n != null) {
+                n.money += 5;
+                if (level() instanceof ServerLevel sl) NationManager.get(sl).setDirty();
+            }
+            playSound(SoundEvents.VILLAGER_YES, 1.0f, 1.0f);
+            player.sendSystemMessage(Component.literal("<" + kobitoName + "> 了解！ 5分間、あなたの護衛をします！")
+                    .withStyle(Style.EMPTY.withColor(n == null ? 0xFFFFFF : n.color)));
+        }
+        return InteractionResult.sidedSuccess(level().isClientSide);
+    }
+
+    @Nullable
+    public Player guardedPlayer() {
+        if (guardOwner == null || guardTicks <= 0) return null;
+        Player p = level().getPlayerByUUID(guardOwner);
+        return p != null && p.isAlive() && !p.isSpectator() ? p : null;
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        if (guardOwner != null && guardTicks > 0) {
+            tag.putUUID("GuardOwner", guardOwner);
+            tag.putInt("GuardTicks", guardTicks);
+        }
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        if (tag.hasUUID("GuardOwner")) {
+            guardOwner = tag.getUUID("GuardOwner");
+            guardTicks = tag.getInt("GuardTicks");
+        }
     }
 
     @Override
@@ -78,8 +162,9 @@ public class SoldierEntity extends KobitoEntity implements RangedAttackMob {
     @Override
     protected String greeting(@Nullable Nation nation) {
         if (nation == null) return "所属する国がありません！";
+        if (guardTicks > 0) return "あなたの護衛中です！ あと" + (guardTicks / 1200 + 1) + "分くらい守ります！";
         if (nation.atWar()) return isDefender() ? "首都はぼくが守る！" : "敵の首都へ進軍だ！";
-        return "異常なし！ 国の平和を守っています！";
+        return "異常なし！ 国の平和を守っています！（金インゴットをくれたら、5分間あなたを守るよ）";
     }
 
     @Override
@@ -108,6 +193,7 @@ public class SoldierEntity extends KobitoEntity implements RangedAttackMob {
 
     @Override
     public boolean shouldStayHome() {
+        if (guardTicks > 0) return false;
         Nation n = getNation();
         return n == null || !n.atWar() || isDefender() || (isBaseGuard() && !n.bases.isEmpty());
     }
@@ -115,6 +201,24 @@ public class SoldierEntity extends KobitoEntity implements RangedAttackMob {
     @Override
     public void aiStep() {
         super.aiStep();
+        if (!level().isClientSide) {
+            if (grenadeCooldown > 0) grenadeCooldown--;
+            if (guardTicks > 0) {
+                guardTicks--;
+                Player p = guardedPlayer();
+                if (guardTicks == 0 && p != null) {
+                    p.sendSystemMessage(Component.literal("<" + kobitoName + "> 護衛の時間が終わりました。国へ帰ります！"));
+                }
+                // ご主人を攻撃した相手をねらう
+                if (p != null && tickCount % 10 == 0) {
+                    LivingEntity attacker = p.getLastHurtByMob();
+                    if (attacker != null && attacker.isAlive() && attacker != this && !(attacker instanceof Player)
+                            && !(attacker instanceof KobitoEntity k && k.getNationId() == getNationId())) {
+                        setTarget(attacker);
+                    }
+                }
+            }
+        }
         // 軍事基地のそばでは、ケガが早く治る
         if (!level().isClientSide && tickCount % 100 == 50 && getHealth() < getMaxHealth()) {
             Nation n = getNation();
@@ -145,6 +249,54 @@ public class SoldierEntity extends KobitoEntity implements RangedAttackMob {
         return best;
     }
 
+    /** 雇ってくれたプレイヤーについていくAI */
+    static class GuardGoal extends Goal {
+        private final SoldierEntity soldier;
+        private int recalc;
+
+        GuardGoal(SoldierEntity soldier) {
+            this.soldier = soldier;
+            setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            Player p = soldier.guardedPlayer();
+            return p != null && soldier.getTarget() == null && !soldier.isPassenger() && soldier.distanceToSqr(p) > 16;
+        }
+
+        @Override
+        public void start() {
+            recalc = 0;
+        }
+
+        @Override
+        public void tick() {
+            Player p = soldier.guardedPlayer();
+            if (p == null) return;
+            soldier.getLookControl().setLookAt(p, 10f, soldier.getMaxHeadXRot());
+            if (soldier.distanceToSqr(p) > 900 && p.onGround()) {
+                soldier.teleportTo(p.getX(), p.getY(), p.getZ()); // はぐれたらワープ
+                return;
+            }
+            if (--recalc <= 0) {
+                recalc = 10;
+                soldier.getNavigation().moveTo(p, 1.2);
+            }
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            Player p = soldier.guardedPlayer();
+            return p != null && soldier.getTarget() == null && soldier.distanceToSqr(p) > 6;
+        }
+
+        @Override
+        public void stop() {
+            soldier.getNavigation().stop();
+        }
+    }
+
     /** 戦争中に敵の首都へ向かうAI */
     static class MarchGoal extends Goal {
         private final SoldierEntity soldier;
@@ -158,7 +310,8 @@ public class SoldierEntity extends KobitoEntity implements RangedAttackMob {
 
         @Override
         public boolean canUse() {
-            if (soldier.isPassenger() || soldier.getTarget() != null || soldier.shouldStayHome()) return false;
+            if (soldier.isPassenger() || soldier.getTarget() != null || soldier.shouldStayHome()
+                    || soldier.guardTicks > 0) return false;
             if (soldier.getRandom().nextInt(10) != 0) return false;
             dest = soldier.findEnemyCapital();
             return dest != null && dest.distSqr(soldier.blockPosition()) > 9;

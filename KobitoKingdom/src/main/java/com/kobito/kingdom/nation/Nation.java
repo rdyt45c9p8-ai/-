@@ -4,21 +4,34 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.world.level.Level;
 
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 /** 1つの小人の国のデータ */
 public class Nation {
     public static final int MAX_CAPITAL_HP = 100;
+    public static final String[] RANK_NAMES = {"村", "町", "都市", "大国"};
+
+    /** 大工が建てた建物 */
+    public record Building(BuildingType type, BlockPos origin, Direction facing) {
+        /** 建物の中の真ん中（床の1つ上） */
+        public BlockPos center() {
+            return origin.offset(type.size / 2, 1, type.size / 2);
+        }
+    }
 
     public final int id;
     public String name;
@@ -30,9 +43,13 @@ public class Nation {
     public int money = 20;
     public int capitalHp = MAX_CAPITAL_HP;
     public String presidentName = "";
+    /** 国のランク（0:村 1:町 2:都市 3:大国） */
+    public int rank;
 
     /** 戦争中の国のID */
     public final Set<Integer> enemies = new HashSet<>();
+    /** 同盟国のID */
+    public final Set<Integer> allies = new HashSet<>();
     /** 他の国との緊張度（100で戦争） */
     public final Map<Integer, Integer> tension = new HashMap<>();
     /** 戦争が続いている時間（tick） */
@@ -42,17 +59,22 @@ public class Nation {
     public final List<BlockPos> bases = new ArrayList<>();
     /** 港 */
     public final List<BlockPos> harbors = new ArrayList<>();
-    /** 完成した家（家の北西の角の床の位置） */
-    public final List<BlockPos> houses = new ArrayList<>();
-    /** 建築中の家（なければnull） */
+    /** 完成した建物 */
+    public final List<Building> buildings = new ArrayList<>();
+    /** 建築中の建物（なければnull） */
     public BlockPos buildSite;
-    /** 建築中の家の玄関の向き */
+    public BuildingType buildType = BuildingType.HOUSE;
+    /** 建築中の建物の玄関の向き */
     public Direction buildFacing = Direction.NORTH;
-    /** 建築中の家で、何個目のブロックまで置いたか */
+    /** 建築中の建物で、何個目のブロックまで置いたか */
     public int buildProgress;
+    /** プレイヤーが国にくれた物の合計ポイント */
+    public final Map<UUID, Integer> donations = new HashMap<>();
+    /** 名誉国民になったプレイヤー */
+    public final Set<UUID> honorary = new HashSet<>();
 
     // 人口調査の結果（保存しない）
-    public int soldiers, farmers, citizens, pilots, presidents, builders, sailors;
+    public int soldiers, farmers, citizens, pilots, presidents, builders, sailors, doctors, merchants, miners;
     public int presidentlessTicks;
 
     public Nation(int id, String name, int color, BlockPos corePos, String dimension) {
@@ -67,6 +89,10 @@ public class Nation {
         return enemies.contains(otherId);
     }
 
+    public boolean isAlliedWith(int otherId) {
+        return allies.contains(otherId);
+    }
+
     public boolean atWar() {
         return !enemies.isEmpty();
     }
@@ -76,7 +102,7 @@ public class Nation {
     }
 
     public int population() {
-        return soldiers + farmers + citizens + pilots + presidents + builders + sailors;
+        return soldiers + farmers + citizens + pilots + presidents + builders + sailors + doctors + merchants + miners;
     }
 
     public void addTension(int otherId, int amount) {
@@ -84,13 +110,60 @@ public class Nation {
         tension.put(otherId, v);
     }
 
+    // ---------------------------------------------------------------- 建物
+
+    public int count(BuildingType type) {
+        int c = 0;
+        for (Building b : buildings) if (b.type() == type) c++;
+        return c;
+    }
+
+    public boolean has(BuildingType type) {
+        return count(type) > 0;
+    }
+
+    /** pos から一番近い、その種類の建物（なければnull） */
+    @Nullable
+    public Building nearestBuilding(BuildingType type, BlockPos pos) {
+        Building best = null;
+        double bestDist = Double.MAX_VALUE;
+        for (Building b : buildings) {
+            if (b.type() != type) continue;
+            double d = b.center().distSqr(pos);
+            if (d < bestDist) {
+                bestDist = d;
+                best = b;
+            }
+        }
+        return best;
+    }
+
     /** 家が多いほど、たくさんの国民が住める */
     public int maxPopulation() {
-        return Math.min(50, 18 + 4 * houses.size());
+        return Math.min(60, 18 + 4 * count(BuildingType.HOUSE) + (has(BuildingType.CASTLE) ? 6 : 0));
+    }
+
+    /** お城があると首都が固くなる */
+    public int maxCapitalHp() {
+        return has(BuildingType.CASTLE) ? 150 : MAX_CAPITAL_HP;
+    }
+
+    /** いまの建物と人口から決まるランク */
+    public int computeRank() {
+        int b = buildings.size();
+        int pop = population();
+        if (b >= 10 && has(BuildingType.CASTLE) && pop >= 24) return 3;
+        if (b >= 6 && pop >= 18) return 2;
+        if (b >= 3) return 1;
+        return 0;
+    }
+
+    public String rankName() {
+        return RANK_NAMES[Math.max(0, Math.min(RANK_NAMES.length - 1, rank))];
     }
 
     /** pos から一番近い施設（なければnull） */
-    @javax.annotation.Nullable
+    @Nullable
     public static BlockPos nearest(List<BlockPos> list, BlockPos pos) {
         BlockPos best = null;
         double bestDist = Double.MAX_VALUE;
@@ -108,17 +181,46 @@ public class Nation {
         return Component.literal(name).withStyle(Style.EMPTY.withColor(color).withBold(true));
     }
 
+    // ---------------------------------------------------------------- レポート
+
     /** 国の状況レポート（大統領や首都ブロックを右クリックしたとき） */
     public List<Component> report(NationManager mgr) {
         List<Component> lines = new ArrayList<>();
-        lines.add(Component.literal("===== ").append(displayName()).append(" (ID " + id + ") ====="));
+        lines.add(Component.literal("===== ").append(displayName()).append(" (ID " + id + ") 【" + rankName() + "】 ====="));
         lines.add(Component.literal("👑 大統領: " + (presidents > 0 && !presidentName.isEmpty() ? presidentName : "不在（もうすぐ選挙）")));
-        lines.add(Component.literal("👥 人口: " + population() + "人（兵士" + soldiers + " / 農家" + farmers
-                + " / 大工" + builders + " / 市民" + citizens + " / パイロット" + pilots + " / 船乗り" + sailors + "）上限" + maxPopulation() + "人"));
-        lines.add(Component.literal("🏠 家: " + houses.size() + "軒" + (buildSite != null ? "（いま1軒建築中 " + Math.min(99, buildProgress * 100 / HouseBuilder.blueprint(buildSite, buildFacing, color).size()) + "%）" : "")));
+        lines.add(Component.literal("👥 人口: " + population() + "人 / 上限" + maxPopulation() + "人"));
+        lines.add(Component.literal("   兵士" + soldiers + " 農家" + farmers + " 市民" + citizens + " 大工" + builders
+                + " パイロット" + pilots + " 船乗り" + sailors + " 医者" + doctors + " 商人" + merchants + " 鉱夫" + miners)
+                .withStyle(ChatFormatting.GRAY));
+        StringBuilder bs = new StringBuilder("🏘 建物: ");
+        boolean any = false;
+        for (BuildingType t : BuildingType.values()) {
+            int c = count(t);
+            if (c == 0) continue;
+            bs.append(t.icon).append(t.label).append(c).append(" ");
+            any = true;
+        }
+        if (!any) bs.append("まだありません ");
+        if (buildSite != null) {
+            int total = HouseBuilder.blueprint(buildType, buildSite, buildFacing, color).size();
+            bs.append("（いま").append(buildType.label).append("を建築中 ").append(Math.min(99, buildProgress * 100 / total)).append("%）");
+        }
+        lines.add(Component.literal(bs.toString()));
         lines.add(Component.literal("🌾 食料: " + food + "   💰 お金: " + money + "コイン"));
-        lines.add(Component.literal("🏰 首都HP: " + capitalHp + "/" + MAX_CAPITAL_HP + "   ✈ 空港: " + airports.size() + "か所"
+        lines.add(Component.literal("🏰 首都HP: " + capitalHp + "/" + maxCapitalHp() + "   ✈ 空港: " + airports.size() + "か所"
                 + "   🪖 軍事基地: " + bases.size() + "か所   ⚓ 港: " + harbors.size() + "か所"));
+        if (!allies.isEmpty()) {
+            MutableComponent al = Component.literal("🤝 同盟国: ").withStyle(ChatFormatting.AQUA);
+            boolean first = true;
+            for (int a : allies) {
+                Nation an = mgr.getNation(a);
+                if (an == null) continue;
+                if (!first) al.append(", ");
+                al.append(an.displayName());
+                first = false;
+            }
+            lines.add(al);
+        }
         if (atWar()) {
             MutableComponent war = Component.literal("⚔ 戦争中: ").withStyle(ChatFormatting.RED);
             boolean first = true;
@@ -135,13 +237,18 @@ public class Nation {
         }
         for (Map.Entry<Integer, Integer> e : tension.entrySet()) {
             Nation other = mgr.getNation(e.getKey());
-            if (other == null || isAtWarWith(other.id) || e.getValue() <= 0) continue;
+            if (other == null || isAtWarWith(other.id) || isAlliedWith(other.id) || e.getValue() <= 0) continue;
             lines.add(Component.literal("   ・").append(other.displayName())
                     .append(" との緊張度: " + Math.min(100, e.getValue()) + "%")
                     .withStyle(e.getValue() >= 70 ? ChatFormatting.GOLD : ChatFormatting.GRAY));
         }
+        if (!honorary.isEmpty()) {
+            lines.add(Component.literal("🎖 名誉国民: " + honorary.size() + "人").withStyle(ChatFormatting.GOLD));
+        }
         return lines;
     }
+
+    // ---------------------------------------------------------------- 保存
 
     public CompoundTag save() {
         CompoundTag t = new CompoundTag();
@@ -154,7 +261,9 @@ public class Nation {
         t.putInt("Money", money);
         t.putInt("CapitalHp", capitalHp);
         t.putString("President", presidentName);
+        t.putInt("Rank", rank);
         t.putIntArray("Enemies", enemies.stream().mapToInt(Integer::intValue).toArray());
+        t.putIntArray("Allies", allies.stream().mapToInt(Integer::intValue).toArray());
         CompoundTag ten = new CompoundTag();
         tension.forEach((k, v) -> ten.putInt(String.valueOf(k), v));
         t.put("Tension", ten);
@@ -164,12 +273,31 @@ public class Nation {
         t.putLongArray("Airports", airports.stream().mapToLong(BlockPos::asLong).toArray());
         t.putLongArray("Bases", bases.stream().mapToLong(BlockPos::asLong).toArray());
         t.putLongArray("Harbors", harbors.stream().mapToLong(BlockPos::asLong).toArray());
-        t.putLongArray("Houses", houses.stream().mapToLong(BlockPos::asLong).toArray());
+        ListTag bl = new ListTag();
+        for (Building b : buildings) {
+            CompoundTag bt = new CompoundTag();
+            bt.putString("Type", b.type().name());
+            bt.putLong("Pos", b.origin().asLong());
+            bt.putInt("Facing", b.facing().get3DDataValue());
+            bl.add(bt);
+        }
+        t.put("Buildings", bl);
         if (buildSite != null) {
             t.putLong("BuildSite", buildSite.asLong());
+            t.putString("BuildType", buildType.name());
             t.putInt("BuildFacing", buildFacing.get3DDataValue());
             t.putInt("BuildProgress", buildProgress);
         }
+        CompoundTag don = new CompoundTag();
+        donations.forEach((k, v) -> don.putInt(k.toString(), v));
+        t.put("Donations", don);
+        ListTag hon = new ListTag();
+        for (UUID u : honorary) {
+            CompoundTag h = new CompoundTag();
+            h.putUUID("Id", u);
+            hon.add(h);
+        }
+        t.put("Honorary", hon);
         return t;
     }
 
@@ -180,20 +308,39 @@ public class Nation {
         n.money = t.getInt("Money");
         n.capitalHp = t.contains("CapitalHp") ? t.getInt("CapitalHp") : MAX_CAPITAL_HP;
         n.presidentName = t.getString("President");
+        n.rank = t.getInt("Rank");
         for (int e : t.getIntArray("Enemies")) n.enemies.add(e);
+        for (int a : t.getIntArray("Allies")) n.allies.add(a);
         CompoundTag ten = t.getCompound("Tension");
         for (String k : ten.getAllKeys()) n.tension.put(Integer.parseInt(k), ten.getInt(k));
         CompoundTag wt = t.getCompound("WarTicks");
         for (String k : wt.getAllKeys()) n.warTicks.put(Integer.parseInt(k), wt.getInt(k));
         for (long l : t.getLongArray("Airports")) n.airports.add(BlockPos.of(l));
-        for (long l : t.getLongArray("Houses")) n.houses.add(BlockPos.of(l));
         for (long l : t.getLongArray("Bases")) n.bases.add(BlockPos.of(l));
         for (long l : t.getLongArray("Harbors")) n.harbors.add(BlockPos.of(l));
+        // 1.1までの「家」のデータ
+        for (long l : t.getLongArray("Houses")) n.buildings.add(new Building(BuildingType.HOUSE, BlockPos.of(l), Direction.NORTH));
+        ListTag bl = t.getList("Buildings", Tag.TAG_COMPOUND);
+        for (int i = 0; i < bl.size(); i++) {
+            CompoundTag bt = bl.getCompound(i);
+            n.buildings.add(new Building(BuildingType.byName(bt.getString("Type")), BlockPos.of(bt.getLong("Pos")),
+                    Direction.from3DDataValue(bt.getInt("Facing"))));
+        }
         if (t.contains("BuildSite")) {
             n.buildSite = BlockPos.of(t.getLong("BuildSite"));
+            n.buildType = t.contains("BuildType") ? BuildingType.byName(t.getString("BuildType")) : BuildingType.HOUSE;
             n.buildFacing = Direction.from3DDataValue(t.getInt("BuildFacing"));
             n.buildProgress = t.getInt("BuildProgress");
         }
+        CompoundTag don = t.getCompound("Donations");
+        for (String k : don.getAllKeys()) {
+            try {
+                n.donations.put(UUID.fromString(k), don.getInt(k));
+            } catch (IllegalArgumentException ignored) {
+            }
+        }
+        ListTag hon = t.getList("Honorary", Tag.TAG_COMPOUND);
+        for (int i = 0; i < hon.size(); i++) n.honorary.add(hon.getCompound(i).getUUID("Id"));
         return n;
     }
 }

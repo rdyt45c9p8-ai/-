@@ -3,6 +3,10 @@ package com.kobito.kingdom.registry;
 import com.kobito.kingdom.KobitoKingdom;
 import com.kobito.kingdom.entity.AirplaneEntity;
 import com.kobito.kingdom.entity.BuilderEntity;
+import com.kobito.kingdom.entity.DoctorEntity;
+import com.kobito.kingdom.entity.GrenadeEntity;
+import com.kobito.kingdom.entity.MerchantEntity;
+import com.kobito.kingdom.entity.MinerEntity;
 import com.kobito.kingdom.entity.BulletEntity;
 import com.kobito.kingdom.entity.CitizenEntity;
 import com.kobito.kingdom.entity.FarmerEntity;
@@ -30,6 +34,16 @@ public class ModEntities {
     public static final RegistryObject<EntityType<PilotEntity>> PILOT = kobito("pilot", PilotEntity::new);
     public static final RegistryObject<EntityType<BuilderEntity>> BUILDER = kobito("builder", BuilderEntity::new);
     public static final RegistryObject<EntityType<SailorEntity>> SAILOR = kobito("sailor", SailorEntity::new);
+    public static final RegistryObject<EntityType<DoctorEntity>> DOCTOR = kobito("doctor", DoctorEntity::new);
+    public static final RegistryObject<EntityType<MerchantEntity>> MERCHANT = kobito("merchant", MerchantEntity::new);
+    public static final RegistryObject<EntityType<MinerEntity>> MINER = kobito("miner", MinerEntity::new);
+
+    public static final RegistryObject<EntityType<GrenadeEntity>> GRENADE = ENTITIES.register("grenade",
+            () -> EntityType.Builder.<GrenadeEntity>of(GrenadeEntity::new, MobCategory.MISC)
+                    .sized(0.25f, 0.25f)
+                    .clientTrackingRange(8)
+                    .updateInterval(5)
+                    .build("grenade"));
 
     public static final RegistryObject<EntityType<ShipEntity>> SHIP = ENTITIES.register("ship",
             () -> EntityType.Builder.<ShipEntity>of(ShipEntity::new, MobCategory.MISC)
@@ -64,6 +78,9 @@ public class ModEntities {
         event.put(PILOT.get(), KobitoEntity.createAttributes().build());
         event.put(BUILDER.get(), KobitoEntity.createAttributes().build());
         event.put(SAILOR.get(), KobitoEntity.createAttributes().build());
+        event.put(DOCTOR.get(), KobitoEntity.createAttributes().build());
+        event.put(MERCHANT.get(), KobitoEntity.createAttributes().build());
+        event.put(MINER.get(), KobitoEntity.createAttributes().build());
         event.put(SOLDIER.get(), SoldierEntity.createSoldierAttributes().build());
         event.put(PRESIDENT.get(), PresidentEntity.createPresidentAttributes().build());
     }

@@ -1,6 +1,7 @@
 package com.kobito.kingdom;
 
 import com.kobito.kingdom.command.KobitoCommand;
+import com.kobito.kingdom.event.WorldEvents;
 import com.kobito.kingdom.registry.ModBlocks;
 import com.kobito.kingdom.registry.ModEntities;
 import com.kobito.kingdom.registry.ModItems;
@@ -27,5 +28,6 @@ public class KobitoKingdom {
         modBus.addListener(ModEntities::onAttributes);
 
         MinecraftForge.EVENT_BUS.addListener(KobitoCommand::register);
+        MinecraftForge.EVENT_BUS.addListener(WorldEvents::onJoin);
     }
 }

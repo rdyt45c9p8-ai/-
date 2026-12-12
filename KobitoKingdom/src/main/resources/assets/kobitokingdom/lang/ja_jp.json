@@ -21,5 +21,14 @@
   "block.kobitokingdom.harbor": "港",
   "entity.kobitokingdom.sailor": "小人の船乗り",
   "entity.kobitokingdom.ship": "船",
-  "item.kobitokingdom.sailor_spawn_egg": "船乗りのスポーンエッグ"
+  "item.kobitokingdom.sailor_spawn_egg": "船乗りのスポーンエッグ",
+  "entity.kobitokingdom.doctor": "小人の医者",
+  "entity.kobitokingdom.merchant": "小人の商人",
+  "entity.kobitokingdom.miner": "小人の鉱夫",
+  "entity.kobitokingdom.grenade": "手りゅう弾",
+  "item.kobitokingdom.doctor_spawn_egg": "医者のスポーンエッグ",
+  "item.kobitokingdom.merchant_spawn_egg": "商人のスポーンエッグ",
+  "item.kobitokingdom.miner_spawn_egg": "鉱夫のスポーンエッグ",
+  "item.kobitokingdom.grenade": "手りゅう弾",
+  "item.kobitokingdom.medal": "小人の勲章"
 }

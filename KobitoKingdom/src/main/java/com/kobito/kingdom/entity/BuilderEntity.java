@@ -1,5 +1,6 @@
 package com.kobito.kingdom.entity;
 
+import com.kobito.kingdom.nation.BuildingType;
 import com.kobito.kingdom.nation.HouseBuilder;
 import com.kobito.kingdom.nation.Nation;
 import com.kobito.kingdom.nation.NationManager;
@@ -24,6 +25,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.level.levelgen.Heightmap;
 
 import javax.annotation.Nullable;
 import java.util.EnumSet;
@@ -62,9 +64,12 @@ public class BuilderEntity extends KobitoEntity {
     @Override
     protected String greeting(@Nullable Nation nation) {
         if (nation == null) return "トンテンカン！";
-        if (nation.buildSite != null) return "いま家を建ててるところだよ！ トンテンカン！";
-        if (nation.houses.size() >= HouseBuilder.MAX_HOUSES) return "この国にはもう家がいっぱいあるよ。";
-        return "お金が " + HouseBuilder.HOUSE_COST + " コインたまったら、また家を建てるよ！（いまの家: " + nation.houses.size() + "軒）";
+        if (nation.buildSite != null)
+            return "いま" + nation.buildType.label + "を建ててるところだよ！ トンテンカン！（" + nation.buildProgress + "ブロック目）";
+        BuildingType next = HouseBuilder.chooseNext(nation);
+        if (next == null) return "この国にはもう建物がいっぱいあるよ。立派な国になったね！";
+        return "お金が " + next.cost + " コインたまったら、次は" + next.label + "を建てるよ！（いまの建物: "
+                + nation.buildings.size() + "こ）";
     }
 
     /** 設計図どおりにブロックを1つずつ置いていくAI */
@@ -78,6 +83,7 @@ public class BuilderEntity extends KobitoEntity {
         private int timer;
         private int stuck;
         private int cooldown;
+        private int blocked;
 
         BuildGoal(BuilderEntity builder) {
             this.builder = builder;
@@ -124,7 +130,7 @@ public class BuilderEntity extends KobitoEntity {
             if (n == null || !(builder.level() instanceof ServerLevel sl)) return;
             if (!n.buildSite.equals(cachedSite) || plan == null) {
                 cachedSite = n.buildSite;
-                plan = HouseBuilder.blueprint(n.buildSite, n.buildFacing, n.color);
+                plan = HouseBuilder.blueprint(n.buildType, n.buildSite, n.buildFacing, n.color);
             }
 
             // もう置いてあるブロックは飛ばす
@@ -147,8 +153,8 @@ public class BuilderEntity extends KobitoEntity {
             } else {
                 if (stuck < STUCK_LIMIT) stuck++;
                 if (builder.tickCount % 20 == 0) {
-                    BlockPos front = n.buildSite.offset(2, 0, 2).relative(n.buildFacing, 4);
-                    builder.walkToward(stuck > 60 ? p : front, 0.9);
+                    BlockPos front = front(n);
+                    builder.walkToward(stuck > 60 && p.getY() <= n.buildSite.getY() + 2 ? p : front, 0.9); // 高いところは下から組み立てる
                 }
                 // 近づけないまま10秒たったら、遠くからでも組み立てる（がけの上の家など）
                 if (stuck < STUCK_LIMIT) return;
@@ -161,16 +167,29 @@ public class BuilderEntity extends KobitoEntity {
             if (!next.state().isAir() && !next.state().getCollisionShape(sl, p).isEmpty()) {
                 List<LivingEntity> inside = sl.getEntitiesOfClass(LivingEntity.class, new AABB(p));
                 if (!inside.isEmpty()) {
+                    // 5秒たってもどかないときは、建物の前の地面におろす（塔のてっぺんに登った小人など）
+                    boolean lift = ++blocked >= 8;
+                    BlockPos ground = sl.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, front(n));
                     for (LivingEntity e : inside) {
-                        if (e instanceof net.minecraft.world.entity.Mob mob && !(e instanceof Player)) mob.getNavigation().moveTo(p.getX() + 3.5, p.getY(), p.getZ() + 3.5, 1.0);
+                        if (!(e instanceof net.minecraft.world.entity.Mob mob) || e instanceof Player) continue;
+                        if (lift) mob.teleportTo(ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5);
+                        else mob.getNavigation().moveTo(ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5, 1.0);
                     }
+                    if (lift) blocked = 0;
                     return;
                 }
+                blocked = 0;
             }
 
             place(sl, next);
             n.buildProgress++;
             NationManager.get(sl).setDirty();
+        }
+
+        /** 建物の入口の前 */
+        private static BlockPos front(Nation n) {
+            int c = n.buildType.size / 2;
+            return n.buildSite.offset(c, 0, c).relative(n.buildFacing, c + 2);
         }
 
         /** もう置かなくていいブロックならtrue */

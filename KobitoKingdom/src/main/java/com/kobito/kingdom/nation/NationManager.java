@@ -9,6 +9,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.projectile.FireworkRocketEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.Vec3;
@@ -91,6 +95,7 @@ public class NationManager extends SavedData {
         if (n == null) return;
         for (Nation o : nations.values()) {
             o.enemies.remove(id);
+            o.allies.remove(id);
             o.tension.remove(id);
             o.warTicks.remove(id);
         }
@@ -127,6 +132,7 @@ public class NationManager extends SavedData {
 
     public void declareWar(MinecraftServer server, Nation attacker, Nation target) {
         if (attacker.id == target.id || attacker.isAtWarWith(target.id)) return;
+        if (attacker.isAlliedWith(target.id)) breakAlliance(server, attacker, target, "戦争になったからです。");
         attacker.enemies.add(target.id);
         target.enemies.add(attacker.id);
         attacker.warTicks.put(target.id, 0);
@@ -140,6 +146,82 @@ public class NationManager extends SavedData {
                 .append(target.displayName())
                 .append(Component.literal(" に宣戦布告しました！ 戦争が始まります！").withStyle(ChatFormatting.RED)));
         setDirty();
+        // 攻められた国の同盟国が助けに来る
+        for (int allyId : new ArrayList<>(target.allies)) {
+            Nation ally = nations.get(allyId);
+            if (ally == null || ally.id == attacker.id || ally.isAtWarWith(attacker.id)) continue;
+            if (ally.isAlliedWith(attacker.id)) breakAlliance(server, ally, attacker, "同盟国を攻めたからです。");
+            ally.enemies.add(attacker.id);
+            attacker.enemies.add(ally.id);
+            ally.warTicks.put(attacker.id, 0);
+            attacker.warTicks.put(ally.id, 0);
+            broadcast(server, Component.literal("🛡 ").withStyle(ChatFormatting.RED)
+                    .append(ally.displayName())
+                    .append(Component.literal(" が同盟国 ").withStyle(ChatFormatting.RED))
+                    .append(target.displayName())
+                    .append(Component.literal(" を助けるために参戦しました！").withStyle(ChatFormatting.RED)));
+        }
+    }
+
+    // ---------------------------------------------------------------- 同盟
+
+    public void formAlliance(MinecraftServer server, Nation a, Nation b) {
+        if (a.id == b.id || a.isAlliedWith(b.id) || a.isAtWarWith(b.id)) return;
+        a.allies.add(b.id);
+        b.allies.add(a.id);
+        a.tension.put(b.id, 0);
+        b.tension.put(a.id, 0);
+        setDirty();
+        broadcast(server, Component.literal("🤝 ").withStyle(ChatFormatting.AQUA)
+                .append(a.displayName())
+                .append(Component.literal(" と ").withStyle(ChatFormatting.AQUA))
+                .append(b.displayName())
+                .append(Component.literal(" が同盟を結びました！ これからは助け合います。").withStyle(ChatFormatting.AQUA)));
+        ServerLevel la = levelOf(server, a), lb = levelOf(server, b);
+        if (la != null) celebrate(la, a);
+        if (lb != null) celebrate(lb, b);
+    }
+
+    public void breakAlliance(MinecraftServer server, Nation a, Nation b, String reason) {
+        if (!a.isAlliedWith(b.id)) return;
+        a.allies.remove(b.id);
+        b.allies.remove(a.id);
+        setDirty();
+        broadcast(server, Component.literal("💔 ").withStyle(ChatFormatting.GRAY)
+                .append(a.displayName())
+                .append(Component.literal(" と ").withStyle(ChatFormatting.GRAY))
+                .append(b.displayName())
+                .append(Component.literal(" の同盟がなくなりました。" + reason).withStyle(ChatFormatting.GRAY)));
+    }
+
+    // ---------------------------------------------------------------- お祭り
+
+    @Nullable
+    public static ServerLevel levelOf(MinecraftServer server, Nation n) {
+        for (ServerLevel l : server.getAllLevels()) if (n.isIn(l)) return l;
+        return null;
+    }
+
+    /** 首都で花火を打ち上げてお祝いする */
+    public static void celebrate(ServerLevel level, Nation n) {
+        if (!level.isLoaded(n.corePos)) return;
+        RandomSource r = level.getRandom();
+        for (int i = 0; i < 6; i++) {
+            ItemStack rocket = new ItemStack(Items.FIREWORK_ROCKET);
+            CompoundTag fw = rocket.getOrCreateTagElement("Fireworks");
+            fw.putByte("Flight", (byte) (1 + r.nextInt(2)));
+            ListTag explosions = new ListTag();
+            CompoundTag ex = new CompoundTag();
+            ex.putByte("Type", (byte) r.nextInt(5));
+            ex.putIntArray("Colors", new int[]{n.color, 0xFFFFFF, 0xFFD700});
+            ex.putBoolean("Trail", true);
+            ex.putBoolean("Flicker", r.nextBoolean());
+            explosions.add(ex);
+            fw.put("Explosions", explosions);
+            double x = n.corePos.getX() + 0.5 + r.nextInt(13) - 6;
+            double z = n.corePos.getZ() + 0.5 + r.nextInt(13) - 6;
+            level.addFreshEntity(new FireworkRocketEntity(level, x, n.corePos.getY() + 1.0, z, rocket));
+        }
     }
 
     public void makePeace(MinecraftServer server, Nation a, Nation b, String reason) {
@@ -150,11 +232,14 @@ public class NationManager extends SavedData {
                 .append(Component.literal(" と ").withStyle(ChatFormatting.GREEN))
                 .append(b.displayName())
                 .append(Component.literal(" が平和条約を結びました。" + reason).withStyle(ChatFormatting.GREEN)));
+        ServerLevel la = levelOf(server, a), lb = levelOf(server, b);
+        if (la != null) celebrate(la, a);
+        if (lb != null) celebrate(lb, b);
     }
 
     /** 首都HPが0になった国が降伏する */
     public void surrender(MinecraftServer server, Nation loser, @Nullable Nation winner) {
-        loser.capitalHp = Nation.MAX_CAPITAL_HP;
+        loser.capitalHp = loser.maxCapitalHp();
         if (winner == null) {
             setDirty();
             return;

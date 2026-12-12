@@ -21,5 +21,14 @@
   "block.kobitokingdom.harbor": "Harbor",
   "entity.kobitokingdom.sailor": "Kobito Sailor",
   "entity.kobitokingdom.ship": "Ship",
-  "item.kobitokingdom.sailor_spawn_egg": "Sailor Spawn Egg"
+  "item.kobitokingdom.sailor_spawn_egg": "Sailor Spawn Egg",
+  "entity.kobitokingdom.doctor": "Kobito Doctor",
+  "entity.kobitokingdom.merchant": "Kobito Merchant",
+  "entity.kobitokingdom.miner": "Kobito Miner",
+  "entity.kobitokingdom.grenade": "Grenade",
+  "item.kobitokingdom.doctor_spawn_egg": "Doctor Spawn Egg",
+  "item.kobitokingdom.merchant_spawn_egg": "Merchant Spawn Egg",
+  "item.kobitokingdom.miner_spawn_egg": "Miner Spawn Egg",
+  "item.kobitokingdom.grenade": "Grenade",
+  "item.kobitokingdom.medal": "Kobito Medal"
 }

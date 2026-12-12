@@ -11,6 +11,7 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -23,15 +24,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 小人の家の設計図と、建てる場所えらび。
- * 家は5×5ブロック。木の壁、ガラスの窓、ドア、国の色の羊毛の屋根、中にランタンと作業台。
+ * 大工が建てる建物（家・市場・見張り塔・学校・病院・お城）の設計図と、建てる場所えらび。
  */
 public final class HouseBuilder {
-    public static final int SIZE = 5;
-    /** 家を1軒建てるのにかかるお金 */
-    public static final int HOUSE_COST = 30;
     /** 1つの国が建てられる家の数 */
     public static final int MAX_HOUSES = 8;
+    /** 家の真ん中を置ける、首都からの距離 */
+    public static final int MIN_DIST = 7, MAX_DIST = 26;
 
     private HouseBuilder() {
     }
@@ -40,89 +39,272 @@ public final class HouseBuilder {
     public record Placement(BlockPos pos, BlockState state, boolean onlyIfEmpty) {
     }
 
-    /**
-     * 設計図をつくる。origin は家の北西の角の床。
-     * 置く順番：土台 → 床 → 中の掃除 → 壁（下から） → ドア・窓 → 屋根 → 家具。
-     */
-    public static List<Placement> blueprint(BlockPos origin, Direction facing, int nationColor) {
-        List<Placement> list = new ArrayList<>();
-        BlockState wool = woolFor(nationColor);
-        BlockState planks = Blocks.OAK_PLANKS.defaultBlockState();
-        BlockState log = Blocks.OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y);
-        BlockState floor = Blocks.SPRUCE_PLANKS.defaultBlockState();
-        BlockState air = Blocks.AIR.defaultBlockState();
+    // ---------------------------------------------------------------- 次に何を建てるか
 
-        // 土台（地面がへこんでいるところだけ）
-        for (int lx = 0; lx < SIZE; lx++)
-            for (int lz = 0; lz < SIZE; lz++)
-                list.add(new Placement(at(origin, facing, lx, -1, lz), Blocks.COBBLESTONE.defaultBlockState(), true));
-        // 床
-        for (int lx = 0; lx < SIZE; lx++)
-            for (int lz = 0; lz < SIZE; lz++)
-                list.add(new Placement(at(origin, facing, lx, 0, lz), edge(lx, lz) ? Blocks.COBBLESTONE.defaultBlockState() : floor, false));
-        // 家の中と屋根の上をきれいにする
-        for (int y = 1; y <= 6; y++)
-            for (int lx = 0; lx < SIZE; lx++)
-                for (int lz = 0; lz < SIZE; lz++)
-                    if (y <= 3 && !edge(lx, lz)) list.add(new Placement(at(origin, facing, lx, y, lz), air, false));
-        // 壁（玄関は lz=0 の真ん中）
-        Direction doorFacing = facing.getOpposite();
-        for (int y = 1; y <= 3; y++) {
-            for (int lx = 0; lx < SIZE; lx++) {
-                for (int lz = 0; lz < SIZE; lz++) {
-                    if (!edge(lx, lz)) continue;
-                    BlockPos p = at(origin, facing, lx, y, lz);
-                    boolean corner = (lx == 0 || lx == SIZE - 1) && (lz == 0 || lz == SIZE - 1);
-                    if (corner) {
-                        list.add(new Placement(p, log, false));
-                    } else if (lx == 2 && lz == 0 && y <= 2) {
-                        // ドアはあとで置く
-                        list.add(new Placement(p, air, false));
-                    } else if (y == 2 && ((lz == 2 && (lx == 0 || lx == SIZE - 1)) || (lx == 2 && lz == SIZE - 1))) {
-                        list.add(new Placement(p, Blocks.GLASS.defaultBlockState(), false));
-                    } else {
-                        list.add(new Placement(p, planks, false));
+    /** 国の様子を見て、次に建てる建物を決める（もう建てるものがなければnull） */
+    @Nullable
+    public static BuildingType chooseNext(Nation n) {
+        int houses = n.count(BuildingType.HOUSE);
+        if (houses < 2) return BuildingType.HOUSE;
+        if (!n.has(BuildingType.MARKET)) return BuildingType.MARKET;
+        if (!n.has(BuildingType.TOWER)) return BuildingType.TOWER;
+        if (houses < 4) return BuildingType.HOUSE;
+        if (!n.has(BuildingType.SCHOOL)) return BuildingType.SCHOOL;
+        if (!n.has(BuildingType.HOSPITAL)) return BuildingType.HOSPITAL;
+        if (!n.has(BuildingType.CASTLE)) return BuildingType.CASTLE;
+        if (houses < 6) return BuildingType.HOUSE;
+        if (n.count(BuildingType.MARKET) < 2) return BuildingType.MARKET;
+        if (n.count(BuildingType.TOWER) < 3) return BuildingType.TOWER;
+        if (houses < MAX_HOUSES) return BuildingType.HOUSE;
+        return null;
+    }
+
+    // ---------------------------------------------------------------- 設計図
+
+    /** 設計図を組み立てるための道具。家の中の座標（lz=0が玄関側）をワールドの座標にする */
+    private static final class Plan {
+        final List<Placement> list = new ArrayList<>();
+        final BlockPos origin;
+        final Direction facing;
+        final int size;
+
+        Plan(BlockPos origin, Direction facing, int size) {
+            this.origin = origin;
+            this.facing = facing;
+            this.size = size;
+        }
+
+        BlockPos at(int lx, int y, int lz) {
+            int m = size - 1;
+            int x, z;
+            switch (facing) {
+                case SOUTH -> { x = m - lx; z = m - lz; }
+                case WEST -> { x = lz; z = m - lx; }
+                case EAST -> { x = m - lz; z = lx; }
+                default -> { x = lx; z = lz; } // NORTH
+            }
+            return origin.offset(x, y, z);
+        }
+
+        void set(int lx, int y, int lz, BlockState s) {
+            list.add(new Placement(at(lx, y, lz), s, false));
+        }
+
+        boolean edge(int lx, int lz) {
+            return lx == 0 || lz == 0 || lx == size - 1 || lz == size - 1;
+        }
+
+        boolean corner(int lx, int lz) {
+            return (lx == 0 || lx == size - 1) && (lz == 0 || lz == size - 1);
+        }
+
+        /** 土台と床と、中の掃除 */
+        void base(BlockState floor, BlockState rim, int clearTo) {
+            for (int lx = 0; lx < size; lx++)
+                for (int lz = 0; lz < size; lz++)
+                    list.add(new Placement(at(lx, -1, lz), Blocks.COBBLESTONE.defaultBlockState(), true));
+            for (int lx = 0; lx < size; lx++)
+                for (int lz = 0; lz < size; lz++)
+                    set(lx, 0, lz, edge(lx, lz) ? rim : floor);
+            for (int y = 1; y <= clearTo; y++)
+                for (int lx = 0; lx < size; lx++)
+                    for (int lz = 0; lz < size; lz++)
+                        if (!edge(lx, lz)) set(lx, y, lz, Blocks.AIR.defaultBlockState());
+        }
+
+        /** 玄関のドア（lz=0の真ん中） */
+        void door(BlockState doorBlock) {
+            int mid = size / 2;
+            BlockState d = doorBlock.setValue(DoorBlock.FACING, facing.getOpposite());
+            set(mid, 1, 0, d.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER));
+            set(mid, 2, 0, d.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
+        }
+
+        /** 壁（ドアのところはあける。window がtrueのところはガラス） */
+        void walls(int fromY, int toY, BlockState wall, BlockState cornerBlock, WindowRule window) {
+            int mid = size / 2;
+            for (int y = fromY; y <= toY; y++) {
+                for (int lx = 0; lx < size; lx++) {
+                    for (int lz = 0; lz < size; lz++) {
+                        if (!edge(lx, lz)) continue;
+                        if (corner(lx, lz)) set(lx, y, lz, cornerBlock);
+                        else if (lx == mid && lz == 0 && y <= 2) set(lx, y, lz, Blocks.AIR.defaultBlockState());
+                        else if (window.isWindow(lx, y, lz)) set(lx, y, lz, Blocks.GLASS.defaultBlockState());
+                        else set(lx, y, lz, wall);
                     }
                 }
             }
         }
-        // ドア
-        BlockState door = Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.FACING, doorFacing);
-        list.add(new Placement(at(origin, facing, 2, 1, 0), door.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER), false));
-        list.add(new Placement(at(origin, facing, 2, 2, 0), door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), false));
-        // 屋根（国の色のピラミッド）
-        for (int lx = 0; lx < SIZE; lx++)
-            for (int lz = 0; lz < SIZE; lz++)
-                list.add(new Placement(at(origin, facing, lx, 4, lz), wool, false));
-        for (int lx = 1; lx < SIZE - 1; lx++)
-            for (int lz = 1; lz < SIZE - 1; lz++)
-                list.add(new Placement(at(origin, facing, lx, 5, lz), wool, false));
-        list.add(new Placement(at(origin, facing, 2, 6, 2), wool, false));
-        // 家具
-        list.add(new Placement(at(origin, facing, 2, 3, 2), Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true), false));
-        list.add(new Placement(at(origin, facing, 3, 1, 3), Blocks.CRAFTING_TABLE.defaultBlockState(), false));
-        return list;
-    }
 
-    private static boolean edge(int lx, int lz) {
-        return lx == 0 || lz == 0 || lx == SIZE - 1 || lz == SIZE - 1;
-    }
-
-    /** 家の中の座標（lz=0が玄関側）を、玄関の向きに合わせてワールドの座標にする */
-    private static BlockPos at(BlockPos origin, Direction facing, int lx, int y, int lz) {
-        int m = SIZE - 1;
-        int x, z;
-        switch (facing) {
-            case SOUTH -> { x = m - lx; z = m - lz; }
-            case WEST -> { x = lz; z = m - lx; }
-            case EAST -> { x = m - lz; z = lx; }
-            default -> { x = lx; z = lz; } // NORTH
+        /** ピラミッドの屋根 */
+        void pyramidRoof(int y, BlockState roof) {
+            for (int ring = 0; ring <= size / 2; ring++) {
+                for (int lx = ring; lx < size - ring; lx++)
+                    for (int lz = ring; lz < size - ring; lz++)
+                        set(lx, y + ring, lz, roof);
+            }
         }
-        return origin.offset(x, y, z);
+    }
+
+    interface WindowRule {
+        boolean isWindow(int lx, int y, int lz);
+    }
+
+    /** 設計図をつくる。origin は建物の北西の角の床 */
+    public static List<Placement> blueprint(BuildingType type, BlockPos origin, Direction facing, int nationColor) {
+        Plan p = new Plan(origin, facing, type.size);
+        BlockState wool = woolFor(nationColor);
+        switch (type) {
+            case MARKET -> market(p, wool);
+            case TOWER -> tower(p, wool);
+            case SCHOOL -> school(p, wool);
+            case HOSPITAL -> hospital(p);
+            case CASTLE -> castle(p, wool);
+            default -> house(p, wool);
+        }
+        return p.list;
+    }
+
+    /** 前のバージョンの呼び方（家） */
+    public static List<Placement> blueprint(BlockPos origin, Direction facing, int nationColor) {
+        return blueprint(BuildingType.HOUSE, origin, facing, nationColor);
+    }
+
+    private static BlockState log(Block b) {
+        return b.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y);
+    }
+
+    /** 家：木の壁、ガラスの窓、ドア、国の色のピラミッド屋根 */
+    private static void house(Plan p, BlockState wool) {
+        p.base(Blocks.SPRUCE_PLANKS.defaultBlockState(), Blocks.COBBLESTONE.defaultBlockState(), 3);
+        p.walls(1, 3, Blocks.OAK_PLANKS.defaultBlockState(), log(Blocks.OAK_LOG),
+                (lx, y, lz) -> y == 2 && ((lz == 2 && (lx == 0 || lx == 4)) || (lx == 2 && lz == 4)));
+        p.door(Blocks.OAK_DOOR.defaultBlockState());
+        p.pyramidRoof(4, wool);
+        p.set(2, 3, 2, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+        p.set(3, 1, 3, Blocks.CRAFTING_TABLE.defaultBlockState());
+        p.set(1, 1, 3, Blocks.CHEST.defaultBlockState());
+    }
+
+    /** 市場：柱と、しま模様の屋根と、品物のならんだ台 */
+    private static void market(Plan p, BlockState wool) {
+        p.base(Blocks.SPRUCE_PLANKS.defaultBlockState(), Blocks.SMOOTH_STONE.defaultBlockState(), 3);
+        for (int y = 1; y <= 3; y++) {
+            for (int lx = 0; lx < 5; lx++) {
+                for (int lz = 0; lz < 5; lz++) {
+                    if (!p.edge(lx, lz)) continue;
+                    p.set(lx, y, lz, p.corner(lx, lz) ? log(Blocks.SPRUCE_LOG) : Blocks.AIR.defaultBlockState());
+                }
+            }
+        }
+        for (int lx = 0; lx < 5; lx++)
+            for (int lz = 0; lz < 5; lz++)
+                p.set(lx, 4, lz, lx % 2 == 0 ? wool : Blocks.WHITE_WOOL.defaultBlockState());
+        for (int lx = 1; lx <= 3; lx++) p.set(lx, 1, 3, Blocks.BARREL.defaultBlockState());
+        p.set(1, 2, 3, Blocks.MELON.defaultBlockState());
+        p.set(2, 2, 3, Blocks.HAY_BLOCK.defaultBlockState());
+        p.set(3, 2, 3, Blocks.PUMPKIN.defaultBlockState());
+        p.set(2, 3, 2, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+    }
+
+    /** 見張り塔：石の塔。中にはしご、てっぺんに見張り台と国旗 */
+    private static void tower(Plan p, BlockState wool) {
+        p.base(Blocks.STONE_BRICKS.defaultBlockState(), Blocks.STONE_BRICKS.defaultBlockState(), 9);
+        BlockState bricks = Blocks.STONE_BRICKS.defaultBlockState();
+        for (int y = 1; y <= 8; y++) {
+            for (int lx = 0; lx < 3; lx++) {
+                for (int lz = 0; lz < 3; lz++) {
+                    if (!p.edge(lx, lz)) continue;
+                    boolean doorway = lx == 1 && lz == 0 && y <= 2;
+                    boolean slit = !p.corner(lx, lz) && (y == 4 || y == 7) && !(lx == 1 && lz == 2);
+                    p.set(lx, y, lz, doorway || slit ? Blocks.AIR.defaultBlockState() : bricks);
+                }
+            }
+        }
+        p.door(Blocks.SPRUCE_DOOR.defaultBlockState());
+        for (int y = 1; y <= 9; y++) {
+            p.set(1, y, 1, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, p.facing));
+        }
+        for (int lx = 0; lx < 3; lx++)
+            for (int lz = 0; lz < 3; lz++)
+                if (!(lx == 1 && lz == 1)) p.set(lx, 9, lz, bricks);
+        p.set(0, 10, 0, Blocks.STONE_BRICK_WALL.defaultBlockState());
+        p.set(2, 10, 0, Blocks.STONE_BRICK_WALL.defaultBlockState());
+        p.set(0, 10, 2, Blocks.STONE_BRICK_WALL.defaultBlockState());
+        p.set(2, 10, 2, Blocks.OAK_FENCE.defaultBlockState());
+        p.set(2, 11, 2, wool);
+        p.set(0, 11, 0, Blocks.LANTERN.defaultBlockState());
+    }
+
+    /** 学校：白いかべ、本棚、黒板のかわりの書見台、屋根の上の鐘 */
+    private static void school(Plan p, BlockState wool) {
+        p.base(Blocks.OAK_PLANKS.defaultBlockState(), Blocks.STONE_BRICKS.defaultBlockState(), 4);
+        p.walls(1, 4, Blocks.WHITE_CONCRETE.defaultBlockState(), log(Blocks.BIRCH_LOG),
+                (lx, y, lz) -> (y == 2 || y == 3) && (((lx == 0 || lx == 6) && (lz == 2 || lz == 4))
+                        || (lz == 6 && (lx == 2 || lx == 4)) || (lz == 0 && (lx == 1 || lx == 5))));
+        p.door(Blocks.BIRCH_DOOR.defaultBlockState());
+        p.pyramidRoof(5, wool);
+        p.set(3, 9, 3, Blocks.BELL.defaultBlockState());
+        for (int lx = 1; lx <= 5; lx++) {
+            p.set(lx, 1, 5, Blocks.BOOKSHELF.defaultBlockState());
+            p.set(lx, 2, 5, Blocks.BOOKSHELF.defaultBlockState());
+        }
+        p.set(3, 1, 4, Blocks.LECTERN.defaultBlockState());
+        for (int lx = 1; lx <= 5; lx += 2) p.set(lx, 1, 2, Blocks.OAK_SLAB.defaultBlockState());
+        p.set(3, 4, 3, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+    }
+
+    /** 病院：白い建物。屋根と玄関の上に赤十字 */
+    private static void hospital(Plan p) {
+        BlockState white = Blocks.WHITE_CONCRETE.defaultBlockState();
+        BlockState red = Blocks.RED_CONCRETE.defaultBlockState();
+        p.base(Blocks.SMOOTH_QUARTZ.defaultBlockState(), white, 3);
+        p.walls(1, 3, white, white,
+                (lx, y, lz) -> y == 2 && ((lz == 2 && (lx == 0 || lx == 4)) || (lx == 2 && lz == 4)));
+        p.door(Blocks.BIRCH_DOOR.defaultBlockState());
+        p.set(2, 3, 0, red);
+        for (int lx = 0; lx < 5; lx++)
+            for (int lz = 0; lz < 5; lz++)
+                p.set(lx, 4, lz, (lx == 2 && lz >= 1 && lz <= 3) || (lz == 2 && lx >= 1 && lx <= 3) ? red : white);
+        p.set(1, 1, 3, Blocks.BREWING_STAND.defaultBlockState());
+        p.set(3, 1, 3, Blocks.CAULDRON.defaultBlockState());
+        p.set(1, 1, 1, Blocks.WHITE_CARPET.defaultBlockState());
+        p.set(3, 1, 1, Blocks.WHITE_CARPET.defaultBlockState());
+        p.set(2, 3, 2, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+    }
+
+    /** お城：石の城壁、四すみの塔、赤いじゅうたん、金の玉座、国旗 */
+    private static void castle(Plan p, BlockState wool) {
+        BlockState bricks = Blocks.STONE_BRICKS.defaultBlockState();
+        p.base(Blocks.POLISHED_ANDESITE.defaultBlockState(), bricks, 6);
+        p.walls(1, 5, bricks, bricks,
+                (lx, y, lz) -> y == 3 && ((lz == 3 && (lx == 0 || lx == 6)) || (lx == 3 && lz == 6)));
+        p.door(Blocks.DARK_OAK_DOOR.defaultBlockState());
+        p.set(3, 3, 0, Blocks.CHISELED_STONE_BRICKS.defaultBlockState());
+        for (int lx = 0; lx < 7; lx++) {
+            for (int lz = 0; lz < 7; lz++) {
+                if (!p.edge(lx, lz)) continue;
+                if (p.corner(lx, lz)) {
+                    p.set(lx, 6, lz, bricks);
+                    p.set(lx, 7, lz, bricks);
+                    p.set(lx, 8, lz, Blocks.OAK_FENCE.defaultBlockState());
+                    p.set(lx, 9, lz, wool);
+                } else if ((lx + lz) % 2 == 0) {
+                    p.set(lx, 6, lz, bricks);
+                }
+            }
+        }
+        for (int lz = 1; lz <= 4; lz++) p.set(3, 1, lz, Blocks.RED_CARPET.defaultBlockState());
+        p.set(3, 1, 5, Blocks.GOLD_BLOCK.defaultBlockState());
+        p.set(3, 2, 5, Blocks.RED_CARPET.defaultBlockState());
+        p.set(1, 1, 1, Blocks.LANTERN.defaultBlockState());
+        p.set(5, 1, 1, Blocks.LANTERN.defaultBlockState());
+        p.set(1, 1, 5, Blocks.LANTERN.defaultBlockState());
+        p.set(5, 1, 5, Blocks.LANTERN.defaultBlockState());
     }
 
     /** 国の色にいちばん近い色の羊毛 */
-    private static BlockState woolFor(int color) {
+    public static BlockState woolFor(int color) {
         int r = (color >> 16) & 0xFF, g = (color >> 8) & 0xFF, b = color & 0xFF;
         DyeColor best = DyeColor.WHITE;
         long bestDist = Long.MAX_VALUE;
@@ -141,12 +323,9 @@ public final class HouseBuilder {
 
     // ---------------------------------------------------------------- 場所えらび
 
-    /** 家の真ん中を置ける、首都からの距離 */
-    public static final int MIN_DIST = 7, MAX_DIST = 24;
-
-    /** 首都のまわりで、家を建てられる平らな場所をさがす（近いところから順に全部しらべる） */
+    /** 首都のまわりで、建物を建てられる場所をさがす（近いところから順に全部しらべる） */
     @Nullable
-    public static BlockPos findSite(ServerLevel level, Nation n, NationManager mgr) {
+    public static BlockPos findSite(ServerLevel level, Nation n, NationManager mgr, BuildingType type) {
         RandomSource r = level.getRandom();
         List<int[]> candidates = new ArrayList<>();
         for (int dx = -MAX_DIST; dx <= MAX_DIST; dx++) {
@@ -163,7 +342,7 @@ public final class HouseBuilder {
         double bestScore = Double.MAX_VALUE;
         int found = 0;
         for (int[] c : candidates) {
-            BlockPos origin = checkSite(level, n, mgr, n.corePos.getX() + c[0], n.corePos.getZ() + c[1]);
+            BlockPos origin = checkSite(level, n, mgr, type.size, type.height, n.corePos.getX() + c[0], n.corePos.getZ() + c[1]);
             if (origin == null) continue;
             double score = Math.abs(origin.getY() - n.corePos.getY()) * 3 + Math.sqrt(c[0] * c[0] + c[1] * c[1]);
             if (score < bestScore) {
@@ -176,36 +355,43 @@ public final class HouseBuilder {
     }
 
     @Nullable
-    private static BlockPos checkSite(ServerLevel level, Nation n, NationManager mgr, int cx, int cz) {
-        int x0 = cx - 2, z0 = cz - 2;
-        if (!level.isLoaded(new BlockPos(x0, 0, z0)) || !level.isLoaded(new BlockPos(x0 + 4, 0, z0 + 4))) return null;
+    private static BlockPos checkSite(ServerLevel level, Nation n, NationManager mgr, int size, int height, int cx, int cz) {
+        int x0 = cx - size / 2, z0 = cz - size / 2;
+        int x1 = x0 + size - 1, z1 = z0 + size - 1;
+        if (!level.isLoaded(new BlockPos(x0, 0, z0)) || !level.isLoaded(new BlockPos(x1, 0, z1))) return null;
 
         // 首都と畑（首都の東側 x+3〜+7, z-2〜+2）にかぶらない
         int kx = n.corePos.getX(), kz = n.corePos.getZ();
-        if (overlaps(x0, z0, kx - 2, kz - 2, kx + 8, kz + 3)) return null;
-        // ほかの家や空港、ほかの国の首都から離れている
+        if (overlaps(x0, z0, x1, z1, kx - 2, kz - 2, kx + 8, kz + 3)) return null;
+        // ほかの建物や空港・基地・港、ほかの国の首都から離れている
         for (Nation o : mgr.all()) {
             if (!o.dimension.equals(n.dimension)) continue;
             if (o.id != n.id && Math.abs(o.corePos.getX() - cx) < 14 && Math.abs(o.corePos.getZ() - cz) < 14) return null;
-            for (BlockPos h : o.houses) if (overlaps(x0, z0, h.getX() - 2, h.getZ() - 2, h.getX() + SIZE + 1, h.getZ() + SIZE + 1)) return null;
+            for (Nation.Building b : o.buildings) {
+                int s = b.type().size;
+                if (overlaps(x0, z0, x1, z1, b.origin().getX() - 2, b.origin().getZ() - 2,
+                        b.origin().getX() + s + 1, b.origin().getZ() + s + 1)) return null;
+            }
             BlockPos s = o.buildSite;
-            if (s != null && overlaps(x0, z0, s.getX() - 2, s.getZ() - 2, s.getX() + SIZE + 1, s.getZ() + SIZE + 1)) return null;
-            for (BlockPos a : o.airports) if (overlaps(x0, z0, a.getX() - 3, a.getZ() - 3, a.getX() + 3, a.getZ() + 3)) return null;
+            int ss = o.buildType.size;
+            if (s != null && overlaps(x0, z0, x1, z1, s.getX() - 2, s.getZ() - 2, s.getX() + ss + 1, s.getZ() + ss + 1)) return null;
+            List<BlockPos> facilities = new ArrayList<>(o.airports);
+            facilities.addAll(o.bases);
+            facilities.addAll(o.harbors);
+            for (BlockPos a : facilities) if (overlaps(x0, z0, x1, z1, a.getX() - 3, a.getZ() - 3, a.getX() + 3, a.getZ() + 3)) return null;
         }
 
         // 地面がだいたい平らで、水や溶岩がない
         int groundY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cx, cz) - 1;
-        for (int dx = 0; dx < SIZE; dx++) {
-            for (int dz = 0; dz < SIZE; dz++) {
+        for (int dx = 0; dx < size; dx++) {
+            for (int dz = 0; dz < size; dz++) {
                 int x = x0 + dx, z = z0 + dz;
                 int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
                 if (Math.abs(y - groundY) > 1) return null;
-                BlockPos ground = new BlockPos(x, y, z);
-                if (!level.getFluidState(ground).isEmpty()) return null;
+                if (!level.getFluidState(new BlockPos(x, y, z)).isEmpty()) return null;
                 // 上に木やブロックがない（1ブロック高い地面は、大工がならすのでOK）
-                for (int up = Math.max(1, y - groundY + 1); up <= 7; up++) {
-                    BlockPos p = new BlockPos(x, groundY + up, z);
-                    BlockState s = level.getBlockState(p);
+                for (int up = Math.max(1, y - groundY + 1); up <= height; up++) {
+                    BlockState s = level.getBlockState(new BlockPos(x, groundY + up, z));
                     if (!s.isAir() && !s.canBeReplaced()) return null;
                 }
             }
@@ -213,50 +399,59 @@ public final class HouseBuilder {
         return new BlockPos(x0, groundY, z0);
     }
 
-    /** 家（x0,z0から5×5）が、四角形 [ax..bx]×[az..bz] にかぶるか */
-    private static boolean overlaps(int x0, int z0, int ax, int az, int bx, int bz) {
-        return x0 <= bx && x0 + SIZE - 1 >= ax && z0 <= bz && z0 + SIZE - 1 >= az;
+    /** 四角形 [x0..x1]×[z0..z1] が、四角形 [ax..bx]×[az..bz] にかぶるか */
+    private static boolean overlaps(int x0, int z0, int x1, int z1, int ax, int az, int bx, int bz) {
+        return x0 <= bx && x1 >= ax && z0 <= bz && z1 >= az;
     }
 
     /** 玄関が首都のほうを向くようにする */
-    public static Direction facingToward(BlockPos origin, BlockPos core) {
-        int dx = core.getX() - (origin.getX() + 2);
-        int dz = core.getZ() - (origin.getZ() + 2);
+    public static Direction facingToward(BlockPos origin, int size, BlockPos core) {
+        int dx = core.getX() - (origin.getX() + size / 2);
+        int dz = core.getZ() - (origin.getZ() + size / 2);
         if (Math.abs(dx) > Math.abs(dz)) return dx > 0 ? Direction.EAST : Direction.WEST;
         return dz > 0 ? Direction.SOUTH : Direction.NORTH;
     }
 
     // ---------------------------------------------------------------- 建築の始まりと完成
 
-    /** 新しい家の建築を始める。場所が見つからなければfalse */
-    public static boolean startProject(ServerLevel level, Nation n, NationManager mgr, boolean pay) {
+    /** 新しい建物の建築を始める。場所が見つからなければfalse */
+    public static boolean startProject(ServerLevel level, Nation n, NationManager mgr, BuildingType type, boolean pay) {
         if (n.buildSite != null) return false;
-        BlockPos site = findSite(level, n, mgr);
+        BlockPos site = findSite(level, n, mgr, type);
         if (site == null) return false;
-        if (pay) n.money -= HOUSE_COST;
+        if (pay) n.money -= type.cost;
         n.buildSite = site;
-        n.buildFacing = facingToward(site, n.corePos);
+        n.buildType = type;
+        n.buildFacing = facingToward(site, type.size, n.corePos);
         n.buildProgress = 0;
         mgr.setDirty();
+        int c = type.size / 2;
         NationManager.broadcast(level.getServer(), Component.literal("🔨 ").withStyle(ChatFormatting.GOLD)
                 .append(n.displayName())
-                .append(Component.literal(" で新しい家の建築が始まりました！（"
-                        + (site.getX() + 2) + ", " + site.getY() + ", " + (site.getZ() + 2) + "）")
+                .append(Component.literal(" で" + type.label + "の建築が始まりました！（"
+                        + (site.getX() + c) + ", " + site.getY() + ", " + (site.getZ() + c) + "）")
                         .withStyle(ChatFormatting.GOLD)));
         return true;
     }
 
-    /** 家が完成したとき */
+    /** 建物が完成したとき */
     public static void finishProject(ServerLevel level, Nation n, NationManager mgr) {
         if (n.buildSite == null) return;
-        n.houses.add(n.buildSite);
+        BuildingType type = n.buildType;
+        n.buildings.add(new Nation.Building(type, n.buildSite, n.buildFacing));
         n.buildSite = null;
         n.buildProgress = 0;
         mgr.setDirty();
-        NationManager.broadcast(level.getServer(), Component.literal("🏠 ").withStyle(ChatFormatting.GREEN)
+        String effect = switch (type) {
+            case HOUSE -> "住める国民は " + n.maxPopulation() + "人になりました。";
+            case MARKET -> "税金がふえて、商人がやってきます。";
+            case TOWER -> "てっぺんから敵やモンスターを見張ります。";
+            case SCHOOL -> "国民を集めるのに必要な食料がへりました。";
+            case HOSPITAL -> "医者がやってきて、ケガが早く治るようになります。";
+            case CASTLE -> "首都HPが" + n.maxCapitalHp() + "になりました！ 大統領はお城でくらします。";
+        };
+        NationManager.broadcast(level.getServer(), Component.literal(type.icon + " ").withStyle(ChatFormatting.GREEN)
                 .append(n.displayName())
-                .append(Component.literal(" に新しい家が完成しました！ 家は " + n.houses.size()
-                        + "軒、住める国民は " + n.maxPopulation() + "人になりました。")
-                        .withStyle(ChatFormatting.GREEN)));
+                .append(Component.literal(" に" + type.label + "が完成しました！ " + effect).withStyle(ChatFormatting.GREEN)));
     }
 }

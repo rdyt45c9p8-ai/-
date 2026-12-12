@@ -1,7 +1,10 @@
 package com.kobito.kingdom.registry;
 
 import com.kobito.kingdom.KobitoKingdom;
+import com.kobito.kingdom.item.GrenadeItem;
 import com.kobito.kingdom.item.KobitoGunItem;
+import com.kobito.kingdom.item.MedalItem;
+import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraftforge.common.ForgeSpawnEggItem;
@@ -25,6 +28,11 @@ public class ModItems {
     public static final RegistryObject<Item> KOBITO_GUN = ITEMS.register("kobito_gun",
             () -> new KobitoGunItem(new Item.Properties().durability(250)));
 
+    public static final RegistryObject<Item> GRENADE = ITEMS.register("grenade",
+            () -> new GrenadeItem(new Item.Properties().stacksTo(16)));
+    public static final RegistryObject<Item> MEDAL = ITEMS.register("medal",
+            () -> new MedalItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
+
     public static final RegistryObject<Item> CITIZEN_SPAWN_EGG = ITEMS.register("citizen_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.CITIZEN, 0x3B6FD6, 0xF2C89B, new Item.Properties()));
     public static final RegistryObject<Item> SOLDIER_SPAWN_EGG = ITEMS.register("soldier_spawn_egg",
@@ -37,6 +45,12 @@ public class ModItems {
             () -> new ForgeSpawnEggItem(ModEntities.PILOT, 0x6B4423, 0xFFFFFF, new Item.Properties()));
     public static final RegistryObject<Item> SAILOR_SPAWN_EGG = ITEMS.register("sailor_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.SAILOR, 0xF0F0F0, 0x28346E, new Item.Properties()));
+    public static final RegistryObject<Item> DOCTOR_SPAWN_EGG = ITEMS.register("doctor_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.DOCTOR, 0xF5F5F5, 0xD21E1E, new Item.Properties()));
+    public static final RegistryObject<Item> MERCHANT_SPAWN_EGG = ITEMS.register("merchant_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.MERCHANT, 0x963CAF, 0xDEB228, new Item.Properties()));
+    public static final RegistryObject<Item> MINER_SPAWN_EGG = ITEMS.register("miner_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.MINER, 0x786450, 0xC8C8C8, new Item.Properties()));
     public static final RegistryObject<Item> BUILDER_SPAWN_EGG = ITEMS.register("builder_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.BUILDER, 0xF07818, 0xFAC814, new Item.Properties()));
 }
