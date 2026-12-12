@@ -1,16 +1,16 @@
 {
  "parent": "minecraft:block/block",
  "textures": {
-  "base": "kobitokingdom:block/mini/base",
-  "crate": "kobitokingdom:block/mini/crate",
-  "fruit_red": "kobitokingdom:block/mini/fruit_red",
-  "metal": "kobitokingdom:block/mini/metal",
-  "awning": "kobitokingdom:block/mini/awning",
-  "plank_light": "kobitokingdom:block/mini/plank_light",
-  "fruit_yellow": "kobitokingdom:block/mini/fruit_yellow",
-  "fruit_green": "kobitokingdom:block/mini/fruit_green",
   "fruit_orange": "kobitokingdom:block/mini/fruit_orange",
+  "awning": "kobitokingdom:block/mini/awning",
+  "metal": "kobitokingdom:block/mini/metal",
+  "base": "kobitokingdom:block/mini/base",
+  "fruit_green": "kobitokingdom:block/mini/fruit_green",
   "accent": "kobitokingdom:block/mini/accent",
+  "fruit_yellow": "kobitokingdom:block/mini/fruit_yellow",
+  "crate": "kobitokingdom:block/mini/crate",
+  "plank_light": "kobitokingdom:block/mini/plank_light",
+  "fruit_red": "kobitokingdom:block/mini/fruit_red",
   "particle": "kobitokingdom:block/mini/crate"
  },
  "elements": [

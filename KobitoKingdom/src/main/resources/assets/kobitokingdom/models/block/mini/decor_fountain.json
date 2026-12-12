@@ -1,0 +1,202 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "base": "kobitokingdom:block/mini/base",
+  "water_blue": "kobitokingdom:block/mini/water_blue",
+  "particle": "kobitokingdom:block/mini/base"
+ },
+ "elements": [
+  {
+   "from": [
+    1,
+    0,
+    1
+   ],
+   "to": [
+    15,
+    2.5,
+    15
+   ],
+   "faces": {
+    "north": {
+     "texture": "#base"
+    },
+    "south": {
+     "texture": "#base"
+    },
+    "east": {
+     "texture": "#base"
+    },
+    "west": {
+     "texture": "#base"
+    },
+    "up": {
+     "texture": "#base"
+    },
+    "down": {
+     "texture": "#base"
+    }
+   }
+  },
+  {
+   "from": [
+    2,
+    2.5,
+    2
+   ],
+   "to": [
+    14,
+    2.7,
+    14
+   ],
+   "faces": {
+    "north": {
+     "texture": "#water_blue"
+    },
+    "south": {
+     "texture": "#water_blue"
+    },
+    "east": {
+     "texture": "#water_blue"
+    },
+    "west": {
+     "texture": "#water_blue"
+    },
+    "up": {
+     "texture": "#water_blue"
+    },
+    "down": {
+     "texture": "#water_blue"
+    }
+   }
+  },
+  {
+   "from": [
+    7,
+    2.5,
+    7
+   ],
+   "to": [
+    9,
+    6,
+    9
+   ],
+   "faces": {
+    "north": {
+     "texture": "#base"
+    },
+    "south": {
+     "texture": "#base"
+    },
+    "east": {
+     "texture": "#base"
+    },
+    "west": {
+     "texture": "#base"
+    },
+    "up": {
+     "texture": "#base"
+    },
+    "down": {
+     "texture": "#base"
+    }
+   }
+  },
+  {
+   "from": [
+    5.5,
+    6,
+    5.5
+   ],
+   "to": [
+    10.5,
+    6.8,
+    10.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#base"
+    },
+    "south": {
+     "texture": "#base"
+    },
+    "east": {
+     "texture": "#base"
+    },
+    "west": {
+     "texture": "#base"
+    },
+    "up": {
+     "texture": "#base"
+    },
+    "down": {
+     "texture": "#base"
+    }
+   }
+  },
+  {
+   "from": [
+    6.2,
+    6.8,
+    6.2
+   ],
+   "to": [
+    9.8,
+    7,
+    9.8
+   ],
+   "faces": {
+    "north": {
+     "texture": "#water_blue"
+    },
+    "south": {
+     "texture": "#water_blue"
+    },
+    "east": {
+     "texture": "#water_blue"
+    },
+    "west": {
+     "texture": "#water_blue"
+    },
+    "up": {
+     "texture": "#water_blue"
+    },
+    "down": {
+     "texture": "#water_blue"
+    }
+   }
+  },
+  {
+   "from": [
+    7.6,
+    6.8,
+    7.6
+   ],
+   "to": [
+    8.4,
+    9.5,
+    8.4
+   ],
+   "faces": {
+    "north": {
+     "texture": "#water_blue"
+    },
+    "south": {
+     "texture": "#water_blue"
+    },
+    "east": {
+     "texture": "#water_blue"
+    },
+    "west": {
+     "texture": "#water_blue"
+    },
+    "up": {
+     "texture": "#water_blue"
+    },
+    "down": {
+     "texture": "#water_blue"
+    }
+   }
+  }
+ ]
+}

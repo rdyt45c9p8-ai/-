@@ -33,15 +33,18 @@ import javax.annotation.Nullable;
 public class NationCoreBlock extends BaseEntityBlock {
     /** 旗の色（国の色にいちばん近い染料） */
     public static final net.minecraft.world.level.block.state.properties.IntegerProperty COLOR = MiniBuildingBlock.COLOR;
+    /** 旗のもよう */
+    public static final net.minecraft.world.level.block.state.properties.IntegerProperty PATTERN =
+            net.minecraft.world.level.block.state.properties.IntegerProperty.create("pattern", 0, 5);
 
     public NationCoreBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(COLOR, 14));
+        registerDefaultState(stateDefinition.any().setValue(COLOR, 14).setValue(PATTERN, 0));
     }
 
     @Override
     protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<net.minecraft.world.level.block.Block, BlockState> builder) {
-        builder.add(COLOR);
+        builder.add(COLOR, PATTERN);
     }
 
     private static final net.minecraft.world.phys.shapes.VoxelShape SHAPE = net.minecraft.world.phys.shapes.Shapes.or(net.minecraft.world.level.block.Block.box(0, 0, 0, 16, 7, 16), net.minecraft.world.level.block.Block.box(4.4, 0, 3.4, 5.6, 16, 4.6));
@@ -139,9 +142,59 @@ public class NationCoreBlock extends BaseEntityBlock {
                 && level instanceof ServerLevel sl && level.getBlockEntity(pos) instanceof NationCoreBlockEntity be) {
             NationManager mgr = NationManager.get(sl);
             Nation n = mgr.getNation(be.getNationId());
-            if (n != null) n.report(mgr).forEach(player::sendSystemMessage);
+            if (n != null && !design(sl, mgr, n, pos, player, player.getItemInHand(hand))) n.report(mgr).forEach(player::sendSystemMessage);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    /**
+     * 王様が首都の旗をアイテムで右クリックすると、国をデザインできる。
+     * 染料：国の色　紙：旗のもよう　名前をつけた名札：国の名前
+     */
+    private static boolean design(ServerLevel level, NationManager mgr, Nation n, BlockPos pos, Player player, net.minecraft.world.item.ItemStack held) {
+        boolean dye = held.getItem() instanceof net.minecraft.world.item.DyeItem;
+        boolean paper = held.is(net.minecraft.world.item.Items.PAPER);
+        boolean tag = held.is(net.minecraft.world.item.Items.NAME_TAG);
+        if (!dye && !paper && !tag) return false;
+        if (!n.isOwner(player) && !player.hasPermissions(2)) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.literal("🏳 国のデザインを変えられるのは王様（"
+                    + (n.ownerName.isEmpty() ? "まだいません" : n.ownerName) + "）だけです").withStyle(net.minecraft.ChatFormatting.RED), true);
+            return true;
+        }
+        String msg;
+        if (dye) {
+            net.minecraft.world.item.DyeColor c = ((net.minecraft.world.item.DyeItem) held.getItem()).getDyeColor();
+            n.color = c.getTextColor();
+            msg = "国の色を変えました";
+        } else if (paper) {
+            n.flagPattern = (n.flagPattern + 1) % Nation.FLAG_PATTERNS.length;
+            msg = "旗のもようを「" + Nation.FLAG_PATTERNS[n.flagPattern] + "」にしました（紙で右クリックするたびに変わります）";
+        } else {
+            if (!held.hasCustomHoverName()) {
+                player.displayClientMessage(net.minecraft.network.chat.Component.literal("🏷 名札に金床で名前をつけてから、旗を右クリックしてね")
+                        .withStyle(net.minecraft.ChatFormatting.YELLOW), true);
+                return true;
+            }
+            String old = n.name;
+            String name = held.getHoverName().getString().trim();
+            if (name.length() > 16) name = name.substring(0, 16);
+            n.name = name;
+            n.log(level, "国の名前を「" + old + "」から「" + name + "」に変えました");
+            msg = "国の名前を「" + old + "」から「" + name + "」に変えました";
+            if (!player.getAbilities().instabuild) held.shrink(1);
+        }
+        mgr.setDirty();
+        BlockState st = level.getBlockState(pos);
+        if (st.hasProperty(PATTERN)) {
+            level.setBlock(pos, st.setValue(PATTERN, n.flagPattern)
+                    .setValue(COLOR, com.kobito.kingdom.nation.HouseBuilder.dyeFor(n.color).getId()), 3);
+        }
+        level.playSound(null, pos, net.minecraft.sounds.SoundEvents.DYE_USE, net.minecraft.sounds.SoundSource.BLOCKS, 1.0f, 1.0f);
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 8, 0.3, 0.3, 0.3, 0);
+        NationManager.broadcast(level.getServer(), net.minecraft.network.chat.Component.literal("🏳 ")
+                .append(n.displayName()).append(net.minecraft.network.chat.Component.literal("：" + msg)
+                        .withStyle(net.minecraft.ChatFormatting.AQUA)));
+        return true;
     }
 
     @Override

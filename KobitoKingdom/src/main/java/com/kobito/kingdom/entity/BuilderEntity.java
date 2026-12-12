@@ -46,6 +46,7 @@ public class BuilderEntity extends KobitoEntity {
         this.goalSelector.addGoal(3, new AvoidEntityGoal<>(this, Monster.class, 8.0f, 0.9, 1.25));
         this.goalSelector.addGoal(4, new BuildGoal(this));
         this.goalSelector.addGoal(5, new RoadGoal(this));
+        this.goalSelector.addGoal(6, new WallGoal(this));
     }
 
     @Override
@@ -320,6 +321,99 @@ public class BuilderEntity extends KobitoEntity {
                 n.roadTodo = 0;
                 n.announceRoadsDone(sl);
             }
+        }
+    }
+
+    /** 【町】以上の国で、手があいている大工が、領地のふちに城壁を建てるAI */
+    static class WallGoal extends Goal {
+        private static final int PLACE_INTERVAL = 6;
+        private final BuilderEntity builder;
+        private BlockPos target;
+        private int timer;
+        private int stuck;
+        private int cooldown;
+        private int placed;
+
+        WallGoal(BuilderEntity builder) {
+            this.builder = builder;
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Nullable
+        private Nation nation() {
+            Nation n = builder.getNation();
+            if (n == null || !com.kobito.kingdom.nation.Walls.wanted(n) || !n.isIn(builder.level())) return null;
+            if (RoadGoal.isRoadCrew(builder, n)) return null;
+            if (n.buildSite != null && !builder.getUUID().equals(n.wallCrew)) return null;
+            if (!builder.level().isDay() || n.money < 2) return null;
+            return n;
+        }
+
+        @Override
+        public boolean canUse() {
+            if (builder.isPassenger() || builder.getTarget() != null) return false;
+            if (cooldown > 0) {
+                cooldown--;
+                return false;
+            }
+            cooldown = 60;
+            Nation own = builder.getNation();
+            if (own != null && own.builderCount >= 3 && builder.level() instanceof ServerLevel s0
+                    && !RoadGoal.isRoadCrew(builder, own)) {
+                net.minecraft.world.entity.Entity crew = own.wallCrew == null ? null : s0.getEntity(own.wallCrew);
+                if (crew == null || !crew.isAlive()) own.wallCrew = builder.getUUID();
+            }
+            Nation n = nation();
+            if (n == null || !(builder.level() instanceof ServerLevel sl)) return false;
+            target = com.kobito.kingdom.nation.Walls.next(sl, n);
+            if (target == null && n.wallTodo != null && n.wallTodo.isEmpty()) com.kobito.kingdom.nation.Walls.finish(sl, n);
+            return target != null;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return target != null && builder.getTarget() == null && nation() != null;
+        }
+
+        @Override
+        public void start() {
+            timer = 0;
+            stuck = 0;
+        }
+
+        @Override
+        public void stop() {
+            builder.getNavigation().stop();
+            target = null;
+        }
+
+        @Override
+        public void tick() {
+            Nation n = nation();
+            if (n == null || target == null || !(builder.level() instanceof ServerLevel sl)) return;
+            builder.getLookControl().setLookAt(target.getX() + 0.5, target.getY() + 0.5, target.getZ() + 0.5);
+            if (!target.closerToCenterThan(builder.position(), 4.0)) {
+                stuck++;
+                if (builder.tickCount % 20 == 0) builder.walkToward(target, 0.9);
+                if (stuck < 120) return;
+            }
+            if (++timer < PLACE_INTERVAL) return;
+            timer = 0;
+            stuck = 0;
+            if (com.kobito.kingdom.nation.Walls.spot(sl, target.below()) != null || sl.getBlockState(target).canBeReplaced()) {
+                com.kobito.kingdom.nation.Walls.place(sl, n, target);
+                BlockState st = sl.getBlockState(target);
+                sl.playSound(null, target, st.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 0.6f, 0.9f);
+                sl.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, st),
+                        target.getX() + 0.5, target.getY() + 0.5, target.getZ() + 0.5, 4, 0.3, 0.1, 0.3, 0.05);
+                builder.swing(InteractionHand.MAIN_HAND);
+                if (++placed % 4 == 0) n.money = Math.max(0, n.money - com.kobito.kingdom.nation.Walls.COST_PER_4);
+                NationManager.get(sl).setDirty();
+            } else if (n.wallTodo != null && !n.wallTodo.isEmpty()) {
+                n.wallTodo.remove(0);
+            }
+            target = com.kobito.kingdom.nation.Walls.next(sl, n);
+            if (target == null && n.wallTodo != null && n.wallTodo.isEmpty()) com.kobito.kingdom.nation.Walls.finish(sl, n);
         }
     }
 }

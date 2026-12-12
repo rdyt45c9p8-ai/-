@@ -2,9 +2,9 @@
  "parent": "minecraft:block/block",
  "textures": {
   "base": "kobitokingdom:block/mini/base",
+  "hospital_front": "kobitokingdom:block/mini/hospital_front",
   "roof_flat": "kobitokingdom:block/mini/roof_flat",
   "hospital_side": "kobitokingdom:block/mini/hospital_side",
-  "hospital_front": "kobitokingdom:block/mini/hospital_front",
   "accent": "kobitokingdom:block/mini/accent",
   "particle": "kobitokingdom:block/mini/hospital_side"
  },

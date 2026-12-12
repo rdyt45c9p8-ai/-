@@ -1,0 +1,175 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "chimney": "kobitokingdom:block/mini/chimney",
+  "metal": "kobitokingdom:block/mini/metal",
+  "base": "kobitokingdom:block/mini/base",
+  "particle": "kobitokingdom:block/mini/factory_brick"
+ },
+ "elements": [
+  {
+   "from": [
+    1.5,
+    0,
+    0.4
+   ],
+   "to": [
+    4.5,
+    10,
+    2.8
+   ],
+   "faces": {
+    "north": {
+     "texture": "#chimney",
+     "uv": [
+      0,
+      0,
+      4,
+      10
+     ]
+    },
+    "south": {
+     "texture": "#chimney",
+     "uv": [
+      0,
+      0,
+      4,
+      10
+     ]
+    },
+    "east": {
+     "texture": "#chimney",
+     "uv": [
+      0,
+      0,
+      4,
+      10
+     ]
+    },
+    "west": {
+     "texture": "#chimney",
+     "uv": [
+      0,
+      0,
+      4,
+      10
+     ]
+    },
+    "up": {
+     "texture": "#chimney",
+     "uv": [
+      0,
+      0,
+      4,
+      10
+     ]
+    },
+    "down": {
+     "texture": "#chimney",
+     "uv": [
+      0,
+      0,
+      4,
+      10
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    1.2,
+    10,
+    0.1
+   ],
+   "to": [
+    4.8,
+    11,
+    3.1
+   ],
+   "faces": {
+    "north": {
+     "texture": "#base"
+    },
+    "south": {
+     "texture": "#base"
+    },
+    "east": {
+     "texture": "#base"
+    },
+    "west": {
+     "texture": "#base"
+    },
+    "up": {
+     "texture": "#base"
+    },
+    "down": {
+     "texture": "#base"
+    }
+   }
+  },
+  {
+   "from": [
+    10,
+    0,
+    5
+   ],
+   "to": [
+    14,
+    4,
+    9
+   ],
+   "faces": {
+    "north": {
+     "texture": "#metal"
+    },
+    "south": {
+     "texture": "#metal"
+    },
+    "east": {
+     "texture": "#metal"
+    },
+    "west": {
+     "texture": "#metal"
+    },
+    "up": {
+     "texture": "#metal"
+    },
+    "down": {
+     "texture": "#metal"
+    }
+   }
+  },
+  {
+   "from": [
+    10.5,
+    4,
+    5.5
+   ],
+   "to": [
+    13.5,
+    4.6,
+    8.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#base"
+    },
+    "south": {
+     "texture": "#base"
+    },
+    "east": {
+     "texture": "#base"
+    },
+    "west": {
+     "texture": "#base"
+    },
+    "up": {
+     "texture": "#base"
+    },
+    "down": {
+     "texture": "#base"
+    }
+   }
+  }
+ ]
+}

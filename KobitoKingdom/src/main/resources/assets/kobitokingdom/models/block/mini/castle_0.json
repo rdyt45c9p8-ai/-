@@ -2,8 +2,8 @@
  "parent": "minecraft:block/block",
  "textures": {
   "base": "kobitokingdom:block/mini/base",
-  "roof_flat": "kobitokingdom:block/mini/roof_flat",
   "castle_wall": "kobitokingdom:block/mini/castle_wall",
+  "roof_flat": "kobitokingdom:block/mini/roof_flat",
   "castle_front": "kobitokingdom:block/mini/castle_front",
   "castle_roof": "kobitokingdom:block/mini/castle_roof",
   "stone_wall": "kobitokingdom:block/mini/stone_wall",

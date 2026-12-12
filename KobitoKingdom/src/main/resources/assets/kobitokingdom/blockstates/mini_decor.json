@@ -1,0 +1,244 @@
+{
+ "variants": {
+  "decor=tree,facing=north,lit=false": {
+   "model": "kobitokingdom:block/mini/decor_tree"
+  },
+  "decor=tree,facing=north,lit=true": {
+   "model": "kobitokingdom:block/mini/decor_tree"
+  },
+  "decor=tree,facing=east,lit=false": {
+   "model": "kobitokingdom:block/mini/decor_tree",
+   "y": 90
+  },
+  "decor=tree,facing=east,lit=true": {
+   "model": "kobitokingdom:block/mini/decor_tree",
+   "y": 90
+  },
+  "decor=tree,facing=south,lit=false": {
+   "model": "kobitokingdom:block/mini/decor_tree",
+   "y": 180
+  },
+  "decor=tree,facing=south,lit=true": {
+   "model": "kobitokingdom:block/mini/decor_tree",
+   "y": 180
+  },
+  "decor=tree,facing=west,lit=false": {
+   "model": "kobitokingdom:block/mini/decor_tree",
+   "y": 270
+  },
+  "decor=tree,facing=west,lit=true": {
+   "model": "kobitokingdom:block/mini/decor_tree",
+   "y": 270
+  },
+  "decor=pine,facing=north,lit=false": {
+   "model": "kobitokingdom:block/mini/decor_pine"
+  },
+  "decor=pine,facing=north,lit=true": {
+   "model": "kobitokingdom:block/mini/decor_pine"
+  },
+  "decor=pine,facing=east,lit=false": {
+   "model": "kobitokingdom:block/mini/decor_pine",
+   "y": 90
+  },
+  "decor=pine,facing=east,lit=true": {
+   "model": "kobitokingdom:block/mini/decor_pine",
+   "y": 90
+  },
+  "decor=pine,facing=south,lit=false": {
+   "model": "kobitokingdom:block/mini/decor_pine",
+   "y": 180
+  },
+  "decor=pine,facing=south,lit=true": {
+   "model": "kobitokingdom:block/mini/decor_pine",
+   "y": 180
+  },
+  "decor=pine,facing=west,lit=false": {
+   "model": "kobitokingdom:block/mini/decor_pine",
+   "y": 270
+  },
+  "decor=pine,facing=west,lit=true": {
+   "model": "kobitokingdom:block/mini/decor_pine",
+   "y": 270
+  },
+  "decor=sakura,facing=north,lit=false": {
+   "model": "kobitokingdom:block/mini/decor_sakura"
+  },
+  "decor=sakura,facing=north,lit=true": {
+   "model": "kobitokingdom:block/mini/decor_sakura"
+  },
+  "decor=sakura,facing=east,lit=false": {
+   "model": "kobitokingdom:block/mini/decor_sakura",
+   "y": 90
+  },
+  "decor=sakura,facing=east,lit=true": {
+   "model": "kobitokingdom:block/mini/decor_sakura",
+   "y": 90
+  },
+  "decor=sakura,facing=south,lit=false": {
+   "model": "kobitokingdom:block/mini/decor_sakura",
+   "y": 180
+  },
+  "decor=sakura,facing=south,lit=true": {
+   "model": "kobitokingdom:block/mini/decor_sakura",
+   "y": 180
+  },
+  "decor=sakura,facing=west,lit=false": {
+   "model": "kobitokingdom:block/mini/decor_sakura",
+   "y": 270
+  },
+  "decor=sakura,facing=west,lit=true": {
+   "model": "kobitokingdom:block/mini/decor_sakura",
+   "y": 270
+  },
+  "decor=street_lamp,facing=north,lit=false": {
+   "model": "kobitokingdom:block/mini/decor_street_lamp"
+  },
+  "decor=street_lamp,facing=north,lit=true": {
+   "model": "kobitokingdom:block/mini/decor_street_lamp_lit"
+  },
+  "decor=street_lamp,facing=east,lit=false": {
+   "model": "kobitokingdom:block/mini/decor_street_lamp",
+   "y": 90
+  },
+  "decor=street_lamp,facing=east,lit=true": {
+   "model": "kobitokingdom:block/mini/decor_street_lamp_lit",
+   "y": 90
+  },
+  "decor=street_lamp,facing=south,lit=false": {
+   "model": "kobitokingdom:block/mini/decor_street_lamp",
+   "y": 180
+  },
+  "decor=street_lamp,facing=south,lit=true": {
+   "model": "kobitokingdom:block/mini/decor_street_lamp_lit",
+   "y": 180
+  },
+  "decor=street_lamp,facing=west,lit=false": {
+   "model": "kobitokingdom:block/mini/decor_street_lamp",
+   "y": 270
+  },
+  "decor=street_lamp,facing=west,lit=true": {
+   "model": "kobitokingdom:block/mini/decor_street_lamp_lit",
+   "y": 270
+  },
+  "decor=bench,facing=north,lit=false": {
+   "model": "kobitokingdom:block/mini/decor_bench"
+  },
+  "decor=bench,facing=north,lit=true": {
+   "model": "kobitokingdom:block/mini/decor_bench"
+  },
+  "decor=bench,facing=east,lit=false": {
+   "model": "kobitokingdom:block/mini/decor_bench",
+   "y": 90
+  },
+  "decor=bench,facing=east,lit=true": {
+   "model": "kobitokingdom:block/mini/decor_bench",
+   "y": 90
+  },
+  "decor=bench,facing=south,lit=false": {
+   "model": "kobitokingdom:block/mini/decor_bench",
+   "y": 180
+  },
+  "decor=bench,facing=south,lit=true": {
+   "model": "kobitokingdom:block/mini/decor_bench",
+   "y": 180
+  },
+  "decor=bench,facing=west,lit=false": {
+   "model": "kobitokingdom:block/mini/decor_bench",
+   "y": 270
+  },
+  "decor=bench,facing=west,lit=true": {
+   "model": "kobitokingdom:block/mini/decor_bench",
+   "y": 270
+  },
+  "decor=flowerbed,facing=north,lit=false": {
+   "model": "kobitokingdom:block/mini/decor_flowerbed"
+  },
+  "decor=flowerbed,facing=north,lit=true": {
+   "model": "kobitokingdom:block/mini/decor_flowerbed"
+  },
+  "decor=flowerbed,facing=east,lit=false": {
+   "model": "kobitokingdom:block/mini/decor_flowerbed",
+   "y": 90
+  },
+  "decor=flowerbed,facing=east,lit=true": {
+   "model": "kobitokingdom:block/mini/decor_flowerbed",
+   "y": 90
+  },
+  "decor=flowerbed,facing=south,lit=false": {
+   "model": "kobitokingdom:block/mini/decor_flowerbed",
+   "y": 180
+  },
+  "decor=flowerbed,facing=south,lit=true": {
+   "model": "kobitokingdom:block/mini/decor_flowerbed",
+   "y": 180
+  },
+  "decor=flowerbed,facing=west,lit=false": {
+   "model": "kobitokingdom:block/mini/decor_flowerbed",
+   "y": 270
+  },
+  "decor=flowerbed,facing=west,lit=true": {
+   "model": "kobitokingdom:block/mini/decor_flowerbed",
+   "y": 270
+  },
+  "decor=fountain,facing=north,lit=false": {
+   "model": "kobitokingdom:block/mini/decor_fountain"
+  },
+  "decor=fountain,facing=north,lit=true": {
+   "model": "kobitokingdom:block/mini/decor_fountain"
+  },
+  "decor=fountain,facing=east,lit=false": {
+   "model": "kobitokingdom:block/mini/decor_fountain",
+   "y": 90
+  },
+  "decor=fountain,facing=east,lit=true": {
+   "model": "kobitokingdom:block/mini/decor_fountain",
+   "y": 90
+  },
+  "decor=fountain,facing=south,lit=false": {
+   "model": "kobitokingdom:block/mini/decor_fountain",
+   "y": 180
+  },
+  "decor=fountain,facing=south,lit=true": {
+   "model": "kobitokingdom:block/mini/decor_fountain",
+   "y": 180
+  },
+  "decor=fountain,facing=west,lit=false": {
+   "model": "kobitokingdom:block/mini/decor_fountain",
+   "y": 270
+  },
+  "decor=fountain,facing=west,lit=true": {
+   "model": "kobitokingdom:block/mini/decor_fountain",
+   "y": 270
+  },
+  "decor=hedge,facing=north,lit=false": {
+   "model": "kobitokingdom:block/mini/decor_hedge"
+  },
+  "decor=hedge,facing=north,lit=true": {
+   "model": "kobitokingdom:block/mini/decor_hedge"
+  },
+  "decor=hedge,facing=east,lit=false": {
+   "model": "kobitokingdom:block/mini/decor_hedge",
+   "y": 90
+  },
+  "decor=hedge,facing=east,lit=true": {
+   "model": "kobitokingdom:block/mini/decor_hedge",
+   "y": 90
+  },
+  "decor=hedge,facing=south,lit=false": {
+   "model": "kobitokingdom:block/mini/decor_hedge",
+   "y": 180
+  },
+  "decor=hedge,facing=south,lit=true": {
+   "model": "kobitokingdom:block/mini/decor_hedge",
+   "y": 180
+  },
+  "decor=hedge,facing=west,lit=false": {
+   "model": "kobitokingdom:block/mini/decor_hedge",
+   "y": 270
+  },
+  "decor=hedge,facing=west,lit=true": {
+   "model": "kobitokingdom:block/mini/decor_hedge",
+   "y": 270
+  }
+ }
+}

@@ -2,10 +2,10 @@
  "parent": "minecraft:block/block",
  "textures": {
   "base": "kobitokingdom:block/mini/base",
-  "roof_flat": "kobitokingdom:block/mini/roof_flat",
   "red_cross": "kobitokingdom:block/mini/red_cross",
-  "hospital_side": "kobitokingdom:block/mini/hospital_side",
   "helipad": "kobitokingdom:block/mini/helipad",
+  "roof_flat": "kobitokingdom:block/mini/roof_flat",
+  "hospital_side": "kobitokingdom:block/mini/hospital_side",
   "accent": "kobitokingdom:block/mini/accent",
   "particle": "kobitokingdom:block/mini/hospital_side"
  },

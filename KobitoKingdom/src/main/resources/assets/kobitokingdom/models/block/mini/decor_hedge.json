@@ -1,0 +1,73 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "leaves": "kobitokingdom:block/mini/leaves",
+  "particle": "kobitokingdom:block/mini/leaves"
+ },
+ "elements": [
+  {
+   "from": [
+    1,
+    0,
+    4
+   ],
+   "to": [
+    15,
+    5,
+    12
+   ],
+   "faces": {
+    "north": {
+     "texture": "#leaves"
+    },
+    "south": {
+     "texture": "#leaves"
+    },
+    "east": {
+     "texture": "#leaves"
+    },
+    "west": {
+     "texture": "#leaves"
+    },
+    "up": {
+     "texture": "#leaves"
+    },
+    "down": {
+     "texture": "#leaves"
+    }
+   }
+  },
+  {
+   "from": [
+    2,
+    5,
+    5
+   ],
+   "to": [
+    14,
+    6,
+    11
+   ],
+   "faces": {
+    "north": {
+     "texture": "#leaves"
+    },
+    "south": {
+     "texture": "#leaves"
+    },
+    "east": {
+     "texture": "#leaves"
+    },
+    "west": {
+     "texture": "#leaves"
+    },
+    "up": {
+     "texture": "#leaves"
+    },
+    "down": {
+     "texture": "#leaves"
+    }
+   }
+  }
+ ]
+}

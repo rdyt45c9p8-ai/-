@@ -26,6 +26,7 @@ public class KobitoKingdom {
         ModItems.ITEMS.register(modBus);
         ModTabs.TABS.register(modBus);
         modBus.addListener(ModEntities::onAttributes);
+        com.kobito.kingdom.network.ModNetwork.register();
 
         MinecraftForge.EVENT_BUS.addListener(KobitoCommand::register);
         MinecraftForge.EVENT_BUS.addListener(WorldEvents::onJoin);

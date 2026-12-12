@@ -1,10 +1,10 @@
 {
  "parent": "minecraft:block/block",
  "textures": {
-  "base": "kobitokingdom:block/mini/base",
-  "castle_roof": "kobitokingdom:block/mini/castle_roof",
-  "castle_wall": "kobitokingdom:block/mini/castle_wall",
   "roof_flat": "kobitokingdom:block/mini/roof_flat",
+  "castle_roof": "kobitokingdom:block/mini/castle_roof",
+  "base": "kobitokingdom:block/mini/base",
+  "castle_wall": "kobitokingdom:block/mini/castle_wall",
   "particle": "kobitokingdom:block/mini/castle_wall"
  },
  "elements": [

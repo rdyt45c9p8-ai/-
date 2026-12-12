@@ -259,6 +259,7 @@ public abstract class KobitoEntity extends PathfinderMob {
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
         ItemStack held = player.getItemInHand(hand);
+        if (held.getItem() instanceof com.kobito.kingdom.item.DiplomacyLetterItem) return InteractionResult.PASS;
         if (getNationId() >= 0 && isGift(held)) {
             if (!level().isClientSide && level() instanceof ServerLevel sl) receiveGift(sl, player, held);
             return InteractionResult.sidedSuccess(level().isClientSide);

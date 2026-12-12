@@ -1,0 +1,170 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "bark": "kobitokingdom:block/mini/bark",
+  "pine": "kobitokingdom:block/mini/pine",
+  "particle": "kobitokingdom:block/mini/pine"
+ },
+ "elements": [
+  {
+   "from": [
+    7.4,
+    0,
+    7.4
+   ],
+   "to": [
+    8.6,
+    4,
+    8.6
+   ],
+   "faces": {
+    "north": {
+     "texture": "#bark"
+    },
+    "south": {
+     "texture": "#bark"
+    },
+    "east": {
+     "texture": "#bark"
+    },
+    "west": {
+     "texture": "#bark"
+    },
+    "up": {
+     "texture": "#bark"
+    },
+    "down": {
+     "texture": "#bark"
+    }
+   }
+  },
+  {
+   "from": [
+    3.5,
+    3,
+    3.5
+   ],
+   "to": [
+    12.5,
+    6.5,
+    12.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#pine"
+    },
+    "south": {
+     "texture": "#pine"
+    },
+    "east": {
+     "texture": "#pine"
+    },
+    "west": {
+     "texture": "#pine"
+    },
+    "up": {
+     "texture": "#pine"
+    },
+    "down": {
+     "texture": "#pine"
+    }
+   }
+  },
+  {
+   "from": [
+    4.8,
+    6.5,
+    4.8
+   ],
+   "to": [
+    11.2,
+    9.5,
+    11.2
+   ],
+   "faces": {
+    "north": {
+     "texture": "#pine"
+    },
+    "south": {
+     "texture": "#pine"
+    },
+    "east": {
+     "texture": "#pine"
+    },
+    "west": {
+     "texture": "#pine"
+    },
+    "up": {
+     "texture": "#pine"
+    },
+    "down": {
+     "texture": "#pine"
+    }
+   }
+  },
+  {
+   "from": [
+    6,
+    9.5,
+    6
+   ],
+   "to": [
+    10,
+    12,
+    10
+   ],
+   "faces": {
+    "north": {
+     "texture": "#pine"
+    },
+    "south": {
+     "texture": "#pine"
+    },
+    "east": {
+     "texture": "#pine"
+    },
+    "west": {
+     "texture": "#pine"
+    },
+    "up": {
+     "texture": "#pine"
+    },
+    "down": {
+     "texture": "#pine"
+    }
+   }
+  },
+  {
+   "from": [
+    7.2,
+    12,
+    7.2
+   ],
+   "to": [
+    8.8,
+    14,
+    8.8
+   ],
+   "faces": {
+    "north": {
+     "texture": "#pine"
+    },
+    "south": {
+     "texture": "#pine"
+    },
+    "east": {
+     "texture": "#pine"
+    },
+    "west": {
+     "texture": "#pine"
+    },
+    "up": {
+     "texture": "#pine"
+    },
+    "down": {
+     "texture": "#pine"
+    }
+   }
+  }
+ ]
+}

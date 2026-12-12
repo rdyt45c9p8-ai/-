@@ -54,20 +54,36 @@ public abstract class VehicleRenderer<T extends Entity> extends EntityRenderer<T
     @Override
     public void render(T entity, float entityYaw, float partialTick, PoseStack pose,
                        MultiBufferSource buffers, int light) {
-        ShapeModel model = models.get(modelName(entity));
+        drawModel(modelName(entity), entityYaw, pitch(entity, partialTick), scale(entity), yOffset(entity),
+                paintColor(entity), spin(entity, partialTick), pose, buffers, light);
+        super.render(entity, entityYaw, partialTick, pose, buffers, light);
+    }
+
+    /** プロペラの回る角度（ラジアン） */
+    protected float spin(T entity, float partialTick) {
+        return 0f;
+    }
+
+    /** モデルを1つ描く（いまの場所に） */
+    protected void drawModel(String name, float yaw, float pitch, float s, float yOff, int color, float spin,
+                             PoseStack pose, MultiBufferSource buffers, int light) {
+        ShapeModel model = models.get(name);
         if (model == null) return;
         pose.pushPose();
-        pose.translate(0.0, yOffset(entity), 0.0);
-        pose.mulPose(Axis.YP.rotationDegrees(180.0f - entityYaw));
-        pose.mulPose(Axis.XP.rotationDegrees(-pitch(entity, partialTick)));
-        float s = scale(entity);
+        pose.translate(0.0, yOff, 0.0);
+        pose.mulPose(Axis.YP.rotationDegrees(180.0f - yaw));
+        pose.mulPose(Axis.XP.rotationDegrees(-pitch));
         pose.scale(-s, -s, s);
         pose.translate(0.0, -1.5, 0.0);
-        VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(getTextureLocation(entity)));
+        VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(texture(name)));
         model.renderToBuffer(pose, vc, light, OverlayTexture.NO_OVERLAY, 1f, 1f, 1f, 1f);
-        model.renderPaint(pose, vc, light, OverlayTexture.NO_OVERLAY, paintColor(entity));
+        model.renderPaint(pose, vc, light, OverlayTexture.NO_OVERLAY, color);
+        model.renderSpin(pose, vc, light, OverlayTexture.NO_OVERLAY, spin);
         pose.popPose();
-        super.render(entity, entityYaw, partialTick, pose, buffers, light);
+    }
+
+    protected static ResourceLocation texture(String name) {
+        return new ResourceLocation(KobitoKingdom.MODID, "textures/entity/vehicle/" + name + ".png");
     }
 
     @Override

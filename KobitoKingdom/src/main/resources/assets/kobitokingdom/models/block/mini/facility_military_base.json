@@ -1,15 +1,15 @@
 {
  "parent": "minecraft:block/block",
  "textures": {
-  "metal": "kobitokingdom:block/mini/metal",
-  "concrete": "kobitokingdom:block/mini/concrete",
-  "gold": "kobitokingdom:block/mini/gold",
-  "sandbag": "kobitokingdom:block/mini/sandbag",
-  "dark_green": "kobitokingdom:block/mini/dark_green",
-  "plank_light": "kobitokingdom:block/mini/plank_light",
   "camo": "kobitokingdom:block/mini/camo",
   "hangar": "kobitokingdom:block/mini/hangar",
+  "metal": "kobitokingdom:block/mini/metal",
+  "gold": "kobitokingdom:block/mini/gold",
+  "dark_green": "kobitokingdom:block/mini/dark_green",
+  "sandbag": "kobitokingdom:block/mini/sandbag",
   "asphalt_plain": "kobitokingdom:block/mini/asphalt_plain",
+  "concrete": "kobitokingdom:block/mini/concrete",
+  "plank_light": "kobitokingdom:block/mini/plank_light",
   "particle": "kobitokingdom:block/mini/camo"
  },
  "elements": [

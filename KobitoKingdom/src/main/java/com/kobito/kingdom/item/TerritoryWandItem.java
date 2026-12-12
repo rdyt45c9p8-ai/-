@@ -64,6 +64,7 @@ public class TerritoryWandItem extends Item {
             return InteractionResult.FAIL;
         }
         n.territorySet = true;
+        com.kobito.kingdom.nation.Walls.reset(n);
         n.terrMinX = x0;
         n.terrMinZ = z0;
         n.terrMaxX = x1;

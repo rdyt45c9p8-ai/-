@@ -1,10 +1,10 @@
 {
  "parent": "minecraft:block/block",
  "textures": {
-  "base": "kobitokingdom:block/mini/base",
-  "roof_flat": "kobitokingdom:block/mini/roof_flat",
-  "school_front": "kobitokingdom:block/mini/school_front",
   "school_side": "kobitokingdom:block/mini/school_side",
+  "base": "kobitokingdom:block/mini/base",
+  "school_front": "kobitokingdom:block/mini/school_front",
+  "roof_flat": "kobitokingdom:block/mini/roof_flat",
   "accent": "kobitokingdom:block/mini/accent",
   "particle": "kobitokingdom:block/mini/school_side",
   "school_upper": "kobitokingdom:block/mini/school_upper",

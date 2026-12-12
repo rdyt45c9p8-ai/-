@@ -1,17 +1,17 @@
 {
  "parent": "minecraft:block/block",
  "textures": {
+  "metal": "kobitokingdom:block/mini/metal",
   "base": "kobitokingdom:block/mini/base",
   "glass_band": "kobitokingdom:block/mini/glass_band",
-  "metal": "kobitokingdom:block/mini/metal",
-  "roof_flat": "kobitokingdom:block/mini/roof_flat",
   "container_blue": "kobitokingdom:block/mini/container_blue",
-  "concrete": "kobitokingdom:block/mini/concrete",
-  "runway": "kobitokingdom:block/mini/runway",
-  "terminal": "kobitokingdom:block/mini/terminal",
+  "roof_flat": "kobitokingdom:block/mini/roof_flat",
   "red": "kobitokingdom:block/mini/red",
-  "taxiway": "kobitokingdom:block/mini/taxiway",
+  "concrete": "kobitokingdom:block/mini/concrete",
+  "terminal": "kobitokingdom:block/mini/terminal",
+  "runway": "kobitokingdom:block/mini/runway",
   "accent": "kobitokingdom:block/mini/accent",
+  "taxiway": "kobitokingdom:block/mini/taxiway",
   "particle": "kobitokingdom:block/mini/concrete"
  },
  "elements": [

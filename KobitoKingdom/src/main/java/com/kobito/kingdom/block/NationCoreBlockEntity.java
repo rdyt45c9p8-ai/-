@@ -83,8 +83,9 @@ public class NationCoreBlockEntity extends BlockEntity {
         RandomSource r = sl.getRandom();
         if (!n.corePos.equals(pos)) n.corePos = pos.immutable();
         int flag = com.kobito.kingdom.nation.HouseBuilder.dyeFor(n.color).getId();   // 旗を国の色にする
-        if (state.hasProperty(NationCoreBlock.COLOR) && state.getValue(NationCoreBlock.COLOR) != flag) {
-            level.setBlock(pos, state.setValue(NationCoreBlock.COLOR, flag), 3);
+        if (state.hasProperty(NationCoreBlock.COLOR) && (state.getValue(NationCoreBlock.COLOR) != flag
+                || state.getValue(NationCoreBlock.PATTERN) != n.flagPattern)) {
+            level.setBlock(pos, state.setValue(NationCoreBlock.COLOR, flag).setValue(NationCoreBlock.PATTERN, n.flagPattern), 3);
         }
         boolean bigTick = be.timer % 400 == 0;
 
@@ -193,6 +194,7 @@ public class NationCoreBlockEntity extends BlockEntity {
         int newRank = n.computeRank();
         if (newRank > n.rank) {
             n.rank = newRank;
+            n.log(sl, "【" + n.rankName() + "】になりました");
             NationManager.broadcast(server, Component.literal("🎉 ").withStyle(ChatFormatting.GOLD)
                     .append(n.displayName())
                     .append(Component.literal(" が【" + n.rankName() + "】になりました！").withStyle(ChatFormatting.GOLD)));
@@ -206,8 +208,13 @@ public class NationCoreBlockEntity extends BlockEntity {
         // ---- 5e. 軍事基地の陸軍（エイブラムス戦車・ハンビー・装甲車）
         if (be.timer % 200 == 0) spawnArmy(sl, n);
 
-        // ---- 5d. 道路を走る車
+        // ---- 5d. 道路を走る車、線路を走る電車
         if (be.timer % 200 == 0) spawnCars(sl, n, r);
+        if (be.timer % 200 == 100) com.kobito.kingdom.nation.Trains.spawn(sl, n, r);
+
+        // ---- 5f. 工場の生産、ミサイル
+        if (be.timer % 1200 == 600) com.kobito.kingdom.nation.Factory.produce(n);
+        if (be.timer % 100 == 0) com.kobito.kingdom.entity.MissileEntity.tryLaunch(sl, n, mgr);
 
         // ---- 5c. できごと（豊作・盗賊）
         if (bigTick) randomEvents(sl, n, sol, r);
@@ -258,7 +265,8 @@ public class NationCoreBlockEntity extends BlockEntity {
                         continue;
                     }
                     double distance = Math.sqrt(n.corePos.distSqr(o.corePos));
-                    int add = r.nextInt(5) + (distance < 150 ? 2 : 0) - (n.has(BuildingType.SCHOOL) ? 1 : 0); // 学校があると少しおだやか
+                    int add = r.nextInt(5) + (distance < 150 ? 2 : 0) - (n.has(BuildingType.SCHOOL) ? 1 : 0)
+                            - (n.has(BuildingType.PARK) ? 1 : 0); // 学校や公園があると少しおだやか
                     n.addTension(o.id, add);
                     if (n.tension.getOrDefault(o.id, 0) >= 100) {
                         if (sol >= 2) {

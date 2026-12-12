@@ -59,14 +59,14 @@ public final class HouseBuilder {
         BuildingType first = chooseByPlan(n);
         if (first != null) list.add(first);
         for (BuildingType t : PLAN_ORDER) {
-            if (!list.contains(t) && n.count(t) < t.max()) list.add(t);
+            if (!list.contains(t) && n.count(t) < t.max() && (t != BuildingType.STATION || n.rank >= 2)) list.add(t);
         }
         return list;
     }
 
     private static final BuildingType[] PLAN_ORDER = {
             BuildingType.HOUSE, BuildingType.MARKET, BuildingType.TOWER, BuildingType.SCHOOL,
-            BuildingType.HOSPITAL, BuildingType.CASTLE
+            BuildingType.HOSPITAL, BuildingType.CASTLE, BuildingType.PARK, BuildingType.FACTORY, BuildingType.STATION
     };
 
     @Nullable
@@ -78,7 +78,10 @@ public final class HouseBuilder {
         if (houses < 4) return BuildingType.HOUSE;
         if (!n.has(BuildingType.SCHOOL)) return BuildingType.SCHOOL;
         if (!n.has(BuildingType.HOSPITAL)) return BuildingType.HOSPITAL;
+        if (!n.has(BuildingType.PARK)) return BuildingType.PARK;
         if (!n.has(BuildingType.CASTLE)) return BuildingType.CASTLE;
+        if (!n.has(BuildingType.FACTORY)) return BuildingType.FACTORY;
+        if (n.rank >= 2 && !n.has(BuildingType.STATION)) return BuildingType.STATION;
         if (houses < 6) return BuildingType.HOUSE;
         if (n.count(BuildingType.MARKET) < 2) return BuildingType.MARKET;
         if (n.count(BuildingType.TOWER) < 3) return BuildingType.TOWER;
@@ -230,20 +233,32 @@ public final class HouseBuilder {
                     .setValue(MiniBuildingBlock.PART, i)
                     .setValue(MiniBuildingBlock.COLOR, dye.getId()));
         }
-        // ジオラマの飾り：庭木や花、街灯
+        // ジオラマの飾り：ミニチュアの木、街灯、花だん、ベンチ
         int seed = Math.floorMod(p.origin.hashCode(), 4);
+        Direction f = p.facing;
+        java.util.function.Function<com.kobito.kingdom.block.DecorKind, BlockState> d =
+                k -> com.kobito.kingdom.block.MiniDecorBlock.of(k, f);
+        com.kobito.kingdom.block.DecorKind[] trees = {com.kobito.kingdom.block.DecorKind.TREE,
+                com.kobito.kingdom.block.DecorKind.SAKURA, com.kobito.kingdom.block.DecorKind.PINE, com.kobito.kingdom.block.DecorKind.TREE};
         if (civic) {
-            p.set(0, 1, 0, Blocks.LANTERN.defaultBlockState());
-            p.set(2, 1, 0, Blocks.LANTERN.defaultBlockState());
-            p.set(0, 1, 2, Blocks.AZALEA.defaultBlockState());
-            p.set(2, 1, 2, Blocks.FLOWERING_AZALEA.defaultBlockState());
+            p.set(0, 1, 0, d.apply(com.kobito.kingdom.block.DecorKind.STREET_LAMP));
+            p.set(2, 1, 0, d.apply(com.kobito.kingdom.block.DecorKind.STREET_LAMP));
+            p.set(0, 1, 2, d.apply(trees[seed]));
+            p.set(2, 1, 2, d.apply(kind == MiniKind.PARK ? com.kobito.kingdom.block.DecorKind.FOUNTAIN
+                    : com.kobito.kingdom.block.DecorKind.FLOWERBED));
+            if (kind == MiniKind.PARK) {
+                p.set(0, 1, 1, d.apply(com.kobito.kingdom.block.DecorKind.SAKURA));
+                p.set(2, 1, 1, d.apply(com.kobito.kingdom.block.DecorKind.BENCH));
+            }
         } else if (city) {
-            p.set(seed % 2 == 0 ? 0 : 2, 1, 0, Blocks.LANTERN.defaultBlockState());
-            p.set(seed % 2 == 0 ? 2 : 0, 1, 2, Blocks.POTTED_AZALEA.defaultBlockState());
+            p.set(seed % 2 == 0 ? 0 : 2, 1, 0, d.apply(com.kobito.kingdom.block.DecorKind.STREET_LAMP));
+            p.set(seed % 2 == 0 ? 2 : 0, 1, 2, d.apply(com.kobito.kingdom.block.DecorKind.HEDGE));
+            p.set(seed % 2 == 0 ? 0 : 2, 1, 2, d.apply(trees[seed]));
         } else {
-            p.set(seed % 2 == 0 ? 0 : 2, 1, 2, seed < 2 ? Blocks.FLOWERING_AZALEA.defaultBlockState() : Blocks.AZALEA.defaultBlockState());
-            p.set(seed % 2 == 0 ? 2 : 0, 1, 0, seed % 3 == 0 ? Blocks.POPPY.defaultBlockState()
-                    : seed % 3 == 1 ? Blocks.DANDELION.defaultBlockState() : Blocks.CORNFLOWER.defaultBlockState());
+            p.set(seed % 2 == 0 ? 0 : 2, 1, 2, d.apply(trees[seed]));
+            p.set(seed % 2 == 0 ? 2 : 0, 1, 0, d.apply(seed % 3 == 0 ? com.kobito.kingdom.block.DecorKind.BENCH
+                    : com.kobito.kingdom.block.DecorKind.FLOWERBED));
+            p.set(seed % 2 == 0 ? 2 : 0, 1, 2, d.apply(com.kobito.kingdom.block.DecorKind.HEDGE));
         }
     }
 
@@ -651,8 +666,12 @@ public final class HouseBuilder {
             case SCHOOL -> "国民を集めるのに必要な食料がへりました。";
             case HOSPITAL -> "医者がやってきて、ケガが早く治るようになります。";
             case CASTLE -> "首都HPが" + n.maxCapitalHp() + "になりました！ 大統領はお城でくらします。";
+            case PARK -> "国民がのんびりできる公園です。ほかの国と仲よくなりやすくなります。";
+            case STATION -> "線路（レール）をつなげると、電車が走ります。";
+            case FACTORY -> "資源とお金を作ります。王様は工場を右クリックすると資源を受け取れます。";
         };
         String icon = built.mini() != null ? built.mini().icon : type.icon;
+        n.log(level, label + "が完成しました");
         NationManager.broadcast(level.getServer(), Component.literal(icon + " ").withStyle(ChatFormatting.GREEN)
                 .append(n.displayName())
                 .append(Component.literal(" に" + label + "が完成しました！ " + effect).withStyle(ChatFormatting.GREEN)));

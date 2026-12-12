@@ -65,6 +65,7 @@ public class ShipEntity extends Boat {
         return switch (this.entityData.get(LOOK)) {
             case 0 -> "cargo_ship";
             case 2 -> "warship";
+            case 3 -> "carrier";
             default -> "fishing_boat";
         };
     }
@@ -91,6 +92,15 @@ public class ShipEntity extends Boat {
         });
         Type[] types = {Type.SPRUCE, Type.OAK, Type.DARK_OAK, Type.BIRCH, Type.ACACIA, Type.JUNGLE, Type.CHERRY, Type.MANGROVE};
         setVariant(types[Math.floorMod(homeNation, types.length)]);
+    }
+
+    /** 空母にする（大きな国の海上封鎖） */
+    public void makeCarrier() {
+        this.entityData.set(LOOK, 3);
+    }
+
+    public boolean isCarrier() {
+        return this.entityData.get(LOOK) == 3;
     }
 
     public Mission getMission() {
@@ -190,14 +200,17 @@ public class ShipEntity extends Boat {
             }
             case BLOCKADE -> {
                 if (t == null || !h.isAtWarWith(t.id)) return;
-                t.money = Math.max(0, t.money - 10);
-                t.food = Math.max(0, t.food - 6);
+                int k = isCarrier() ? 2 : 1;   // 空母は2倍の効き目
+                t.money = Math.max(0, t.money - 10 * k);
+                t.food = Math.max(0, t.food - 6 * k);
+                if (isCarrier()) t.capitalHp -= 5;   // 空母の艦載機が首都を攻撃
                 msg = Component.literal("🚢 ").withStyle(ChatFormatting.RED).append(h.displayName())
-                        .append(Component.literal(" の船が ").withStyle(ChatFormatting.RED))
+                        .append(Component.literal(isCarrier() ? " の空母が艦載機を飛ばし、 " : " の船が ").withStyle(ChatFormatting.RED))
                         .append(t.displayName())
                         .append(Component.literal(" の海をふさぎました！（お金と食料がへった）").withStyle(ChatFormatting.RED));
                 NationManager.broadcast(sl.getServer(), msg);
                 mgr.setDirty();
+                if (t.capitalHp <= 0) mgr.surrender(sl.getServer(), t, h);
                 return;
             }
             default -> {

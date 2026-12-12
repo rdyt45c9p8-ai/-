@@ -64,6 +64,24 @@ public class ModBlocks {
                     .noOcclusion()
                     .lightLevel(MiniBuildingBlock::light)));
 
+    /** ジオラマの飾り（木・街灯・ベンチなど） */
+    public static final RegistryObject<Block> MINI_DECOR = BLOCKS.register("mini_decor",
+            () -> new com.kobito.kingdom.block.MiniDecorBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.PLANT)
+                    .strength(0.3f)
+                    .sound(SoundType.GRASS)
+                    .noOcclusion()
+                    .noCollission()
+                    .lightLevel(com.kobito.kingdom.block.MiniDecorBlock::light)));
+
+    /** ミニチュアの城壁と門 */
+    public static final RegistryObject<Block> MINI_WALL = BLOCKS.register("mini_wall",
+            () -> new com.kobito.kingdom.block.MiniWallBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .strength(2.0f, 8.0f)
+                    .sound(SoundType.STONE)
+                    .noOcclusion()));
+
     @SuppressWarnings("DataFlowIssue")
     public static final RegistryObject<BlockEntityType<NationCoreBlockEntity>> NATION_CORE_BE =
             BLOCK_ENTITIES.register("nation_core",

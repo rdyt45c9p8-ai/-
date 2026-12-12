@@ -75,8 +75,16 @@ public class NationManager extends SavedData {
         int color = NATION_COLORS[(id - 1) % NATION_COLORS.length];
         Nation n = new Nation(id, name, color, pos.immutable(), level.dimension().location().toString());
         nations.put(id, n);
+        n.log(level, "「" + name + "」が建国されました");
         setDirty();
         return n;
+    }
+
+    /** 国の歴史に書きこむ */
+    public static void log(MinecraftServer server, Nation n, String text) {
+        ServerLevel l = levelOf(server, n);
+        if (l == null) l = server.overworld();
+        n.log(l, text);
     }
 
     private String pickName(int id) {
@@ -140,6 +148,22 @@ public class NationManager extends SavedData {
         return fallback;
     }
 
+    /** プレイヤーが王様の国（いくつもあれば一番近い国）。どこにいても使える。なければnull */
+    @Nullable
+    public Nation ownedNation(net.minecraft.server.level.ServerPlayer p) {
+        Nation own = null;
+        double best = Double.MAX_VALUE;
+        for (Nation o : nations.values()) {
+            if (!o.isIn(p.level()) || !o.isOwner(p)) continue;
+            double d = o.corePos.distSqr(p.blockPosition());
+            if (d < best) {
+                best = d;
+                own = o;
+            }
+        }
+        return own;
+    }
+
     /**
      * プレイヤーの国：いる場所の領地の国か、近く（128ブロック）でいちばん近い国。
      * 王様がいない国なら、そのプレイヤーが王様になる。ほかの人の国ならnull（OPはどの国でもOK）
@@ -187,6 +211,8 @@ public class NationManager extends SavedData {
         target.warTicks.put(attacker.id, 0);
         attacker.tension.put(target.id, 0);
         target.tension.put(attacker.id, 0);
+        log(server, attacker, target.name + "に宣戦布告しました");
+        log(server, target, attacker.name + "から宣戦布告されました");
         String pres = attacker.presidentName.isEmpty() ? "" : "の大統領" + attacker.presidentName;
         broadcast(server, Component.literal("⚔ ").withStyle(ChatFormatting.RED)
                 .append(attacker.displayName())
@@ -203,6 +229,7 @@ public class NationManager extends SavedData {
             attacker.enemies.add(ally.id);
             ally.warTicks.put(attacker.id, 0);
             attacker.warTicks.put(ally.id, 0);
+            log(server, ally, "同盟国" + target.name + "を助けるため、" + attacker.name + "との戦争に参戦しました");
             broadcast(server, Component.literal("🛡 ").withStyle(ChatFormatting.RED)
                     .append(ally.displayName())
                     .append(Component.literal(" が同盟国 ").withStyle(ChatFormatting.RED))
@@ -219,6 +246,8 @@ public class NationManager extends SavedData {
         b.allies.add(a.id);
         a.tension.put(b.id, 0);
         b.tension.put(a.id, 0);
+        log(server, a, b.name + "と同盟を結びました");
+        log(server, b, a.name + "と同盟を結びました");
         setDirty();
         broadcast(server, Component.literal("🤝 ").withStyle(ChatFormatting.AQUA)
                 .append(a.displayName())
@@ -234,6 +263,8 @@ public class NationManager extends SavedData {
         if (!a.isAlliedWith(b.id)) return;
         a.allies.remove(b.id);
         b.allies.remove(a.id);
+        log(server, a, b.name + "との同盟がなくなりました");
+        log(server, b, a.name + "との同盟がなくなりました");
         setDirty();
         broadcast(server, Component.literal("💔 ").withStyle(ChatFormatting.GRAY)
                 .append(a.displayName())
@@ -275,6 +306,8 @@ public class NationManager extends SavedData {
     public void makePeace(MinecraftServer server, Nation a, Nation b, String reason) {
         if (!a.isAtWarWith(b.id)) return;
         endWar(a, b);
+        log(server, a, b.name + "と平和条約を結びました");
+        log(server, b, a.name + "と平和条約を結びました");
         broadcast(server, Component.literal("🕊 ").withStyle(ChatFormatting.GREEN)
                 .append(a.displayName())
                 .append(Component.literal(" と ").withStyle(ChatFormatting.GREEN))
@@ -299,6 +332,8 @@ public class NationManager extends SavedData {
         winner.food += food;
         winner.money += money;
         endWar(loser, winner);
+        log(server, winner, loser.name + "との戦争に勝ちました！ 食料" + food + "とお金" + money + "コインを手に入れました");
+        log(server, loser, winner.name + "に首都を占領され、降伏しました");
         broadcast(server, Component.literal("🏳 ").withStyle(ChatFormatting.GOLD)
                 .append(winner.displayName())
                 .append(Component.literal(" の軍が ").withStyle(ChatFormatting.GOLD))

@@ -1,13 +1,13 @@
 {
  "parent": "minecraft:block/block",
  "textures": {
-  "base": "kobitokingdom:block/mini/base",
   "stone_wall": "kobitokingdom:block/mini/stone_wall",
   "stone_door": "kobitokingdom:block/mini/stone_door",
+  "base": "kobitokingdom:block/mini/base",
   "particle": "kobitokingdom:block/mini/stone_wall",
   "stone_slit": "kobitokingdom:block/mini/stone_slit",
-  "metal": "kobitokingdom:block/mini/metal",
-  "accent": "kobitokingdom:block/mini/accent"
+  "accent": "kobitokingdom:block/mini/accent",
+  "metal": "kobitokingdom:block/mini/metal"
  },
  "elements": [
   {

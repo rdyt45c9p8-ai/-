@@ -2,10 +2,10 @@
  "parent": "minecraft:block/block",
  "textures": {
   "base": "kobitokingdom:block/mini/base",
-  "roof_flat": "kobitokingdom:block/mini/roof_flat",
   "gold": "kobitokingdom:block/mini/gold",
-  "castle_roof": "kobitokingdom:block/mini/castle_roof",
   "castle_wall": "kobitokingdom:block/mini/castle_wall",
+  "roof_flat": "kobitokingdom:block/mini/roof_flat",
+  "castle_roof": "kobitokingdom:block/mini/castle_roof",
   "particle": "kobitokingdom:block/mini/castle_wall"
  },
  "elements": [

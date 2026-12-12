@@ -12,17 +12,27 @@ import net.minecraft.client.renderer.RenderType;
 public class ShapeModel extends Model {
     private final ModelPart body;
     private final ModelPart paint;
+    private final ModelPart spin;
 
     public ShapeModel(ModelPart root) {
         super(RenderType::entityCutoutNoCull);
         this.body = root.getChild("body");
         this.paint = root.getChild("paint");
+        this.spin = root.getChild("spin");
     }
 
     @Override
     public void renderToBuffer(PoseStack pose, VertexConsumer buffer, int light, int overlay,
                                float r, float g, float b, float a) {
         body.render(pose, buffer, light, overlay, r, g, b, a);
+    }
+
+    /** 回る部分（プロペラ）を、angle（ラジアン）だけ回して描く */
+    public void renderSpin(PoseStack pose, VertexConsumer buffer, int light, int overlay, float angle) {
+        spin.getAllParts().forEach(p -> {
+            if (p != spin) p.yRot = angle;
+        });
+        spin.render(pose, buffer, light, overlay, 1f, 1f, 1f, 1f);
     }
 
     /** 色をぬる部分を、color（0xRRGGBB）で描く */

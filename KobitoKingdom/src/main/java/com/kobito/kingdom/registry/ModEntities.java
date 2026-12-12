@@ -60,6 +60,25 @@ public class ModEntities {
                     .updateInterval(2)
                     .build("army_vehicle"));
 
+    public static final RegistryObject<EntityType<com.kobito.kingdom.entity.MissileEntity>> MISSILE = ENTITIES.register("missile",
+            () -> EntityType.Builder.<com.kobito.kingdom.entity.MissileEntity>of(com.kobito.kingdom.entity.MissileEntity::new, MobCategory.MISC)
+                    .sized(0.3f, 0.3f)
+                    .clientTrackingRange(16)
+                    .updateInterval(1)
+                    .build("missile"));
+    public static final RegistryObject<EntityType<com.kobito.kingdom.entity.DroneEntity>> DRONE = ENTITIES.register("camera_drone",
+            () -> EntityType.Builder.<com.kobito.kingdom.entity.DroneEntity>of(com.kobito.kingdom.entity.DroneEntity::new, MobCategory.MISC)
+                    .sized(0.5f, 0.25f)
+                    .clientTrackingRange(10)
+                    .updateInterval(1)
+                    .build("camera_drone"));
+    public static final RegistryObject<EntityType<com.kobito.kingdom.entity.TrainEntity>> TRAIN = ENTITIES.register("train",
+            () -> EntityType.Builder.<com.kobito.kingdom.entity.TrainEntity>of(com.kobito.kingdom.entity.TrainEntity::new, MobCategory.MISC)
+                    .sized(0.4f, 0.3f)
+                    .clientTrackingRange(10)
+                    .updateInterval(2)
+                    .build("train"));
+
     public static final RegistryObject<EntityType<CarEntity>> CAR = ENTITIES.register("car",
             () -> EntityType.Builder.<CarEntity>of(CarEntity::new, MobCategory.MISC)
                     .sized(0.4f, 0.25f)

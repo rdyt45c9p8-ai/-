@@ -13,7 +13,13 @@ public enum BuildingType {
     /** 病院：医者がやってきて、近くの小人のケガが早く治る */
     HOSPITAL("病院", "🏥", 5, 45, 6),
     /** お城：首都HPが150になり、住める国民もふえる */
-    CASTLE("お城", "🏯", 7, 80, 10);
+    CASTLE("お城", "🏯", 7, 80, 10),
+    /** 公園：噴水と木。国民の機嫌がよくなり、ほかの国と仲よくなりやすい */
+    PARK("公園", "🌳", 3, 25, 4),
+    /** 駅：線路があると電車が走る */
+    STATION("駅", "🚉", 3, 40, 4),
+    /** 工場：資源とお金を作る。王様は右クリックで資源を受け取れる */
+    FACTORY("工場", "🏭", 3, 50, 5);
 
     public final String label;
     public final String icon;
@@ -38,6 +44,7 @@ public enum BuildingType {
             case HOUSE -> HouseBuilder.MAX_HOUSES;
             case MARKET -> 2;
             case TOWER -> 3;
+            case PARK -> 2;
             default -> 1;
         };
     }

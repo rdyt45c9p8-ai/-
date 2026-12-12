@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " F ",
+    "PPP",
+    " W "
+  ],
+  "key": {
+    "F": {
+      "item": "minecraft:feather"
+    },
+    "P": {
+      "item": "minecraft:paper"
+    },
+    "W": {
+      "item": "minecraft:red_dye"
+    }
+  },
+  "result": {
+    "item": "kobitokingdom:diplomacy_letter",
+    "count": 1
+  }
+}

@@ -51,6 +51,53 @@ public class ModItems {
     public static final RegistryObject<Item> MINI_CASTLE = ITEMS.register("mini_castle",
             () -> new com.kobito.kingdom.item.MiniHouseItem(com.kobito.kingdom.block.MiniKind.CASTLE, new Item.Properties()));
 
+    public static final RegistryObject<Item> MINI_PARK = ITEMS.register("mini_park",
+            () -> new com.kobito.kingdom.item.MiniHouseItem(com.kobito.kingdom.block.MiniKind.PARK, new Item.Properties()));
+    public static final RegistryObject<Item> MINI_STATION = ITEMS.register("mini_station",
+            () -> new com.kobito.kingdom.item.MiniHouseItem(com.kobito.kingdom.block.MiniKind.STATION, new Item.Properties()));
+    public static final RegistryObject<Item> MINI_FACTORY = ITEMS.register("mini_factory",
+            () -> new com.kobito.kingdom.item.MiniHouseItem(com.kobito.kingdom.block.MiniKind.FACTORY, new Item.Properties()));
+
+    // ジオラマの飾り
+    public static final RegistryObject<Item> DECOR_TREE = ITEMS.register("decor_tree",
+            () -> new com.kobito.kingdom.item.PlaceStateItem(f -> com.kobito.kingdom.block.MiniDecorBlock.of(
+                    com.kobito.kingdom.block.DecorKind.TREE, f), "ジオラマの飾り。通りぬけられます", new Item.Properties()));
+    public static final RegistryObject<Item> DECOR_PINE = ITEMS.register("decor_pine",
+            () -> new com.kobito.kingdom.item.PlaceStateItem(f -> com.kobito.kingdom.block.MiniDecorBlock.of(
+                    com.kobito.kingdom.block.DecorKind.PINE, f), "ジオラマの飾り。通りぬけられます", new Item.Properties()));
+    public static final RegistryObject<Item> DECOR_SAKURA = ITEMS.register("decor_sakura",
+            () -> new com.kobito.kingdom.item.PlaceStateItem(f -> com.kobito.kingdom.block.MiniDecorBlock.of(
+                    com.kobito.kingdom.block.DecorKind.SAKURA, f), "ジオラマの飾り。通りぬけられます", new Item.Properties()));
+    public static final RegistryObject<Item> DECOR_STREET_LAMP = ITEMS.register("decor_street_lamp",
+            () -> new com.kobito.kingdom.item.PlaceStateItem(f -> com.kobito.kingdom.block.MiniDecorBlock.of(
+                    com.kobito.kingdom.block.DecorKind.STREET_LAMP, f), "ジオラマの飾り。通りぬけられます", new Item.Properties()));
+    public static final RegistryObject<Item> DECOR_BENCH = ITEMS.register("decor_bench",
+            () -> new com.kobito.kingdom.item.PlaceStateItem(f -> com.kobito.kingdom.block.MiniDecorBlock.of(
+                    com.kobito.kingdom.block.DecorKind.BENCH, f), "ジオラマの飾り。通りぬけられます", new Item.Properties()));
+    public static final RegistryObject<Item> DECOR_FLOWERBED = ITEMS.register("decor_flowerbed",
+            () -> new com.kobito.kingdom.item.PlaceStateItem(f -> com.kobito.kingdom.block.MiniDecorBlock.of(
+                    com.kobito.kingdom.block.DecorKind.FLOWERBED, f), "ジオラマの飾り。通りぬけられます", new Item.Properties()));
+    public static final RegistryObject<Item> DECOR_FOUNTAIN = ITEMS.register("decor_fountain",
+            () -> new com.kobito.kingdom.item.PlaceStateItem(f -> com.kobito.kingdom.block.MiniDecorBlock.of(
+                    com.kobito.kingdom.block.DecorKind.FOUNTAIN, f), "ジオラマの飾り。通りぬけられます", new Item.Properties()));
+    public static final RegistryObject<Item> DECOR_HEDGE = ITEMS.register("decor_hedge",
+            () -> new com.kobito.kingdom.item.PlaceStateItem(f -> com.kobito.kingdom.block.MiniDecorBlock.of(
+                    com.kobito.kingdom.block.DecorKind.HEDGE, f), "ジオラマの飾り。通りぬけられます", new Item.Properties()));
+
+    // 城壁
+    public static final RegistryObject<Item> MINI_WALL = ITEMS.register("mini_wall",
+            () -> new com.kobito.kingdom.item.PlaceStateItem(f -> ModBlocks.MINI_WALL.get().defaultBlockState().setValue(
+                    com.kobito.kingdom.block.MiniWallBlock.PART, com.kobito.kingdom.block.MiniWallBlock.forFacing(f, false)),
+                    "高さ1.5ブロック分のかべ。敵もモンスターも飛びこえられません", new Item.Properties()));
+    public static final RegistryObject<Item> MINI_GATE = ITEMS.register("mini_gate",
+            () -> new com.kobito.kingdom.item.PlaceStateItem(f -> ModBlocks.MINI_WALL.get().defaultBlockState().setValue(
+                    com.kobito.kingdom.block.MiniWallBlock.PART, com.kobito.kingdom.block.MiniWallBlock.forFacing(f, true)),
+                    "城壁の門。小人もプレイヤーも通りぬけられます", new Item.Properties()));
+    public static final RegistryObject<Item> MINI_WALL_TOWER = ITEMS.register("mini_wall_tower",
+            () -> new com.kobito.kingdom.item.PlaceStateItem(f -> ModBlocks.MINI_WALL.get().defaultBlockState().setValue(
+                    com.kobito.kingdom.block.MiniWallBlock.PART, com.kobito.kingdom.block.WallPart.TOWER),
+                    "城壁の角に立てる塔", new Item.Properties()));
+
     // 便利ツール
     public static final RegistryObject<Item> TERRITORY_WAND = ITEMS.register("territory_wand",
             () -> new com.kobito.kingdom.item.TerritoryWandItem(new Item.Properties().stacksTo(1)));
@@ -62,6 +109,18 @@ public class ModItems {
             () -> new com.kobito.kingdom.item.RoadWandItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> RALLY_HORN = ITEMS.register("rally_horn",
             () -> new com.kobito.kingdom.item.RallyHornItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> RAIL_WAND = ITEMS.register("rail_wand",
+            () -> new com.kobito.kingdom.item.RailWandItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> DIPLOMACY_LETTER = ITEMS.register("diplomacy_letter",
+            () -> new com.kobito.kingdom.item.DiplomacyLetterItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> COMMAND_STAFF = ITEMS.register("command_staff",
+            () -> new com.kobito.kingdom.item.CommandStaffItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> NATION_MAP = ITEMS.register("nation_map",
+            () -> new com.kobito.kingdom.item.NationMapItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> CAMERA_DRONE = ITEMS.register("camera_drone",
+            () -> new com.kobito.kingdom.item.DroneItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> HISTORY_BOOK = ITEMS.register("history_book",
+            () -> new com.kobito.kingdom.item.HistoryBookItem(new Item.Properties().stacksTo(1)));
 
     public static Item miniHouse(com.kobito.kingdom.block.MiniKind kind) {
         return switch (kind) {
@@ -75,6 +134,22 @@ public class ModItems {
             case SCHOOL -> MINI_SCHOOL.get();
             case HOSPITAL -> MINI_HOSPITAL.get();
             case CASTLE -> MINI_CASTLE.get();
+            case PARK -> MINI_PARK.get();
+            case STATION -> MINI_STATION.get();
+            case FACTORY -> MINI_FACTORY.get();
+        };
+    }
+
+    public static Item decor(com.kobito.kingdom.block.DecorKind kind) {
+        return switch (kind) {
+            case TREE -> DECOR_TREE.get();
+            case PINE -> DECOR_PINE.get();
+            case SAKURA -> DECOR_SAKURA.get();
+            case STREET_LAMP -> DECOR_STREET_LAMP.get();
+            case BENCH -> DECOR_BENCH.get();
+            case FLOWERBED -> DECOR_FLOWERBED.get();
+            case FOUNTAIN -> DECOR_FOUNTAIN.get();
+            case HEDGE -> DECOR_HEDGE.get();
         };
     }
 

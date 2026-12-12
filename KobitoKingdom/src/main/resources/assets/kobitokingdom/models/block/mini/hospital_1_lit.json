@@ -1,0 +1,203 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "base": "kobitokingdom:block/mini/base",
+  "red_cross": "kobitokingdom:block/mini/red_cross",
+  "helipad": "kobitokingdom:block/mini/helipad",
+  "roof_flat": "kobitokingdom:block/mini/roof_flat",
+  "hospital_side": "kobitokingdom:block/mini/hospital_side",
+  "accent": "kobitokingdom:block/mini/accent",
+  "particle": "kobitokingdom:block/mini/hospital_side",
+  "hospital_side_lights": "kobitokingdom:block/mini/hospital_side_lights"
+ },
+ "elements": [
+  {
+   "from": [
+    1,
+    0,
+    2
+   ],
+   "to": [
+    15,
+    12,
+    14
+   ],
+   "faces": {
+    "north": {
+     "texture": "#hospital_side"
+    },
+    "south": {
+     "texture": "#hospital_side"
+    },
+    "east": {
+     "texture": "#hospital_side"
+    },
+    "west": {
+     "texture": "#hospital_side"
+    },
+    "up": {
+     "texture": "#roof_flat"
+    },
+    "down": {
+     "texture": "#base"
+    }
+   }
+  },
+  {
+   "from": [
+    0.6,
+    12,
+    1.6
+   ],
+   "to": [
+    15.4,
+    13,
+    14.4
+   ],
+   "faces": {
+    "north": {
+     "texture": "#accent"
+    },
+    "south": {
+     "texture": "#accent"
+    },
+    "east": {
+     "texture": "#accent"
+    },
+    "west": {
+     "texture": "#accent"
+    },
+    "up": {
+     "texture": "#helipad"
+    },
+    "down": {
+     "texture": "#accent"
+    }
+   }
+  },
+  {
+   "from": [
+    5,
+    3,
+    1.7
+   ],
+   "to": [
+    11,
+    9,
+    2
+   ],
+   "faces": {
+    "north": {
+     "texture": "#red_cross",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#red_cross",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#red_cross",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#red_cross",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#red_cross",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "down": {
+     "texture": "#red_cross",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.97,
+    -0.03,
+    1.97
+   ],
+   "to": [
+    15.03,
+    12.03,
+    14.03
+   ],
+   "faces": {
+    "north": {
+     "texture": "#hospital_side_lights",
+     "uv": [
+      1,
+      4,
+      15,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#hospital_side_lights",
+     "uv": [
+      1,
+      4,
+      15,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#hospital_side_lights",
+     "uv": [
+      2,
+      4,
+      14,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#hospital_side_lights",
+     "uv": [
+      2,
+      4,
+      14,
+      16
+     ]
+    }
+   },
+   "forge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "shade": false
+  }
+ ],
+ "render_type": "minecraft:cutout"
+}

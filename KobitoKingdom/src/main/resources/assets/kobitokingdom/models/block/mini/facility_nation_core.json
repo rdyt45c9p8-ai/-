@@ -1,13 +1,13 @@
 {
  "parent": "minecraft:block/block",
  "textures": {
-  "base": "kobitokingdom:block/mini/base",
   "metal": "kobitokingdom:block/mini/metal",
-  "water_blue": "kobitokingdom:block/mini/water_blue",
-  "flag_cloth": "kobitokingdom:block/mini/flag_cloth",
-  "concrete": "kobitokingdom:block/mini/concrete",
+  "base": "kobitokingdom:block/mini/base",
   "gold": "kobitokingdom:block/mini/gold",
+  "flag_cloth": "kobitokingdom:block/mini/flag_cloth",
+  "water_blue": "kobitokingdom:block/mini/water_blue",
   "plaza": "kobitokingdom:block/mini/plaza",
+  "concrete": "kobitokingdom:block/mini/concrete",
   "accent": "kobitokingdom:block/mini/accent",
   "particle": "kobitokingdom:block/mini/plaza"
  },

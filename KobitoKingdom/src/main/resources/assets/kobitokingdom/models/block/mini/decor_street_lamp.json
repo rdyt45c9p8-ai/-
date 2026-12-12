@@ -1,0 +1,171 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "metal": "kobitokingdom:block/mini/metal",
+  "base": "kobitokingdom:block/mini/base",
+  "lamp_off": "kobitokingdom:block/mini/lamp_off",
+  "particle": "kobitokingdom:block/mini/metal"
+ },
+ "elements": [
+  {
+   "from": [
+    7.5,
+    0,
+    7.5
+   ],
+   "to": [
+    8.5,
+    1,
+    8.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#base"
+    },
+    "south": {
+     "texture": "#base"
+    },
+    "east": {
+     "texture": "#base"
+    },
+    "west": {
+     "texture": "#base"
+    },
+    "up": {
+     "texture": "#base"
+    },
+    "down": {
+     "texture": "#base"
+    }
+   }
+  },
+  {
+   "from": [
+    7.7,
+    1,
+    7.7
+   ],
+   "to": [
+    8.3,
+    12,
+    8.3
+   ],
+   "faces": {
+    "north": {
+     "texture": "#metal"
+    },
+    "south": {
+     "texture": "#metal"
+    },
+    "east": {
+     "texture": "#metal"
+    },
+    "west": {
+     "texture": "#metal"
+    },
+    "up": {
+     "texture": "#metal"
+    },
+    "down": {
+     "texture": "#metal"
+    }
+   }
+  },
+  {
+   "from": [
+    7.7,
+    11.4,
+    5
+   ],
+   "to": [
+    8.3,
+    12,
+    7.7
+   ],
+   "faces": {
+    "north": {
+     "texture": "#metal"
+    },
+    "south": {
+     "texture": "#metal"
+    },
+    "east": {
+     "texture": "#metal"
+    },
+    "west": {
+     "texture": "#metal"
+    },
+    "up": {
+     "texture": "#metal"
+    },
+    "down": {
+     "texture": "#metal"
+    }
+   }
+  },
+  {
+   "from": [
+    7,
+    10.4,
+    4
+   ],
+   "to": [
+    9,
+    11.4,
+    6
+   ],
+   "faces": {
+    "north": {
+     "texture": "#lamp_off"
+    },
+    "south": {
+     "texture": "#lamp_off"
+    },
+    "east": {
+     "texture": "#lamp_off"
+    },
+    "west": {
+     "texture": "#lamp_off"
+    },
+    "up": {
+     "texture": "#lamp_off"
+    },
+    "down": {
+     "texture": "#lamp_off"
+    }
+   }
+  },
+  {
+   "from": [
+    6.8,
+    11.4,
+    3.8
+   ],
+   "to": [
+    9.2,
+    11.8,
+    6.2
+   ],
+   "faces": {
+    "north": {
+     "texture": "#metal"
+    },
+    "south": {
+     "texture": "#metal"
+    },
+    "east": {
+     "texture": "#metal"
+    },
+    "west": {
+     "texture": "#metal"
+    },
+    "up": {
+     "texture": "#metal"
+    },
+    "down": {
+     "texture": "#metal"
+    }
+   }
+  }
+ ]
+}

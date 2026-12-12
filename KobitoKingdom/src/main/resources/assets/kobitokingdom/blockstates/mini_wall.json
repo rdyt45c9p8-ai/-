@@ -1,0 +1,21 @@
+{
+ "variants": {
+  "part=wall_x": {
+   "model": "kobitokingdom:block/mini/wall_x"
+  },
+  "part=wall_z": {
+   "model": "kobitokingdom:block/mini/wall_x",
+   "y": 90
+  },
+  "part=tower": {
+   "model": "kobitokingdom:block/mini/wall_tower"
+  },
+  "part=gate_x": {
+   "model": "kobitokingdom:block/mini/wall_gate_x"
+  },
+  "part=gate_z": {
+   "model": "kobitokingdom:block/mini/wall_gate_x",
+   "y": 90
+  }
+ }
+}

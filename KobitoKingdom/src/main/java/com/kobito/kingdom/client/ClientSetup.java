@@ -18,6 +18,11 @@ public class ClientSetup {
     @SubscribeEvent
     public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(VehicleLayers.AIRLINER, VehicleLayers::createAirliner);
+        event.registerLayerDefinition(VehicleLayers.TRAIN_LOCO, VehicleLayers::createTrainLoco);
+        event.registerLayerDefinition(VehicleLayers.TRAIN_COACH, VehicleLayers::createTrainCoach);
+        event.registerLayerDefinition(VehicleLayers.MISSILE, VehicleLayers::createMissile);
+        event.registerLayerDefinition(VehicleLayers.CARRIER, VehicleLayers::createCarrier);
+        event.registerLayerDefinition(VehicleLayers.DRONE, VehicleLayers::createDrone);
         event.registerLayerDefinition(VehicleLayers.BOMBER, VehicleLayers::createBomber);
         event.registerLayerDefinition(VehicleLayers.B52, VehicleLayers::createB52);
         event.registerLayerDefinition(VehicleLayers.CARGO_SHIP, VehicleLayers::createCargoShip);
@@ -47,11 +52,20 @@ public class ClientSetup {
         event.registerEntityRenderer(ModEntities.SAILOR.get(), ctx -> new KobitoRenderer<>(ctx, "sailor"));
         event.registerEntityRenderer(ModEntities.SHIP.get(), ShipRenderer::new);
         event.registerEntityRenderer(ModEntities.CAR.get(), CarRenderer::new);
+        event.registerEntityRenderer(ModEntities.TRAIN.get(), TrainRenderer::new);
+        event.registerEntityRenderer(ModEntities.MISSILE.get(), MissileRenderer::new);
+        event.registerEntityRenderer(ModEntities.DRONE.get(), DroneRenderer::new);
         event.registerEntityRenderer(ModEntities.ARMY_VEHICLE.get(), ArmyVehicleRenderer::new);
         event.registerEntityRenderer(ModEntities.DOCTOR.get(), ctx -> new KobitoRenderer<>(ctx, "doctor"));
         event.registerEntityRenderer(ModEntities.MERCHANT.get(), ctx -> new KobitoRenderer<>(ctx, "merchant"));
         event.registerEntityRenderer(ModEntities.MINER.get(), ctx -> new KobitoRenderer<>(ctx, "miner"));
         event.registerEntityRenderer(ModEntities.GRENADE.get(), ThrownItemRenderer::new);
+    }
+
+    /** 国の地図（ミニマップ） */
+    @SubscribeEvent
+    public static void registerOverlays(net.minecraftforge.client.event.RegisterGuiOverlaysEvent event) {
+        event.registerAboveAll("nation_map", MinimapOverlay.INSTANCE);
     }
 
     /** ミニチュアの家の屋根や飾りを、国の色にする */
@@ -61,7 +75,7 @@ public class ClientSetup {
             if (tint != 0 || !state.hasProperty(MiniBuildingBlock.COLOR)) return 0xFFFFFF;
             float[] c = DyeColor.byId(state.getValue(MiniBuildingBlock.COLOR)).getTextureDiffuseColors();
             return ((int) (c[0] * 255) << 16) | ((int) (c[1] * 255) << 8) | (int) (c[2] * 255);
-        }, ModBlocks.MINI_BUILDING.get(), ModBlocks.NATION_CORE.get());
+        }, ModBlocks.MINI_BUILDING.get(), ModBlocks.NATION_CORE.get(), ModBlocks.MINI_WALL.get());
     }
 
     /** ミニチュアの家のアイテムの屋根は、赤（置いたときの色） */

@@ -198,6 +198,7 @@ public class SailorEntity extends KobitoEntity {
             ship.setup(sailor.getNationId(), harbor, start, turn, mission, target);
             Nation mine = sailor.getNation();
             if (mine != null) ship.setColor(mine.color);
+            if (mine != null && mission == ShipEntity.Mission.BLOCKADE && mine.rank >= 2) ship.makeCarrier();
             sl.addFreshEntity(ship);
             sailor.startRiding(ship, true);
             sailor.setSailCooldown(200);

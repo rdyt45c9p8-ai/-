@@ -17,6 +17,10 @@ public class WorldEvents {
     public static void onPlayerTick(net.minecraftforge.event.TickEvent.PlayerTickEvent event) {
         if (event.phase != net.minecraftforge.event.TickEvent.Phase.END
                 || !(event.player instanceof net.minecraft.server.level.ServerPlayer p) || p.tickCount % 20 != 0) return;
+        // 国の地図を持っている人には、2秒に1回、地図のデータを送る
+        if (p.tickCount % 40 == 0 && p.getInventory().contains(new net.minecraft.world.item.ItemStack(com.kobito.kingdom.registry.ModItems.NATION_MAP.get()))) {
+            com.kobito.kingdom.network.ModNetwork.send(p, com.kobito.kingdom.network.MapDataPacket.of(p));
+        }
         com.kobito.kingdom.nation.NationManager mgr = com.kobito.kingdom.nation.NationManager.get(p.serverLevel());
         com.kobito.kingdom.nation.Nation n = mgr.territoryAt(p.level(), p.getBlockX(), p.getBlockZ());
         int id = n == null ? -1 : n.id;

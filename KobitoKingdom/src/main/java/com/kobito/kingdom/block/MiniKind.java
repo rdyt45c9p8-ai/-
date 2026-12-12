@@ -23,7 +23,13 @@ public enum MiniKind implements StringRepresentable {
     /** 病院：赤十字とヘリポート（2ブロック） */
     HOSPITAL("hospital", "病院", "🏥", 2, 0, 45),
     /** お城：石垣の上の天守（3ブロック） */
-    CASTLE("castle", "お城", "🏯", 3, 0, 80);
+    CASTLE("castle", "お城", "🏯", 3, 0, 80),
+    /** 公園：噴水・木・ベンチ（1ブロック） */
+    PARK("park", "公園", "🌳", 1, 0, 25),
+    /** 駅：線路とホームと駅舎（1ブロック） */
+    STATION("station", "駅", "🚉", 1, 0, 40),
+    /** 工場：のこぎり屋根と紅白のえんとつ（2ブロック） */
+    FACTORY("factory", "工場", "🏭", 2, 0, 50);
 
     private final String id;
     public final String label;
@@ -57,6 +63,9 @@ public enum MiniKind implements StringRepresentable {
             case SCHOOL -> com.kobito.kingdom.nation.BuildingType.SCHOOL;
             case HOSPITAL -> com.kobito.kingdom.nation.BuildingType.HOSPITAL;
             case CASTLE -> com.kobito.kingdom.nation.BuildingType.CASTLE;
+            case PARK -> com.kobito.kingdom.nation.BuildingType.PARK;
+            case STATION -> com.kobito.kingdom.nation.BuildingType.STATION;
+            case FACTORY -> com.kobito.kingdom.nation.BuildingType.FACTORY;
             default -> com.kobito.kingdom.nation.BuildingType.HOUSE;
         };
     }
@@ -70,6 +79,9 @@ public enum MiniKind implements StringRepresentable {
             case SCHOOL -> SCHOOL;
             case HOSPITAL -> HOSPITAL;
             case CASTLE -> CASTLE;
+            case PARK -> PARK;
+            case STATION -> STATION;
+            case FACTORY -> FACTORY;
             default -> null;
         };
     }

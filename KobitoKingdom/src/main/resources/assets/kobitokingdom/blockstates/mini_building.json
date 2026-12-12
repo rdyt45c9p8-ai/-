@@ -1,603 +1,1563 @@
 {
  "variants": {
-  "facing=north,kind=small_house,part=0": {
+  "facing=north,kind=small_house,lit=false,part=0": {
    "model": "kobitokingdom:block/mini/small_house_0"
   },
-  "facing=north,kind=small_house,part=1": {
+  "facing=north,kind=small_house,lit=true,part=0": {
+   "model": "kobitokingdom:block/mini/small_house_0_lit"
+  },
+  "facing=north,kind=small_house,lit=false,part=1": {
    "model": "kobitokingdom:block/mini/small_house_0"
   },
-  "facing=north,kind=small_house,part=2": {
+  "facing=north,kind=small_house,lit=true,part=1": {
+   "model": "kobitokingdom:block/mini/small_house_0_lit"
+  },
+  "facing=north,kind=small_house,lit=false,part=2": {
    "model": "kobitokingdom:block/mini/small_house_0"
   },
-  "facing=north,kind=small_house,part=3": {
+  "facing=north,kind=small_house,lit=true,part=2": {
+   "model": "kobitokingdom:block/mini/small_house_0_lit"
+  },
+  "facing=north,kind=small_house,lit=false,part=3": {
    "model": "kobitokingdom:block/mini/small_house_0"
   },
-  "facing=north,kind=two_story,part=0": {
+  "facing=north,kind=small_house,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/small_house_0_lit"
+  },
+  "facing=north,kind=two_story,lit=false,part=0": {
    "model": "kobitokingdom:block/mini/two_story_0"
   },
-  "facing=north,kind=two_story,part=1": {
+  "facing=north,kind=two_story,lit=true,part=0": {
+   "model": "kobitokingdom:block/mini/two_story_0_lit"
+  },
+  "facing=north,kind=two_story,lit=false,part=1": {
    "model": "kobitokingdom:block/mini/two_story_1"
   },
-  "facing=north,kind=two_story,part=2": {
+  "facing=north,kind=two_story,lit=true,part=1": {
+   "model": "kobitokingdom:block/mini/two_story_1_lit"
+  },
+  "facing=north,kind=two_story,lit=false,part=2": {
    "model": "kobitokingdom:block/mini/two_story_1"
   },
-  "facing=north,kind=two_story,part=3": {
+  "facing=north,kind=two_story,lit=true,part=2": {
+   "model": "kobitokingdom:block/mini/two_story_1_lit"
+  },
+  "facing=north,kind=two_story,lit=false,part=3": {
    "model": "kobitokingdom:block/mini/two_story_1"
   },
-  "facing=north,kind=apartment,part=0": {
+  "facing=north,kind=two_story,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/two_story_1_lit"
+  },
+  "facing=north,kind=apartment,lit=false,part=0": {
    "model": "kobitokingdom:block/mini/apartment_0"
   },
-  "facing=north,kind=apartment,part=1": {
+  "facing=north,kind=apartment,lit=true,part=0": {
+   "model": "kobitokingdom:block/mini/apartment_0_lit"
+  },
+  "facing=north,kind=apartment,lit=false,part=1": {
    "model": "kobitokingdom:block/mini/apartment_1"
   },
-  "facing=north,kind=apartment,part=2": {
+  "facing=north,kind=apartment,lit=true,part=1": {
+   "model": "kobitokingdom:block/mini/apartment_1_lit"
+  },
+  "facing=north,kind=apartment,lit=false,part=2": {
    "model": "kobitokingdom:block/mini/apartment_1"
   },
-  "facing=north,kind=apartment,part=3": {
+  "facing=north,kind=apartment,lit=true,part=2": {
+   "model": "kobitokingdom:block/mini/apartment_1_lit"
+  },
+  "facing=north,kind=apartment,lit=false,part=3": {
    "model": "kobitokingdom:block/mini/apartment_1"
   },
-  "facing=north,kind=office,part=0": {
+  "facing=north,kind=apartment,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/apartment_1_lit"
+  },
+  "facing=north,kind=office,lit=false,part=0": {
    "model": "kobitokingdom:block/mini/office_0"
   },
-  "facing=north,kind=office,part=1": {
+  "facing=north,kind=office,lit=true,part=0": {
+   "model": "kobitokingdom:block/mini/office_0_lit"
+  },
+  "facing=north,kind=office,lit=false,part=1": {
    "model": "kobitokingdom:block/mini/office_1"
   },
-  "facing=north,kind=office,part=2": {
+  "facing=north,kind=office,lit=true,part=1": {
+   "model": "kobitokingdom:block/mini/office_1_lit"
+  },
+  "facing=north,kind=office,lit=false,part=2": {
    "model": "kobitokingdom:block/mini/office_2"
   },
-  "facing=north,kind=office,part=3": {
+  "facing=north,kind=office,lit=true,part=2": {
+   "model": "kobitokingdom:block/mini/office_2_lit"
+  },
+  "facing=north,kind=office,lit=false,part=3": {
    "model": "kobitokingdom:block/mini/office_2"
   },
-  "facing=north,kind=tower_mansion,part=0": {
+  "facing=north,kind=office,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/office_2_lit"
+  },
+  "facing=north,kind=tower_mansion,lit=false,part=0": {
    "model": "kobitokingdom:block/mini/tower_mansion_0"
   },
-  "facing=north,kind=tower_mansion,part=1": {
+  "facing=north,kind=tower_mansion,lit=true,part=0": {
+   "model": "kobitokingdom:block/mini/tower_mansion_0_lit"
+  },
+  "facing=north,kind=tower_mansion,lit=false,part=1": {
    "model": "kobitokingdom:block/mini/tower_mansion_1"
   },
-  "facing=north,kind=tower_mansion,part=2": {
+  "facing=north,kind=tower_mansion,lit=true,part=1": {
+   "model": "kobitokingdom:block/mini/tower_mansion_1_lit"
+  },
+  "facing=north,kind=tower_mansion,lit=false,part=2": {
    "model": "kobitokingdom:block/mini/tower_mansion_2"
   },
-  "facing=north,kind=tower_mansion,part=3": {
+  "facing=north,kind=tower_mansion,lit=true,part=2": {
+   "model": "kobitokingdom:block/mini/tower_mansion_2_lit"
+  },
+  "facing=north,kind=tower_mansion,lit=false,part=3": {
    "model": "kobitokingdom:block/mini/tower_mansion_3"
   },
-  "facing=north,kind=market,part=0": {
+  "facing=north,kind=tower_mansion,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/tower_mansion_3_lit"
+  },
+  "facing=north,kind=market,lit=false,part=0": {
    "model": "kobitokingdom:block/mini/market_0"
   },
-  "facing=north,kind=market,part=1": {
+  "facing=north,kind=market,lit=true,part=0": {
    "model": "kobitokingdom:block/mini/market_0"
   },
-  "facing=north,kind=market,part=2": {
+  "facing=north,kind=market,lit=false,part=1": {
    "model": "kobitokingdom:block/mini/market_0"
   },
-  "facing=north,kind=market,part=3": {
+  "facing=north,kind=market,lit=true,part=1": {
    "model": "kobitokingdom:block/mini/market_0"
   },
-  "facing=north,kind=watch_tower,part=0": {
+  "facing=north,kind=market,lit=false,part=2": {
+   "model": "kobitokingdom:block/mini/market_0"
+  },
+  "facing=north,kind=market,lit=true,part=2": {
+   "model": "kobitokingdom:block/mini/market_0"
+  },
+  "facing=north,kind=market,lit=false,part=3": {
+   "model": "kobitokingdom:block/mini/market_0"
+  },
+  "facing=north,kind=market,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/market_0"
+  },
+  "facing=north,kind=watch_tower,lit=false,part=0": {
    "model": "kobitokingdom:block/mini/watch_tower_0"
   },
-  "facing=north,kind=watch_tower,part=1": {
+  "facing=north,kind=watch_tower,lit=true,part=0": {
+   "model": "kobitokingdom:block/mini/watch_tower_0"
+  },
+  "facing=north,kind=watch_tower,lit=false,part=1": {
    "model": "kobitokingdom:block/mini/watch_tower_1"
   },
-  "facing=north,kind=watch_tower,part=2": {
+  "facing=north,kind=watch_tower,lit=true,part=1": {
+   "model": "kobitokingdom:block/mini/watch_tower_1"
+  },
+  "facing=north,kind=watch_tower,lit=false,part=2": {
    "model": "kobitokingdom:block/mini/watch_tower_2"
   },
-  "facing=north,kind=watch_tower,part=3": {
+  "facing=north,kind=watch_tower,lit=true,part=2": {
    "model": "kobitokingdom:block/mini/watch_tower_2"
   },
-  "facing=north,kind=school,part=0": {
+  "facing=north,kind=watch_tower,lit=false,part=3": {
+   "model": "kobitokingdom:block/mini/watch_tower_2"
+  },
+  "facing=north,kind=watch_tower,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/watch_tower_2"
+  },
+  "facing=north,kind=school,lit=false,part=0": {
    "model": "kobitokingdom:block/mini/school_0"
   },
-  "facing=north,kind=school,part=1": {
+  "facing=north,kind=school,lit=true,part=0": {
+   "model": "kobitokingdom:block/mini/school_0_lit"
+  },
+  "facing=north,kind=school,lit=false,part=1": {
    "model": "kobitokingdom:block/mini/school_1"
   },
-  "facing=north,kind=school,part=2": {
+  "facing=north,kind=school,lit=true,part=1": {
+   "model": "kobitokingdom:block/mini/school_1_lit"
+  },
+  "facing=north,kind=school,lit=false,part=2": {
    "model": "kobitokingdom:block/mini/school_1"
   },
-  "facing=north,kind=school,part=3": {
+  "facing=north,kind=school,lit=true,part=2": {
+   "model": "kobitokingdom:block/mini/school_1_lit"
+  },
+  "facing=north,kind=school,lit=false,part=3": {
    "model": "kobitokingdom:block/mini/school_1"
   },
-  "facing=north,kind=hospital,part=0": {
+  "facing=north,kind=school,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/school_1_lit"
+  },
+  "facing=north,kind=hospital,lit=false,part=0": {
    "model": "kobitokingdom:block/mini/hospital_0"
   },
-  "facing=north,kind=hospital,part=1": {
+  "facing=north,kind=hospital,lit=true,part=0": {
+   "model": "kobitokingdom:block/mini/hospital_0_lit"
+  },
+  "facing=north,kind=hospital,lit=false,part=1": {
    "model": "kobitokingdom:block/mini/hospital_1"
   },
-  "facing=north,kind=hospital,part=2": {
+  "facing=north,kind=hospital,lit=true,part=1": {
+   "model": "kobitokingdom:block/mini/hospital_1_lit"
+  },
+  "facing=north,kind=hospital,lit=false,part=2": {
    "model": "kobitokingdom:block/mini/hospital_1"
   },
-  "facing=north,kind=hospital,part=3": {
+  "facing=north,kind=hospital,lit=true,part=2": {
+   "model": "kobitokingdom:block/mini/hospital_1_lit"
+  },
+  "facing=north,kind=hospital,lit=false,part=3": {
    "model": "kobitokingdom:block/mini/hospital_1"
   },
-  "facing=north,kind=castle,part=0": {
+  "facing=north,kind=hospital,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/hospital_1_lit"
+  },
+  "facing=north,kind=castle,lit=false,part=0": {
    "model": "kobitokingdom:block/mini/castle_0"
   },
-  "facing=north,kind=castle,part=1": {
+  "facing=north,kind=castle,lit=true,part=0": {
+   "model": "kobitokingdom:block/mini/castle_0_lit"
+  },
+  "facing=north,kind=castle,lit=false,part=1": {
    "model": "kobitokingdom:block/mini/castle_1"
   },
-  "facing=north,kind=castle,part=2": {
+  "facing=north,kind=castle,lit=true,part=1": {
+   "model": "kobitokingdom:block/mini/castle_1_lit"
+  },
+  "facing=north,kind=castle,lit=false,part=2": {
    "model": "kobitokingdom:block/mini/castle_2"
   },
-  "facing=north,kind=castle,part=3": {
+  "facing=north,kind=castle,lit=true,part=2": {
+   "model": "kobitokingdom:block/mini/castle_2_lit"
+  },
+  "facing=north,kind=castle,lit=false,part=3": {
    "model": "kobitokingdom:block/mini/castle_2"
   },
-  "facing=east,kind=small_house,part=0": {
+  "facing=north,kind=castle,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/castle_2_lit"
+  },
+  "facing=north,kind=park,lit=false,part=0": {
+   "model": "kobitokingdom:block/mini/park_0"
+  },
+  "facing=north,kind=park,lit=true,part=0": {
+   "model": "kobitokingdom:block/mini/park_0_lit"
+  },
+  "facing=north,kind=park,lit=false,part=1": {
+   "model": "kobitokingdom:block/mini/park_0"
+  },
+  "facing=north,kind=park,lit=true,part=1": {
+   "model": "kobitokingdom:block/mini/park_0_lit"
+  },
+  "facing=north,kind=park,lit=false,part=2": {
+   "model": "kobitokingdom:block/mini/park_0"
+  },
+  "facing=north,kind=park,lit=true,part=2": {
+   "model": "kobitokingdom:block/mini/park_0_lit"
+  },
+  "facing=north,kind=park,lit=false,part=3": {
+   "model": "kobitokingdom:block/mini/park_0"
+  },
+  "facing=north,kind=park,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/park_0_lit"
+  },
+  "facing=north,kind=station,lit=false,part=0": {
+   "model": "kobitokingdom:block/mini/station_0"
+  },
+  "facing=north,kind=station,lit=true,part=0": {
+   "model": "kobitokingdom:block/mini/station_0_lit"
+  },
+  "facing=north,kind=station,lit=false,part=1": {
+   "model": "kobitokingdom:block/mini/station_0"
+  },
+  "facing=north,kind=station,lit=true,part=1": {
+   "model": "kobitokingdom:block/mini/station_0_lit"
+  },
+  "facing=north,kind=station,lit=false,part=2": {
+   "model": "kobitokingdom:block/mini/station_0"
+  },
+  "facing=north,kind=station,lit=true,part=2": {
+   "model": "kobitokingdom:block/mini/station_0_lit"
+  },
+  "facing=north,kind=station,lit=false,part=3": {
+   "model": "kobitokingdom:block/mini/station_0"
+  },
+  "facing=north,kind=station,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/station_0_lit"
+  },
+  "facing=north,kind=factory,lit=false,part=0": {
+   "model": "kobitokingdom:block/mini/factory_0"
+  },
+  "facing=north,kind=factory,lit=true,part=0": {
+   "model": "kobitokingdom:block/mini/factory_0_lit"
+  },
+  "facing=north,kind=factory,lit=false,part=1": {
+   "model": "kobitokingdom:block/mini/factory_1"
+  },
+  "facing=north,kind=factory,lit=true,part=1": {
+   "model": "kobitokingdom:block/mini/factory_1"
+  },
+  "facing=north,kind=factory,lit=false,part=2": {
+   "model": "kobitokingdom:block/mini/factory_1"
+  },
+  "facing=north,kind=factory,lit=true,part=2": {
+   "model": "kobitokingdom:block/mini/factory_1"
+  },
+  "facing=north,kind=factory,lit=false,part=3": {
+   "model": "kobitokingdom:block/mini/factory_1"
+  },
+  "facing=north,kind=factory,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/factory_1"
+  },
+  "facing=east,kind=small_house,lit=false,part=0": {
    "model": "kobitokingdom:block/mini/small_house_0",
    "y": 90
   },
-  "facing=east,kind=small_house,part=1": {
+  "facing=east,kind=small_house,lit=true,part=0": {
+   "model": "kobitokingdom:block/mini/small_house_0_lit",
+   "y": 90
+  },
+  "facing=east,kind=small_house,lit=false,part=1": {
    "model": "kobitokingdom:block/mini/small_house_0",
    "y": 90
   },
-  "facing=east,kind=small_house,part=2": {
+  "facing=east,kind=small_house,lit=true,part=1": {
+   "model": "kobitokingdom:block/mini/small_house_0_lit",
+   "y": 90
+  },
+  "facing=east,kind=small_house,lit=false,part=2": {
    "model": "kobitokingdom:block/mini/small_house_0",
    "y": 90
   },
-  "facing=east,kind=small_house,part=3": {
+  "facing=east,kind=small_house,lit=true,part=2": {
+   "model": "kobitokingdom:block/mini/small_house_0_lit",
+   "y": 90
+  },
+  "facing=east,kind=small_house,lit=false,part=3": {
    "model": "kobitokingdom:block/mini/small_house_0",
    "y": 90
   },
-  "facing=east,kind=two_story,part=0": {
+  "facing=east,kind=small_house,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/small_house_0_lit",
+   "y": 90
+  },
+  "facing=east,kind=two_story,lit=false,part=0": {
    "model": "kobitokingdom:block/mini/two_story_0",
    "y": 90
   },
-  "facing=east,kind=two_story,part=1": {
+  "facing=east,kind=two_story,lit=true,part=0": {
+   "model": "kobitokingdom:block/mini/two_story_0_lit",
+   "y": 90
+  },
+  "facing=east,kind=two_story,lit=false,part=1": {
    "model": "kobitokingdom:block/mini/two_story_1",
    "y": 90
   },
-  "facing=east,kind=two_story,part=2": {
+  "facing=east,kind=two_story,lit=true,part=1": {
+   "model": "kobitokingdom:block/mini/two_story_1_lit",
+   "y": 90
+  },
+  "facing=east,kind=two_story,lit=false,part=2": {
    "model": "kobitokingdom:block/mini/two_story_1",
    "y": 90
   },
-  "facing=east,kind=two_story,part=3": {
+  "facing=east,kind=two_story,lit=true,part=2": {
+   "model": "kobitokingdom:block/mini/two_story_1_lit",
+   "y": 90
+  },
+  "facing=east,kind=two_story,lit=false,part=3": {
    "model": "kobitokingdom:block/mini/two_story_1",
    "y": 90
   },
-  "facing=east,kind=apartment,part=0": {
+  "facing=east,kind=two_story,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/two_story_1_lit",
+   "y": 90
+  },
+  "facing=east,kind=apartment,lit=false,part=0": {
    "model": "kobitokingdom:block/mini/apartment_0",
    "y": 90
   },
-  "facing=east,kind=apartment,part=1": {
+  "facing=east,kind=apartment,lit=true,part=0": {
+   "model": "kobitokingdom:block/mini/apartment_0_lit",
+   "y": 90
+  },
+  "facing=east,kind=apartment,lit=false,part=1": {
    "model": "kobitokingdom:block/mini/apartment_1",
    "y": 90
   },
-  "facing=east,kind=apartment,part=2": {
+  "facing=east,kind=apartment,lit=true,part=1": {
+   "model": "kobitokingdom:block/mini/apartment_1_lit",
+   "y": 90
+  },
+  "facing=east,kind=apartment,lit=false,part=2": {
    "model": "kobitokingdom:block/mini/apartment_1",
    "y": 90
   },
-  "facing=east,kind=apartment,part=3": {
+  "facing=east,kind=apartment,lit=true,part=2": {
+   "model": "kobitokingdom:block/mini/apartment_1_lit",
+   "y": 90
+  },
+  "facing=east,kind=apartment,lit=false,part=3": {
    "model": "kobitokingdom:block/mini/apartment_1",
    "y": 90
   },
-  "facing=east,kind=office,part=0": {
+  "facing=east,kind=apartment,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/apartment_1_lit",
+   "y": 90
+  },
+  "facing=east,kind=office,lit=false,part=0": {
    "model": "kobitokingdom:block/mini/office_0",
    "y": 90
   },
-  "facing=east,kind=office,part=1": {
+  "facing=east,kind=office,lit=true,part=0": {
+   "model": "kobitokingdom:block/mini/office_0_lit",
+   "y": 90
+  },
+  "facing=east,kind=office,lit=false,part=1": {
    "model": "kobitokingdom:block/mini/office_1",
    "y": 90
   },
-  "facing=east,kind=office,part=2": {
+  "facing=east,kind=office,lit=true,part=1": {
+   "model": "kobitokingdom:block/mini/office_1_lit",
+   "y": 90
+  },
+  "facing=east,kind=office,lit=false,part=2": {
    "model": "kobitokingdom:block/mini/office_2",
    "y": 90
   },
-  "facing=east,kind=office,part=3": {
+  "facing=east,kind=office,lit=true,part=2": {
+   "model": "kobitokingdom:block/mini/office_2_lit",
+   "y": 90
+  },
+  "facing=east,kind=office,lit=false,part=3": {
    "model": "kobitokingdom:block/mini/office_2",
    "y": 90
   },
-  "facing=east,kind=tower_mansion,part=0": {
+  "facing=east,kind=office,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/office_2_lit",
+   "y": 90
+  },
+  "facing=east,kind=tower_mansion,lit=false,part=0": {
    "model": "kobitokingdom:block/mini/tower_mansion_0",
    "y": 90
   },
-  "facing=east,kind=tower_mansion,part=1": {
+  "facing=east,kind=tower_mansion,lit=true,part=0": {
+   "model": "kobitokingdom:block/mini/tower_mansion_0_lit",
+   "y": 90
+  },
+  "facing=east,kind=tower_mansion,lit=false,part=1": {
    "model": "kobitokingdom:block/mini/tower_mansion_1",
    "y": 90
   },
-  "facing=east,kind=tower_mansion,part=2": {
+  "facing=east,kind=tower_mansion,lit=true,part=1": {
+   "model": "kobitokingdom:block/mini/tower_mansion_1_lit",
+   "y": 90
+  },
+  "facing=east,kind=tower_mansion,lit=false,part=2": {
    "model": "kobitokingdom:block/mini/tower_mansion_2",
    "y": 90
   },
-  "facing=east,kind=tower_mansion,part=3": {
+  "facing=east,kind=tower_mansion,lit=true,part=2": {
+   "model": "kobitokingdom:block/mini/tower_mansion_2_lit",
+   "y": 90
+  },
+  "facing=east,kind=tower_mansion,lit=false,part=3": {
    "model": "kobitokingdom:block/mini/tower_mansion_3",
    "y": 90
   },
-  "facing=east,kind=market,part=0": {
+  "facing=east,kind=tower_mansion,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/tower_mansion_3_lit",
+   "y": 90
+  },
+  "facing=east,kind=market,lit=false,part=0": {
    "model": "kobitokingdom:block/mini/market_0",
    "y": 90
   },
-  "facing=east,kind=market,part=1": {
+  "facing=east,kind=market,lit=true,part=0": {
    "model": "kobitokingdom:block/mini/market_0",
    "y": 90
   },
-  "facing=east,kind=market,part=2": {
+  "facing=east,kind=market,lit=false,part=1": {
    "model": "kobitokingdom:block/mini/market_0",
    "y": 90
   },
-  "facing=east,kind=market,part=3": {
+  "facing=east,kind=market,lit=true,part=1": {
    "model": "kobitokingdom:block/mini/market_0",
    "y": 90
   },
-  "facing=east,kind=watch_tower,part=0": {
+  "facing=east,kind=market,lit=false,part=2": {
+   "model": "kobitokingdom:block/mini/market_0",
+   "y": 90
+  },
+  "facing=east,kind=market,lit=true,part=2": {
+   "model": "kobitokingdom:block/mini/market_0",
+   "y": 90
+  },
+  "facing=east,kind=market,lit=false,part=3": {
+   "model": "kobitokingdom:block/mini/market_0",
+   "y": 90
+  },
+  "facing=east,kind=market,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/market_0",
+   "y": 90
+  },
+  "facing=east,kind=watch_tower,lit=false,part=0": {
    "model": "kobitokingdom:block/mini/watch_tower_0",
    "y": 90
   },
-  "facing=east,kind=watch_tower,part=1": {
+  "facing=east,kind=watch_tower,lit=true,part=0": {
+   "model": "kobitokingdom:block/mini/watch_tower_0",
+   "y": 90
+  },
+  "facing=east,kind=watch_tower,lit=false,part=1": {
    "model": "kobitokingdom:block/mini/watch_tower_1",
    "y": 90
   },
-  "facing=east,kind=watch_tower,part=2": {
+  "facing=east,kind=watch_tower,lit=true,part=1": {
+   "model": "kobitokingdom:block/mini/watch_tower_1",
+   "y": 90
+  },
+  "facing=east,kind=watch_tower,lit=false,part=2": {
    "model": "kobitokingdom:block/mini/watch_tower_2",
    "y": 90
   },
-  "facing=east,kind=watch_tower,part=3": {
+  "facing=east,kind=watch_tower,lit=true,part=2": {
    "model": "kobitokingdom:block/mini/watch_tower_2",
    "y": 90
   },
-  "facing=east,kind=school,part=0": {
+  "facing=east,kind=watch_tower,lit=false,part=3": {
+   "model": "kobitokingdom:block/mini/watch_tower_2",
+   "y": 90
+  },
+  "facing=east,kind=watch_tower,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/watch_tower_2",
+   "y": 90
+  },
+  "facing=east,kind=school,lit=false,part=0": {
    "model": "kobitokingdom:block/mini/school_0",
    "y": 90
   },
-  "facing=east,kind=school,part=1": {
+  "facing=east,kind=school,lit=true,part=0": {
+   "model": "kobitokingdom:block/mini/school_0_lit",
+   "y": 90
+  },
+  "facing=east,kind=school,lit=false,part=1": {
    "model": "kobitokingdom:block/mini/school_1",
    "y": 90
   },
-  "facing=east,kind=school,part=2": {
+  "facing=east,kind=school,lit=true,part=1": {
+   "model": "kobitokingdom:block/mini/school_1_lit",
+   "y": 90
+  },
+  "facing=east,kind=school,lit=false,part=2": {
    "model": "kobitokingdom:block/mini/school_1",
    "y": 90
   },
-  "facing=east,kind=school,part=3": {
+  "facing=east,kind=school,lit=true,part=2": {
+   "model": "kobitokingdom:block/mini/school_1_lit",
+   "y": 90
+  },
+  "facing=east,kind=school,lit=false,part=3": {
    "model": "kobitokingdom:block/mini/school_1",
    "y": 90
   },
-  "facing=east,kind=hospital,part=0": {
+  "facing=east,kind=school,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/school_1_lit",
+   "y": 90
+  },
+  "facing=east,kind=hospital,lit=false,part=0": {
    "model": "kobitokingdom:block/mini/hospital_0",
    "y": 90
   },
-  "facing=east,kind=hospital,part=1": {
+  "facing=east,kind=hospital,lit=true,part=0": {
+   "model": "kobitokingdom:block/mini/hospital_0_lit",
+   "y": 90
+  },
+  "facing=east,kind=hospital,lit=false,part=1": {
    "model": "kobitokingdom:block/mini/hospital_1",
    "y": 90
   },
-  "facing=east,kind=hospital,part=2": {
+  "facing=east,kind=hospital,lit=true,part=1": {
+   "model": "kobitokingdom:block/mini/hospital_1_lit",
+   "y": 90
+  },
+  "facing=east,kind=hospital,lit=false,part=2": {
    "model": "kobitokingdom:block/mini/hospital_1",
    "y": 90
   },
-  "facing=east,kind=hospital,part=3": {
+  "facing=east,kind=hospital,lit=true,part=2": {
+   "model": "kobitokingdom:block/mini/hospital_1_lit",
+   "y": 90
+  },
+  "facing=east,kind=hospital,lit=false,part=3": {
    "model": "kobitokingdom:block/mini/hospital_1",
    "y": 90
   },
-  "facing=east,kind=castle,part=0": {
+  "facing=east,kind=hospital,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/hospital_1_lit",
+   "y": 90
+  },
+  "facing=east,kind=castle,lit=false,part=0": {
    "model": "kobitokingdom:block/mini/castle_0",
    "y": 90
   },
-  "facing=east,kind=castle,part=1": {
+  "facing=east,kind=castle,lit=true,part=0": {
+   "model": "kobitokingdom:block/mini/castle_0_lit",
+   "y": 90
+  },
+  "facing=east,kind=castle,lit=false,part=1": {
    "model": "kobitokingdom:block/mini/castle_1",
    "y": 90
   },
-  "facing=east,kind=castle,part=2": {
+  "facing=east,kind=castle,lit=true,part=1": {
+   "model": "kobitokingdom:block/mini/castle_1_lit",
+   "y": 90
+  },
+  "facing=east,kind=castle,lit=false,part=2": {
    "model": "kobitokingdom:block/mini/castle_2",
    "y": 90
   },
-  "facing=east,kind=castle,part=3": {
+  "facing=east,kind=castle,lit=true,part=2": {
+   "model": "kobitokingdom:block/mini/castle_2_lit",
+   "y": 90
+  },
+  "facing=east,kind=castle,lit=false,part=3": {
    "model": "kobitokingdom:block/mini/castle_2",
    "y": 90
   },
-  "facing=south,kind=small_house,part=0": {
+  "facing=east,kind=castle,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/castle_2_lit",
+   "y": 90
+  },
+  "facing=east,kind=park,lit=false,part=0": {
+   "model": "kobitokingdom:block/mini/park_0",
+   "y": 90
+  },
+  "facing=east,kind=park,lit=true,part=0": {
+   "model": "kobitokingdom:block/mini/park_0_lit",
+   "y": 90
+  },
+  "facing=east,kind=park,lit=false,part=1": {
+   "model": "kobitokingdom:block/mini/park_0",
+   "y": 90
+  },
+  "facing=east,kind=park,lit=true,part=1": {
+   "model": "kobitokingdom:block/mini/park_0_lit",
+   "y": 90
+  },
+  "facing=east,kind=park,lit=false,part=2": {
+   "model": "kobitokingdom:block/mini/park_0",
+   "y": 90
+  },
+  "facing=east,kind=park,lit=true,part=2": {
+   "model": "kobitokingdom:block/mini/park_0_lit",
+   "y": 90
+  },
+  "facing=east,kind=park,lit=false,part=3": {
+   "model": "kobitokingdom:block/mini/park_0",
+   "y": 90
+  },
+  "facing=east,kind=park,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/park_0_lit",
+   "y": 90
+  },
+  "facing=east,kind=station,lit=false,part=0": {
+   "model": "kobitokingdom:block/mini/station_0",
+   "y": 90
+  },
+  "facing=east,kind=station,lit=true,part=0": {
+   "model": "kobitokingdom:block/mini/station_0_lit",
+   "y": 90
+  },
+  "facing=east,kind=station,lit=false,part=1": {
+   "model": "kobitokingdom:block/mini/station_0",
+   "y": 90
+  },
+  "facing=east,kind=station,lit=true,part=1": {
+   "model": "kobitokingdom:block/mini/station_0_lit",
+   "y": 90
+  },
+  "facing=east,kind=station,lit=false,part=2": {
+   "model": "kobitokingdom:block/mini/station_0",
+   "y": 90
+  },
+  "facing=east,kind=station,lit=true,part=2": {
+   "model": "kobitokingdom:block/mini/station_0_lit",
+   "y": 90
+  },
+  "facing=east,kind=station,lit=false,part=3": {
+   "model": "kobitokingdom:block/mini/station_0",
+   "y": 90
+  },
+  "facing=east,kind=station,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/station_0_lit",
+   "y": 90
+  },
+  "facing=east,kind=factory,lit=false,part=0": {
+   "model": "kobitokingdom:block/mini/factory_0",
+   "y": 90
+  },
+  "facing=east,kind=factory,lit=true,part=0": {
+   "model": "kobitokingdom:block/mini/factory_0_lit",
+   "y": 90
+  },
+  "facing=east,kind=factory,lit=false,part=1": {
+   "model": "kobitokingdom:block/mini/factory_1",
+   "y": 90
+  },
+  "facing=east,kind=factory,lit=true,part=1": {
+   "model": "kobitokingdom:block/mini/factory_1",
+   "y": 90
+  },
+  "facing=east,kind=factory,lit=false,part=2": {
+   "model": "kobitokingdom:block/mini/factory_1",
+   "y": 90
+  },
+  "facing=east,kind=factory,lit=true,part=2": {
+   "model": "kobitokingdom:block/mini/factory_1",
+   "y": 90
+  },
+  "facing=east,kind=factory,lit=false,part=3": {
+   "model": "kobitokingdom:block/mini/factory_1",
+   "y": 90
+  },
+  "facing=east,kind=factory,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/factory_1",
+   "y": 90
+  },
+  "facing=south,kind=small_house,lit=false,part=0": {
    "model": "kobitokingdom:block/mini/small_house_0",
    "y": 180
   },
-  "facing=south,kind=small_house,part=1": {
+  "facing=south,kind=small_house,lit=true,part=0": {
+   "model": "kobitokingdom:block/mini/small_house_0_lit",
+   "y": 180
+  },
+  "facing=south,kind=small_house,lit=false,part=1": {
    "model": "kobitokingdom:block/mini/small_house_0",
    "y": 180
   },
-  "facing=south,kind=small_house,part=2": {
+  "facing=south,kind=small_house,lit=true,part=1": {
+   "model": "kobitokingdom:block/mini/small_house_0_lit",
+   "y": 180
+  },
+  "facing=south,kind=small_house,lit=false,part=2": {
    "model": "kobitokingdom:block/mini/small_house_0",
    "y": 180
   },
-  "facing=south,kind=small_house,part=3": {
+  "facing=south,kind=small_house,lit=true,part=2": {
+   "model": "kobitokingdom:block/mini/small_house_0_lit",
+   "y": 180
+  },
+  "facing=south,kind=small_house,lit=false,part=3": {
    "model": "kobitokingdom:block/mini/small_house_0",
    "y": 180
   },
-  "facing=south,kind=two_story,part=0": {
+  "facing=south,kind=small_house,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/small_house_0_lit",
+   "y": 180
+  },
+  "facing=south,kind=two_story,lit=false,part=0": {
    "model": "kobitokingdom:block/mini/two_story_0",
    "y": 180
   },
-  "facing=south,kind=two_story,part=1": {
+  "facing=south,kind=two_story,lit=true,part=0": {
+   "model": "kobitokingdom:block/mini/two_story_0_lit",
+   "y": 180
+  },
+  "facing=south,kind=two_story,lit=false,part=1": {
    "model": "kobitokingdom:block/mini/two_story_1",
    "y": 180
   },
-  "facing=south,kind=two_story,part=2": {
+  "facing=south,kind=two_story,lit=true,part=1": {
+   "model": "kobitokingdom:block/mini/two_story_1_lit",
+   "y": 180
+  },
+  "facing=south,kind=two_story,lit=false,part=2": {
    "model": "kobitokingdom:block/mini/two_story_1",
    "y": 180
   },
-  "facing=south,kind=two_story,part=3": {
+  "facing=south,kind=two_story,lit=true,part=2": {
+   "model": "kobitokingdom:block/mini/two_story_1_lit",
+   "y": 180
+  },
+  "facing=south,kind=two_story,lit=false,part=3": {
    "model": "kobitokingdom:block/mini/two_story_1",
    "y": 180
   },
-  "facing=south,kind=apartment,part=0": {
+  "facing=south,kind=two_story,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/two_story_1_lit",
+   "y": 180
+  },
+  "facing=south,kind=apartment,lit=false,part=0": {
    "model": "kobitokingdom:block/mini/apartment_0",
    "y": 180
   },
-  "facing=south,kind=apartment,part=1": {
+  "facing=south,kind=apartment,lit=true,part=0": {
+   "model": "kobitokingdom:block/mini/apartment_0_lit",
+   "y": 180
+  },
+  "facing=south,kind=apartment,lit=false,part=1": {
    "model": "kobitokingdom:block/mini/apartment_1",
    "y": 180
   },
-  "facing=south,kind=apartment,part=2": {
+  "facing=south,kind=apartment,lit=true,part=1": {
+   "model": "kobitokingdom:block/mini/apartment_1_lit",
+   "y": 180
+  },
+  "facing=south,kind=apartment,lit=false,part=2": {
    "model": "kobitokingdom:block/mini/apartment_1",
    "y": 180
   },
-  "facing=south,kind=apartment,part=3": {
+  "facing=south,kind=apartment,lit=true,part=2": {
+   "model": "kobitokingdom:block/mini/apartment_1_lit",
+   "y": 180
+  },
+  "facing=south,kind=apartment,lit=false,part=3": {
    "model": "kobitokingdom:block/mini/apartment_1",
    "y": 180
   },
-  "facing=south,kind=office,part=0": {
+  "facing=south,kind=apartment,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/apartment_1_lit",
+   "y": 180
+  },
+  "facing=south,kind=office,lit=false,part=0": {
    "model": "kobitokingdom:block/mini/office_0",
    "y": 180
   },
-  "facing=south,kind=office,part=1": {
+  "facing=south,kind=office,lit=true,part=0": {
+   "model": "kobitokingdom:block/mini/office_0_lit",
+   "y": 180
+  },
+  "facing=south,kind=office,lit=false,part=1": {
    "model": "kobitokingdom:block/mini/office_1",
    "y": 180
   },
-  "facing=south,kind=office,part=2": {
+  "facing=south,kind=office,lit=true,part=1": {
+   "model": "kobitokingdom:block/mini/office_1_lit",
+   "y": 180
+  },
+  "facing=south,kind=office,lit=false,part=2": {
    "model": "kobitokingdom:block/mini/office_2",
    "y": 180
   },
-  "facing=south,kind=office,part=3": {
+  "facing=south,kind=office,lit=true,part=2": {
+   "model": "kobitokingdom:block/mini/office_2_lit",
+   "y": 180
+  },
+  "facing=south,kind=office,lit=false,part=3": {
    "model": "kobitokingdom:block/mini/office_2",
    "y": 180
   },
-  "facing=south,kind=tower_mansion,part=0": {
+  "facing=south,kind=office,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/office_2_lit",
+   "y": 180
+  },
+  "facing=south,kind=tower_mansion,lit=false,part=0": {
    "model": "kobitokingdom:block/mini/tower_mansion_0",
    "y": 180
   },
-  "facing=south,kind=tower_mansion,part=1": {
+  "facing=south,kind=tower_mansion,lit=true,part=0": {
+   "model": "kobitokingdom:block/mini/tower_mansion_0_lit",
+   "y": 180
+  },
+  "facing=south,kind=tower_mansion,lit=false,part=1": {
    "model": "kobitokingdom:block/mini/tower_mansion_1",
    "y": 180
   },
-  "facing=south,kind=tower_mansion,part=2": {
+  "facing=south,kind=tower_mansion,lit=true,part=1": {
+   "model": "kobitokingdom:block/mini/tower_mansion_1_lit",
+   "y": 180
+  },
+  "facing=south,kind=tower_mansion,lit=false,part=2": {
    "model": "kobitokingdom:block/mini/tower_mansion_2",
    "y": 180
   },
-  "facing=south,kind=tower_mansion,part=3": {
+  "facing=south,kind=tower_mansion,lit=true,part=2": {
+   "model": "kobitokingdom:block/mini/tower_mansion_2_lit",
+   "y": 180
+  },
+  "facing=south,kind=tower_mansion,lit=false,part=3": {
    "model": "kobitokingdom:block/mini/tower_mansion_3",
    "y": 180
   },
-  "facing=south,kind=market,part=0": {
+  "facing=south,kind=tower_mansion,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/tower_mansion_3_lit",
+   "y": 180
+  },
+  "facing=south,kind=market,lit=false,part=0": {
    "model": "kobitokingdom:block/mini/market_0",
    "y": 180
   },
-  "facing=south,kind=market,part=1": {
+  "facing=south,kind=market,lit=true,part=0": {
    "model": "kobitokingdom:block/mini/market_0",
    "y": 180
   },
-  "facing=south,kind=market,part=2": {
+  "facing=south,kind=market,lit=false,part=1": {
    "model": "kobitokingdom:block/mini/market_0",
    "y": 180
   },
-  "facing=south,kind=market,part=3": {
+  "facing=south,kind=market,lit=true,part=1": {
    "model": "kobitokingdom:block/mini/market_0",
    "y": 180
   },
-  "facing=south,kind=watch_tower,part=0": {
+  "facing=south,kind=market,lit=false,part=2": {
+   "model": "kobitokingdom:block/mini/market_0",
+   "y": 180
+  },
+  "facing=south,kind=market,lit=true,part=2": {
+   "model": "kobitokingdom:block/mini/market_0",
+   "y": 180
+  },
+  "facing=south,kind=market,lit=false,part=3": {
+   "model": "kobitokingdom:block/mini/market_0",
+   "y": 180
+  },
+  "facing=south,kind=market,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/market_0",
+   "y": 180
+  },
+  "facing=south,kind=watch_tower,lit=false,part=0": {
    "model": "kobitokingdom:block/mini/watch_tower_0",
    "y": 180
   },
-  "facing=south,kind=watch_tower,part=1": {
+  "facing=south,kind=watch_tower,lit=true,part=0": {
+   "model": "kobitokingdom:block/mini/watch_tower_0",
+   "y": 180
+  },
+  "facing=south,kind=watch_tower,lit=false,part=1": {
    "model": "kobitokingdom:block/mini/watch_tower_1",
    "y": 180
   },
-  "facing=south,kind=watch_tower,part=2": {
+  "facing=south,kind=watch_tower,lit=true,part=1": {
+   "model": "kobitokingdom:block/mini/watch_tower_1",
+   "y": 180
+  },
+  "facing=south,kind=watch_tower,lit=false,part=2": {
    "model": "kobitokingdom:block/mini/watch_tower_2",
    "y": 180
   },
-  "facing=south,kind=watch_tower,part=3": {
+  "facing=south,kind=watch_tower,lit=true,part=2": {
    "model": "kobitokingdom:block/mini/watch_tower_2",
    "y": 180
   },
-  "facing=south,kind=school,part=0": {
+  "facing=south,kind=watch_tower,lit=false,part=3": {
+   "model": "kobitokingdom:block/mini/watch_tower_2",
+   "y": 180
+  },
+  "facing=south,kind=watch_tower,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/watch_tower_2",
+   "y": 180
+  },
+  "facing=south,kind=school,lit=false,part=0": {
    "model": "kobitokingdom:block/mini/school_0",
    "y": 180
   },
-  "facing=south,kind=school,part=1": {
+  "facing=south,kind=school,lit=true,part=0": {
+   "model": "kobitokingdom:block/mini/school_0_lit",
+   "y": 180
+  },
+  "facing=south,kind=school,lit=false,part=1": {
    "model": "kobitokingdom:block/mini/school_1",
    "y": 180
   },
-  "facing=south,kind=school,part=2": {
+  "facing=south,kind=school,lit=true,part=1": {
+   "model": "kobitokingdom:block/mini/school_1_lit",
+   "y": 180
+  },
+  "facing=south,kind=school,lit=false,part=2": {
    "model": "kobitokingdom:block/mini/school_1",
    "y": 180
   },
-  "facing=south,kind=school,part=3": {
+  "facing=south,kind=school,lit=true,part=2": {
+   "model": "kobitokingdom:block/mini/school_1_lit",
+   "y": 180
+  },
+  "facing=south,kind=school,lit=false,part=3": {
    "model": "kobitokingdom:block/mini/school_1",
    "y": 180
   },
-  "facing=south,kind=hospital,part=0": {
+  "facing=south,kind=school,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/school_1_lit",
+   "y": 180
+  },
+  "facing=south,kind=hospital,lit=false,part=0": {
    "model": "kobitokingdom:block/mini/hospital_0",
    "y": 180
   },
-  "facing=south,kind=hospital,part=1": {
+  "facing=south,kind=hospital,lit=true,part=0": {
+   "model": "kobitokingdom:block/mini/hospital_0_lit",
+   "y": 180
+  },
+  "facing=south,kind=hospital,lit=false,part=1": {
    "model": "kobitokingdom:block/mini/hospital_1",
    "y": 180
   },
-  "facing=south,kind=hospital,part=2": {
+  "facing=south,kind=hospital,lit=true,part=1": {
+   "model": "kobitokingdom:block/mini/hospital_1_lit",
+   "y": 180
+  },
+  "facing=south,kind=hospital,lit=false,part=2": {
    "model": "kobitokingdom:block/mini/hospital_1",
    "y": 180
   },
-  "facing=south,kind=hospital,part=3": {
+  "facing=south,kind=hospital,lit=true,part=2": {
+   "model": "kobitokingdom:block/mini/hospital_1_lit",
+   "y": 180
+  },
+  "facing=south,kind=hospital,lit=false,part=3": {
    "model": "kobitokingdom:block/mini/hospital_1",
    "y": 180
   },
-  "facing=south,kind=castle,part=0": {
+  "facing=south,kind=hospital,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/hospital_1_lit",
+   "y": 180
+  },
+  "facing=south,kind=castle,lit=false,part=0": {
    "model": "kobitokingdom:block/mini/castle_0",
    "y": 180
   },
-  "facing=south,kind=castle,part=1": {
+  "facing=south,kind=castle,lit=true,part=0": {
+   "model": "kobitokingdom:block/mini/castle_0_lit",
+   "y": 180
+  },
+  "facing=south,kind=castle,lit=false,part=1": {
    "model": "kobitokingdom:block/mini/castle_1",
    "y": 180
   },
-  "facing=south,kind=castle,part=2": {
+  "facing=south,kind=castle,lit=true,part=1": {
+   "model": "kobitokingdom:block/mini/castle_1_lit",
+   "y": 180
+  },
+  "facing=south,kind=castle,lit=false,part=2": {
    "model": "kobitokingdom:block/mini/castle_2",
    "y": 180
   },
-  "facing=south,kind=castle,part=3": {
+  "facing=south,kind=castle,lit=true,part=2": {
+   "model": "kobitokingdom:block/mini/castle_2_lit",
+   "y": 180
+  },
+  "facing=south,kind=castle,lit=false,part=3": {
    "model": "kobitokingdom:block/mini/castle_2",
    "y": 180
   },
-  "facing=west,kind=small_house,part=0": {
+  "facing=south,kind=castle,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/castle_2_lit",
+   "y": 180
+  },
+  "facing=south,kind=park,lit=false,part=0": {
+   "model": "kobitokingdom:block/mini/park_0",
+   "y": 180
+  },
+  "facing=south,kind=park,lit=true,part=0": {
+   "model": "kobitokingdom:block/mini/park_0_lit",
+   "y": 180
+  },
+  "facing=south,kind=park,lit=false,part=1": {
+   "model": "kobitokingdom:block/mini/park_0",
+   "y": 180
+  },
+  "facing=south,kind=park,lit=true,part=1": {
+   "model": "kobitokingdom:block/mini/park_0_lit",
+   "y": 180
+  },
+  "facing=south,kind=park,lit=false,part=2": {
+   "model": "kobitokingdom:block/mini/park_0",
+   "y": 180
+  },
+  "facing=south,kind=park,lit=true,part=2": {
+   "model": "kobitokingdom:block/mini/park_0_lit",
+   "y": 180
+  },
+  "facing=south,kind=park,lit=false,part=3": {
+   "model": "kobitokingdom:block/mini/park_0",
+   "y": 180
+  },
+  "facing=south,kind=park,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/park_0_lit",
+   "y": 180
+  },
+  "facing=south,kind=station,lit=false,part=0": {
+   "model": "kobitokingdom:block/mini/station_0",
+   "y": 180
+  },
+  "facing=south,kind=station,lit=true,part=0": {
+   "model": "kobitokingdom:block/mini/station_0_lit",
+   "y": 180
+  },
+  "facing=south,kind=station,lit=false,part=1": {
+   "model": "kobitokingdom:block/mini/station_0",
+   "y": 180
+  },
+  "facing=south,kind=station,lit=true,part=1": {
+   "model": "kobitokingdom:block/mini/station_0_lit",
+   "y": 180
+  },
+  "facing=south,kind=station,lit=false,part=2": {
+   "model": "kobitokingdom:block/mini/station_0",
+   "y": 180
+  },
+  "facing=south,kind=station,lit=true,part=2": {
+   "model": "kobitokingdom:block/mini/station_0_lit",
+   "y": 180
+  },
+  "facing=south,kind=station,lit=false,part=3": {
+   "model": "kobitokingdom:block/mini/station_0",
+   "y": 180
+  },
+  "facing=south,kind=station,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/station_0_lit",
+   "y": 180
+  },
+  "facing=south,kind=factory,lit=false,part=0": {
+   "model": "kobitokingdom:block/mini/factory_0",
+   "y": 180
+  },
+  "facing=south,kind=factory,lit=true,part=0": {
+   "model": "kobitokingdom:block/mini/factory_0_lit",
+   "y": 180
+  },
+  "facing=south,kind=factory,lit=false,part=1": {
+   "model": "kobitokingdom:block/mini/factory_1",
+   "y": 180
+  },
+  "facing=south,kind=factory,lit=true,part=1": {
+   "model": "kobitokingdom:block/mini/factory_1",
+   "y": 180
+  },
+  "facing=south,kind=factory,lit=false,part=2": {
+   "model": "kobitokingdom:block/mini/factory_1",
+   "y": 180
+  },
+  "facing=south,kind=factory,lit=true,part=2": {
+   "model": "kobitokingdom:block/mini/factory_1",
+   "y": 180
+  },
+  "facing=south,kind=factory,lit=false,part=3": {
+   "model": "kobitokingdom:block/mini/factory_1",
+   "y": 180
+  },
+  "facing=south,kind=factory,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/factory_1",
+   "y": 180
+  },
+  "facing=west,kind=small_house,lit=false,part=0": {
    "model": "kobitokingdom:block/mini/small_house_0",
    "y": 270
   },
-  "facing=west,kind=small_house,part=1": {
+  "facing=west,kind=small_house,lit=true,part=0": {
+   "model": "kobitokingdom:block/mini/small_house_0_lit",
+   "y": 270
+  },
+  "facing=west,kind=small_house,lit=false,part=1": {
    "model": "kobitokingdom:block/mini/small_house_0",
    "y": 270
   },
-  "facing=west,kind=small_house,part=2": {
+  "facing=west,kind=small_house,lit=true,part=1": {
+   "model": "kobitokingdom:block/mini/small_house_0_lit",
+   "y": 270
+  },
+  "facing=west,kind=small_house,lit=false,part=2": {
    "model": "kobitokingdom:block/mini/small_house_0",
    "y": 270
   },
-  "facing=west,kind=small_house,part=3": {
+  "facing=west,kind=small_house,lit=true,part=2": {
+   "model": "kobitokingdom:block/mini/small_house_0_lit",
+   "y": 270
+  },
+  "facing=west,kind=small_house,lit=false,part=3": {
    "model": "kobitokingdom:block/mini/small_house_0",
    "y": 270
   },
-  "facing=west,kind=two_story,part=0": {
+  "facing=west,kind=small_house,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/small_house_0_lit",
+   "y": 270
+  },
+  "facing=west,kind=two_story,lit=false,part=0": {
    "model": "kobitokingdom:block/mini/two_story_0",
    "y": 270
   },
-  "facing=west,kind=two_story,part=1": {
+  "facing=west,kind=two_story,lit=true,part=0": {
+   "model": "kobitokingdom:block/mini/two_story_0_lit",
+   "y": 270
+  },
+  "facing=west,kind=two_story,lit=false,part=1": {
    "model": "kobitokingdom:block/mini/two_story_1",
    "y": 270
   },
-  "facing=west,kind=two_story,part=2": {
+  "facing=west,kind=two_story,lit=true,part=1": {
+   "model": "kobitokingdom:block/mini/two_story_1_lit",
+   "y": 270
+  },
+  "facing=west,kind=two_story,lit=false,part=2": {
    "model": "kobitokingdom:block/mini/two_story_1",
    "y": 270
   },
-  "facing=west,kind=two_story,part=3": {
+  "facing=west,kind=two_story,lit=true,part=2": {
+   "model": "kobitokingdom:block/mini/two_story_1_lit",
+   "y": 270
+  },
+  "facing=west,kind=two_story,lit=false,part=3": {
    "model": "kobitokingdom:block/mini/two_story_1",
    "y": 270
   },
-  "facing=west,kind=apartment,part=0": {
+  "facing=west,kind=two_story,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/two_story_1_lit",
+   "y": 270
+  },
+  "facing=west,kind=apartment,lit=false,part=0": {
    "model": "kobitokingdom:block/mini/apartment_0",
    "y": 270
   },
-  "facing=west,kind=apartment,part=1": {
+  "facing=west,kind=apartment,lit=true,part=0": {
+   "model": "kobitokingdom:block/mini/apartment_0_lit",
+   "y": 270
+  },
+  "facing=west,kind=apartment,lit=false,part=1": {
    "model": "kobitokingdom:block/mini/apartment_1",
    "y": 270
   },
-  "facing=west,kind=apartment,part=2": {
+  "facing=west,kind=apartment,lit=true,part=1": {
+   "model": "kobitokingdom:block/mini/apartment_1_lit",
+   "y": 270
+  },
+  "facing=west,kind=apartment,lit=false,part=2": {
    "model": "kobitokingdom:block/mini/apartment_1",
    "y": 270
   },
-  "facing=west,kind=apartment,part=3": {
+  "facing=west,kind=apartment,lit=true,part=2": {
+   "model": "kobitokingdom:block/mini/apartment_1_lit",
+   "y": 270
+  },
+  "facing=west,kind=apartment,lit=false,part=3": {
    "model": "kobitokingdom:block/mini/apartment_1",
    "y": 270
   },
-  "facing=west,kind=office,part=0": {
+  "facing=west,kind=apartment,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/apartment_1_lit",
+   "y": 270
+  },
+  "facing=west,kind=office,lit=false,part=0": {
    "model": "kobitokingdom:block/mini/office_0",
    "y": 270
   },
-  "facing=west,kind=office,part=1": {
+  "facing=west,kind=office,lit=true,part=0": {
+   "model": "kobitokingdom:block/mini/office_0_lit",
+   "y": 270
+  },
+  "facing=west,kind=office,lit=false,part=1": {
    "model": "kobitokingdom:block/mini/office_1",
    "y": 270
   },
-  "facing=west,kind=office,part=2": {
+  "facing=west,kind=office,lit=true,part=1": {
+   "model": "kobitokingdom:block/mini/office_1_lit",
+   "y": 270
+  },
+  "facing=west,kind=office,lit=false,part=2": {
    "model": "kobitokingdom:block/mini/office_2",
    "y": 270
   },
-  "facing=west,kind=office,part=3": {
+  "facing=west,kind=office,lit=true,part=2": {
+   "model": "kobitokingdom:block/mini/office_2_lit",
+   "y": 270
+  },
+  "facing=west,kind=office,lit=false,part=3": {
    "model": "kobitokingdom:block/mini/office_2",
    "y": 270
   },
-  "facing=west,kind=tower_mansion,part=0": {
+  "facing=west,kind=office,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/office_2_lit",
+   "y": 270
+  },
+  "facing=west,kind=tower_mansion,lit=false,part=0": {
    "model": "kobitokingdom:block/mini/tower_mansion_0",
    "y": 270
   },
-  "facing=west,kind=tower_mansion,part=1": {
+  "facing=west,kind=tower_mansion,lit=true,part=0": {
+   "model": "kobitokingdom:block/mini/tower_mansion_0_lit",
+   "y": 270
+  },
+  "facing=west,kind=tower_mansion,lit=false,part=1": {
    "model": "kobitokingdom:block/mini/tower_mansion_1",
    "y": 270
   },
-  "facing=west,kind=tower_mansion,part=2": {
+  "facing=west,kind=tower_mansion,lit=true,part=1": {
+   "model": "kobitokingdom:block/mini/tower_mansion_1_lit",
+   "y": 270
+  },
+  "facing=west,kind=tower_mansion,lit=false,part=2": {
    "model": "kobitokingdom:block/mini/tower_mansion_2",
    "y": 270
   },
-  "facing=west,kind=tower_mansion,part=3": {
+  "facing=west,kind=tower_mansion,lit=true,part=2": {
+   "model": "kobitokingdom:block/mini/tower_mansion_2_lit",
+   "y": 270
+  },
+  "facing=west,kind=tower_mansion,lit=false,part=3": {
    "model": "kobitokingdom:block/mini/tower_mansion_3",
    "y": 270
   },
-  "facing=west,kind=market,part=0": {
+  "facing=west,kind=tower_mansion,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/tower_mansion_3_lit",
+   "y": 270
+  },
+  "facing=west,kind=market,lit=false,part=0": {
    "model": "kobitokingdom:block/mini/market_0",
    "y": 270
   },
-  "facing=west,kind=market,part=1": {
+  "facing=west,kind=market,lit=true,part=0": {
    "model": "kobitokingdom:block/mini/market_0",
    "y": 270
   },
-  "facing=west,kind=market,part=2": {
+  "facing=west,kind=market,lit=false,part=1": {
    "model": "kobitokingdom:block/mini/market_0",
    "y": 270
   },
-  "facing=west,kind=market,part=3": {
+  "facing=west,kind=market,lit=true,part=1": {
    "model": "kobitokingdom:block/mini/market_0",
    "y": 270
   },
-  "facing=west,kind=watch_tower,part=0": {
+  "facing=west,kind=market,lit=false,part=2": {
+   "model": "kobitokingdom:block/mini/market_0",
+   "y": 270
+  },
+  "facing=west,kind=market,lit=true,part=2": {
+   "model": "kobitokingdom:block/mini/market_0",
+   "y": 270
+  },
+  "facing=west,kind=market,lit=false,part=3": {
+   "model": "kobitokingdom:block/mini/market_0",
+   "y": 270
+  },
+  "facing=west,kind=market,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/market_0",
+   "y": 270
+  },
+  "facing=west,kind=watch_tower,lit=false,part=0": {
    "model": "kobitokingdom:block/mini/watch_tower_0",
    "y": 270
   },
-  "facing=west,kind=watch_tower,part=1": {
+  "facing=west,kind=watch_tower,lit=true,part=0": {
+   "model": "kobitokingdom:block/mini/watch_tower_0",
+   "y": 270
+  },
+  "facing=west,kind=watch_tower,lit=false,part=1": {
    "model": "kobitokingdom:block/mini/watch_tower_1",
    "y": 270
   },
-  "facing=west,kind=watch_tower,part=2": {
+  "facing=west,kind=watch_tower,lit=true,part=1": {
+   "model": "kobitokingdom:block/mini/watch_tower_1",
+   "y": 270
+  },
+  "facing=west,kind=watch_tower,lit=false,part=2": {
    "model": "kobitokingdom:block/mini/watch_tower_2",
    "y": 270
   },
-  "facing=west,kind=watch_tower,part=3": {
+  "facing=west,kind=watch_tower,lit=true,part=2": {
    "model": "kobitokingdom:block/mini/watch_tower_2",
    "y": 270
   },
-  "facing=west,kind=school,part=0": {
+  "facing=west,kind=watch_tower,lit=false,part=3": {
+   "model": "kobitokingdom:block/mini/watch_tower_2",
+   "y": 270
+  },
+  "facing=west,kind=watch_tower,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/watch_tower_2",
+   "y": 270
+  },
+  "facing=west,kind=school,lit=false,part=0": {
    "model": "kobitokingdom:block/mini/school_0",
    "y": 270
   },
-  "facing=west,kind=school,part=1": {
+  "facing=west,kind=school,lit=true,part=0": {
+   "model": "kobitokingdom:block/mini/school_0_lit",
+   "y": 270
+  },
+  "facing=west,kind=school,lit=false,part=1": {
    "model": "kobitokingdom:block/mini/school_1",
    "y": 270
   },
-  "facing=west,kind=school,part=2": {
+  "facing=west,kind=school,lit=true,part=1": {
+   "model": "kobitokingdom:block/mini/school_1_lit",
+   "y": 270
+  },
+  "facing=west,kind=school,lit=false,part=2": {
    "model": "kobitokingdom:block/mini/school_1",
    "y": 270
   },
-  "facing=west,kind=school,part=3": {
+  "facing=west,kind=school,lit=true,part=2": {
+   "model": "kobitokingdom:block/mini/school_1_lit",
+   "y": 270
+  },
+  "facing=west,kind=school,lit=false,part=3": {
    "model": "kobitokingdom:block/mini/school_1",
    "y": 270
   },
-  "facing=west,kind=hospital,part=0": {
+  "facing=west,kind=school,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/school_1_lit",
+   "y": 270
+  },
+  "facing=west,kind=hospital,lit=false,part=0": {
    "model": "kobitokingdom:block/mini/hospital_0",
    "y": 270
   },
-  "facing=west,kind=hospital,part=1": {
+  "facing=west,kind=hospital,lit=true,part=0": {
+   "model": "kobitokingdom:block/mini/hospital_0_lit",
+   "y": 270
+  },
+  "facing=west,kind=hospital,lit=false,part=1": {
    "model": "kobitokingdom:block/mini/hospital_1",
    "y": 270
   },
-  "facing=west,kind=hospital,part=2": {
+  "facing=west,kind=hospital,lit=true,part=1": {
+   "model": "kobitokingdom:block/mini/hospital_1_lit",
+   "y": 270
+  },
+  "facing=west,kind=hospital,lit=false,part=2": {
    "model": "kobitokingdom:block/mini/hospital_1",
    "y": 270
   },
-  "facing=west,kind=hospital,part=3": {
+  "facing=west,kind=hospital,lit=true,part=2": {
+   "model": "kobitokingdom:block/mini/hospital_1_lit",
+   "y": 270
+  },
+  "facing=west,kind=hospital,lit=false,part=3": {
    "model": "kobitokingdom:block/mini/hospital_1",
    "y": 270
   },
-  "facing=west,kind=castle,part=0": {
+  "facing=west,kind=hospital,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/hospital_1_lit",
+   "y": 270
+  },
+  "facing=west,kind=castle,lit=false,part=0": {
    "model": "kobitokingdom:block/mini/castle_0",
    "y": 270
   },
-  "facing=west,kind=castle,part=1": {
+  "facing=west,kind=castle,lit=true,part=0": {
+   "model": "kobitokingdom:block/mini/castle_0_lit",
+   "y": 270
+  },
+  "facing=west,kind=castle,lit=false,part=1": {
    "model": "kobitokingdom:block/mini/castle_1",
    "y": 270
   },
-  "facing=west,kind=castle,part=2": {
+  "facing=west,kind=castle,lit=true,part=1": {
+   "model": "kobitokingdom:block/mini/castle_1_lit",
+   "y": 270
+  },
+  "facing=west,kind=castle,lit=false,part=2": {
    "model": "kobitokingdom:block/mini/castle_2",
    "y": 270
   },
-  "facing=west,kind=castle,part=3": {
+  "facing=west,kind=castle,lit=true,part=2": {
+   "model": "kobitokingdom:block/mini/castle_2_lit",
+   "y": 270
+  },
+  "facing=west,kind=castle,lit=false,part=3": {
    "model": "kobitokingdom:block/mini/castle_2",
+   "y": 270
+  },
+  "facing=west,kind=castle,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/castle_2_lit",
+   "y": 270
+  },
+  "facing=west,kind=park,lit=false,part=0": {
+   "model": "kobitokingdom:block/mini/park_0",
+   "y": 270
+  },
+  "facing=west,kind=park,lit=true,part=0": {
+   "model": "kobitokingdom:block/mini/park_0_lit",
+   "y": 270
+  },
+  "facing=west,kind=park,lit=false,part=1": {
+   "model": "kobitokingdom:block/mini/park_0",
+   "y": 270
+  },
+  "facing=west,kind=park,lit=true,part=1": {
+   "model": "kobitokingdom:block/mini/park_0_lit",
+   "y": 270
+  },
+  "facing=west,kind=park,lit=false,part=2": {
+   "model": "kobitokingdom:block/mini/park_0",
+   "y": 270
+  },
+  "facing=west,kind=park,lit=true,part=2": {
+   "model": "kobitokingdom:block/mini/park_0_lit",
+   "y": 270
+  },
+  "facing=west,kind=park,lit=false,part=3": {
+   "model": "kobitokingdom:block/mini/park_0",
+   "y": 270
+  },
+  "facing=west,kind=park,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/park_0_lit",
+   "y": 270
+  },
+  "facing=west,kind=station,lit=false,part=0": {
+   "model": "kobitokingdom:block/mini/station_0",
+   "y": 270
+  },
+  "facing=west,kind=station,lit=true,part=0": {
+   "model": "kobitokingdom:block/mini/station_0_lit",
+   "y": 270
+  },
+  "facing=west,kind=station,lit=false,part=1": {
+   "model": "kobitokingdom:block/mini/station_0",
+   "y": 270
+  },
+  "facing=west,kind=station,lit=true,part=1": {
+   "model": "kobitokingdom:block/mini/station_0_lit",
+   "y": 270
+  },
+  "facing=west,kind=station,lit=false,part=2": {
+   "model": "kobitokingdom:block/mini/station_0",
+   "y": 270
+  },
+  "facing=west,kind=station,lit=true,part=2": {
+   "model": "kobitokingdom:block/mini/station_0_lit",
+   "y": 270
+  },
+  "facing=west,kind=station,lit=false,part=3": {
+   "model": "kobitokingdom:block/mini/station_0",
+   "y": 270
+  },
+  "facing=west,kind=station,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/station_0_lit",
+   "y": 270
+  },
+  "facing=west,kind=factory,lit=false,part=0": {
+   "model": "kobitokingdom:block/mini/factory_0",
+   "y": 270
+  },
+  "facing=west,kind=factory,lit=true,part=0": {
+   "model": "kobitokingdom:block/mini/factory_0_lit",
+   "y": 270
+  },
+  "facing=west,kind=factory,lit=false,part=1": {
+   "model": "kobitokingdom:block/mini/factory_1",
+   "y": 270
+  },
+  "facing=west,kind=factory,lit=true,part=1": {
+   "model": "kobitokingdom:block/mini/factory_1",
+   "y": 270
+  },
+  "facing=west,kind=factory,lit=false,part=2": {
+   "model": "kobitokingdom:block/mini/factory_1",
+   "y": 270
+  },
+  "facing=west,kind=factory,lit=true,part=2": {
+   "model": "kobitokingdom:block/mini/factory_1",
+   "y": 270
+  },
+  "facing=west,kind=factory,lit=false,part=3": {
+   "model": "kobitokingdom:block/mini/factory_1",
+   "y": 270
+  },
+  "facing=west,kind=factory,lit=true,part=3": {
+   "model": "kobitokingdom:block/mini/factory_1",
    "y": 270
   }
  }

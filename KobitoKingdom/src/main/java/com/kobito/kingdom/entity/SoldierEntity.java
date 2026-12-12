@@ -44,6 +44,10 @@ public class SoldierEntity extends KobitoEntity implements RangedAttackMob {
     private UUID guardOwner;
     private int guardTicks;
     private int grenadeCooldown;
+    /** 命令の杖で命令された場所（そこへ行って守る） */
+    @Nullable
+    private BlockPos orderPos;
+    private int orderTicks;
 
     public SoldierEntity(EntityType<? extends SoldierEntity> type, Level level) {
         super(type, level);
@@ -61,6 +65,7 @@ public class SoldierEntity extends KobitoEntity implements RangedAttackMob {
     protected void addWorkGoals() {
         this.goalSelector.addGoal(2, new RangedAttackGoal(this, 1.0, 20, 30, 16.0f));
         this.goalSelector.addGoal(3, new GuardGoal(this));
+        this.goalSelector.addGoal(3, new OrderGoal(this));
         this.goalSelector.addGoal(4, new MarchGoal(this));
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, KobitoEntity.class, 5, true, false, this::isEnemy));
@@ -137,6 +142,18 @@ public class SoldierEntity extends KobitoEntity implements RangedAttackMob {
     }
 
     @Nullable
+    /** 命令の杖：pos へ行ってそこを守る（ticks のあいだ）。pos が null なら命令を取り消す */
+    public void order(@Nullable BlockPos pos, int ticks) {
+        orderPos = pos == null ? null : pos.immutable();
+        orderTicks = pos == null ? 0 : ticks;
+        if (pos != null) setTarget(null);
+    }
+
+    @Nullable
+    public BlockPos orderPos() {
+        return orderTicks > 0 ? orderPos : null;
+    }
+
     public Player guardedPlayer() {
         if (guardOwner == null || guardTicks <= 0) return null;
         Player p = level().getPlayerByUUID(guardOwner);
@@ -146,6 +163,10 @@ public class SoldierEntity extends KobitoEntity implements RangedAttackMob {
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
+        if (orderPos != null && orderTicks > 0) {
+            tag.putLong("OrderPos", orderPos.asLong());
+            tag.putInt("OrderTicks", orderTicks);
+        }
         if (guardOwner != null && guardTicks > 0) {
             tag.putUUID("GuardOwner", guardOwner);
             tag.putInt("GuardTicks", guardTicks);
@@ -155,6 +176,10 @@ public class SoldierEntity extends KobitoEntity implements RangedAttackMob {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        if (tag.contains("OrderPos")) {
+            orderPos = BlockPos.of(tag.getLong("OrderPos"));
+            orderTicks = tag.getInt("OrderTicks");
+        }
         if (tag.hasUUID("GuardOwner")) {
             guardOwner = tag.getUUID("GuardOwner");
             guardTicks = tag.getInt("GuardTicks");
@@ -169,6 +194,7 @@ public class SoldierEntity extends KobitoEntity implements RangedAttackMob {
     @Override
     protected String greeting(@Nullable Nation nation) {
         if (nation == null) return "所属する国がありません！";
+        if (orderPos() != null) return "命令どおり、" + orderPos.getX() + ", " + orderPos.getZ() + " を守ります！";
         if (guardTicks > 0) return "あなたの護衛中です！ あと" + (guardTicks / 1200 + 1) + "分くらい守ります！";
         if (nation.atWar()) return isDefender() ? "首都はぼくが守る！" : "敵の首都へ進軍だ！";
         return "異常なし！ 国の平和を守っています！（金インゴットをくれたら、5分間あなたを守るよ）";
@@ -200,7 +226,7 @@ public class SoldierEntity extends KobitoEntity implements RangedAttackMob {
 
     @Override
     public boolean shouldStayHome() {
-        if (guardTicks > 0) return false;
+        if (guardTicks > 0 || orderPos() != null) return false;
         Nation n = getNation();
         return n == null || !n.atWar() || isDefender() || (isBaseGuard() && !n.bases.isEmpty());
     }
@@ -210,6 +236,7 @@ public class SoldierEntity extends KobitoEntity implements RangedAttackMob {
         super.aiStep();
         if (!level().isClientSide) {
             if (grenadeCooldown > 0) grenadeCooldown--;
+            if (orderTicks > 0 && --orderTicks == 0) orderPos = null;
             if (guardTicks > 0) {
                 guardTicks--;
                 Player p = guardedPlayer();
@@ -304,6 +331,49 @@ public class SoldierEntity extends KobitoEntity implements RangedAttackMob {
         }
     }
 
+    /** 命令の杖で命令された場所へ行って、そこを守るAI */
+    static class OrderGoal extends Goal {
+        private final SoldierEntity soldier;
+        private int recalc;
+
+        OrderGoal(SoldierEntity soldier) {
+            this.soldier = soldier;
+            setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            BlockPos o = soldier.orderPos();
+            return o != null && soldier.getTarget() == null && !soldier.isPassenger()
+                    && o.distToCenterSqr(soldier.position()) > 9;
+        }
+
+        @Override
+        public void start() {
+            recalc = 0;
+        }
+
+        @Override
+        public void tick() {
+            BlockPos o = soldier.orderPos();
+            if (o != null && --recalc <= 0) {
+                recalc = 20;
+                soldier.walkToward(o, 1.15);
+            }
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            BlockPos o = soldier.orderPos();
+            return o != null && soldier.getTarget() == null && o.distToCenterSqr(soldier.position()) > 4;
+        }
+
+        @Override
+        public void stop() {
+            soldier.getNavigation().stop();
+        }
+    }
+
     /** 戦争中に敵の首都へ向かうAI */
     static class MarchGoal extends Goal {
         private final SoldierEntity soldier;
@@ -318,7 +388,7 @@ public class SoldierEntity extends KobitoEntity implements RangedAttackMob {
         @Override
         public boolean canUse() {
             if (soldier.isPassenger() || soldier.getTarget() != null || soldier.shouldStayHome()
-                    || soldier.guardTicks > 0) return false;
+                    || soldier.guardTicks > 0 || soldier.orderPos() != null) return false;
             if (soldier.getRandom().nextInt(10) != 0) return false;
             dest = soldier.findEnemyCapital();
             return dest != null && dest.distSqr(soldier.blockPosition()) > 9;

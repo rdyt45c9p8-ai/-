@@ -24,6 +24,9 @@ public class MiniBuildingBlock extends HorizontalDirectionalBlock {
     public static final EnumProperty<MiniKind> KIND = EnumProperty.create("kind", MiniKind.class);
     public static final IntegerProperty PART = IntegerProperty.create("part", 0, 3);
     public static final IntegerProperty COLOR = IntegerProperty.create("color", 0, 15);
+    /** 夜になって窓に明かりがついているか */
+    public static final net.minecraft.world.level.block.state.properties.BooleanProperty LIT =
+            net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT;
 
     private static final VoxelShape HOUSE = Block.box(2, 0, 2, 14, 14, 14);
     private static final VoxelShape WIDE_FULL = Block.box(1, 0, 1, 15, 16, 15);
@@ -44,16 +47,20 @@ public class MiniBuildingBlock extends HorizontalDirectionalBlock {
     private static final VoxelShape CASTLE_LOW = Block.box(0, 0, 0, 16, 16, 16);
     private static final VoxelShape CASTLE_MID = Block.box(2.5, 0, 2.5, 13.5, 16, 13.5);
     private static final VoxelShape CASTLE_TOP = Block.box(3.5, 0, 3.5, 12.5, 10, 12.5);
+    private static final VoxelShape FLAT = Block.box(0, 0, 0, 16, 4, 16);
+    private static final VoxelShape STATION = Block.box(0, 0, 0, 16, 10, 16);
+    private static final VoxelShape FACTORY_LOW = Block.box(0, 0, 0, 16, 16, 16);
+    private static final VoxelShape FACTORY_TOP = Block.box(1, 0, 0, 15, 11, 10);
 
     public MiniBuildingBlock(Properties props) {
         super(props);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH)
-                .setValue(KIND, MiniKind.SMALL_HOUSE).setValue(PART, 0).setValue(COLOR, 14));
+                .setValue(KIND, MiniKind.SMALL_HOUSE).setValue(PART, 0).setValue(COLOR, 14).setValue(LIT, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, KIND, PART, COLOR);
+        builder.add(FACING, KIND, PART, COLOR, LIT);
     }
 
     @Override
@@ -75,12 +82,55 @@ public class MiniBuildingBlock extends HorizontalDirectionalBlock {
             case SCHOOL -> part == 0 ? SCHOOL_LOW : SCHOOL_TOP;
             case HOSPITAL -> part == 0 ? HOSPITAL_LOW : HOSPITAL_TOP;
             case CASTLE -> part == 0 ? CASTLE_LOW : part == 1 ? CASTLE_MID : CASTLE_TOP;
+            case PARK -> FLAT;
+            case STATION -> STATION;
+            case FACTORY -> part == 0 ? FACTORY_LOW : FACTORY_TOP;
         };
     }
 
-    /** タワマンのてっぺんの赤いランプは光る */
+    /** タワマンのてっぺんの赤いランプは光る。夜は窓の明かりで光る */
     public static int light(BlockState state) {
+        if (state.getValue(LIT)) return 9;
         return state.getValue(KIND) == MiniKind.TOWER_MANSION && state.getValue(PART) == 3 ? 7 : 0;
+    }
+
+    /** 夜か（夕方6時半〜朝5時半ごろ） */
+    public static boolean isNight(Level level) {
+        if (level.dimensionType().hasFixedTime()) return false;
+        long t = level.getDayTime() % 24000L;
+        return t >= 12600 && t < 23300;
+    }
+
+    @Override
+    public boolean isRandomlyTicking(BlockState state) {
+        return true;
+    }
+
+    /** 夜になると、ひとつずつ窓に明かりがつき、朝になると消える */
+    @Override
+    @SuppressWarnings("deprecation")
+    public void randomTick(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, net.minecraft.util.RandomSource random) {
+        boolean night = isNight(level);
+        if (state.getValue(LIT) != night) level.setBlock(pos, state.setValue(LIT, night), 2);
+    }
+
+    /** 工場のえんとつから煙が出る */
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, net.minecraft.util.RandomSource random) {
+        if (state.getValue(KIND) != MiniKind.FACTORY || state.getValue(PART) != 1 || random.nextInt(3) != 0) return;
+        double[] c = rotate(state.getValue(FACING), 3.0 / 16, 1.6 / 16);
+        level.addParticle(net.minecraft.core.particles.ParticleTypes.SMOKE,
+                pos.getX() + c[0], pos.getY() + 0.75, pos.getZ() + c[1], 0, 0.03, 0);
+    }
+
+    /** 北向きのモデルの中の場所 (x, z) を、向きに合わせて回す */
+    public static double[] rotate(Direction facing, double x, double z) {
+        return switch (facing) {
+            case EAST -> new double[]{1 - z, x};
+            case SOUTH -> new double[]{1 - x, 1 - z};
+            case WEST -> new double[]{z, 1 - x};
+            default -> new double[]{x, z};
+        };
     }
 
     /** 同じ建物のブロック（下から上まで）の場所 */
@@ -122,6 +172,13 @@ public class MiniBuildingBlock extends HorizontalDirectionalBlock {
     public net.minecraft.world.InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                                      net.minecraft.world.InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
         net.minecraft.world.item.ItemStack held = player.getItemInHand(hand);
+        if (state.getValue(KIND) == MiniKind.FACTORY && !(held.getItem() instanceof net.minecraft.world.item.DyeItem)) {
+            if (!level.isClientSide && hand == net.minecraft.world.InteractionHand.MAIN_HAND
+                    && level instanceof net.minecraft.server.level.ServerLevel sl) {
+                com.kobito.kingdom.nation.Factory.collect(sl, pos, player);
+            }
+            return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (!(held.getItem() instanceof net.minecraft.world.item.DyeItem dye)) return net.minecraft.world.InteractionResult.PASS;
         int color = dye.getDyeColor().getId();
         if (state.getValue(COLOR) == color) return net.minecraft.world.InteractionResult.PASS;

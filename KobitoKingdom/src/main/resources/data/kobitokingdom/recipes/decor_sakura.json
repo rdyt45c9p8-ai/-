@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " L ",
+    " S "
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:cherry_leaves"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "item": "kobitokingdom:decor_sakura",
+    "count": 4
+  }
+}

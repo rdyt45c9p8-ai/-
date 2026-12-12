@@ -1,8 +1,8 @@
 {
  "parent": "minecraft:block/block",
  "textures": {
-  "tower_facade2": "kobitokingdom:block/mini/tower_facade2",
   "accent": "kobitokingdom:block/mini/accent",
+  "tower_facade2": "kobitokingdom:block/mini/tower_facade2",
   "particle": "kobitokingdom:block/mini/tower_facade"
  },
  "elements": [

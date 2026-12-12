@@ -112,7 +112,49 @@ public class KobitoCommand {
                         .then(Commands.argument("nation", IntegerArgumentType.integer(1))
                                 .then(Commands.argument("rank", IntegerArgumentType.integer(0, 3))
                                         .executes(ctx -> rank(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "nation"),
-                                                IntegerArgumentType.getInteger(ctx, "rank")))))));
+                                                IntegerArgumentType.getInteger(ctx, "rank"))))))
+                .then(Commands.literal("money").requires(s -> s.hasPermission(2))
+                        .then(Commands.argument("nation", IntegerArgumentType.integer(1))
+                                .then(Commands.argument("amount", IntegerArgumentType.integer(0, 1000000))
+                                        .executes(ctx -> money(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "nation"),
+                                                IntegerArgumentType.getInteger(ctx, "amount"))))))
+                .then(Commands.literal("missile").requires(s -> s.hasPermission(2))
+                        .then(Commands.argument("nation", IntegerArgumentType.integer(1))
+                                .executes(ctx -> missile(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "nation"))))));
+    }
+
+    /** 国のお金を決める */
+    private static int money(CommandSourceStack src, int id, int amount) {
+        NationManager mgr = mgr(src);
+        Nation n = mgr.getNation(id);
+        if (n == null) {
+            src.sendFailure(Component.literal("ID " + id + " の国はありません。"));
+            return 0;
+        }
+        n.money = amount;
+        mgr.setDirty();
+        src.sendSuccess(() -> n.displayName().copy().append(" のお金を " + amount + " コインにしました。"), true);
+        return 1;
+    }
+
+    /** 戦争中の国の軍事基地から、すぐにミサイルを撃たせる */
+    private static int missile(CommandSourceStack src, int id) {
+        NationManager mgr = mgr(src);
+        Nation n = mgr.getNation(id);
+        if (n == null) {
+            src.sendFailure(Component.literal("ID " + id + " の国はありません。"));
+            return 0;
+        }
+        if (n.bases.isEmpty() || !n.atWar()) {
+            src.sendFailure(Component.literal(n.name + " は軍事基地がないか、戦争をしていません。"));
+            return 0;
+        }
+        n.missileCooldown = 0;
+        n.money = Math.max(n.money, 15);
+        for (int e : n.enemies) n.warTicks.put(e, Math.max(3600, n.warTicks.getOrDefault(e, 0)));
+        net.minecraft.server.level.ServerLevel sl = NationManager.levelOf(src.getServer(), n);
+        if (sl != null) com.kobito.kingdom.entity.MissileEntity.tryLaunch(sl, n, mgr);
+        return 1;
     }
 
     /** 国のランクを変える（0:村 1:町 2:都市 3:大国）。都市以上にすると道路と車がすぐ見られる */

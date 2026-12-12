@@ -2,8 +2,8 @@
  "parent": "minecraft:block/block",
  "textures": {
   "base": "kobitokingdom:block/mini/base",
-  "roof_flat": "kobitokingdom:block/mini/roof_flat",
   "tower_facade": "kobitokingdom:block/mini/tower_facade",
+  "roof_flat": "kobitokingdom:block/mini/roof_flat",
   "tower_lobby": "kobitokingdom:block/mini/tower_lobby",
   "accent": "kobitokingdom:block/mini/accent",
   "particle": "kobitokingdom:block/mini/tower_facade"

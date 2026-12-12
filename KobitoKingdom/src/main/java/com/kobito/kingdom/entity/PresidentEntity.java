@@ -73,6 +73,7 @@ public class PresidentEntity extends KobitoEntity {
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
+        if (player.getItemInHand(hand).getItem() instanceof com.kobito.kingdom.item.DiplomacyLetterItem) return InteractionResult.PASS;
         if (getNationId() >= 0 && isGift(player.getItemInHand(hand))) return super.mobInteract(player, hand);
         if (!level().isClientSide && level() instanceof ServerLevel sl) {
             Nation n = getNation();

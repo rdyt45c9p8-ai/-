@@ -123,6 +123,27 @@ public class Nation {
     }
     /** 国のランク（0:村 1:町 2:都市 3:大国） */
     public int rank;
+    /** 旗のもよう（0むじ・1よこじま・2十字・3まる・4たてじま・5左上の四角） */
+    public int flagPattern;
+    public static final String[] FLAG_PATTERNS = {"むじ", "よこじま", "十字", "まる", "たてじま", "左上の四角"};
+    /** 工場が作った資源（王様が受け取るまでたまる） */
+    public int goods;
+    /** 城壁を建て終わったか */
+    public boolean wallsDone;
+    /** 城壁のまだ建てていない場所（建てる係の大工が使う） */
+    public transient java.util.List<BlockPos> wallTodo;
+    public transient java.util.UUID wallCrew;
+    /** ミサイルを次に撃てるまでの時間 */
+    public transient int missileCooldown;
+    /** 国の歴史（「3日目：建国しました」など）。新しいものが後ろ */
+    public final List<String> history = new ArrayList<>();
+
+    /** 国の歴史に書きこむ */
+    public void log(Level level, String text) {
+        long day = level.getDayTime() / 24000L + 1;
+        history.add(day + "日目：" + text);
+        while (history.size() > 200) history.remove(0);
+    }
     /** つくった道路のマスの数 */
     public int roadsBuilt;
     /** のこりの道路（0ならできあがり。保存しない） */
@@ -136,6 +157,9 @@ public class Nation {
     /** 車が走れる道路（なめらかな石）のマス。調べた時間といっしょに覚えておく（保存しない） */
     public transient java.util.Map<Long, Integer> roadNet;
     public transient long roadNetTime;
+    /** 線路（レール）のマス */
+    public transient java.util.Map<Long, Integer> railNet;
+    public transient long railNetTime;
     /** 道路の完成をもう知らせたか（保存しない） */
     private transient boolean roadsAnnounced;
 
@@ -410,6 +434,12 @@ public class Nation {
         }
         if (territorySet) t.putIntArray("Territory", new int[]{terrMinX, terrMinZ, terrMaxX, terrMaxZ});
         t.putInt("Rank", rank);
+        t.putInt("FlagPattern", flagPattern);
+        t.putInt("Goods", goods);
+        t.putBoolean("WallsDone", wallsDone);
+        ListTag hist = new ListTag();
+        for (String h : history) hist.add(net.minecraft.nbt.StringTag.valueOf(h));
+        t.put("History", hist);
         t.putInt("Roads", roadsBuilt);
         t.putIntArray("Enemies", enemies.stream().mapToInt(Integer::intValue).toArray());
         t.putIntArray("Allies", allies.stream().mapToInt(Integer::intValue).toArray());
@@ -472,6 +502,11 @@ public class Nation {
             n.terrMaxZ = terr[3];
         }
         n.rank = t.getInt("Rank");
+        n.flagPattern = t.getInt("FlagPattern");
+        n.goods = t.getInt("Goods");
+        n.wallsDone = t.getBoolean("WallsDone");
+        ListTag hist = t.getList("History", Tag.TAG_STRING);
+        for (int i = 0; i < hist.size(); i++) n.history.add(hist.getString(i));
         n.roadsBuilt = t.getInt("Roads");
         for (int e : t.getIntArray("Enemies")) n.enemies.add(e);
         for (int a : t.getIntArray("Allies")) n.allies.add(a);

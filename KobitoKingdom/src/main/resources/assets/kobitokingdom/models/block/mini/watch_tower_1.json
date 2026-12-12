@@ -1,8 +1,8 @@
 {
  "parent": "minecraft:block/block",
  "textures": {
-  "base": "kobitokingdom:block/mini/base",
   "stone_wall": "kobitokingdom:block/mini/stone_wall",
+  "base": "kobitokingdom:block/mini/base",
   "stone_slit": "kobitokingdom:block/mini/stone_slit",
   "particle": "kobitokingdom:block/mini/stone_wall"
  },

@@ -1,0 +1,469 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "metal": "kobitokingdom:block/mini/metal",
+  "roof_flat": "kobitokingdom:block/mini/roof_flat",
+  "red": "kobitokingdom:block/mini/red",
+  "tower_facade2": "kobitokingdom:block/mini/tower_facade2",
+  "accent": "kobitokingdom:block/mini/accent",
+  "particle": "kobitokingdom:block/mini/tower_facade",
+  "tower_facade2_lights": "kobitokingdom:block/mini/tower_facade2_lights"
+ },
+ "elements": [
+  {
+   "from": [
+    3,
+    0,
+    3
+   ],
+   "to": [
+    13,
+    12,
+    13
+   ],
+   "faces": {
+    "north": {
+     "texture": "#tower_facade2"
+    },
+    "south": {
+     "texture": "#tower_facade2"
+    },
+    "east": {
+     "texture": "#tower_facade2"
+    },
+    "west": {
+     "texture": "#tower_facade2"
+    },
+    "up": {
+     "texture": "#roof_flat"
+    },
+    "down": {
+     "texture": "#tower_facade2"
+    }
+   }
+  },
+  {
+   "from": [
+    2.75,
+    0,
+    2.75
+   ],
+   "to": [
+    3.5,
+    12,
+    3.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "south": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "east": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "west": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "up": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "down": {
+     "texture": "#accent",
+     "tintindex": 0
+    }
+   }
+  },
+  {
+   "from": [
+    2.75,
+    0,
+    12.5
+   ],
+   "to": [
+    3.5,
+    12,
+    13.25
+   ],
+   "faces": {
+    "north": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "south": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "east": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "west": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "up": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "down": {
+     "texture": "#accent",
+     "tintindex": 0
+    }
+   }
+  },
+  {
+   "from": [
+    12.5,
+    0,
+    2.75
+   ],
+   "to": [
+    13.25,
+    12,
+    3.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "south": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "east": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "west": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "up": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "down": {
+     "texture": "#accent",
+     "tintindex": 0
+    }
+   }
+  },
+  {
+   "from": [
+    12.5,
+    0,
+    12.5
+   ],
+   "to": [
+    13.25,
+    12,
+    13.25
+   ],
+   "faces": {
+    "north": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "south": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "east": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "west": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "up": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "down": {
+     "texture": "#accent",
+     "tintindex": 0
+    }
+   }
+  },
+  {
+   "from": [
+    2.5,
+    12,
+    2.5
+   ],
+   "to": [
+    13.5,
+    13.5,
+    13.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "south": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "east": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "west": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "up": {
+     "texture": "#roof_flat",
+     "tintindex": 0
+    },
+    "down": {
+     "texture": "#accent",
+     "tintindex": 0
+    }
+   }
+  },
+  {
+   "from": [
+    4.5,
+    13.5,
+    4.5
+   ],
+   "to": [
+    11.5,
+    14.5,
+    11.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#metal"
+    },
+    "south": {
+     "texture": "#metal"
+    },
+    "east": {
+     "texture": "#metal"
+    },
+    "west": {
+     "texture": "#metal"
+    },
+    "up": {
+     "texture": "#metal"
+    },
+    "down": {
+     "texture": "#metal"
+    }
+   }
+  },
+  {
+   "from": [
+    7.5,
+    14.5,
+    7.5
+   ],
+   "to": [
+    8.5,
+    21,
+    8.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#metal",
+     "uv": [
+      7,
+      0,
+      8,
+      6
+     ]
+    },
+    "south": {
+     "texture": "#metal",
+     "uv": [
+      7,
+      0,
+      8,
+      6
+     ]
+    },
+    "east": {
+     "texture": "#metal",
+     "uv": [
+      7,
+      0,
+      8,
+      6
+     ]
+    },
+    "west": {
+     "texture": "#metal",
+     "uv": [
+      7,
+      0,
+      8,
+      6
+     ]
+    },
+    "up": {
+     "texture": "#metal",
+     "uv": [
+      7,
+      0,
+      8,
+      6
+     ]
+    },
+    "down": {
+     "texture": "#metal",
+     "uv": [
+      7,
+      0,
+      8,
+      6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.25,
+    21,
+    7.25
+   ],
+   "to": [
+    8.75,
+    22,
+    8.75
+   ],
+   "faces": {
+    "north": {
+     "texture": "#red",
+     "uv": [
+      0,
+      0,
+      2,
+      2
+     ]
+    },
+    "south": {
+     "texture": "#red",
+     "uv": [
+      0,
+      0,
+      2,
+      2
+     ]
+    },
+    "east": {
+     "texture": "#red",
+     "uv": [
+      0,
+      0,
+      2,
+      2
+     ]
+    },
+    "west": {
+     "texture": "#red",
+     "uv": [
+      0,
+      0,
+      2,
+      2
+     ]
+    },
+    "up": {
+     "texture": "#red",
+     "uv": [
+      0,
+      0,
+      2,
+      2
+     ]
+    },
+    "down": {
+     "texture": "#red",
+     "uv": [
+      0,
+      0,
+      2,
+      2
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    2.97,
+    -0.03,
+    2.97
+   ],
+   "to": [
+    13.03,
+    12.03,
+    13.03
+   ],
+   "faces": {
+    "north": {
+     "texture": "#tower_facade2_lights",
+     "uv": [
+      3,
+      4,
+      13,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#tower_facade2_lights",
+     "uv": [
+      3,
+      4,
+      13,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#tower_facade2_lights",
+     "uv": [
+      3,
+      4,
+      13,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#tower_facade2_lights",
+     "uv": [
+      3,
+      4,
+      13,
+      16
+     ]
+    },
+    "down": {
+     "texture": "#tower_facade2_lights",
+     "uv": [
+      3,
+      3,
+      13,
+      13
+     ]
+    }
+   },
+   "forge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "shade": false
+  }
+ ],
+ "render_type": "minecraft:cutout"
+}
