@@ -91,6 +91,36 @@ public class Nation {
     public int money = 20;
     public int capitalHp = MAX_CAPITAL_HP;
     public String presidentName = "";
+
+    // ---------------------------------------------------------------- 王様（プレイヤー）と領地
+
+    /** この国の王様（建国の旗を置いたプレイヤー）。いなければnull */
+    @org.jetbrains.annotations.Nullable
+    public UUID owner;
+    public String ownerName = "";
+    /** 領地の杖で決めた領地（決めていなければ、首都から32ブロック四方） */
+    public boolean territorySet;
+    public int terrMinX, terrMinZ, terrMaxX, terrMaxZ;
+    public static final int DEFAULT_TERRITORY = 32;
+
+    public int tMinX() { return territorySet ? terrMinX : corePos.getX() - DEFAULT_TERRITORY; }
+    public int tMinZ() { return territorySet ? terrMinZ : corePos.getZ() - DEFAULT_TERRITORY; }
+    public int tMaxX() { return territorySet ? terrMaxX : corePos.getX() + DEFAULT_TERRITORY; }
+    public int tMaxZ() { return territorySet ? terrMaxZ : corePos.getZ() + DEFAULT_TERRITORY; }
+
+    /** (x, z) がこの国の領地の中か */
+    public boolean inTerritory(int x, int z) {
+        return x >= tMinX() && x <= tMaxX() && z >= tMinZ() && z <= tMaxZ();
+    }
+
+    public boolean isOwner(net.minecraft.world.entity.player.Player p) {
+        return owner != null && owner.equals(p.getUUID());
+    }
+
+    public void setOwner(net.minecraft.world.entity.player.Player p) {
+        owner = p.getUUID();
+        ownerName = p.getGameProfile().getName();
+    }
     /** 国のランク（0:村 1:町 2:都市 3:大国） */
     public int rank;
     /** つくった道路のマスの数 */
@@ -277,7 +307,10 @@ public class Nation {
     public List<Component> report(NationManager mgr) {
         List<Component> lines = new ArrayList<>();
         lines.add(Component.literal("===== ").append(displayName()).append(" (ID " + id + ") 【" + rankName() + "】 ====="));
-        lines.add(Component.literal("👑 大統領: " + (presidents > 0 && !presidentName.isEmpty() ? presidentName : "不在（もうすぐ選挙）")));
+        lines.add(Component.literal("👑 大統領: " + (presidents > 0 && !presidentName.isEmpty() ? presidentName : "不在（もうすぐ選挙）")
+                + (owner != null ? "   🤴 王様: " + ownerName : "")));
+        lines.add(Component.literal("🗺 領地: (" + tMinX() + ", " + tMinZ() + ") 〜 (" + tMaxX() + ", " + tMaxZ() + ") "
+                + (tMaxX() - tMinX() + 1) + "×" + (tMaxZ() - tMinZ() + 1) + "ブロック" + (territorySet ? "" : "（まだ決めていません）")));
         lines.add(Component.literal("👥 人口: " + population() + "人 / 上限" + maxPopulation() + "人"));
         lines.add(Component.literal("   兵士" + soldiers + " 農家" + farmers + " 市民" + citizens + " 大工" + builders
                 + " パイロット" + pilots + " 船乗り" + sailors + " 医者" + doctors + " 商人" + merchants + " 鉱夫" + miners)
@@ -371,6 +404,11 @@ public class Nation {
         t.putInt("Money", money);
         t.putInt("CapitalHp", capitalHp);
         t.putString("President", presidentName);
+        if (owner != null) {
+            t.putUUID("Owner", owner);
+            t.putString("OwnerName", ownerName);
+        }
+        if (territorySet) t.putIntArray("Territory", new int[]{terrMinX, terrMinZ, terrMaxX, terrMaxZ});
         t.putInt("Rank", rank);
         t.putInt("Roads", roadsBuilt);
         t.putIntArray("Enemies", enemies.stream().mapToInt(Integer::intValue).toArray());
@@ -421,6 +459,18 @@ public class Nation {
         n.money = t.getInt("Money");
         n.capitalHp = t.contains("CapitalHp") ? t.getInt("CapitalHp") : MAX_CAPITAL_HP;
         n.presidentName = t.getString("President");
+        if (t.hasUUID("Owner")) {
+            n.owner = t.getUUID("Owner");
+            n.ownerName = t.getString("OwnerName");
+        }
+        int[] terr = t.getIntArray("Territory");
+        if (terr.length == 4) {
+            n.territorySet = true;
+            n.terrMinX = terr[0];
+            n.terrMinZ = terr[1];
+            n.terrMaxX = terr[2];
+            n.terrMaxZ = terr[3];
+        }
         n.rank = t.getInt("Rank");
         n.roadsBuilt = t.getInt("Roads");
         for (int e : t.getIntArray("Enemies")) n.enemies.add(e);

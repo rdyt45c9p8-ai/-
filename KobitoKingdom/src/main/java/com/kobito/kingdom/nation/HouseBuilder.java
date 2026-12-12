@@ -449,10 +449,14 @@ public final class HouseBuilder {
     private static BlockPos findSite(ServerLevel level, Nation n, NationManager mgr, BuildingType type, int height) {
         RandomSource r = level.getRandom();
         List<int[]> candidates = new ArrayList<>();
-        for (int dx = -MAX_DIST; dx <= MAX_DIST; dx++) {
-            for (int dz = -MAX_DIST; dz <= MAX_DIST; dz++) {
+        // 領地を決めた国は、領地の中（首都から80ブロックまで）に建てる
+        int reach = n.territorySet ? 80 : MAX_DIST;
+        int kx = n.corePos.getX(), kz = n.corePos.getZ();
+        for (int dx = -reach; dx <= reach; dx++) {
+            for (int dz = -reach; dz <= reach; dz++) {
                 double d = Math.sqrt(dx * dx + dz * dz);
-                if (d < MIN_DIST || d > MAX_DIST) continue;
+                if (d < MIN_DIST || d > reach) continue;
+                if (n.territorySet && !(n.inTerritory(kx + dx - 1, kz + dz - 1) && n.inTerritory(kx + dx + 1, kz + dz + 1))) continue;
                 // 近い順。同じくらいの距離なら、ばらばらの向きに建つようにする
                 candidates.add(new int[]{dx, dz, (int) (d / 3) * 1000 + r.nextInt(1000)});
             }
@@ -512,6 +516,11 @@ public final class HouseBuilder {
 
         // 首都と畑（首都の東側 x+3〜+7, z-2〜+2）にかぶらない
         int kx = n.corePos.getX(), kz = n.corePos.getZ();
+        // ほかの国が決めた領地には建てない
+        for (Nation o : mgr.all()) {
+            if (o.id != n.id && o.territorySet && o.dimension.equals(n.dimension)
+                    && overlaps(x0, z0, x1, z1, o.terrMinX, o.terrMinZ, o.terrMaxX, o.terrMaxZ)) return null;
+        }
         if (overlaps(x0, z0, x1, z1, kx - 2, kz - 2, kx + 8, kz + 3)) return null;
         // ほかの建物や空港・基地・港、ほかの国の首都から離れている
         for (Nation o : mgr.all()) {
@@ -587,6 +596,28 @@ public final class HouseBuilder {
         if (type != BuildingType.HOUSE) kind = MiniKind.of(type);
         BlockPos site = findSite(level, n, mgr, type, kind.height + 1);
         if (site == null) return false;
+        begin(level, n, mgr, type, kind, site, pay);
+        return true;
+    }
+
+    /**
+     * 建築の設計図：(cx, cz) を真ん中にして、kind の建物を建て始める。
+     * うまくいったらnull、だめならその理由
+     */
+    @Nullable
+    public static String startProjectAt(ServerLevel level, Nation n, NationManager mgr, MiniKind kind, int cx, int cz, boolean pay) {
+        BuildingType type = kind.buildingType();
+        if (n.buildSite != null) return "いま" + n.buildLabel() + "を建築中です。できあがってから次を建てられます。";
+        if (n.count(type) >= type.max()) return type.label + "はもういっぱいです（" + type.max() + "つまで）。";
+        if (pay && n.money < kind.cost) return "お金が足りません（" + kind.label + "は" + kind.cost + "コイン、いま" + n.money + "コイン）。";
+        if (!n.inTerritory(cx - 1, cz - 1) || !n.inTerritory(cx + 1, cz + 1)) return "領地の外には建てられません。";
+        BlockPos site = checkSite(level, n, mgr, 3, kind.height + 1, cx, cz, true);
+        if (site == null) return "ここには建てられません（3×3の土地で、でこぼこが2段まで、水や建物・首都・畑・ほかの国の領地とかさならないこと）。";
+        begin(level, n, mgr, type, kind, site, pay);
+        return null;
+    }
+
+    private static void begin(ServerLevel level, Nation n, NationManager mgr, BuildingType type, MiniKind kind, BlockPos site, boolean pay) {
         if (pay) n.money -= kind.cost;
         n.buildVariant = kind.ordinal();
         n.buildSite = site;
@@ -600,7 +631,6 @@ public final class HouseBuilder {
                 .append(Component.literal(" で" + n.buildLabel() + "の建築が始まりました！（"
                         + (site.getX() + c) + ", " + site.getY() + ", " + (site.getZ() + c) + "）")
                         .withStyle(ChatFormatting.GOLD)));
-        return true;
     }
 
     /** 建物が完成したとき */

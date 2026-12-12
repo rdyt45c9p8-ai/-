@@ -51,6 +51,18 @@ public class ModItems {
     public static final RegistryObject<Item> MINI_CASTLE = ITEMS.register("mini_castle",
             () -> new com.kobito.kingdom.item.MiniHouseItem(com.kobito.kingdom.block.MiniKind.CASTLE, new Item.Properties()));
 
+    // 便利ツール
+    public static final RegistryObject<Item> TERRITORY_WAND = ITEMS.register("territory_wand",
+            () -> new com.kobito.kingdom.item.TerritoryWandItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> NATION_TABLET = ITEMS.register("nation_tablet",
+            () -> new com.kobito.kingdom.item.NationTabletItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> BLUEPRINT = ITEMS.register("blueprint",
+            () -> new com.kobito.kingdom.item.BlueprintItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> ROAD_WAND = ITEMS.register("road_wand",
+            () -> new com.kobito.kingdom.item.RoadWandItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> RALLY_HORN = ITEMS.register("rally_horn",
+            () -> new com.kobito.kingdom.item.RallyHornItem(new Item.Properties().stacksTo(1)));
+
     public static Item miniHouse(com.kobito.kingdom.block.MiniKind kind) {
         return switch (kind) {
             case SMALL_HOUSE -> MINI_SMALL_HOUSE.get();

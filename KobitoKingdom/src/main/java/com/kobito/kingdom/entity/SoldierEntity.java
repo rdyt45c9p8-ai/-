@@ -129,6 +129,13 @@ public class SoldierEntity extends KobitoEntity implements RangedAttackMob {
         return InteractionResult.sidedSuccess(level().isClientSide);
     }
 
+    /** 集合の笛：ticks のあいだ player を守る（0なら護衛をやめて国へ帰る） */
+    public void guard(Player player, int ticks) {
+        guardOwner = player.getUUID();
+        guardTicks = ticks;
+        if (ticks == 0) setTarget(null);
+    }
+
     @Nullable
     public Player guardedPlayer() {
         if (guardOwner == null || guardTicks <= 0) return null;

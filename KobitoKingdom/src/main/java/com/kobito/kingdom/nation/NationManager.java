@@ -128,6 +128,54 @@ public class NationManager extends SavedData {
         return best;
     }
 
+    /** (x, z) がどの国の領地か（決めた領地を先に見る）。どこでもなければnull */
+    @Nullable
+    public Nation territoryAt(Level level, int x, int z) {
+        Nation fallback = null;
+        for (Nation n : nations.values()) {
+            if (!n.isIn(level) || !n.inTerritory(x, z)) continue;
+            if (n.territorySet) return n;
+            if (fallback == null) fallback = n;
+        }
+        return fallback;
+    }
+
+    /**
+     * プレイヤーの国：いる場所の領地の国か、近く（128ブロック）でいちばん近い国。
+     * 王様がいない国なら、そのプレイヤーが王様になる。ほかの人の国ならnull（OPはどの国でもOK）
+     */
+    @Nullable
+    public Nation playerNation(net.minecraft.server.level.ServerPlayer p, boolean claim) {
+        Nation n = territoryAt(p.level(), p.getBlockX(), p.getBlockZ());
+        if (n == null || (n.owner != null && !n.isOwner(p))) {
+            Nation own = null;
+            double best = 128 * 128;
+            for (Nation o : nations.values()) {
+                if (!o.isIn(p.level()) || !o.isOwner(p)) continue;
+                double d = o.corePos.distSqr(p.blockPosition());
+                if (d < best) {
+                    best = d;
+                    own = o;
+                }
+            }
+            if (own != null) return own;
+        }
+        if (n == null) n = findNearest(p.level(), p.blockPosition(), 128);
+        if (n == null) return null;
+        if (n.owner == null) {
+            if (!claim) return n;
+            n.setOwner(p);
+            setDirty();
+            p.sendSystemMessage(Component.literal("🤴 あなたは ").withStyle(ChatFormatting.GOLD).append(n.displayName())
+                    .append(Component.literal(" の王様になりました！").withStyle(ChatFormatting.GOLD)));
+            return n;
+        }
+        if (n.isOwner(p) || p.hasPermissions(2)) return n;
+        p.displayClientMessage(Component.literal(n.name + " は " + n.ownerName + " さんの国です。")
+                .withStyle(ChatFormatting.RED), true);
+        return null;
+    }
+
     // ---------------------------------------------------------------- 外交
 
     public void declareWar(MinecraftServer server, Nation attacker, Nation target) {

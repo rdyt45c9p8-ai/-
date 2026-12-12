@@ -41,5 +41,10 @@
   "item.kobitokingdom.mini_watch_tower": "Miniature Watch Tower",
   "item.kobitokingdom.mini_school": "Miniature School",
   "item.kobitokingdom.mini_hospital": "Miniature Hospital",
-  "item.kobitokingdom.mini_castle": "Miniature Castle"
+  "item.kobitokingdom.mini_castle": "Miniature Castle",
+  "item.kobitokingdom.territory_wand": "Territory Wand",
+  "item.kobitokingdom.nation_tablet": "Nation Tablet",
+  "item.kobitokingdom.blueprint": "Building Blueprint",
+  "item.kobitokingdom.road_wand": "Road Wand",
+  "item.kobitokingdom.rally_horn": "Rally Horn"
 }

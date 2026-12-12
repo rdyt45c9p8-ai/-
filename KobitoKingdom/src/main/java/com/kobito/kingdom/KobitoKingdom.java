@@ -29,5 +29,6 @@ public class KobitoKingdom {
 
         MinecraftForge.EVENT_BUS.addListener(KobitoCommand::register);
         MinecraftForge.EVENT_BUS.addListener(WorldEvents::onJoin);
+        MinecraftForge.EVENT_BUS.addListener(WorldEvents::onPlayerTick);
     }
 }

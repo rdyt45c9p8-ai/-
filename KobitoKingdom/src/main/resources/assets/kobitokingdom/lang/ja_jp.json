@@ -41,5 +41,10 @@
   "item.kobitokingdom.mini_watch_tower": "ミニチュアの見張り塔",
   "item.kobitokingdom.mini_school": "ミニチュアの学校",
   "item.kobitokingdom.mini_hospital": "ミニチュアの病院",
-  "item.kobitokingdom.mini_castle": "ミニチュアのお城"
+  "item.kobitokingdom.mini_castle": "ミニチュアのお城",
+  "item.kobitokingdom.territory_wand": "領地の杖",
+  "item.kobitokingdom.nation_tablet": "国のタブレット",
+  "item.kobitokingdom.blueprint": "建築の設計図",
+  "item.kobitokingdom.road_wand": "道路の杖",
+  "item.kobitokingdom.rally_horn": "集合の笛"
 }

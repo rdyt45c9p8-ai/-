@@ -78,7 +78,13 @@ public class NationCoreBlock extends BaseEntityBlock {
         if (!(level.getBlockEntity(pos) instanceof NationCoreBlockEntity be)) return;
 
         String custom = stack.hasCustomHoverName() ? stack.getHoverName().getString() : null;
-        found(sl, pos, be, custom);
+        Nation n = found(sl, pos, be, custom);
+        if (placer instanceof Player p) {   // 旗を置いた人が王様
+            n.setOwner(p);
+            NationManager.get(sl).setDirty();
+            p.sendSystemMessage(Component.literal("🤴 あなたは " + n.name + " の王様です！ 「領地の杖」で領地を決められます。")
+                    .withStyle(ChatFormatting.GOLD));
+        }
     }
 
     /** 建国する（旗を置いたときと、/kobito found のとき） */

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " TT",
+    " ST",
+    "S  "
+  ],
+  "key": {
+    "T": {
+      "item": "minecraft:smooth_stone"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "item": "kobitokingdom:road_wand",
+    "count": 1
+  }
+}

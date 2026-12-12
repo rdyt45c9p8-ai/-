@@ -93,6 +93,21 @@ public class KobitoCommand {
                                         .suggests((ctx, b) -> SharedSuggestionProvider.suggest(new String[]{"harvest", "festival", "bandits"}, b))
                                         .executes(ctx -> event(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "nation"),
                                                 StringArgumentType.getString(ctx, "kind"))))))
+                .then(Commands.literal("claim").requires(s -> s.hasPermission(2))
+                        .then(Commands.argument("nation", IntegerArgumentType.integer(1))
+                                .executes(ctx -> {
+                                    net.minecraft.server.level.ServerPlayer pl = ctx.getSource().getPlayerOrException();
+                                    NationManager mgr = NationManager.get(ctx.getSource().getLevel());
+                                    Nation n = mgr.getNation(IntegerArgumentType.getInteger(ctx, "nation"));
+                                    if (n == null) {
+                                        ctx.getSource().sendFailure(Component.literal("その国はありません。"));
+                                        return 0;
+                                    }
+                                    n.setOwner(pl);
+                                    mgr.setDirty();
+                                    ctx.getSource().sendSuccess(() -> Component.literal("🤴 " + pl.getGameProfile().getName() + " さんが " + n.name + " の王様になりました。"), true);
+                                    return 1;
+                                })))
                 .then(Commands.literal("rank").requires(s -> s.hasPermission(2))
                         .then(Commands.argument("nation", IntegerArgumentType.integer(1))
                                 .then(Commands.argument("rank", IntegerArgumentType.integer(0, 3))
