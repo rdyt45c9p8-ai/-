@@ -9,7 +9,12 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.RangedAttackGoal;
+import net.minecraft.world.entity.monster.RangedAttackMob;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.InteractionHand;
+import com.kobito.kingdom.item.KobitoGunItem;
+import com.kobito.kingdom.registry.ModItems;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Creeper;
@@ -22,7 +27,9 @@ import javax.annotation.Nullable;
 import java.util.EnumSet;
 
 /** 軍人：国を守り、戦争になると敵の首都へ進軍する */
-public class SoldierEntity extends KobitoEntity {
+public class SoldierEntity extends KobitoEntity implements RangedAttackMob {
+
+    private static final float SOLDIER_DAMAGE = 3.0f;
 
     public SoldierEntity(EntityType<? extends SoldierEntity> type, Level level) {
         super(type, level);
@@ -38,7 +45,7 @@ public class SoldierEntity extends KobitoEntity {
 
     @Override
     protected void addWorkGoals() {
-        this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.15, true));
+        this.goalSelector.addGoal(2, new RangedAttackGoal(this, 1.0, 20, 30, 16.0f));
         this.goalSelector.addGoal(4, new MarchGoal(this));
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, KobitoEntity.class, 5, true, false, this::isEnemy));
@@ -48,9 +55,19 @@ public class SoldierEntity extends KobitoEntity {
 
     @Override
     protected void setupEquipment(int color) {
-        setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.STONE_SWORD));
+        setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ModItems.KOBITO_GUN.get()));
         setItemSlot(EquipmentSlot.HEAD, dyed(Items.LEATHER_HELMET, color));
         setItemSlot(EquipmentSlot.CHEST, dyed(Items.LEATHER_CHESTPLATE, color));
+    }
+
+    /** 銃で撃つ */
+    @Override
+    public void performRangedAttack(LivingEntity target, float power) {
+        double dx = target.getX() - getX();
+        double dy = target.getY(0.5) - (getEyeY() - 0.1);
+        double dz = target.getZ() - getZ();
+        KobitoGunItem.shoot(level(), this, dx, dy, dz, SOLDIER_DAMAGE, 3.0f);
+        swing(InteractionHand.MAIN_HAND);
     }
 
     @Override

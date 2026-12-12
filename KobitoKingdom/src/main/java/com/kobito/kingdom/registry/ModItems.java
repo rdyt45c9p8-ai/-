@@ -1,6 +1,7 @@
 package com.kobito.kingdom.registry;
 
 import com.kobito.kingdom.KobitoKingdom;
+import com.kobito.kingdom.item.KobitoGunItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraftforge.common.ForgeSpawnEggItem;
@@ -16,6 +17,9 @@ public class ModItems {
             () -> new BlockItem(ModBlocks.NATION_CORE.get(), new Item.Properties().stacksTo(16)));
     public static final RegistryObject<Item> AIRPORT = ITEMS.register("airport",
             () -> new BlockItem(ModBlocks.AIRPORT.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> KOBITO_GUN = ITEMS.register("kobito_gun",
+            () -> new KobitoGunItem(new Item.Properties().durability(250)));
 
     public static final RegistryObject<Item> CITIZEN_SPAWN_EGG = ITEMS.register("citizen_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.CITIZEN, 0x3B6FD6, 0xF2C89B, new Item.Properties()));

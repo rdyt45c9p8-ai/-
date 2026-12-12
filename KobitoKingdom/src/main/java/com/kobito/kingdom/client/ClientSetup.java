@@ -2,6 +2,7 @@ package com.kobito.kingdom.client;
 
 import com.kobito.kingdom.KobitoKingdom;
 import com.kobito.kingdom.registry.ModEntities;
+import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -24,5 +25,6 @@ public class ClientSetup {
         event.registerEntityRenderer(ModEntities.PILOT.get(), ctx -> new KobitoRenderer<>(ctx, "pilot"));
         event.registerEntityRenderer(ModEntities.BUILDER.get(), ctx -> new KobitoRenderer<>(ctx, "builder"));
         event.registerEntityRenderer(ModEntities.AIRPLANE.get(), AirplaneRenderer::new);
+        event.registerEntityRenderer(ModEntities.BULLET.get(), ThrownItemRenderer::new);
     }
 }

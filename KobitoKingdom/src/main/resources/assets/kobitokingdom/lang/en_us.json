@@ -14,5 +14,7 @@
   "item.kobitokingdom.farmer_spawn_egg": "Farmer Spawn Egg",
   "item.kobitokingdom.pilot_spawn_egg": "Pilot Spawn Egg",
   "entity.kobitokingdom.builder": "Kobito Builder",
-  "item.kobitokingdom.builder_spawn_egg": "Builder Spawn Egg"
+  "item.kobitokingdom.builder_spawn_egg": "Builder Spawn Egg",
+  "item.kobitokingdom.kobito_gun": "Kobito Gun",
+  "entity.kobitokingdom.bullet": "Bullet"
 }

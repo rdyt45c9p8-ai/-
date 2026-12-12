@@ -3,6 +3,7 @@ package com.kobito.kingdom.registry;
 import com.kobito.kingdom.KobitoKingdom;
 import com.kobito.kingdom.entity.AirplaneEntity;
 import com.kobito.kingdom.entity.BuilderEntity;
+import com.kobito.kingdom.entity.BulletEntity;
 import com.kobito.kingdom.entity.CitizenEntity;
 import com.kobito.kingdom.entity.FarmerEntity;
 import com.kobito.kingdom.entity.KobitoEntity;
@@ -33,6 +34,13 @@ public class ModEntities {
                     .clientTrackingRange(16)
                     .updateInterval(2)
                     .build("airplane"));
+
+    public static final RegistryObject<EntityType<BulletEntity>> BULLET = ENTITIES.register("bullet",
+            () -> EntityType.Builder.<BulletEntity>of(BulletEntity::new, MobCategory.MISC)
+                    .sized(0.15f, 0.15f)
+                    .clientTrackingRange(8)
+                    .updateInterval(1)
+                    .build("bullet"));
 
     private static <T extends KobitoEntity> RegistryObject<EntityType<T>> kobito(String name, EntityType.EntityFactory<T> factory) {
         return ENTITIES.register(name, () -> EntityType.Builder.of(factory, MobCategory.MISC)

@@ -14,5 +14,7 @@
   "item.kobitokingdom.farmer_spawn_egg": "農家のスポーンエッグ",
   "item.kobitokingdom.pilot_spawn_egg": "パイロットのスポーンエッグ",
   "entity.kobitokingdom.builder": "小人の大工",
-  "item.kobitokingdom.builder_spawn_egg": "大工のスポーンエッグ"
+  "item.kobitokingdom.builder_spawn_egg": "大工のスポーンエッグ",
+  "item.kobitokingdom.kobito_gun": "小人の銃",
+  "entity.kobitokingdom.bullet": "弾"
 }
