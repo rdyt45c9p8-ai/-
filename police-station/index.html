@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>がんばれ署長!警察署をつくろう</title>
+<meta name="claude:search" content="スマホ広告によくある「署長になって警察署を作る」系の放置・経営アクションのパロディ。署長を歩かせてお金を拾い、受付・留置場・取調室・パトカー車庫を建設し、職員を雇って逮捕した犯人を処理する。上から見下ろしたポップな警察署の経営ゲーム。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif}
+body{background:radial-gradient(circle at 50% 30%,#2453b8,#0b1433 75%)}
+#wrap{position:absolute;left:0;top:0;width:540px;height:960px;transform-origin:0 0;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+canvas{display:block;width:540px;height:960px}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible{outline:4px solid #fff;outline-offset:4px}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center}
+.ov[hidden]{display:none}
+#title{justify-content:space-between;padding:120px 24px 40px;background:linear-gradient(rgba(8,16,40,.65),rgba(8,16,40,.15) 45%,rgba(8,16,40,.7))}
+.logo{text-align:center;font-weight:900;line-height:1.02;color:#ffd400;font-size:72px;-webkit-text-stroke:12px #12307a;paint-order:stroke fill;text-shadow:0 8px 0 #0a1a45;transform:rotate(-3deg)}
+.logo small{display:block;font-size:44px;color:#fff;margin-top:8px}
+.tag{display:inline-block;margin-top:20px;background:#e8213a;color:#fff;font-weight:900;font-size:28px;padding:8px 22px;border-radius:10px;transform:rotate(2deg);box-shadow:0 5px 0 #8f0f20}
+.top,.bot{text-align:center}
+.bot{color:#fff;font-weight:800}
+.btn{font-weight:900;font-size:36px;line-height:1;color:#4a2f00;background:linear-gradient(#ffe866,#ffb800);border:0;border-radius:999px;padding:24px 64px;box-shadow:0 8px 0 #c47a00,0 14px 24px rgba(0,0,0,.35);animation:pulse 1s ease-in-out infinite;min-height:44px}
+.btn:active{transform:translateY(4px);box-shadow:0 4px 0 #c47a00}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.hint{margin:16px 0 4px;font-size:20px;text-shadow:0 2px 4px #000}
+.note{font-size:15px;opacity:.9;font-weight:500;text-shadow:0 1px 3px #000}
+#card{justify-content:center;background:rgba(8,16,40,.55)}
+.box{width:470px;background:#fff;color:#16213e;border-radius:30px;padding:30px 28px 32px;text-align:center;border:7px solid #ffd400;box-shadow:0 16px 40px rgba(0,0,0,.45)}
+.box h2{font-size:46px;margin:0 0 10px;font-weight:900;line-height:1.15;color:#1f9d3a}
+.q{font-size:24px;line-height:1.55;background:#eef3ff;border-radius:20px;padding:18px;margin:10px 0 22px;font-weight:800}
+.q small{font-size:17px;color:#5a6684}
+.box .btn{font-size:30px;padding:20px 44px}
+.sub{display:block;margin:20px auto 0;background:none;border:0;color:#1f4fd1;font-weight:800;font-size:20px;text-decoration:underline;min-height:44px}
+@media (prefers-reduced-motion:reduce){.btn{animation:none}}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="c" width="540" height="960"></canvas>
+  <div id="title" class="ov">
+    <div class="top">
+      <div class="logo">がんばれ署長!<small>警察署をつくろう</small></div>
+      <div class="tag">99%が完成できない!?</div>
+    </div>
+    <div class="bot">
+      <button class="btn" id="play">プレイする ▶</button>
+      <p class="hint">空き地から最強の警察署へ!</p>
+      <p class="note">※この広告は実際のゲーム内容と同じです(めずらしい)</p>
+    </div>
+  </div>
+  <div id="card" class="ov" hidden><div class="box" id="box"></div></div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const cv=$('c'),ctx=cv.getContext('2d'),wrap=$('wrap');
+const W=540,H=960,F='"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif';
+let SC=1;
+function fit(){
+  SC=Math.min(innerWidth/W,innerHeight/H);
+  wrap.style.transform=`translate(${(innerWidth-W*SC)/2}px,${(innerHeight-H*SC)/2}px) scale(${SC})`;
+  const d=Math.min(devicePixelRatio||1,2)*SC;
+  cv.width=Math.round(W*d);cv.height=Math.round(H*d);ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0);
+}
+addEventListener('resize',fit);fit();
+
+/* ---------- 音 ---------- */
+let AC=null;
+function audioInit(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){AC=null}}
+function tone(f,d,type,v,when,f2){
+  if(!AC)return;
+  try{const t=AC.currentTime+(when||0),o=AC.createOscillator(),g=AC.createGain();
+  o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}
+}
+const snd={
+  coin:()=>tone(1300,.04,'square',.025),
+  pay:()=>tone(620,.04,'square',.025),
+  build:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.16,'square',.05,i*.09)),
+  stamp:()=>tone(260,.09,'square',.06,0,120),
+  clang:()=>{tone(180,.2,'triangle',.08);tone(360,.12,'triangle',.04,.05)},
+  siren:()=>{tone(880,.15,'sine',.03);tone(660,.15,'sine',.03,.15)}
+};
+
+/* ---------- データ ---------- */
+const CELLX=[70,150,230,310,390,470];
+const PADS=[
+  {id:'desk',n:'受付カウンター',c:10,x:270,y:645,q:[]},
+  {id:'cell2',n:'留置場',c:15,x:230,y:212,q:['desk']},
+  {id:'cell3',n:'留置場',c:25,x:310,y:212,q:['cell2']},
+  {id:'clerk',n:'受付係を雇う',c:40,x:410,y:730,q:['cell3']},
+  {id:'intr',n:'取調室',c:50,x:130,y:440,q:['cell3']},
+  {id:'car2',n:'パトカー',c:45,x:370,y:440,q:['cell3']},
+  {id:'cell1',n:'留置場',c:40,x:150,y:212,q:['intr']},
+  {id:'intrOf',n:'取調官を雇う',c:70,x:62,y:590,q:['intr']},
+  {id:'cell4',n:'留置場',c:55,x:390,y:212,q:['car2']},
+  {id:'car3',n:'パトカー',c:80,x:460,y:440,q:['cell4']},
+  {id:'cell0',n:'留置場',c:70,x:70,y:212,q:['cell1']},
+  {id:'acct',n:'会計係を雇う',c:90,x:90,y:740,q:['intrOf']},
+  {id:'cell5',n:'留置場',c:100,x:470,y:212,q:['cell0','cell4']}
+];
+const DESK={x:270,y:598},ISPOT={x:130,y:392},ACCT={x:118,y:660};
+const SKIN='#f2c49b';
+
+let G;
+function reset(){
+  G={t:0,money:0,built:{},paid:{},cells:CELLX.map(()=>({built:0,occ:null})),cars:1,
+    me:{x:270,y:880,ph:0,mv:0},queue:[],crims:[],carsAnim:[],incoming:0,arrT:2,deskT:0,iOcc:null,
+    piles:[{x:165,y:640,amt:0,pend:0},{x:390,y:790,amt:30,pend:0}],
+    arrests:0,arrShown:0,fx:[],paused:true,done:false,pop:{},ticks:0};
+}
+reset();
+const visible=p=>!G.built[p.id]&&p.q.every(id=>G.built[id]);
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const freeCell=()=>G.cells.findIndex(c=>c.built&&!c.occ);
+const deskStaffed=()=>G.built.clerk||dist(G.me,DESK)<46;
+const intrStaffed=()=>G.built.intrOf||dist(G.me,ISPOT)<46;
+
+function onBuild(id){
+  G.built[id]=1;snd.build();
+  if(id.startsWith('cell'))G.cells[+id[4]].built=1;
+  if(id=='car2'||id=='car3')G.cars++;
+  const p=PADS.find(p=>p.id==id);G.fx.push({x:p.x,y:p.y-30,s:'完成!',c:'#ffd400',l:1.3});
+  for(const q of PADS)if(visible(q)&&!G.pop[q.id])G.pop[q.id]=G.t;
+  if(PADS.every(p=>G.built[p.id])&&!G.done){G.done=true;setTimeout(onComplete,1200)}
+}
+
+/* ---------- 入力(どこでもドラッグ=スティック) ---------- */
+const keys={};let joy=null;
+const lp=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/SC,y:(e.clientY-r.top)/SC}};
+cv.addEventListener('pointerdown',e=>{const p=lp(e);joy={ox:p.x,oy:p.y,x:p.x,y:p.y};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointermove',e=>{if(joy){const p=lp(e);joy.x=p.x;joy.y=p.y}});
+const up=()=>{joy=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+addEventListener('keydown',e=>{keys[e.key]=1});addEventListener('keyup',e=>{keys[e.key]=0});
+
+/* ---------- 犯人 ---------- */
+function spawnCrim(){const c={x:200,y:878,st:'q',path:[[270,885]],t:0,ph:Math.random()*6};G.crims.push(c);G.queue.push(c)}
+function walk(c,dt,sp){
+  if(!c.path.length)return true;
+  const [tx,ty]=c.path[0],dx=tx-c.x,dy=ty-c.y,d=Math.hypot(dx,dy),s=(sp||120)*dt;
+  c.ph+=dt*12;
+  if(d<=s){c.x=tx;c.y=ty;c.path.shift()}else{c.x+=dx/d*s;c.y+=dy/d*s}
+  return !c.path.length;
+}
+const toCell=(k,from)=>[...from,[270,330],[CELLX[k],330],[CELLX[k],228]];
+function dispatch(){
+  const c=G.queue[0];
+  if(G.built.intr&&!G.iOcc){G.iOcc=c;c.st='toI';c.path=[[360,690],[360,560],[130,560],[130,458]]}
+  else{const k=freeCell();if(k<0)return false;G.cells[k].occ=c;c.cell=k;c.st='toC';c.path=toCell(k,[[360,690],[360,560],[270,560]])}
+  G.queue.shift();snd.stamp();return true;
+}
+
+/* ---------- 更新 ---------- */
+function update(dt){
+  G.t+=dt;
+  if(G.paused)return;
+  G.ticks++;
+  // 署長の移動
+  let vx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),vy=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);
+  if(joy){const dx=joy.x-joy.ox,dy=joy.y-joy.oy,d=Math.hypot(dx,dy);if(d>6){const m=Math.min(1,d/50);vx=dx/d*m;vy=dy/d*m}}
+  const vl=Math.hypot(vx,vy);if(vl>1){vx/=vl;vy/=vl}
+  const me=G.me;me.mv=Math.hypot(vx,vy)>.05;
+  if(me.mv){
+    me.ph+=dt*14;
+    const nx=Math.max(34,Math.min(506,me.x+vx*240*dt)),ny=Math.max(130,Math.min(935,me.y+vy*240*dt));
+    if(!blocked(nx,me.y))me.x=nx;
+    if(!blocked(me.x,ny))me.y=ny;
+  }
+  // お金を拾う(1ずつ)
+  for(const p of G.piles){
+    if(p.pend>0){p.pend--;p.amt++}
+    if(p.amt>0&&dist(me,p)<44){p.amt--;G.money++;if(G.ticks%3==0)snd.coin()}
+  }
+  const dp=G.piles[0];
+  if(G.built.acct&&dp.amt>0&&G.ticks%2==0){dp.amt--;G.money++}
+  // 建設パッドに支払う(1ずつ)
+  for(const p of PADS)if(visible(p)&&G.money>0&&dist(me,p)<40){
+    G.paid[p.id]=(G.paid[p.id]||0)+1;G.money--;if(G.ticks%3==0)snd.pay();
+    if(G.paid[p.id]>=p.c)onBuild(p.id);
+    break;
+  }
+  if(G.arrShown<G.arrests)G.arrShown++;
+  // パトカーが犯人を連れてくる
+  if(G.built.desk){
+    G.arrT+=dt;const iv=[3.6,2.5,1.8][G.cars-1];
+    if(G.arrT>=iv&&G.queue.length+G.incoming<6){G.arrT=0;G.incoming++;G.carsAnim.push({x:-120,st:'in',t:0});snd.siren()}
+  }
+  for(const c of G.carsAnim){
+    if(c.st=='in'){c.x+=420*dt;if(c.x>=150){c.x=150;c.st='stop'}}
+    else if(c.st=='stop'){c.t+=dt;if(c.t>.35&&!c.sp){c.sp=1;G.incoming--;spawnCrim()}if(c.t>.8)c.st='off'}
+    else c.x+=420*dt;
+  }
+  G.carsAnim=G.carsAnim.filter(c=>c.x<720);
+  // 受付
+  const f=G.queue[0];
+  G.deskWait=false;
+  if(f&&!f.path.length&&dist(f,{x:270,y:690})<3){
+    const can=(G.built.intr&&!G.iOcc)||freeCell()>=0;
+    if(can&&deskStaffed()){G.deskT+=dt;if(G.deskT>=1){G.deskT=0;dispatch()}}
+    else{G.deskT=0;if(can)G.deskWait=true}
+  }else G.deskT=0;
+  // 犯人それぞれ
+  for(const c of G.crims){
+    if(c.st=='q'){
+      if(c.path.length)walk(c,dt);
+      else{const i=G.queue.indexOf(c),ty=690+i*38,d=ty-c.y;if(Math.abs(d)>1){c.y+=Math.sign(d)*Math.min(Math.abs(d),120*dt);c.x+=(270-c.x)*Math.min(1,dt*8);c.ph+=dt*12}else c.x=270}
+    }else if(c.st=='toI'){if(walk(c,dt)){c.st='I';c.t=0}}
+    else if(c.st=='I'){if(intrStaffed()){c.t+=dt;if(c.t>=2){c.intg=1;c.st='Iw';snd.stamp()}}}
+    else if(c.st=='Iw'){const k=freeCell();if(k>=0){G.cells[k].occ=c;c.cell=k;c.st='toC';G.iOcc=null;c.path=toCell(k,[[130,560],[270,560]])}}
+    else if(c.st=='toC'){if(walk(c,dt)){c.st='C';c.t=0;const r=c.intg?20:10;dp.pend+=r;G.arrests++;snd.clang();G.fx.push({x:dp.x,y:dp.y-40,s:'+¥'+r,c:'#7dff9a',l:1.2})}}
+    else if(c.st=='C'){c.t+=dt;if(c.t>4){c.st='out';G.cells[c.cell].occ=null;const x=CELLX[c.cell];c.path=[[x,330],[270,330],[270,560],[460,560],[460,800],[460,890],[640,890]]}}
+    else if(c.st=='out'){if(walk(c,dt,140))c.st='gone'}
+  }
+  G.crims=G.crims.filter(c=>c.st!='gone');
+  for(const f of G.fx)f.l-=dt;G.fx=G.fx.filter(f=>f.l>0);
+}
+function blocked(x,y){
+  if(G.built.desk&&x>192&&x<348&&y>622&&y<668)return true;
+  if(G.built.intr&&x>88&&x<172&&y>404&&y<446)return true;
+  const wasIn=G.me.y<832,isIn=y<832;
+  if(wasIn!=isIn&&(x<230||x>310))return true;
+  return false;
+}
+
+/* ---------- 描画ヘルパー ---------- */
+function rr(x,y,w,h,r){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h)}
+function circ(x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
+function ell(x,y,rx,ry){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill()}
+function tx(s,x,y,sz,fill,st,lw){
+  ctx.font=`900 ${sz}px ${F}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
+  if(st){ctx.lineWidth=lw||sz*.22;ctx.strokeStyle=st;ctx.strokeText(s,x,y)}
+  ctx.fillStyle=fill;ctx.fillText(s,x,y);
+}
+function bubble(s,x,y){
+  ctx.font=`900 18px ${F}`;const w=ctx.measureText(s).width+24;
+  ctx.fillStyle='#fff';rr(x-w/2,y-16,w,32,16);ctx.fill();ctx.beginPath();ctx.moveTo(x-7,y+15);ctx.lineTo(x+7,y+15);ctx.lineTo(x,y+25);ctx.fill();
+  ctx.fillStyle='#e8213a';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s,x,y+1);
+}
+function ring(x,y,p,col){
+  ctx.lineWidth=7;ctx.strokeStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.arc(x,y,15,0,Math.PI*2);ctx.stroke();
+  ctx.strokeStyle=col;ctx.beginPath();ctx.arc(x,y,15,-Math.PI/2,-Math.PI/2+p*Math.PI*2);ctx.stroke();
+}
+
+/* ---------- キャラクター ---------- */
+const LOOK={
+  chief:{body:'#1a2856',pants:'#17234d',cap:1,band:'#ffd400',cape:1,k:1.25},
+  cop:{body:'#2f6be0',pants:'#17234d',cap:1,band:'#6fa2ff',k:1},
+  clerk:{body:'#5aa0ff',pants:'#17234d',cap:1,band:'#fff',k:1},
+  intr:{body:'#3b3f4a',pants:'#22252c',cap:0,tie:1,k:1},
+  acct:{body:'#2f9d5a',pants:'#22252c',cap:0,glasses:1,k:1},
+  thief:{body:'#f4f4f4',pants:'#34343e',thief:1,k:1}
+};
+function person(x,y,kind,ph,moving){
+  const L=LOOK[kind];
+  ctx.save();ctx.translate(x,y);ctx.scale(L.k,L.k);
+  ctx.fillStyle='rgba(0,0,0,.22)';ell(0,0,11,4);
+  const a=moving?Math.sin(ph)*3.5:0,l1=Math.max(0,a),l2=Math.max(0,-a);
+  ctx.fillStyle=L.pants;ctx.fillRect(-6,-14,5,14-l1);ctx.fillRect(1,-14,5,14-l2);
+  ctx.fillStyle='#111';ctx.fillRect(-6.5,-3-l1,6,3);ctx.fillRect(.5,-3-l2,6,3);
+  if(L.cape){ctx.fillStyle='#d62839';ctx.beginPath();ctx.moveTo(-10,-30);ctx.lineTo(10,-30);ctx.lineTo(13,-9);ctx.lineTo(-13,-9);ctx.fill()}
+  ctx.fillStyle=L.body;ctx.fillRect(-12.5,-29+a*.3,4,12);ctx.fillRect(8.5,-29-a*.3,4,12);
+  ctx.fillStyle=L.thief?'#e9b98e':SKIN;circ(-10.5,-16+a*.3,2.4);circ(10.5,-16-a*.3,2.4);
+  ctx.fillStyle=L.body;rr(-9,-31,18,19,5);ctx.fill();
+  if(L.thief){ctx.fillStyle='#1b1b22';for(const yy of [-29,-24,-19])ctx.fillRect(-9,yy,18,2.6)}
+  if(L.cap){ctx.fillStyle='#ffd400';circ(4.5,-26,1.8)}
+  if(L.tie){ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(-3,-31);ctx.lineTo(3,-31);ctx.lineTo(0,-24);ctx.fill();ctx.fillStyle='#c4132a';ctx.fillRect(-1,-29,2,8)}
+  if(L.cape){ctx.fillStyle='#ffd400';ctx.fillRect(-11,-31,5,2.5);ctx.fillRect(6,-31,5,2.5)}
+  ctx.fillStyle=L.thief?'#e9b98e':SKIN;circ(0,-38,8);
+  ctx.fillStyle='#222';circ(-3,-38,1.3);circ(3,-38,1.3);
+  ctx.strokeStyle='#7a3b20';ctx.lineWidth=1.1;ctx.beginPath();ctx.arc(0,-35.3,2.2,.3,Math.PI-.3);ctx.stroke();
+  if(L.cape){ctx.fillStyle='#3a2410';ctx.beginPath();ctx.ellipse(-2.6,-34.6,3,1.2,-.3,0,Math.PI*2);ctx.ellipse(2.6,-34.6,3,1.2,.3,0,Math.PI*2);ctx.fill()}
+  if(L.glasses){ctx.strokeStyle='#222';ctx.lineWidth=1;ctx.beginPath();ctx.arc(-3,-38,2.6,0,Math.PI*2);ctx.moveTo(5.6,-38);ctx.arc(3,-38,2.6,0,Math.PI*2);ctx.stroke()}
+  if(L.cap){
+    ctx.fillStyle='#14204a';rr(-8.5,-50,17,8,3);ctx.fill();
+    ctx.fillStyle=L.band;ctx.fillRect(-8.5,-44.5,17,2.2);
+    ctx.fillStyle='#0c1430';ell(0,-42,9.5,2.3);ctx.fillStyle='#ffd400';circ(0,-47,1.8);
+  }else if(L.thief){
+    ctx.fillStyle='#1b1b22';ctx.beginPath();ctx.arc(0,-40,8.3,Math.PI,0);ctx.fill();ctx.fillRect(-8.5,-40.5,17,4.5);
+    ctx.fillStyle='#fff';circ(-3.3,-38.3,1.7);circ(3.3,-38.3,1.7);ctx.fillStyle='#111';circ(-3.1,-38.1,.8);circ(3.5,-38.1,.8);
+  }else{ctx.fillStyle='#3b2616';ctx.beginPath();ctx.arc(0,-40,8.2,Math.PI*1.05,-.05);ctx.fill()}
+  ctx.restore();
+}
+function car(x,y,rot,blink){
+  ctx.save();ctx.translate(x,y);ctx.rotate(rot);
+  ctx.fillStyle='rgba(0,0,0,.25)';rr(-46,-17,96,42,10);ctx.fill();
+  ctx.fillStyle='#fff';rr(-48,-21,96,42,10);ctx.fill();
+  ctx.fillStyle='#16181f';rr(-48,-21,24,42,10);ctx.fill();rr(26,-21,22,42,10);ctx.fill();
+  ctx.fillStyle='#2a3d6b';rr(12,-16,12,32,4);ctx.fill();rr(-24,-16,9,32,4);ctx.fill();
+  ctx.fillStyle=blink?'#ff2b3d':'#8a1520';ctx.fillRect(-5,-15,9,15);
+  ctx.fillStyle=blink?'#2b6dff':'#0f2a66';ctx.fillRect(-5,0,9,15);
+  ctx.fillStyle='#ffe680';ctx.fillRect(44,-17,4,8);ctx.fillRect(44,9,4,8);
+  ctx.restore();
+}
+function pile(p){
+  if(p.amt<=0)return;
+  const n=Math.min(Math.ceil(p.amt/4),14);
+  for(let i=0;i<n;i++){const ox=(i%2?3:-3),oy=-i*4;
+    ctx.fillStyle='#2e8b47';rr(p.x-17+ox,p.y-9+oy,34,16,3);ctx.fill();
+    ctx.fillStyle='#57c46e';rr(p.x-15+ox,p.y-8+oy,30,12,2);ctx.fill();
+    ctx.fillStyle='#2e8b47';circ(p.x+ox,p.y-2+oy,3.5)}
+}
+
+/* ---------- 背景 ---------- */
+function stage(){
+  ctx.fillStyle='#d9c9a8';ctx.fillRect(0,0,W,H);
+  for(let y=112;y<832;y+=40)for(let x=20;x<520;x+=40){ctx.fillStyle=((x+y)/40)%2?'#f3e8d2':'#e9dcc1';ctx.fillRect(x,y,40,40)}
+  // 留置場エリア
+  CELLX.forEach((cx,i)=>{
+    const c=G.cells[i],x0=cx-40;
+    ctx.fillStyle=c.built?'#a8aebb':'#cfc3a8';ctx.fillRect(x0,112,80,190);
+    if(c.built){ctx.fillStyle='#fff';rr(cx-24,124,48,26,5);ctx.fill();ctx.fillStyle='#5b8ee6';rr(cx-24,136,48,14,4);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(cx+20,270,0,0)}
+    else{ctx.setLineDash([8,6]);ctx.strokeStyle='rgba(90,70,40,.5)';ctx.lineWidth=3;ctx.strokeRect(x0+6,118,68,178);ctx.setLineDash([])}
+  });
+  ctx.fillStyle='#5d6472';for(let i=0;i<=6;i++)ctx.fillRect(20+i*80-3,112,6,190);
+  // 取調室
+  if(G.built.intr){
+    ctx.fillStyle='#7f8aa3';ctx.fillRect(30,345,200,180);
+    const g=ctx.createRadialGradient(130,420,10,130,420,110);g.addColorStop(0,'rgba(255,240,150,.45)');g.addColorStop(1,'rgba(255,240,150,0)');ctx.fillStyle=g;ctx.fillRect(30,345,200,180);
+    ctx.strokeStyle='#4d5566';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(105,525);ctx.lineTo(30,525);ctx.lineTo(30,345);ctx.lineTo(230,345);ctx.lineTo(230,525);ctx.lineTo(155,525);ctx.stroke();
+    tx('取調室',190,362,16,'#fff');
+  }else{ctx.setLineDash([10,8]);ctx.strokeStyle='rgba(90,70,40,.5)';ctx.lineWidth=3;ctx.strokeRect(34,349,192,172);ctx.setLineDash([]);if(!visible(PADS[4]))tx('取調室',130,440,20,'rgba(90,70,40,.45)')}
+  // 車庫
+  ctx.fillStyle='#464b57';ctx.fillRect(310,345,200,180);
+  ctx.strokeStyle='#ffd400';ctx.lineWidth=3;for(const x of [325,415,505]){ctx.beginPath();ctx.moveTo(x,365);ctx.lineTo(x,510);ctx.stroke()}
+  tx('車庫',470,362,16,'#fff');
+  // 壁
+  ctx.fillStyle='#2f4c8c';ctx.fillRect(0,92,W,22);ctx.fillRect(0,92,20,746);ctx.fillRect(520,92,20,746);
+  ctx.fillRect(0,826,230,12);ctx.fillRect(310,826,230,12);
+  ctx.fillStyle='#fff';ctx.font=`900 14px ${F}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('がんばれ警察署',270,103);
+  ctx.fillStyle='#b8553a';ctx.fillRect(232,820,76,14);
+  // 歩道と道路
+  ctx.fillStyle='#cfd2d8';ctx.fillRect(0,838,W,24);
+  ctx.fillStyle='#4b4f58';ctx.fillRect(0,862,W,98);
+  ctx.fillStyle='#fff';for(let x=-20;x<W;x+=70)ctx.fillRect(x+((G.t*0)%70),912,40,5);
+}
+function pads(){
+  for(const p of PADS){
+    if(!visible(p))continue;
+    const paid=G.paid[p.id]||0,rem=p.c-paid,pop=Math.min(1,(G.t-(G.pop[p.id]??-9))*4),s=.6+.4*pop,near=dist(G.me,p)<40;
+    ctx.save();ctx.translate(p.x,p.y);ctx.scale(s,s);
+    ctx.fillStyle=near?'rgba(40,120,255,.55)':'rgba(40,120,255,.35)';rr(-36,-36,72,72,14);ctx.fill();
+    ctx.fillStyle='rgba(255,212,0,.75)';const h=72*paid/p.c;rr(-36,36-h,72,h,14);ctx.fill();
+    ctx.setLineDash([9,6]);ctx.lineWidth=4;ctx.strokeStyle='#fff';ctx.lineDashOffset=-G.t*20;rr(-36,-36,72,72,14);ctx.stroke();ctx.setLineDash([]);
+    tx('¥'+rem,0,6,24,'#fff','#12307a',6);
+    tx(p.n,0,-50,16,'#12307a','#fff',6);
+    ctx.restore();
+  }
+}
+function desk(){
+  ctx.fillStyle='rgba(0,0,0,.2)';rr(196,634,152,36,8);ctx.fill();
+  ctx.fillStyle='#8a5a2b';rr(200,626,140,36,8);ctx.fill();
+  ctx.fillStyle='#b07a43';rr(200,622,140,18,8);ctx.fill();
+  ctx.fillStyle='#2b2f3a';ctx.fillRect(296,606,30,20);ctx.fillStyle='#6fd0ff';ctx.fillRect(299,609,24,13);
+  ctx.fillStyle='#1f4fd1';rr(222,640,48,18,4);ctx.fill();tx('受付',246,649,13,'#fff');
+}
+function table(){
+  ctx.fillStyle='#6b4a2a';rr(92,408,76,34,6);ctx.fill();ctx.fillStyle='#8a6038';rr(92,404,76,22,6);ctx.fill();
+  ctx.fillStyle='#ffd400';circ(146,412,5);ctx.fillStyle='#fff';ctx.fillRect(108,410,18,12);
+}
+function bars(){
+  CELLX.forEach((cx,i)=>{if(!G.cells[i].built)return;ctx.fillStyle='#3d434f';ctx.fillRect(cx-40,296,80,7);ctx.fillStyle='#6b7280';for(let x=cx-36;x<cx+40;x+=9)ctx.fillRect(x,240,3,58);ctx.fillStyle='#3d434f';ctx.fillRect(cx-40,238,80,4)});
+}
+function arrowAt(x,y){
+  const b=Math.abs(Math.sin(G.t*5))*10;
+  ctx.fillStyle='#ffd400';ctx.strokeStyle='#12307a';ctx.lineWidth=4;
+  ctx.beginPath();ctx.moveTo(x,y-b);ctx.lineTo(x-18,y-22-b);ctx.lineTo(x-8,y-22-b);ctx.lineTo(x-8,y-44-b);ctx.lineTo(x+8,y-44-b);ctx.lineTo(x+8,y-22-b);ctx.lineTo(x+18,y-22-b);ctx.closePath();ctx.fill();ctx.stroke();
+}
+function hint(){
+  const me=G.me,dk=PADS[0];
+  if(!G.built.desk){
+    const need=dk.c-(G.paid.desk||0);
+    if(G.money<need&&G.piles[1].amt>0)return{x:G.piles[1].x,y:G.piles[1].y-40,s:'お金を拾おう!'};
+    return{x:dk.x,y:dk.y-62,s:'受付カウンターを建てよう!'};
+  }
+  if(G.deskWait&&!G.built.clerk)return{x:DESK.x,y:DESK.y-58,s:'受付に立って犯人を処理しよう!'};
+  const ic=G.crims.find(c=>c.st=='I');
+  if(ic&&!G.built.intrOf)return{x:ISPOT.x,y:ISPOT.y-58,s:'取調室で取り調べ!'};
+  if(G.piles[0].amt>=15&&!G.built.acct)return{x:G.piles[0].x,y:G.piles[0].y-52,s:'お金を回収しよう!'};
+  const p=PADS.filter(visible).sort((a,b)=>(a.c-(G.paid[a.id]||0))-(b.c-(G.paid[b.id]||0)))[0];
+  if(p&&G.money>=p.c-(G.paid[p.id]||0))return{x:p.x,y:p.y-66,s:p.n+'を建てよう!'};
+  if(p)return{x:null,s:'お金をためて '+p.n+' を建てよう'};
+  return{x:null,s:'最強の警察署が完成!'};
+}
+function hud(h){
+  ctx.fillStyle='#13306e';ctx.fillRect(0,0,W,92);
+  ctx.fillStyle='#ffd400';circ(36,32,17);tx('¥',36,33,20,'#7a5200');
+  ctx.font=`900 30px ${F}`;ctx.fillStyle='#fff';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(String(G.money),60,33);
+  ctx.font=`800 18px ${F}`;ctx.fillText('逮捕 '+G.arrShown+'人',190,33);
+  const n=PADS.filter(p=>G.built[p.id]).length,stars=Math.floor(n/PADS.length*5);
+  ctx.textAlign='right';ctx.font=`900 26px ${F}`;
+  for(let i=0;i<5;i++){ctx.fillStyle=i<stars?'#ffd400':'rgba(255,255,255,.25)';ctx.fillText('★',W-20-(4-i)*28,32)}
+  ctx.textAlign='center';ctx.font=`800 18px ${F}`;ctx.fillStyle='#ffe680';ctx.fillText(h.s,W/2,72);
+}
+function draw(){
+  stage();pads();
+  const ds=[];
+  if(G.built.desk)ds.push({y:662,f:desk});
+  if(G.built.intr)ds.push({y:442,f:table});
+  ds.push({y:303,f:bars});
+  ds.push({y:G.piles[0].y,f:()=>pile(G.piles[0])},{y:G.piles[1].y,f:()=>pile(G.piles[1])});
+  [[370,440],[460,440]].slice(0,G.cars-1).forEach(([x,y])=>ds.push({y:y+48,f:()=>car(x,y,-Math.PI/2,0)}));
+  for(const c of G.carsAnim)ds.push({y:900,f:()=>car(c.x,900,0,Math.floor(G.t*8)%2)});
+  for(const c of G.crims){const mv=c.st=='q'||c.st=='toI'||c.st=='toC'||c.st=='out';ds.push({y:c.y,f:()=>person(c.x,c.y,'thief',c.ph,mv&&(c.path.length>0||c.st=='q'))})}
+  if(G.built.clerk)ds.push({y:DESK.y,f:()=>person(DESK.x,DESK.y,'clerk',0,0)});
+  if(G.built.intrOf)ds.push({y:ISPOT.y,f:()=>person(ISPOT.x,ISPOT.y,'intr',0,0)});
+  if(G.built.acct)ds.push({y:ACCT.y,f:()=>person(ACCT.x,ACCT.y,'acct',G.t*6,G.piles[0].amt>0)});
+  ds.push({y:G.me.y,f:()=>person(G.me.x,G.me.y,'chief',G.me.ph,G.me.mv)});
+  ds.sort((a,b)=>a.y-b.y);for(const d of ds)d.f();
+  // 進行表示
+  if(G.deskT>0)ring(270,560,G.deskT,'#7dff9a');
+  for(const c of G.crims){
+    if(c.st=='I'&&c.t>0)ring(130,362+30,c.t/2,'#ffd400');
+    if(c.st=='C')ring(CELLX[c.cell],170,c.t/4,'#ff8a3d');
+  }
+  if(G.deskWait&&!G.built.clerk)bubble('受付して!',270,548);
+  const ic=G.crims.find(c=>c.st=='I');if(ic&&!intrStaffed())bubble('取り調べして!',130,330);
+  if(G.queue.length&&!G.deskWait&&freeCell()<0&&!(G.built.intr&&!G.iOcc)&&G.queue[0].y<700)bubble('留置場が満員!',270,548);
+  for(const p of G.piles)if(p.amt>0)tx('¥'+p.amt,p.x,p.y+22,16,'#fff','#1d5c2e',5);
+  for(const f of G.fx){ctx.globalAlpha=Math.min(1,f.l*2);tx(f.s,f.x,f.y-(1.3-f.l)*40,26,f.c,'#12307a',6);ctx.globalAlpha=1}
+  const h=hint();
+  if(!G.paused&&h.x!=null)arrowAt(h.x,h.y);
+  if(joy){ctx.fillStyle='rgba(255,255,255,.18)';circ(joy.ox,joy.oy,52);const dx=joy.x-joy.ox,dy=joy.y-joy.oy,d=Math.hypot(dx,dy),m=Math.min(1,50/(d||1));ctx.fillStyle='rgba(255,255,255,.5)';circ(joy.ox+dx*m,joy.oy+dy*m,22)}
+  hud(h);
+}
+
+/* ---------- 画面 ---------- */
+function card(html){$('box').innerHTML=html;$('card').hidden=false;const b=$('box').querySelector('button');if(b)b.focus({preventScroll:true})}
+function onComplete(){
+  G.paused=true;
+  card(`<h2>最強の警察署が<br>完成!</h2><p class="q">建てた施設: ${PADS.length}こ<br>逮捕した人数: ${G.arrests}人<br><small>ランク ★★★★★</small></p><button class="btn" id="go">続けてあそぶ</button><button class="sub" id="again">さいしょから</button>`);
+  $('go').onclick=()=>{$('card').hidden=true;G.paused=false};
+  $('again').onclick=()=>{$('card').hidden=true;reset();G.paused=false};
+}
+$('play').onclick=()=>{audioInit();$('title').hidden=true;G.paused=false};
+
+let last=0;
+function loop(t){const dt=Math.min(.033,last?(t-last)/1000:0);last=t;update(dt);draw();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
