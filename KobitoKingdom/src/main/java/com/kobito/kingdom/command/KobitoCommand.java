@@ -130,7 +130,8 @@ public class KobitoCommand {
             return 0;
         }
         if (!HouseBuilder.startProject(level, n, mgr, false)) {
-            src.sendFailure(Component.literal("首都のまわりに平らな場所が見つかりませんでした。"));
+            src.sendFailure(Component.literal("首都から" + HouseBuilder.MIN_DIST + "〜" + HouseBuilder.MAX_DIST
+                    + "ブロックのところに、家を建てられる場所（5×5で、でこぼこが1段まで、木・建物・水がない）が見つかりませんでした。"));
             return 0;
         }
         if (n.builders == 0) KobitoEntity.spawnFor(ModEntities.BUILDER.get(), level, n);

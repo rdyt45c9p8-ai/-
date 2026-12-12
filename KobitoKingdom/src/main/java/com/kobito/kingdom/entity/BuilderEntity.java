@@ -70,6 +70,7 @@ public class BuilderEntity extends KobitoEntity {
     /** 設計図どおりにブロックを1つずつ置いていくAI */
     static class BuildGoal extends Goal {
         private static final int PLACE_INTERVAL = 12;
+        private static final int STUCK_LIMIT = 200;
 
         private final BuilderEntity builder;
         private BlockPos cachedSite;
@@ -141,13 +142,16 @@ public class BuilderEntity extends KobitoEntity {
             builder.getLookControl().setLookAt(p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5);
 
             boolean close = p.closerToCenterThan(builder.position(), 5.5);
-            if (!close) {
-                stuck++;
-                if (stuck % 20 == 1) {
+            if (close) {
+                stuck = 0;
+            } else {
+                if (stuck < STUCK_LIMIT) stuck++;
+                if (builder.tickCount % 20 == 0) {
                     BlockPos front = n.buildSite.offset(2, 0, 2).relative(n.buildFacing, 4);
                     builder.walkToward(stuck > 60 ? p : front, 0.9);
                 }
-                if (stuck < 200) return; // ずっと近づけないときは、そのまま置く
+                // 近づけないまま10秒たったら、遠くからでも組み立てる（がけの上の家など）
+                if (stuck < STUCK_LIMIT) return;
             }
 
             if (++timer < PLACE_INTERVAL) return;
@@ -166,7 +170,6 @@ public class BuilderEntity extends KobitoEntity {
 
             place(sl, next);
             n.buildProgress++;
-            stuck = 0;
             NationManager.get(sl).setDirty();
         }
 

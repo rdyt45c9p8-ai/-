@@ -141,19 +141,38 @@ public final class HouseBuilder {
 
     // ---------------------------------------------------------------- 場所えらび
 
-    /** 首都のまわりで、家を建てられる平らな場所をさがす */
+    /** 家の真ん中を置ける、首都からの距離 */
+    public static final int MIN_DIST = 7, MAX_DIST = 24;
+
+    /** 首都のまわりで、家を建てられる平らな場所をさがす（近いところから順に全部しらべる） */
     @Nullable
     public static BlockPos findSite(ServerLevel level, Nation n, NationManager mgr) {
         RandomSource r = level.getRandom();
-        for (int attempt = 0; attempt < 24; attempt++) {
-            double angle = r.nextDouble() * Math.PI * 2;
-            double dist = 10 + r.nextInt(11); // 首都から10〜20ブロック
-            int cx = n.corePos.getX() + (int) Math.round(Math.cos(angle) * dist);
-            int cz = n.corePos.getZ() + (int) Math.round(Math.sin(angle) * dist);
-            BlockPos origin = checkSite(level, n, mgr, cx, cz);
-            if (origin != null) return origin;
+        List<int[]> candidates = new ArrayList<>();
+        for (int dx = -MAX_DIST; dx <= MAX_DIST; dx++) {
+            for (int dz = -MAX_DIST; dz <= MAX_DIST; dz++) {
+                double d = Math.sqrt(dx * dx + dz * dz);
+                if (d < MIN_DIST || d > MAX_DIST) continue;
+                // 近い順。同じくらいの距離なら、ばらばらの向きに建つようにする
+                candidates.add(new int[]{dx, dz, (int) (d / 3) * 1000 + r.nextInt(1000)});
+            }
         }
-        return null;
+        candidates.sort((a, b) -> Integer.compare(a[2], b[2]));
+        // 建てられる場所を近い順に少し集めて、首都と高さが近い（歩いて行きやすい）場所をえらぶ
+        BlockPos best = null;
+        double bestScore = Double.MAX_VALUE;
+        int found = 0;
+        for (int[] c : candidates) {
+            BlockPos origin = checkSite(level, n, mgr, n.corePos.getX() + c[0], n.corePos.getZ() + c[1]);
+            if (origin == null) continue;
+            double score = Math.abs(origin.getY() - n.corePos.getY()) * 3 + Math.sqrt(c[0] * c[0] + c[1] * c[1]);
+            if (score < bestScore) {
+                bestScore = score;
+                best = origin;
+            }
+            if (++found >= 40) break;
+        }
+        return best;
     }
 
     @Nullable
@@ -183,8 +202,8 @@ public final class HouseBuilder {
                 if (Math.abs(y - groundY) > 1) return null;
                 BlockPos ground = new BlockPos(x, y, z);
                 if (!level.getFluidState(ground).isEmpty()) return null;
-                // 上に木やブロックがない
-                for (int up = 1; up <= 7; up++) {
+                // 上に木やブロックがない（1ブロック高い地面は、大工がならすのでOK）
+                for (int up = Math.max(1, y - groundY + 1); up <= 7; up++) {
                     BlockPos p = new BlockPos(x, groundY + up, z);
                     BlockState s = level.getBlockState(p);
                     if (!s.isAir() && !s.canBeReplaced()) return null;

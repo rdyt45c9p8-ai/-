@@ -76,7 +76,7 @@ Minecraft **Java版 1.20.1 / Forge 47** 用のMODです。
    - Windows：`gradlew.bat build`
    - Mac / Linux：`./gradlew build`
 3. 初回はMinecraftやForgeのダウンロードがあるので10分くらいかかります。
-4. できあがった `build/libs/kobitokingdom-1.1.0.jar` を、Forge 1.20.1 を入れたマインクラフトの `mods` フォルダに入れます。
+4. できあがった `build/libs/kobitokingdom-1.1.1.jar` を、Forge 1.20.1 を入れたマインクラフトの `mods` フォルダに入れます。
 
 テストで遊ぶだけなら `gradlew runClient` でMOD入りのマインクラフトがすぐ起動します。
 

@@ -115,7 +115,7 @@ public class Nation {
         lines.add(Component.literal("👑 大統領: " + (presidents > 0 && !presidentName.isEmpty() ? presidentName : "不在（もうすぐ選挙）")));
         lines.add(Component.literal("👥 人口: " + population() + "人（兵士" + soldiers + " / 農家" + farmers
                 + " / 大工" + builders + " / 市民" + citizens + " / パイロット" + pilots + " / 船乗り" + sailors + "）上限" + maxPopulation() + "人"));
-        lines.add(Component.literal("🏠 家: " + houses.size() + "軒" + (buildSite != null ? "（いま1軒建築中）" : "")));
+        lines.add(Component.literal("🏠 家: " + houses.size() + "軒" + (buildSite != null ? "（いま1軒建築中 " + Math.min(99, buildProgress * 100 / HouseBuilder.blueprint(buildSite, buildFacing, color).size()) + "%）" : "")));
         lines.add(Component.literal("🌾 食料: " + food + "   💰 お金: " + money + "コイン"));
         lines.add(Component.literal("🏰 首都HP: " + capitalHp + "/" + MAX_CAPITAL_HP + "   ✈ 空港: " + airports.size() + "か所"
                 + "   🪖 軍事基地: " + bases.size() + "か所   ⚓ 港: " + harbors.size() + "か所"));
