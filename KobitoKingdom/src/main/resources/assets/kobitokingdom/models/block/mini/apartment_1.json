@@ -1,0 +1,292 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "roof_flat": "kobitokingdom:block/mini/roof_flat",
+  "apartment_top": "kobitokingdom:block/mini/apartment_top",
+  "apartment_side": "kobitokingdom:block/mini/apartment_side",
+  "accent": "kobitokingdom:block/mini/accent",
+  "metal": "kobitokingdom:block/mini/metal",
+  "base": "kobitokingdom:block/mini/base",
+  "particle": "kobitokingdom:block/mini/apartment_side"
+ },
+ "elements": [
+  {
+   "from": [
+    1,
+    0,
+    1
+   ],
+   "to": [
+    15,
+    14,
+    15
+   ],
+   "faces": {
+    "north": {
+     "texture": "#apartment_top"
+    },
+    "south": {
+     "texture": "#apartment_side"
+    },
+    "east": {
+     "texture": "#apartment_side"
+    },
+    "west": {
+     "texture": "#apartment_side"
+    },
+    "up": {
+     "texture": "#roof_flat"
+    },
+    "down": {
+     "texture": "#base"
+    }
+   }
+  },
+  {
+   "from": [
+    1,
+    0,
+    0
+   ],
+   "to": [
+    15,
+    0.6,
+    1
+   ],
+   "faces": {
+    "north": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "south": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "east": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "west": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "up": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "down": {
+     "texture": "#accent",
+     "tintindex": 0
+    }
+   }
+  },
+  {
+   "from": [
+    1,
+    0.6,
+    0
+   ],
+   "to": [
+    15,
+    2,
+    0.4
+   ],
+   "faces": {
+    "north": {
+     "texture": "#metal"
+    },
+    "south": {
+     "texture": "#metal"
+    },
+    "east": {
+     "texture": "#metal"
+    },
+    "west": {
+     "texture": "#metal"
+    },
+    "up": {
+     "texture": "#metal"
+    },
+    "down": {
+     "texture": "#metal"
+    }
+   }
+  },
+  {
+   "from": [
+    1,
+    7,
+    0
+   ],
+   "to": [
+    15,
+    7.6,
+    1
+   ],
+   "faces": {
+    "north": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "south": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "east": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "west": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "up": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "down": {
+     "texture": "#accent",
+     "tintindex": 0
+    }
+   }
+  },
+  {
+   "from": [
+    1,
+    7.6,
+    0
+   ],
+   "to": [
+    15,
+    9,
+    0.4
+   ],
+   "faces": {
+    "north": {
+     "texture": "#metal"
+    },
+    "south": {
+     "texture": "#metal"
+    },
+    "east": {
+     "texture": "#metal"
+    },
+    "west": {
+     "texture": "#metal"
+    },
+    "up": {
+     "texture": "#metal"
+    },
+    "down": {
+     "texture": "#metal"
+    }
+   }
+  },
+  {
+   "from": [
+    1,
+    14,
+    1
+   ],
+   "to": [
+    15,
+    15,
+    15
+   ],
+   "faces": {
+    "north": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "south": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "east": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "west": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "up": {
+     "texture": "#roof_flat",
+     "tintindex": 0
+    },
+    "down": {
+     "texture": "#accent",
+     "tintindex": 0
+    }
+   }
+  },
+  {
+   "from": [
+    9,
+    15,
+    9
+   ],
+   "to": [
+    13,
+    17,
+    13
+   ],
+   "faces": {
+    "north": {
+     "texture": "#metal",
+     "uv": [
+      0,
+      0,
+      4,
+      2
+     ]
+    },
+    "south": {
+     "texture": "#metal",
+     "uv": [
+      0,
+      0,
+      4,
+      2
+     ]
+    },
+    "east": {
+     "texture": "#metal",
+     "uv": [
+      0,
+      0,
+      4,
+      2
+     ]
+    },
+    "west": {
+     "texture": "#metal",
+     "uv": [
+      0,
+      0,
+      4,
+      2
+     ]
+    },
+    "up": {
+     "texture": "#metal",
+     "uv": [
+      0,
+      0,
+      4,
+      2
+     ]
+    },
+    "down": {
+     "texture": "#metal",
+     "uv": [
+      0,
+      0,
+      4,
+      2
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -1,5 +1,6 @@
 package com.kobito.kingdom.nation;
 
+import com.kobito.kingdom.block.MiniKind;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -26,11 +27,43 @@ public class Nation {
     public static final String[] RANK_NAMES = {"村", "町", "都市", "大国"};
 
     /** 大工が建てた建物 */
-    public record Building(BuildingType type, BlockPos origin, Direction facing) {
+    public record Building(BuildingType type, BlockPos origin, Direction facing, int variant) {
+        public Building(BuildingType type, BlockPos origin, Direction facing) {
+            this(type, origin, facing, -1);
+        }
+
+        /** 何ブロック四方か（1.2までの大きな家は5） */
+        public int size() {
+            return sizeOf(type, variant);
+        }
+
         /** 建物の中の真ん中（床の1つ上） */
         public BlockPos center() {
-            return origin.offset(type.size / 2, 1, type.size / 2);
+            return origin.offset(size() / 2, 1, size() / 2);
         }
+
+        /** ミニチュアの家の種類（ほかの建物や、前のバージョンの家はnull） */
+        @org.jetbrains.annotations.Nullable
+        public MiniKind miniKind() {
+            return type == BuildingType.HOUSE && variant >= 0 ? MiniKind.byId(variant) : null;
+        }
+
+        /** 住める国民の数 */
+        public int capacity() {
+            if (type != BuildingType.HOUSE) return 0;
+            MiniKind k = miniKind();
+            return k == null ? 4 : k.capacity;
+        }
+
+        /** 玄関の前（夜に帰ってくる場所） */
+        public BlockPos entrance() {
+            if (miniKind() == null) return center();
+            return HouseBuilder.localToWorld(origin, facing, size(), 1, 1, 0);
+        }
+    }
+
+    public static int sizeOf(BuildingType type, int variant) {
+        return type == BuildingType.HOUSE && variant < 0 ? 5 : type.size;
     }
 
     public final int id;
@@ -45,6 +78,18 @@ public class Nation {
     public String presidentName = "";
     /** 国のランク（0:村 1:町 2:都市 3:大国） */
     public int rank;
+    /** つくった道路のマスの数 */
+    public int roadsBuilt;
+    /** のこりの道路（0ならできあがり。保存しない） */
+    public transient int roadTodo = 1;
+    /** 道路係の大工（大工が2人以上いるとき、建物の建築中も道路をつくる。保存しない） */
+    public transient java.util.UUID roadCrew;
+    /** 大工の人数（保存しない） */
+    public transient int builderCount;
+    /** 陸軍の乗り物がこわされたあと、次が出るまでの時間（保存しない） */
+    public transient int vehicleCooldown;
+    /** 道路の完成をもう知らせたか（保存しない） */
+    private transient boolean roadsAnnounced;
 
     /** 戦争中の国のID */
     public final Set<Integer> enemies = new HashSet<>();
@@ -64,6 +109,8 @@ public class Nation {
     /** 建築中の建物（なければnull） */
     public BlockPos buildSite;
     public BuildingType buildType = BuildingType.HOUSE;
+    /** 建築中の家の種類（MiniKindの番号。-1は前のバージョンの大きな家） */
+    public int buildVariant = -1;
     /** 建築中の建物の玄関の向き */
     public Direction buildFacing = Direction.NORTH;
     /** 建築中の建物で、何個目のブロックまで置いたか */
@@ -144,12 +191,22 @@ public class Nation {
 
     /** 家が多いほど、たくさんの国民が住める */
     public int maxPopulation() {
-        return Math.min(60, 18 + 4 * count(BuildingType.HOUSE) + (has(BuildingType.CASTLE) ? 6 : 0));
+        int homes = 0;
+        for (Building b : buildings) homes += b.capacity();
+        return Math.min(70, 18 + homes + (has(BuildingType.CASTLE) ? 6 : 0));
     }
 
     /** お城があると首都が固くなる */
     public int maxCapitalHp() {
         return has(BuildingType.CASTLE) ? 150 : MAX_CAPITAL_HP;
+    }
+
+    /** 道路ができあがったら、ニュースで知らせる */
+    public void announceRoadsDone(net.minecraft.server.level.ServerLevel level) {
+        if (roadsAnnounced || roadsBuilt == 0) return;
+        roadsAnnounced = true;
+        NationManager.broadcast(level.getServer(), Component.literal("🛣 ").append(displayName())
+                .append(" の道路ができあがりました！ 小さな車が走りはじめます").withStyle(ChatFormatting.GRAY));
     }
 
     /** いまの建物と人口から決まるランク */
@@ -160,6 +217,16 @@ public class Nation {
         if (b >= 6 && pop >= 18) return 2;
         if (b >= 3) return 1;
         return 0;
+    }
+
+    /** 建築中の建物の名前（家なら一軒家・タワマンなど） */
+    public String buildLabel() {
+        return buildType == BuildingType.HOUSE && buildVariant >= 0 ? MiniKind.byId(buildVariant).label : buildType.label;
+    }
+
+    /** 建築中の建物の大きさ */
+    public int buildSize() {
+        return sizeOf(buildType, buildVariant);
     }
 
     public String rankName() {
@@ -201,17 +268,35 @@ public class Nation {
         for (BuildingType t : BuildingType.values()) {
             int c = count(t);
             if (c == 0) continue;
-            bs.append(t.icon).append(t.label).append(c).append(" ");
             any = true;
+            if (t == BuildingType.HOUSE) {
+                int old = 0;
+                java.util.EnumMap<MiniKind, Integer> kinds = new java.util.EnumMap<>(MiniKind.class);
+                for (Building b : buildings) {
+                    if (b.type() != BuildingType.HOUSE) continue;
+                    if (b.miniKind() == null) old++;
+                    else kinds.merge(b.miniKind(), 1, Integer::sum);
+                }
+                kinds.forEach((k, v) -> bs.append(k.icon).append(k.label).append(v).append(" "));
+                if (old > 0) bs.append("🏠大きな家").append(old).append(" ");
+                continue;
+            }
+            bs.append(t.icon).append(t.label).append(c).append(" ");
         }
         if (!any) bs.append("まだありません ");
         if (buildSite != null) {
-            int total = HouseBuilder.blueprint(buildType, buildSite, buildFacing, color).size();
-            bs.append("（いま").append(buildType.label).append("を建築中 ").append(Math.min(99, buildProgress * 100 / total)).append("%）");
+            int total = HouseBuilder.blueprint(buildType, buildVariant, buildSite, buildFacing, color).size();
+            bs.append("（いま").append(buildLabel()).append("を建築中 ").append(Math.min(99, buildProgress * 100 / total)).append("%）");
         } else if (!buildStatus.isEmpty()) {
             bs.append("（").append(buildStatus).append("）");
         }
         lines.add(Component.literal(bs.toString()));
+        if (rank >= RoadPlanner.ROAD_RANK || roadsBuilt > 0) {
+            lines.add(Component.literal("🛣 道路: " + roadsBuilt + "マス" + (rank < RoadPlanner.ROAD_RANK ? ""
+                    : roadTodo == 0 ? "（できあがり！ 車が走っています）" : "（大工がつくっています）")));
+        } else {
+            lines.add(Component.literal("🛣 道路: 【都市】になると、大工がなめらかな石の道路をつくります").withStyle(ChatFormatting.GRAY));
+        }
         lines.add(Component.literal("🌾 食料: " + food + "   💰 お金: " + money + "コイン"));
         lines.add(Component.literal("🏰 首都HP: " + capitalHp + "/" + maxCapitalHp() + "   ✈ 空港: " + airports.size() + "か所"
                 + "   🪖 軍事基地: " + bases.size() + "か所   ⚓ 港: " + harbors.size() + "か所"));
@@ -268,6 +353,7 @@ public class Nation {
         t.putInt("CapitalHp", capitalHp);
         t.putString("President", presidentName);
         t.putInt("Rank", rank);
+        t.putInt("Roads", roadsBuilt);
         t.putIntArray("Enemies", enemies.stream().mapToInt(Integer::intValue).toArray());
         t.putIntArray("Allies", allies.stream().mapToInt(Integer::intValue).toArray());
         CompoundTag ten = new CompoundTag();
@@ -285,6 +371,7 @@ public class Nation {
             bt.putString("Type", b.type().name());
             bt.putLong("Pos", b.origin().asLong());
             bt.putInt("Facing", b.facing().get3DDataValue());
+            bt.putInt("Variant", b.variant());
             bl.add(bt);
         }
         t.put("Buildings", bl);
@@ -293,6 +380,7 @@ public class Nation {
             t.putString("BuildType", buildType.name());
             t.putInt("BuildFacing", buildFacing.get3DDataValue());
             t.putInt("BuildProgress", buildProgress);
+            t.putInt("BuildVariant", buildVariant);
         }
         CompoundTag don = new CompoundTag();
         donations.forEach((k, v) -> don.putInt(k.toString(), v));
@@ -315,6 +403,7 @@ public class Nation {
         n.capitalHp = t.contains("CapitalHp") ? t.getInt("CapitalHp") : MAX_CAPITAL_HP;
         n.presidentName = t.getString("President");
         n.rank = t.getInt("Rank");
+        n.roadsBuilt = t.getInt("Roads");
         for (int e : t.getIntArray("Enemies")) n.enemies.add(e);
         for (int a : t.getIntArray("Allies")) n.allies.add(a);
         CompoundTag ten = t.getCompound("Tension");
@@ -330,13 +419,14 @@ public class Nation {
         for (int i = 0; i < bl.size(); i++) {
             CompoundTag bt = bl.getCompound(i);
             n.buildings.add(new Building(BuildingType.byName(bt.getString("Type")), BlockPos.of(bt.getLong("Pos")),
-                    Direction.from3DDataValue(bt.getInt("Facing"))));
+                    Direction.from3DDataValue(bt.getInt("Facing")), bt.contains("Variant") ? bt.getInt("Variant") : -1));
         }
         if (t.contains("BuildSite")) {
             n.buildSite = BlockPos.of(t.getLong("BuildSite"));
             n.buildType = t.contains("BuildType") ? BuildingType.byName(t.getString("BuildType")) : BuildingType.HOUSE;
             n.buildFacing = Direction.from3DDataValue(t.getInt("BuildFacing"));
             n.buildProgress = t.getInt("BuildProgress");
+            n.buildVariant = t.contains("BuildVariant") ? t.getInt("BuildVariant") : -1;
         }
         CompoundTag don = t.getCompound("Donations");
         for (String k : don.getAllKeys()) {

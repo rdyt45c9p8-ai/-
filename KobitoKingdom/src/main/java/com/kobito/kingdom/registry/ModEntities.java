@@ -2,6 +2,8 @@ package com.kobito.kingdom.registry;
 
 import com.kobito.kingdom.KobitoKingdom;
 import com.kobito.kingdom.entity.AirplaneEntity;
+import com.kobito.kingdom.entity.CarEntity;
+import com.kobito.kingdom.entity.ArmyVehicleEntity;
 import com.kobito.kingdom.entity.BuilderEntity;
 import com.kobito.kingdom.entity.DoctorEntity;
 import com.kobito.kingdom.entity.GrenadeEntity;
@@ -51,6 +53,20 @@ public class ModEntities {
                     .clientTrackingRange(10)
                     .build("ship"));
 
+    public static final RegistryObject<EntityType<ArmyVehicleEntity>> ARMY_VEHICLE = ENTITIES.register("army_vehicle",
+            () -> EntityType.Builder.<ArmyVehicleEntity>of(ArmyVehicleEntity::new, MobCategory.MISC)
+                    .sized(0.6f, 0.4f)
+                    .clientTrackingRange(10)
+                    .updateInterval(2)
+                    .build("army_vehicle"));
+
+    public static final RegistryObject<EntityType<CarEntity>> CAR = ENTITIES.register("car",
+            () -> EntityType.Builder.<CarEntity>of(CarEntity::new, MobCategory.MISC)
+                    .sized(0.4f, 0.25f)
+                    .clientTrackingRange(8)
+                    .updateInterval(2)
+                    .build("car"));
+
     public static final RegistryObject<EntityType<AirplaneEntity>> AIRPLANE = ENTITIES.register("airplane",
             () -> EntityType.Builder.<AirplaneEntity>of(AirplaneEntity::new, MobCategory.MISC)
                     .sized(2.2f, 1.0f)
@@ -67,7 +83,7 @@ public class ModEntities {
 
     private static <T extends KobitoEntity> RegistryObject<EntityType<T>> kobito(String name, EntityType.EntityFactory<T> factory) {
         return ENTITIES.register(name, () -> EntityType.Builder.of(factory, MobCategory.MISC)
-                .sized(0.4f, 0.95f)
+                .sized(0.2f, 0.42f)
                 .clientTrackingRange(10)
                 .build(name));
     }

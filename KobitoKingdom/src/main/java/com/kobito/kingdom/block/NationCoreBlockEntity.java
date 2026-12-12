@@ -182,6 +182,7 @@ public class NationCoreBlockEntity extends BlockEntity {
         }
 
         // ---- 5. 建物の建築（平和で、大統領と大工がいて、お金があるとき）
+        n.builderCount = bui;
         if (bigTick && n.buildSite == null) tryBuild(sl, n, mgr, pre, bui);
 
         // ---- 5b. ランクアップ（村 → 町 → 都市 → 大国）
@@ -192,7 +193,17 @@ public class NationCoreBlockEntity extends BlockEntity {
                     .append(n.displayName())
                     .append(Component.literal(" が【" + n.rankName() + "】になりました！").withStyle(ChatFormatting.GOLD)));
             NationManager.celebrate(sl, n);
+            if (n.rank == com.kobito.kingdom.nation.RoadPlanner.ROAD_RANK) {
+                NationManager.broadcast(server, Component.literal("🛣 ").append(n.displayName())
+                        .append(" の大工が、なめらかな石の道路をつくりはじめます！").withStyle(ChatFormatting.GRAY));
+            }
         }
+
+        // ---- 5e. 軍事基地の陸軍（エイブラムス戦車・ハンビー・装甲車）
+        if (be.timer % 200 == 0) spawnArmy(sl, n);
+
+        // ---- 5d. 道路を走る車
+        if (be.timer % 200 == 0 && n.rank >= com.kobito.kingdom.nation.RoadPlanner.ROAD_RANK) spawnCars(sl, n, r);
 
         // ---- 5c. できごと（豊作・盗賊）
         if (bigTick) randomEvents(sl, n, sol, r);
@@ -282,9 +293,16 @@ public class NationCoreBlockEntity extends BlockEntity {
             n.buildRetry--;
             return;
         }
+        // 【都市】になったら、新しい建物より先に、いまある建物までの道路をつくる
+        if (n.rank >= com.kobito.kingdom.nation.RoadPlanner.ROAD_RANK && n.roadTodo > 0) {
+            n.buildStatus = "いまは道路をつくっています。できたら次の建物を建てます";
+            return;
+        }
         boolean affordable = false;
         for (BuildingType t : list) {
-            if (n.money < t.cost) continue;   // 高いものは、お金がたまるまで後回し
+            // 食料が少ないときは、食料を買うお金（15コイン）を残しておく
+            int reserve = n.food < 20 ? 15 : 0;
+            if (n.money < HouseBuilder.costOf(n, t) + reserve) continue;   // 高いものは、お金がたまるまで後回し
             affordable = true;
             if (HouseBuilder.startProject(sl, n, mgr, t, true)) {
                 n.buildStatus = "";
@@ -293,7 +311,7 @@ public class NationCoreBlockEntity extends BlockEntity {
         }
         BuildingType first = list.get(0);
         if (!affordable) {
-            n.buildStatus = "お金がたまったら建てます（次は" + first.label + "：" + first.cost + "コイン）";
+            n.buildStatus = "お金がたまったら建てます（次は" + HouseBuilder.labelOf(n, first) + "：" + HouseBuilder.costOf(n, first) + "コイン）";
         } else {
             n.buildStatus = "建てる場所が見つかりません（首都から" + HouseBuilder.MIN_DIST + "〜" + HouseBuilder.MAX_DIST
                     + "ブロックに、水や建物がなく、でこぼこが2段までの土地が必要です）";
@@ -302,6 +320,57 @@ public class NationCoreBlockEntity extends BlockEntity {
     }
 
     /** 豊作と盗賊のできごと（20秒ごとに1回、くじ引き） */
+    /** 軍事基地ごとに、ハンビー1台。【町】以上なら装甲車、戦争中はエイブラムス戦車も出す */
+    private static void spawnArmy(ServerLevel sl, Nation n) {
+        if (n.vehicleCooldown > 0) {
+            n.vehicleCooldown = Math.max(0, n.vehicleCooldown - 200);
+            return;
+        }
+        if (n.money < 10) return;
+        List<? extends com.kobito.kingdom.entity.ArmyVehicleEntity> all = sl.getEntities(
+                EntityTypeTest.forClass(com.kobito.kingdom.entity.ArmyVehicleEntity.class), v -> v.isAlive() && v.getNationId() == n.id);
+        for (BlockPos base : n.bases) {
+            if (!sl.isLoaded(base)) continue;
+            java.util.EnumSet<com.kobito.kingdom.entity.ArmyVehicleEntity.Kind> want =
+                    java.util.EnumSet.of(com.kobito.kingdom.entity.ArmyVehicleEntity.Kind.HUMVEE);
+            if (n.rank >= 1 || n.atWar()) want.add(com.kobito.kingdom.entity.ArmyVehicleEntity.Kind.APC);
+            if (n.atWar() || n.rank >= 2) want.add(com.kobito.kingdom.entity.ArmyVehicleEntity.Kind.ABRAMS);
+            for (com.kobito.kingdom.entity.ArmyVehicleEntity v : all) if (v.getBase().equals(base)) want.remove(v.getKind());
+            for (com.kobito.kingdom.entity.ArmyVehicleEntity.Kind k : want) {
+                BlockPos g = sl.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                        base.offset(2 + k.ordinal(), 0, 2));
+                com.kobito.kingdom.entity.ArmyVehicleEntity v = ModEntities.ARMY_VEHICLE.get().create(sl);
+                if (v == null) continue;
+                v.setup(n, base, k);
+                v.moveTo(g.getX() + 0.5, g.getY(), g.getZ() + 0.5, sl.getRandom().nextFloat() * 360f, 0f);
+                sl.addFreshEntity(v);
+                n.money -= 10;
+                NationManager.tellNearby(sl, Vec3.atCenterOf(base), 64, Component.literal("🪖 ").append(n.displayName())
+                        .append(Component.literal(" の軍事基地に" + k.label + "が配備されました").withStyle(ChatFormatting.GRAY)));
+                return; // 1回に1台ずつ
+            }
+        }
+    }
+
+    /** 道路ができた建物の数に合わせて、車を出す（最大6台） */
+    private static void spawnCars(ServerLevel sl, Nation n, RandomSource r) {
+        List<List<BlockPos>> routes = com.kobito.kingdom.nation.RoadPlanner.drivableRoutes(sl, n);
+        int want = Math.min(6, (routes.size() + 1) / 2);
+        if (want <= 0) return;
+        int have = sl.getEntities(EntityTypeTest.forClass(com.kobito.kingdom.entity.CarEntity.class),
+                c -> c.isAlive() && c.getNationId() == n.id).size();
+        if (have >= want) return;
+        List<BlockPos> route = routes.get(r.nextInt(routes.size()));
+        BlockPos start = route.get(route.size() - 1); // 広場から出発
+        BlockPos g = com.kobito.kingdom.nation.RoadPlanner.ground(sl, start);
+        if (g == null) return;
+        com.kobito.kingdom.entity.CarEntity car = ModEntities.CAR.get().create(sl);
+        if (car == null) return;
+        car.setup(n, r);
+        car.moveTo(start.getX() + 0.5, g.getY() + 1.0, start.getZ() + 0.5, r.nextFloat() * 360f, 0f);
+        sl.addFreshEntity(car);
+    }
+
     private static void randomEvents(ServerLevel sl, Nation n, int soldiers, RandomSource r) {
         if (r.nextInt(150) == 0) harvest(sl, n);
         if (sl.isNight() && soldiers >= 3 && r.nextInt(120) == 0) bandits(sl, n);

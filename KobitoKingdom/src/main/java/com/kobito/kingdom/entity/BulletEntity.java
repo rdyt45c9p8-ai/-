@@ -59,6 +59,7 @@ public class BulletEntity extends ThrowableItemProjectile {
         Entity owner = getOwner();
         // 同じ国の小人や、撃った人が乗っている乗り物には当たらない
         if (target instanceof KobitoEntity t && nationId >= 0 && nationId == t.getNationId()) return false;
+        if (target instanceof ArmyVehicleEntity v && nationId >= 0 && nationId == v.getNationId()) return false;
         return owner == null || !owner.isPassengerOfSameVehicle(target);
     }
 

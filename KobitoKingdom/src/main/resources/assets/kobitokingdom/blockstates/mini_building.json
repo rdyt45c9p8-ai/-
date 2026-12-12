@@ -1,0 +1,304 @@
+{
+ "variants": {
+  "facing=north,kind=small_house,part=0": {
+   "model": "kobitokingdom:block/mini/small_house_0"
+  },
+  "facing=north,kind=small_house,part=1": {
+   "model": "kobitokingdom:block/mini/small_house_0"
+  },
+  "facing=north,kind=small_house,part=2": {
+   "model": "kobitokingdom:block/mini/small_house_0"
+  },
+  "facing=north,kind=small_house,part=3": {
+   "model": "kobitokingdom:block/mini/small_house_0"
+  },
+  "facing=north,kind=two_story,part=0": {
+   "model": "kobitokingdom:block/mini/two_story_0"
+  },
+  "facing=north,kind=two_story,part=1": {
+   "model": "kobitokingdom:block/mini/two_story_1"
+  },
+  "facing=north,kind=two_story,part=2": {
+   "model": "kobitokingdom:block/mini/two_story_1"
+  },
+  "facing=north,kind=two_story,part=3": {
+   "model": "kobitokingdom:block/mini/two_story_1"
+  },
+  "facing=north,kind=apartment,part=0": {
+   "model": "kobitokingdom:block/mini/apartment_0"
+  },
+  "facing=north,kind=apartment,part=1": {
+   "model": "kobitokingdom:block/mini/apartment_1"
+  },
+  "facing=north,kind=apartment,part=2": {
+   "model": "kobitokingdom:block/mini/apartment_1"
+  },
+  "facing=north,kind=apartment,part=3": {
+   "model": "kobitokingdom:block/mini/apartment_1"
+  },
+  "facing=north,kind=office,part=0": {
+   "model": "kobitokingdom:block/mini/office_0"
+  },
+  "facing=north,kind=office,part=1": {
+   "model": "kobitokingdom:block/mini/office_1"
+  },
+  "facing=north,kind=office,part=2": {
+   "model": "kobitokingdom:block/mini/office_2"
+  },
+  "facing=north,kind=office,part=3": {
+   "model": "kobitokingdom:block/mini/office_2"
+  },
+  "facing=north,kind=tower_mansion,part=0": {
+   "model": "kobitokingdom:block/mini/tower_mansion_0"
+  },
+  "facing=north,kind=tower_mansion,part=1": {
+   "model": "kobitokingdom:block/mini/tower_mansion_1"
+  },
+  "facing=north,kind=tower_mansion,part=2": {
+   "model": "kobitokingdom:block/mini/tower_mansion_2"
+  },
+  "facing=north,kind=tower_mansion,part=3": {
+   "model": "kobitokingdom:block/mini/tower_mansion_3"
+  },
+  "facing=east,kind=small_house,part=0": {
+   "model": "kobitokingdom:block/mini/small_house_0",
+   "y": 90
+  },
+  "facing=east,kind=small_house,part=1": {
+   "model": "kobitokingdom:block/mini/small_house_0",
+   "y": 90
+  },
+  "facing=east,kind=small_house,part=2": {
+   "model": "kobitokingdom:block/mini/small_house_0",
+   "y": 90
+  },
+  "facing=east,kind=small_house,part=3": {
+   "model": "kobitokingdom:block/mini/small_house_0",
+   "y": 90
+  },
+  "facing=east,kind=two_story,part=0": {
+   "model": "kobitokingdom:block/mini/two_story_0",
+   "y": 90
+  },
+  "facing=east,kind=two_story,part=1": {
+   "model": "kobitokingdom:block/mini/two_story_1",
+   "y": 90
+  },
+  "facing=east,kind=two_story,part=2": {
+   "model": "kobitokingdom:block/mini/two_story_1",
+   "y": 90
+  },
+  "facing=east,kind=two_story,part=3": {
+   "model": "kobitokingdom:block/mini/two_story_1",
+   "y": 90
+  },
+  "facing=east,kind=apartment,part=0": {
+   "model": "kobitokingdom:block/mini/apartment_0",
+   "y": 90
+  },
+  "facing=east,kind=apartment,part=1": {
+   "model": "kobitokingdom:block/mini/apartment_1",
+   "y": 90
+  },
+  "facing=east,kind=apartment,part=2": {
+   "model": "kobitokingdom:block/mini/apartment_1",
+   "y": 90
+  },
+  "facing=east,kind=apartment,part=3": {
+   "model": "kobitokingdom:block/mini/apartment_1",
+   "y": 90
+  },
+  "facing=east,kind=office,part=0": {
+   "model": "kobitokingdom:block/mini/office_0",
+   "y": 90
+  },
+  "facing=east,kind=office,part=1": {
+   "model": "kobitokingdom:block/mini/office_1",
+   "y": 90
+  },
+  "facing=east,kind=office,part=2": {
+   "model": "kobitokingdom:block/mini/office_2",
+   "y": 90
+  },
+  "facing=east,kind=office,part=3": {
+   "model": "kobitokingdom:block/mini/office_2",
+   "y": 90
+  },
+  "facing=east,kind=tower_mansion,part=0": {
+   "model": "kobitokingdom:block/mini/tower_mansion_0",
+   "y": 90
+  },
+  "facing=east,kind=tower_mansion,part=1": {
+   "model": "kobitokingdom:block/mini/tower_mansion_1",
+   "y": 90
+  },
+  "facing=east,kind=tower_mansion,part=2": {
+   "model": "kobitokingdom:block/mini/tower_mansion_2",
+   "y": 90
+  },
+  "facing=east,kind=tower_mansion,part=3": {
+   "model": "kobitokingdom:block/mini/tower_mansion_3",
+   "y": 90
+  },
+  "facing=south,kind=small_house,part=0": {
+   "model": "kobitokingdom:block/mini/small_house_0",
+   "y": 180
+  },
+  "facing=south,kind=small_house,part=1": {
+   "model": "kobitokingdom:block/mini/small_house_0",
+   "y": 180
+  },
+  "facing=south,kind=small_house,part=2": {
+   "model": "kobitokingdom:block/mini/small_house_0",
+   "y": 180
+  },
+  "facing=south,kind=small_house,part=3": {
+   "model": "kobitokingdom:block/mini/small_house_0",
+   "y": 180
+  },
+  "facing=south,kind=two_story,part=0": {
+   "model": "kobitokingdom:block/mini/two_story_0",
+   "y": 180
+  },
+  "facing=south,kind=two_story,part=1": {
+   "model": "kobitokingdom:block/mini/two_story_1",
+   "y": 180
+  },
+  "facing=south,kind=two_story,part=2": {
+   "model": "kobitokingdom:block/mini/two_story_1",
+   "y": 180
+  },
+  "facing=south,kind=two_story,part=3": {
+   "model": "kobitokingdom:block/mini/two_story_1",
+   "y": 180
+  },
+  "facing=south,kind=apartment,part=0": {
+   "model": "kobitokingdom:block/mini/apartment_0",
+   "y": 180
+  },
+  "facing=south,kind=apartment,part=1": {
+   "model": "kobitokingdom:block/mini/apartment_1",
+   "y": 180
+  },
+  "facing=south,kind=apartment,part=2": {
+   "model": "kobitokingdom:block/mini/apartment_1",
+   "y": 180
+  },
+  "facing=south,kind=apartment,part=3": {
+   "model": "kobitokingdom:block/mini/apartment_1",
+   "y": 180
+  },
+  "facing=south,kind=office,part=0": {
+   "model": "kobitokingdom:block/mini/office_0",
+   "y": 180
+  },
+  "facing=south,kind=office,part=1": {
+   "model": "kobitokingdom:block/mini/office_1",
+   "y": 180
+  },
+  "facing=south,kind=office,part=2": {
+   "model": "kobitokingdom:block/mini/office_2",
+   "y": 180
+  },
+  "facing=south,kind=office,part=3": {
+   "model": "kobitokingdom:block/mini/office_2",
+   "y": 180
+  },
+  "facing=south,kind=tower_mansion,part=0": {
+   "model": "kobitokingdom:block/mini/tower_mansion_0",
+   "y": 180
+  },
+  "facing=south,kind=tower_mansion,part=1": {
+   "model": "kobitokingdom:block/mini/tower_mansion_1",
+   "y": 180
+  },
+  "facing=south,kind=tower_mansion,part=2": {
+   "model": "kobitokingdom:block/mini/tower_mansion_2",
+   "y": 180
+  },
+  "facing=south,kind=tower_mansion,part=3": {
+   "model": "kobitokingdom:block/mini/tower_mansion_3",
+   "y": 180
+  },
+  "facing=west,kind=small_house,part=0": {
+   "model": "kobitokingdom:block/mini/small_house_0",
+   "y": 270
+  },
+  "facing=west,kind=small_house,part=1": {
+   "model": "kobitokingdom:block/mini/small_house_0",
+   "y": 270
+  },
+  "facing=west,kind=small_house,part=2": {
+   "model": "kobitokingdom:block/mini/small_house_0",
+   "y": 270
+  },
+  "facing=west,kind=small_house,part=3": {
+   "model": "kobitokingdom:block/mini/small_house_0",
+   "y": 270
+  },
+  "facing=west,kind=two_story,part=0": {
+   "model": "kobitokingdom:block/mini/two_story_0",
+   "y": 270
+  },
+  "facing=west,kind=two_story,part=1": {
+   "model": "kobitokingdom:block/mini/two_story_1",
+   "y": 270
+  },
+  "facing=west,kind=two_story,part=2": {
+   "model": "kobitokingdom:block/mini/two_story_1",
+   "y": 270
+  },
+  "facing=west,kind=two_story,part=3": {
+   "model": "kobitokingdom:block/mini/two_story_1",
+   "y": 270
+  },
+  "facing=west,kind=apartment,part=0": {
+   "model": "kobitokingdom:block/mini/apartment_0",
+   "y": 270
+  },
+  "facing=west,kind=apartment,part=1": {
+   "model": "kobitokingdom:block/mini/apartment_1",
+   "y": 270
+  },
+  "facing=west,kind=apartment,part=2": {
+   "model": "kobitokingdom:block/mini/apartment_1",
+   "y": 270
+  },
+  "facing=west,kind=apartment,part=3": {
+   "model": "kobitokingdom:block/mini/apartment_1",
+   "y": 270
+  },
+  "facing=west,kind=office,part=0": {
+   "model": "kobitokingdom:block/mini/office_0",
+   "y": 270
+  },
+  "facing=west,kind=office,part=1": {
+   "model": "kobitokingdom:block/mini/office_1",
+   "y": 270
+  },
+  "facing=west,kind=office,part=2": {
+   "model": "kobitokingdom:block/mini/office_2",
+   "y": 270
+  },
+  "facing=west,kind=office,part=3": {
+   "model": "kobitokingdom:block/mini/office_2",
+   "y": 270
+  },
+  "facing=west,kind=tower_mansion,part=0": {
+   "model": "kobitokingdom:block/mini/tower_mansion_0",
+   "y": 270
+  },
+  "facing=west,kind=tower_mansion,part=1": {
+   "model": "kobitokingdom:block/mini/tower_mansion_1",
+   "y": 270
+  },
+  "facing=west,kind=tower_mansion,part=2": {
+   "model": "kobitokingdom:block/mini/tower_mansion_2",
+   "y": 270
+  },
+  "facing=west,kind=tower_mansion,part=3": {
+   "model": "kobitokingdom:block/mini/tower_mansion_3",
+   "y": 270
+  }
+ }
+}

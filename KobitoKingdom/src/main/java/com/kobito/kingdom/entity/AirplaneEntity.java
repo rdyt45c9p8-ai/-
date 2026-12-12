@@ -22,6 +22,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 
 /**
  * 飛行機。パイロットが操縦して、空港から空港へ（貿易）、または敵の首都の上へ（爆撃）飛ぶ。
@@ -31,7 +34,36 @@ public class AirplaneEntity extends Entity {
     public enum Mission { TRADE, BOMB, RETURN }
     public enum Phase { TAKEOFF, CRUISE, LANDING, WAITING }
 
-    private static final double SPEED = 0.7;
+    /** 飛行機の種類 */
+    public enum Kind {
+        AIRLINER("ジェット旅客機", 15, 0.7, false),
+        BOMBER("爆撃機", 15, 0.7, false),
+        B52("B-52（大型爆撃機）", 30, 0.7, false),
+        F16("F-16 戦闘機", 8, 1.1, true),
+        F22("F-22 ステルス戦闘機", 10, 1.25, true),
+        F35("F-35 ステルス戦闘機", 10, 1.15, true);
+
+        public final String label;
+        /** 爆撃で首都HPがへる量 */
+        public final int bombDamage;
+        /** 飛ぶ速さ */
+        public final double speed;
+        /** 戦闘機（敵の飛行機をミサイルでうち落とす） */
+        public final boolean fighter;
+
+        Kind(String label, int bombDamage, double speed, boolean fighter) {
+            this.label = label;
+            this.bombDamage = bombDamage;
+            this.speed = speed;
+            this.fighter = fighter;
+        }
+    }
+
+    private static final EntityDataAccessor<Integer> KIND =
+            SynchedEntityData.defineId(AirplaneEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> COLOR =
+            SynchedEntityData.defineId(AirplaneEntity.class, EntityDataSerializers.INT);
+
 
     private int homeNation = -1;
     private int destNation = -1;
@@ -45,6 +77,9 @@ public class AirplaneEntity extends Entity {
     private int life;
 
     // クライアント側のなめらかな移動
+    /** 展示用（動かない） */
+    private boolean showcase;
+
     private int lerpSteps;
     private double lerpX, lerpY, lerpZ;
     private float lerpYRot, lerpXRot;
@@ -74,6 +109,26 @@ public class AirplaneEntity extends Entity {
 
     @Override
     protected void defineSynchedData() {
+        this.entityData.define(KIND, 0);
+        this.entityData.define(COLOR, 0xFFFFFF);
+    }
+
+    public Kind getKind() {
+        Kind[] v = Kind.values();
+        return v[Mth.clamp(this.entityData.get(KIND), 0, v.length - 1)];
+    }
+
+    public void setKind(Kind kind) {
+        this.entityData.set(KIND, kind.ordinal());
+    }
+
+    /** 国の色（尾翼などにぬる） */
+    public int getColor() {
+        return this.entityData.get(COLOR);
+    }
+
+    public void setColor(int color) {
+        this.entityData.set(COLOR, color);
     }
 
     // ---------------------------------------------------------------- tick
@@ -85,6 +140,7 @@ public class AirplaneEntity extends Entity {
             tickLerp();
             return;
         }
+        if (showcase) return;
         ServerLevel sl = (ServerLevel) level();
         life++;
         if (!(getFirstPassenger() instanceof PilotEntity)) {
@@ -123,7 +179,8 @@ public class AirplaneEntity extends Entity {
         double dx = dest.getX() + 0.5 - getX();
         double dz = dest.getZ() + 0.5 - getZ();
         double dist = Math.sqrt(dx * dx + dz * dz);
-        if (dist <= SPEED) {
+        double speed = getKind().speed;
+        if (dist <= speed) {
             setPos(dest.getX() + 0.5, getY(), dest.getZ() + 0.5);
             arrivedOverhead(sl);
             return;
@@ -144,12 +201,55 @@ public class AirplaneEntity extends Entity {
         if (mission != Mission.BOMB) desiredY = Math.min(cruiseY, dest.getY() + 1.0 + dist / 2.5);
         double vy = Mth.clamp(desiredY - getY(), -0.35, 0.25);
         float pitch = vy < -0.05 ? 10.0f : (vy > 0.05 ? -15.0f : 0.0f);
-        moveBy(ux * SPEED, vy, uz * SPEED, pitch);
+        moveBy(ux * speed, vy, uz * speed, pitch);
+        if (getKind().fighter && mission == Mission.BOMB && tickCount % 20 == 0) intercept(sl);
 
         if (tickCount % 4 == 0) {
             Vec3 back = new Vec3(-ux, 0, -uz).scale(1.4);
             sl.sendParticles(ParticleTypes.CLOUD, getX() + back.x, getY() + 0.4, getZ() + back.z, 1, 0, 0, 0, 0);
         }
+    }
+
+    /** 戦闘機：近くを飛んでいる敵の飛行機を、ミサイルでうち落とす */
+    private void intercept(ServerLevel sl) {
+        NationManager mgr = NationManager.get(sl);
+        Nation h = mgr.getNation(homeNation);
+        if (h == null) return;
+        for (AirplaneEntity other : sl.getEntitiesOfClass(AirplaneEntity.class, getBoundingBox().inflate(40), a -> a != this && a.isAlive())) {
+            if (!h.isAtWarWith(other.homeNation) || other.hasPlayerPassenger()) continue;
+            if (random.nextInt(3) != 0) continue; // よけられることもある
+            Vec3 from = position();
+            Vec3 to = other.position();
+            for (int i = 1; i <= 12; i++) {
+                Vec3 p = from.lerp(to, i / 12.0);
+                sl.sendParticles(ParticleTypes.SMOKE, p.x, p.y + 0.3, p.z, 1, 0, 0, 0, 0);
+            }
+            Nation o = mgr.getNation(other.homeNation);
+            other.shotDown(sl);
+            NationManager.broadcast(sl.getServer(), Component.literal("🚀 ").withStyle(ChatFormatting.RED)
+                    .append(h.displayName())
+                    .append(Component.literal(" の" + getKind().label + "が、").withStyle(ChatFormatting.RED))
+                    .append(o != null ? o.displayName() : Component.literal("敵"))
+                    .append(Component.literal(" の" + other.getKind().label + "をミサイルでうち落としました！ パイロットはパラシュートで脱出！")
+                            .withStyle(ChatFormatting.RED)));
+            return;
+        }
+    }
+
+    /** うち落とされた：空で爆発して、パイロットはパラシュート（ゆっくり落ちる）で脱出する */
+    public void shotDown(ServerLevel sl) {
+        sl.sendParticles(ParticleTypes.EXPLOSION_EMITTER, getX(), getY(), getZ(), 1, 0, 0, 0, 0);
+        sl.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY(), getZ(), 20, 0.8, 0.5, 0.8, 0.02);
+        sl.playSound(null, getX(), getY(), getZ(), net.minecraft.sounds.SoundEvents.GENERIC_EXPLODE,
+                net.minecraft.sounds.SoundSource.HOSTILE, 3.0f, 1.0f);
+        for (Entity p : getPassengers()) {
+            if (p instanceof LivingEntity le) {
+                le.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOW_FALLING, 1200));
+            }
+            if (p instanceof PilotEntity pilot) pilot.setFlightCooldown(2400 + random.nextInt(1200));
+        }
+        ejectPassengers();
+        discard();
     }
 
     private void arrivedOverhead(ServerLevel sl) {
@@ -227,10 +327,12 @@ public class AirplaneEntity extends Entity {
         Nation h = mgr.getNation(homeNation);
         Nation e = mgr.getNation(destNation);
         if (h == null || e == null || !h.isAtWarWith(e.id)) return;
+        boolean big = getKind() == Kind.B52;
         if (visible) {
-            for (int i = 0; i < 3; i++) {
-                int x = e.corePos.getX() + random.nextInt(11) - 5;
-                int z = e.corePos.getZ() + random.nextInt(11) - 5;
+            for (int i = 0; i < (big ? 7 : getKind().fighter ? 2 : 3); i++) {
+                int spread = big ? 17 : 11;   // B-52 はじゅうたん爆撃で広く落とす
+                int x = e.corePos.getX() + random.nextInt(spread) - spread / 2;
+                int z = e.corePos.getZ() + random.nextInt(spread) - spread / 2;
                 if (!sl.isLoaded(new BlockPos(x, e.corePos.getY(), z))) continue;
                 int y = sl.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
                 for (double yy = y; yy < getY(); yy += 2.0) {
@@ -240,13 +342,13 @@ public class AirplaneEntity extends Entity {
                 sl.explode(this, x + 0.5, y, z + 0.5, 2.0f, Level.ExplosionInteraction.NONE);
             }
         }
-        e.capitalHp -= 15;
+        e.capitalHp -= getKind().bombDamage;
         mgr.setDirty();
         NationManager.broadcast(sl.getServer(), Component.literal("💣 ").withStyle(ChatFormatting.RED)
                 .append(h.displayName())
-                .append(Component.literal(" の飛行機が ").withStyle(ChatFormatting.RED))
+                .append(Component.literal(" の" + getKind().label + "が ").withStyle(ChatFormatting.RED))
                 .append(e.displayName())
-                .append(Component.literal(" の首都を爆撃！（首都HP " + Math.max(0, e.capitalHp) + "/" + Nation.MAX_CAPITAL_HP + "）")
+                .append(Component.literal((getKind().fighter ? " の首都をミサイルで攻撃！（首都HP " : " の首都を爆撃！（首都HP ") + Math.max(0, e.capitalHp) + "/" + e.maxCapitalHp() + "）")
                         .withStyle(ChatFormatting.RED)));
         if (e.capitalHp <= 0) mgr.surrender(sl.getServer(), e, h);
     }
@@ -381,6 +483,9 @@ public class AirplaneEntity extends Entity {
         cruiseY = t.getDouble("CruiseY");
         departY = t.getDouble("DepartY");
         life = t.getInt("Life");
+        if (t.contains("Kind")) setKind(Kind.values()[Mth.clamp(t.getInt("Kind"), 0, Kind.values().length - 1)]);
+        if (t.contains("Color")) setColor(t.getInt("Color"));
+        showcase = t.getBoolean("Showcase");
     }
 
     @Override
@@ -394,6 +499,8 @@ public class AirplaneEntity extends Entity {
         t.putDouble("CruiseY", cruiseY);
         t.putDouble("DepartY", departY);
         t.putInt("Life", life);
+        t.putInt("Kind", getKind().ordinal());
+        t.putInt("Color", getColor());
     }
 
     @Override

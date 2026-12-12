@@ -16,6 +16,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 
 /**
  * 船。船乗りが港から海へこぎ出して、貿易・漁・海の封鎖をして港へ帰る。
@@ -26,6 +29,12 @@ public class ShipEntity extends Boat {
     public enum Phase { OUT, WAIT, BACK }
 
     private static final double SPEED = 0.3;
+
+    /** 見た目：0=貨物船 1=漁船 2=軍艦 */
+    private static final EntityDataAccessor<Integer> LOOK =
+            SynchedEntityData.defineId(ShipEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> COLOR =
+            SynchedEntityData.defineId(ShipEntity.class, EntityDataSerializers.INT);
 
     private int homeNation = -1;
     private int targetNation = -1;
@@ -41,6 +50,33 @@ public class ShipEntity extends Boat {
         super(type, level);
     }
 
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(LOOK, 1);
+        this.entityData.define(COLOR, 0xFFFFFF);
+    }
+
+    /** 見た目の名前（モデルの名前） */
+    /** 展示用（動かない） */
+    private boolean showcase;
+
+    public String lookName() {
+        return switch (this.entityData.get(LOOK)) {
+            case 0 -> "cargo_ship";
+            case 2 -> "warship";
+            default -> "fishing_boat";
+        };
+    }
+
+    public int getColor() {
+        return this.entityData.get(COLOR);
+    }
+
+    public void setColor(int color) {
+        this.entityData.set(COLOR, color);
+    }
+
     public void setup(int homeNation, BlockPos harbor, BlockPos start, BlockPos turn, Mission mission, int targetNation) {
         this.homeNation = homeNation;
         this.harbor = harbor.immutable();
@@ -48,6 +84,11 @@ public class ShipEntity extends Boat {
         this.turn = turn.immutable();
         this.mission = mission;
         this.targetNation = targetNation;
+        this.entityData.set(LOOK, switch (mission) {
+            case TRADE -> 0;
+            case BLOCKADE -> 2;
+            default -> 1;
+        });
         Type[] types = {Type.SPRUCE, Type.OAK, Type.DARK_OAK, Type.BIRCH, Type.ACACIA, Type.JUNGLE, Type.CHERRY, Type.MANGROVE};
         setVariant(types[Math.floorMod(homeNation, types.length)]);
     }
@@ -65,6 +106,7 @@ public class ShipEntity extends Boat {
             return;
         }
         baseTick();
+        if (showcase) return;
         ServerLevel sl = (ServerLevel) level();
         life++;
         if (!(getFirstPassenger() instanceof SailorEntity)) {
@@ -230,6 +272,8 @@ public class ShipEntity extends Boat {
         t.putInt("Phase", phase.ordinal());
         t.putInt("PhaseTicks", phaseTicks);
         t.putInt("Life", life);
+        t.putInt("Look", this.entityData.get(LOOK));
+        t.putInt("Color", getColor());
     }
 
     @Override
@@ -244,5 +288,8 @@ public class ShipEntity extends Boat {
         phase = Phase.values()[Mth.clamp(t.getInt("Phase"), 0, Phase.values().length - 1)];
         phaseTicks = t.getInt("PhaseTicks");
         life = t.getInt("Life");
+        if (t.contains("Look")) this.entityData.set(LOOK, t.getInt("Look"));
+        if (t.contains("Color")) setColor(t.getInt("Color"));
+        showcase = t.getBoolean("Showcase");
     }
 }

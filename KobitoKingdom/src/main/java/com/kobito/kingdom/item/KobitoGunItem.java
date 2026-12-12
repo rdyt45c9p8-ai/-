@@ -14,12 +14,23 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-/** 小人の銃：兵士が持っている。プレイヤーも右クリックで撃てる（弾はいらない） */
+/** M4A1：兵士が持っている銃。プレイヤーも右クリックで撃てる（弾はいらない）。持つと両手でかまえる */
 public class KobitoGunItem extends Item {
     public static final float PLAYER_DAMAGE = 5.0f;
 
     public KobitoGunItem(Properties properties) {
         super(properties);
+    }
+
+    /** プレイヤーが持ったときも、両手でかまえるポーズにする */
+    @Override
+    public void initializeClient(java.util.function.Consumer<net.minecraftforge.client.extensions.common.IClientItemExtensions> consumer) {
+        consumer.accept(new net.minecraftforge.client.extensions.common.IClientItemExtensions() {
+            @Override
+            public net.minecraft.client.model.HumanoidModel.ArmPose getArmPose(LivingEntity entity, InteractionHand hand, ItemStack stack) {
+                return net.minecraft.client.model.HumanoidModel.ArmPose.CROSSBOW_HOLD;
+            }
+        });
     }
 
     @Override

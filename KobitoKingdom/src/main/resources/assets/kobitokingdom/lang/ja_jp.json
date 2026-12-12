@@ -15,7 +15,7 @@
   "item.kobitokingdom.pilot_spawn_egg": "パイロットのスポーンエッグ",
   "entity.kobitokingdom.builder": "小人の大工",
   "item.kobitokingdom.builder_spawn_egg": "大工のスポーンエッグ",
-  "item.kobitokingdom.kobito_gun": "小人の銃",
+  "item.kobitokingdom.kobito_gun": "M4A1",
   "entity.kobitokingdom.bullet": "弾",
   "block.kobitokingdom.military_base": "軍事基地",
   "block.kobitokingdom.harbor": "港",
@@ -30,5 +30,6 @@
   "item.kobitokingdom.merchant_spawn_egg": "商人のスポーンエッグ",
   "item.kobitokingdom.miner_spawn_egg": "鉱夫のスポーンエッグ",
   "item.kobitokingdom.grenade": "手りゅう弾",
-  "item.kobitokingdom.medal": "小人の勲章"
+  "item.kobitokingdom.medal": "小人の勲章",
+  "block.kobitokingdom.mini_building": "ミニチュアの建物"
 }

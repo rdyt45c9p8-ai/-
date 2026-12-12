@@ -8,7 +8,9 @@ import net.minecraft.commands.arguments.coordinates.ColumnPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ColumnPos;
 import net.minecraft.world.level.levelgen.Heightmap;
+import com.kobito.kingdom.block.MiniKind;
 import com.kobito.kingdom.nation.BuildingType;
+import java.util.stream.Stream;
 import com.kobito.kingdom.nation.HouseBuilder;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -60,20 +62,23 @@ public class KobitoCommand {
                                 .executes(ctx -> found(ctx.getSource(), ColumnPosArgument.getColumnPos(ctx, "pos")))))
                 .then(Commands.literal("house").requires(s -> s.hasPermission(2))
                         .then(Commands.argument("nation", IntegerArgumentType.integer(1))
-                                .executes(ctx -> house(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "nation"), null))))
+                                .executes(ctx -> house(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "nation"), null, null))))
                 .then(Commands.literal("build").requires(s -> s.hasPermission(2))
                         .then(Commands.argument("nation", IntegerArgumentType.integer(1))
                                 .then(Commands.argument("type", StringArgumentType.word())
-                                        .suggests((ctx, b) -> SharedSuggestionProvider.suggest(
-                                                Arrays.stream(BuildingType.values()).map(t -> t.name().toLowerCase(Locale.ROOT)), b))
+                                        .suggests((ctx, b) -> SharedSuggestionProvider.suggest(Stream.concat(
+                                                Arrays.stream(BuildingType.values()).map(t -> t.name().toLowerCase(Locale.ROOT)),
+                                                Arrays.stream(MiniKind.values()).map(MiniKind::getSerializedName)), b))
                                         .executes(ctx -> {
                                             String name = StringArgumentType.getString(ctx, "type");
-                                            BuildingType t = BuildingType.parse(name);
+                                            MiniKind kind = MiniKind.parse(name);
+                                            BuildingType t = kind != null ? BuildingType.HOUSE : BuildingType.parse(name);
                                             if (t == null) {
-                                                ctx.getSource().sendFailure(Component.literal("建物の種類は house / market / tower / school / hospital / castle です。"));
+                                                ctx.getSource().sendFailure(Component.literal("建物の種類は house / market / tower / school / hospital / castle、"
+                                                        + "家の種類は small_house（一軒家）/ two_story（戸建て）/ apartment（マンション）/ office（ビル）/ tower_mansion（タワマン）です。"));
                                                 return 0;
                                             }
-                                            return house(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "nation"), t);
+                                            return house(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "nation"), t, kind);
                                         }))))
                 .then(Commands.literal("ally").requires(s -> s.hasPermission(2))
                         .then(Commands.argument("nation1", IntegerArgumentType.integer(1))
@@ -86,7 +91,28 @@ public class KobitoCommand {
                                 .then(Commands.argument("kind", StringArgumentType.word())
                                         .suggests((ctx, b) -> SharedSuggestionProvider.suggest(new String[]{"harvest", "festival", "bandits"}, b))
                                         .executes(ctx -> event(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "nation"),
-                                                StringArgumentType.getString(ctx, "kind")))))));
+                                                StringArgumentType.getString(ctx, "kind"))))))
+                .then(Commands.literal("rank").requires(s -> s.hasPermission(2))
+                        .then(Commands.argument("nation", IntegerArgumentType.integer(1))
+                                .then(Commands.argument("rank", IntegerArgumentType.integer(0, 3))
+                                        .executes(ctx -> rank(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "nation"),
+                                                IntegerArgumentType.getInteger(ctx, "rank")))))));
+    }
+
+    /** 国のランクを変える（0:村 1:町 2:都市 3:大国）。都市以上にすると道路と車がすぐ見られる */
+    private static int rank(CommandSourceStack src, int id, int rank) {
+        NationManager mgr = mgr(src);
+        Nation n = mgr.getNation(id);
+        if (n == null) {
+            src.sendFailure(Component.literal("ID " + id + " の国はありません。"));
+            return 0;
+        }
+        n.rank = rank;
+        n.roadTodo = 1;
+        mgr.setDirty();
+        src.sendSuccess(() -> n.displayName().copy().append(" のランクを【" + n.rankName() + "】にしました。"
+                + (rank >= com.kobito.kingdom.nation.RoadPlanner.ROAD_RANK ? "大工が道路をつくりはじめます。" : "")), true);
+        return 1;
     }
 
     private static NationManager mgr(CommandSourceStack src) {
@@ -188,7 +214,7 @@ public class KobitoCommand {
         return 1;
     }
 
-    private static int house(CommandSourceStack src, int id, BuildingType type) {
+    private static int house(CommandSourceStack src, int id, BuildingType type, MiniKind kind) {
         NationManager mgr = mgr(src);
         Nation n = mgr.getNation(id);
         if (n == null) {
@@ -199,7 +225,7 @@ public class KobitoCommand {
         for (ServerLevel l : src.getServer().getAllLevels()) if (n.isIn(l)) level = l;
         if (level == null) return 0;
         if (n.buildSite != null) {
-            src.sendFailure(Component.literal("その国はいま" + n.buildType.label + "を建てています。"));
+            src.sendFailure(Component.literal("その国はいま" + n.buildLabel() + "を建てています。"));
             return 0;
         }
         if (type == null) type = HouseBuilder.chooseNext(n);
@@ -211,9 +237,10 @@ public class KobitoCommand {
             src.sendFailure(Component.literal("その国の" + type.label + "はもういっぱいです（" + type.max() + "つまで）。"));
             return 0;
         }
-        if (!HouseBuilder.startProject(level, n, mgr, type, false)) {
+        if (!HouseBuilder.startProject(level, n, mgr, type, kind, false)) {
+            String label = kind != null ? kind.label : HouseBuilder.labelOf(n, type);
             src.sendFailure(Component.literal("首都から" + HouseBuilder.MIN_DIST + "〜" + HouseBuilder.MAX_DIST
-                    + "ブロックのところに、" + type.label + "を建てられる場所（" + type.size + "×" + type.size
+                    + "ブロックのところに、" + label + "を建てられる場所（" + type.size + "×" + type.size
                     + "で、でこぼこが2段まで、水や建物がない）が見つかりませんでした。"));
             return 0;
         }

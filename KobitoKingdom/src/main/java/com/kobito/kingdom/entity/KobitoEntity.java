@@ -363,7 +363,7 @@ public abstract class KobitoEntity extends PathfinderMob {
             for (Nation.Building b : n.buildings) if (b.type() == BuildingType.HOUSE) houses.add(b);
             if (houses.isEmpty()) return false;
             int i = (int) Math.floorMod(mob.getUUID().getMostSignificantBits(), (long) houses.size());
-            bed = houses.get(i).center();
+            bed = houses.get(i).entrance();
             return true;
         }
 

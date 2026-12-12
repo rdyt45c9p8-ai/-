@@ -163,12 +163,30 @@ public class PilotEntity extends KobitoEntity {
             if (ticks % 40 == 0) pilot.walkToward(airport, 1.0);
         }
 
+        /** 空軍：戦争のときに飛ぶ飛行機。大きい国ほど、強い飛行機が出る */
+        private static AirplaneEntity.Kind airForce(Nation mine, net.minecraft.util.RandomSource r) {
+            int rank = mine == null ? 0 : mine.rank;
+            AirplaneEntity.Kind[] pool = rank >= 2
+                    ? new AirplaneEntity.Kind[]{AirplaneEntity.Kind.B52, AirplaneEntity.Kind.B52, AirplaneEntity.Kind.F22,
+                    AirplaneEntity.Kind.F35, AirplaneEntity.Kind.F16, AirplaneEntity.Kind.BOMBER}
+                    : rank == 1
+                    ? new AirplaneEntity.Kind[]{AirplaneEntity.Kind.B52, AirplaneEntity.Kind.F35, AirplaneEntity.Kind.F16,
+                    AirplaneEntity.Kind.BOMBER, AirplaneEntity.Kind.BOMBER}
+                    : new AirplaneEntity.Kind[]{AirplaneEntity.Kind.F16, AirplaneEntity.Kind.BOMBER, AirplaneEntity.Kind.BOMBER, AirplaneEntity.Kind.B52};
+            return pool[r.nextInt(pool.length)];
+        }
+
         private void launch() {
             if (!(pilot.level() instanceof ServerLevel sl)) return;
             AirplaneEntity plane = ModEntities.AIRPLANE.get().create(sl);
             if (plane == null) return;
             plane.moveTo(airport.getX() + 0.5, airport.getY() + 1.0, airport.getZ() + 0.5, pilot.getYRot(), 0.0f);
             plane.setup(pilot.getNationId(), airport, dest, destNation, mission);
+            Nation mine = pilot.getNation();
+            if (mine != null) plane.setColor(mine.color);
+            // 貿易はジェット旅客機。爆撃は、都市より大きい国や、ときどき B-52 が飛ぶ
+            if (mission == AirplaneEntity.Mission.TRADE) plane.setKind(AirplaneEntity.Kind.AIRLINER);
+            else plane.setKind(airForce(mine, pilot.getRandom()));
             sl.addFreshEntity(plane);
             pilot.startRiding(plane, true);
             pilot.setFlightCooldown(200);
@@ -176,7 +194,8 @@ public class PilotEntity extends KobitoEntity {
             Nation home = pilot.getNation();
             Nation target = NationManager.get(sl).getNation(destNation);
             if (home != null && target != null) {
-                String what = mission == AirplaneEntity.Mission.BOMB ? " へ爆撃に出撃しました！" : " へ貿易に飛び立ちました！";
+                String what = (mission == AirplaneEntity.Mission.BOMB ? " へ爆撃に出撃しました！（" : " へ貿易に飛び立ちました！（")
+                        + plane.getKind().label + "）";
                 NationManager.tellNearby(sl, pilot.position(), 64,
                         Component.literal("✈ ").append(home.displayName())
                                 .append(Component.literal(" のパイロット " + pilot.getKobitoName() + " が ")

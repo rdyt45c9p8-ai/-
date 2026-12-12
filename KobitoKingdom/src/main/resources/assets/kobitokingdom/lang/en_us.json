@@ -15,7 +15,7 @@
   "item.kobitokingdom.pilot_spawn_egg": "Pilot Spawn Egg",
   "entity.kobitokingdom.builder": "Kobito Builder",
   "item.kobitokingdom.builder_spawn_egg": "Builder Spawn Egg",
-  "item.kobitokingdom.kobito_gun": "Kobito Gun",
+  "item.kobitokingdom.kobito_gun": "M4A1",
   "entity.kobitokingdom.bullet": "Bullet",
   "block.kobitokingdom.military_base": "Military Base",
   "block.kobitokingdom.harbor": "Harbor",
@@ -30,5 +30,6 @@
   "item.kobitokingdom.merchant_spawn_egg": "Merchant Spawn Egg",
   "item.kobitokingdom.miner_spawn_egg": "Miner Spawn Egg",
   "item.kobitokingdom.grenade": "Grenade",
-  "item.kobitokingdom.medal": "Kobito Medal"
+  "item.kobitokingdom.medal": "Kobito Medal",
+  "block.kobitokingdom.mini_building": "Miniature Building"
 }

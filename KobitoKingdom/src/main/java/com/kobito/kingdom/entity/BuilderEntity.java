@@ -4,6 +4,7 @@ import com.kobito.kingdom.nation.BuildingType;
 import com.kobito.kingdom.nation.HouseBuilder;
 import com.kobito.kingdom.nation.Nation;
 import com.kobito.kingdom.nation.NationManager;
+import com.kobito.kingdom.nation.RoadPlanner;
 import com.kobito.kingdom.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -44,6 +45,7 @@ public class BuilderEntity extends KobitoEntity {
         this.goalSelector.addGoal(2, new AvoidEntityGoal<>(this, SoldierEntity.class, 10.0f, 0.9, 1.25, this::isEnemy));
         this.goalSelector.addGoal(3, new AvoidEntityGoal<>(this, Monster.class, 8.0f, 0.9, 1.25));
         this.goalSelector.addGoal(4, new BuildGoal(this));
+        this.goalSelector.addGoal(5, new RoadGoal(this));
     }
 
     @Override
@@ -64,11 +66,13 @@ public class BuilderEntity extends KobitoEntity {
     @Override
     protected String greeting(@Nullable Nation nation) {
         if (nation == null) return "トンテンカン！";
+        if (nation.buildSite == null && nation.rank >= RoadPlanner.ROAD_RANK && nation.roadTodo > 0)
+            return "いまは道路をつくってるよ！ なめらかな石でピカピカの道にするんだ。（のこり " + nation.roadTodo + " マス）";
         if (nation.buildSite != null)
-            return "いま" + nation.buildType.label + "を建ててるところだよ！ トンテンカン！（" + nation.buildProgress + "ブロック目）";
+            return "いま" + nation.buildLabel() + "を建ててるところだよ！ トンテンカン！（" + nation.buildProgress + "ブロック目）";
         BuildingType next = HouseBuilder.chooseNext(nation);
         if (next == null) return "この国にはもう建物がいっぱいあるよ。立派な国になったね！";
-        return "お金が " + next.cost + " コインたまったら、次は" + next.label + "を建てるよ！（いまの建物: "
+        return "お金が " + HouseBuilder.costOf(nation, next) + " コインたまったら、次は" + HouseBuilder.labelOf(nation, next) + "を建てるよ！（いまの建物: "
                 + nation.buildings.size() + "こ）";
     }
 
@@ -94,6 +98,7 @@ public class BuilderEntity extends KobitoEntity {
         private Nation project() {
             Nation n = builder.getNation();
             if (n == null || n.buildSite == null || !n.isIn(builder.level())) return null;
+            if (RoadGoal.isRoadCrew(builder, n)) return null; // 道路係は道路をつくる
             return n;
         }
 
@@ -130,7 +135,7 @@ public class BuilderEntity extends KobitoEntity {
             if (n == null || !(builder.level() instanceof ServerLevel sl)) return;
             if (!n.buildSite.equals(cachedSite) || plan == null) {
                 cachedSite = n.buildSite;
-                plan = HouseBuilder.blueprint(n.buildType, n.buildSite, n.buildFacing, n.color);
+                plan = HouseBuilder.blueprint(n.buildType, n.buildVariant, n.buildSite, n.buildFacing, n.color);
             }
 
             // もう置いてあるブロックは飛ばす
@@ -188,7 +193,7 @@ public class BuilderEntity extends KobitoEntity {
 
         /** 建物の入口の前 */
         private static BlockPos front(Nation n) {
-            int c = n.buildType.size / 2;
+            int c = n.buildSize() / 2;
             return n.buildSite.offset(c, 0, c).relative(n.buildFacing, c + 2);
         }
 
@@ -216,6 +221,105 @@ public class BuilderEntity extends KobitoEntity {
                         p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 6, 0.3, 0.3, 0.3, 0.05);
             }
             builder.swing(InteractionHand.MAIN_HAND);
+        }
+    }
+
+    /** 【都市】以上の国で、建物を建てていないあいだに、なめらかな石の道路をつくるAI */
+    static class RoadGoal extends Goal {
+        private static final int PLACE_INTERVAL = 8;
+        private final BuilderEntity builder;
+        private BlockPos target;
+        private int timer;
+        private int stuck;
+        private int cooldown;
+
+        /** この大工が道路係か（大工が2人以上いて、道路がまだできていないとき） */
+        static boolean isRoadCrew(BuilderEntity b, Nation n) {
+            return n.builderCount >= 2 && n.rank >= RoadPlanner.ROAD_RANK && n.roadTodo > 0 && b.getUUID().equals(n.roadCrew);
+        }
+
+        RoadGoal(BuilderEntity builder) {
+            this.builder = builder;
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Nullable
+        private Nation nation() {
+            Nation n = builder.getNation();
+            if (n == null || n.rank < RoadPlanner.ROAD_RANK || !n.isIn(builder.level())) return null;
+            if (n.buildSite != null && !isRoadCrew(builder, n)) return null;
+            if (!builder.level().isDay()) return null;
+            return n;
+        }
+
+        @Override
+        public boolean canUse() {
+            if (builder.isPassenger() || builder.getTarget() != null) return false;
+            if (cooldown > 0) {
+                cooldown--;
+                return false;
+            }
+            cooldown = 40;
+            Nation own = builder.getNation();
+            if (own != null && own.builderCount >= 2 && own.rank >= RoadPlanner.ROAD_RANK && own.roadTodo > 0
+                    && builder.level() instanceof ServerLevel s0) {
+                net.minecraft.world.entity.Entity crew = own.roadCrew == null ? null : s0.getEntity(own.roadCrew);
+                if (crew == null || !crew.isAlive()) own.roadCrew = builder.getUUID();
+            }
+            Nation n = nation();
+            if (n == null || !(builder.level() instanceof ServerLevel sl)) return false;
+            target = RoadPlanner.nextTile(sl, n);
+            n.roadTodo = target == null ? 0 : Math.max(1, n.roadTodo);
+            return target != null;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return target != null && builder.getTarget() == null && nation() != null;
+        }
+
+        @Override
+        public void start() {
+            timer = 0;
+            stuck = 0;
+        }
+
+        @Override
+        public void stop() {
+            builder.getNavigation().stop();
+            target = null;
+        }
+
+        @Override
+        public void tick() {
+            Nation n = nation();
+            if (n == null || target == null || !(builder.level() instanceof ServerLevel sl)) return;
+            builder.getLookControl().setLookAt(target.getX() + 0.5, target.getY() + 1.0, target.getZ() + 0.5);
+            if (!target.closerToCenterThan(builder.position(), 4.0)) {
+                stuck++;
+                if (builder.tickCount % 20 == 0) builder.walkToward(target.above(), 0.9);
+                if (stuck < 160) return; // 8秒近づけなかったら、遠くからでも置く
+            }
+            if (++timer < PLACE_INTERVAL) return;
+            timer = 0;
+            stuck = 0;
+            if (RoadPlanner.canPave(sl, target) && !sl.getBlockState(target).is(net.minecraft.world.level.block.Blocks.SMOOTH_STONE)) {
+                RoadPlanner.pave(sl, target);
+                BlockState stone = sl.getBlockState(target);
+                SoundType sound = stone.getSoundType();
+                sl.playSound(null, target, sound.getPlaceSound(), SoundSource.BLOCKS, 0.6f, 0.9f);
+                sl.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, stone),
+                        target.getX() + 0.5, target.getY() + 1.0, target.getZ() + 0.5, 5, 0.3, 0.1, 0.3, 0.05);
+                builder.swing(InteractionHand.MAIN_HAND);
+                n.roadsBuilt++;
+                NationManager.get(sl).setDirty();
+            }
+            // 次のマスへ（近いうちは歩いて続ける）
+            target = RoadPlanner.nextTile(sl, n);
+            if (target == null) {
+                n.roadTodo = 0;
+                n.announceRoadsDone(sl);
+            }
         }
     }
 }

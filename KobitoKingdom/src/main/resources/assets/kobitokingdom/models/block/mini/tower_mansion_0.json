@@ -1,0 +1,267 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "roof_flat": "kobitokingdom:block/mini/roof_flat",
+  "tower_facade": "kobitokingdom:block/mini/tower_facade",
+  "tower_lobby": "kobitokingdom:block/mini/tower_lobby",
+  "accent": "kobitokingdom:block/mini/accent",
+  "base": "kobitokingdom:block/mini/base",
+  "particle": "kobitokingdom:block/mini/tower_facade"
+ },
+ "elements": [
+  {
+   "from": [
+    1,
+    0,
+    1
+   ],
+   "to": [
+    15,
+    5,
+    15
+   ],
+   "faces": {
+    "north": {
+     "texture": "#tower_lobby"
+    },
+    "south": {
+     "texture": "#tower_lobby"
+    },
+    "east": {
+     "texture": "#tower_lobby"
+    },
+    "west": {
+     "texture": "#tower_lobby"
+    },
+    "up": {
+     "texture": "#roof_flat"
+    },
+    "down": {
+     "texture": "#base"
+    }
+   }
+  },
+  {
+   "from": [
+    5,
+    4.5,
+    0.4
+   ],
+   "to": [
+    11,
+    5,
+    1
+   ],
+   "faces": {
+    "north": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "south": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "east": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "west": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "up": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "down": {
+     "texture": "#accent",
+     "tintindex": 0
+    }
+   }
+  },
+  {
+   "from": [
+    3,
+    5,
+    3
+   ],
+   "to": [
+    13,
+    16,
+    13
+   ],
+   "faces": {
+    "north": {
+     "texture": "#tower_facade"
+    },
+    "south": {
+     "texture": "#tower_facade"
+    },
+    "east": {
+     "texture": "#tower_facade"
+    },
+    "west": {
+     "texture": "#tower_facade"
+    },
+    "up": {
+     "texture": "#tower_facade"
+    },
+    "down": {
+     "texture": "#base"
+    }
+   }
+  },
+  {
+   "from": [
+    2.75,
+    5,
+    2.75
+   ],
+   "to": [
+    3.5,
+    16,
+    3.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "south": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "east": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "west": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "up": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "down": {
+     "texture": "#accent",
+     "tintindex": 0
+    }
+   }
+  },
+  {
+   "from": [
+    2.75,
+    5,
+    12.5
+   ],
+   "to": [
+    3.5,
+    16,
+    13.25
+   ],
+   "faces": {
+    "north": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "south": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "east": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "west": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "up": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "down": {
+     "texture": "#accent",
+     "tintindex": 0
+    }
+   }
+  },
+  {
+   "from": [
+    12.5,
+    5,
+    2.75
+   ],
+   "to": [
+    13.25,
+    16,
+    3.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "south": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "east": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "west": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "up": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "down": {
+     "texture": "#accent",
+     "tintindex": 0
+    }
+   }
+  },
+  {
+   "from": [
+    12.5,
+    5,
+    12.5
+   ],
+   "to": [
+    13.25,
+    16,
+    13.25
+   ],
+   "faces": {
+    "north": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "south": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "east": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "west": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "up": {
+     "texture": "#accent",
+     "tintindex": 0
+    },
+    "down": {
+     "texture": "#accent",
+     "tintindex": 0
+    }
+   }
+  }
+ ]
+}

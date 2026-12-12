@@ -4,6 +4,7 @@ import com.kobito.kingdom.KobitoKingdom;
 import com.kobito.kingdom.block.AirportBlock;
 import com.kobito.kingdom.block.HarborBlock;
 import com.kobito.kingdom.block.MilitaryBaseBlock;
+import com.kobito.kingdom.block.MiniBuildingBlock;
 import com.kobito.kingdom.block.NationCoreBlock;
 import com.kobito.kingdom.block.NationCoreBlockEntity;
 import net.minecraft.world.level.block.Block;
@@ -49,6 +50,15 @@ public class ModBlocks {
                     .mapColor(MapColor.WOOD)
                     .strength(2.0f, 3.0f)
                     .sound(SoundType.WOOD)));
+
+    /** ミニチュアの家（一軒家・戸建て・マンション・ビル・タワマン）。大工が建てる */
+    public static final RegistryObject<Block> MINI_BUILDING = BLOCKS.register("mini_building",
+            () -> new MiniBuildingBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.QUARTZ)
+                    .strength(1.0f, 3.0f)
+                    .sound(SoundType.STONE)
+                    .noOcclusion()
+                    .lightLevel(MiniBuildingBlock::light)));
 
     @SuppressWarnings("DataFlowIssue")
     public static final RegistryObject<BlockEntityType<NationCoreBlockEntity>> NATION_CORE_BE =
