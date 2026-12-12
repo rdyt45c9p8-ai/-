@@ -76,6 +76,10 @@ public class Nation {
     // 人口調査の結果（保存しない）
     public int soldiers, farmers, citizens, pilots, presidents, builders, sailors, doctors, merchants, miners;
     public int presidentlessTicks;
+    /** 建築のようす（保存しない。/kobito info で見られる） */
+    public String buildStatus = "";
+    /** 建てる場所が見つからなかったとき、次に探すまでの待ち時間 */
+    public int buildRetry;
 
     public Nation(int id, String name, int color, BlockPos corePos, String dimension) {
         this.id = id;
@@ -204,6 +208,8 @@ public class Nation {
         if (buildSite != null) {
             int total = HouseBuilder.blueprint(buildType, buildSite, buildFacing, color).size();
             bs.append("（いま").append(buildType.label).append("を建築中 ").append(Math.min(99, buildProgress * 100 / total)).append("%）");
+        } else if (!buildStatus.isEmpty()) {
+            bs.append("（").append(buildStatus).append("）");
         }
         lines.add(Component.literal(bs.toString()));
         lines.add(Component.literal("🌾 食料: " + food + "   💰 お金: " + money + "コイン"));

@@ -152,11 +152,15 @@ public class NationCoreBlockEntity extends BlockEntity {
         // ---- 4. 国民の募集（10秒ごとに1人。学校があると安く育つ）
         int recruitFood = n.has(BuildingType.SCHOOL) ? 5 : 8;
         BuildingType next = HouseBuilder.chooseNext(n);
-        if (be.timer % 200 == 0 && pre > 0 && pop < n.maxPopulation() && n.food >= recruitFood) {
+        // 大工は、人口がいっぱいでも1人は来る（建物が建たなくなるのを防ぐ）
+        if (be.timer % 200 == 0 && pre > 0 && bui == 0 && next != null && pop >= n.maxPopulation() && n.food >= recruitFood) {
+            n.food -= recruitFood;
+            KobitoEntity.spawnFor(ModEntities.BUILDER.get(), sl, n);
+        } else if (be.timer % 200 == 0 && pre > 0 && pop < n.maxPopulation() && n.food >= recruitFood) {
             int wantSoldiers = (n.atWar() ? 8 : 3) + 3 * Math.min(2, n.bases.size()) + n.count(BuildingType.TOWER);
             int wantPilots = n.airports.isEmpty() ? 0 : 1;
             int wantBuilders = next == null && n.buildSite == null ? 0 : (n.money >= 60 ? 2 : 1);
-            int wantCitizens = 4 + 2 * houses;
+            int wantCitizens = 4 + 3 * houses;
             int wantSailors = n.harbors.isEmpty() ? 0 : 1;
             int wantDoctors = n.has(BuildingType.HOSPITAL) ? 2 : (pop >= 12 ? 1 : 0);
             int wantMerchants = n.count(BuildingType.MARKET);
@@ -178,20 +182,7 @@ public class NationCoreBlockEntity extends BlockEntity {
         }
 
         // ---- 5. 建物の建築（平和で、大統領と大工がいて、お金があるとき）
-        if (bigTick && pre > 0 && bui > 0 && !n.atWar() && n.buildSite == null && next != null
-                && n.money >= next.cost
-                && (next != BuildingType.HOUSE || houses < 2 || pop >= n.maxPopulation() - 6)) {
-            if (!HouseBuilder.startProject(sl, n, mgr, next, true)) {
-                // 予定の建物が入らないときは、入る大きさの別の建物にする
-                List<BuildingType> others = new ArrayList<>(List.of(BuildingType.values()));
-                others.sort(java.util.Comparator.comparingInt(t -> t.size));
-                for (BuildingType t : others) {
-                    if (t == next || n.count(t) >= t.max() || n.money < t.cost) continue;
-                    if (t.size >= next.size) continue; // 大きいものは、どうせ入らない
-                    if (HouseBuilder.startProject(sl, n, mgr, t, true)) break;
-                }
-            }
-        }
+        if (bigTick && n.buildSite == null) tryBuild(sl, n, mgr, pre, bui);
 
         // ---- 5b. ランクアップ（村 → 町 → 都市 → 大国）
         int newRank = n.computeRank();
@@ -266,6 +257,48 @@ public class NationCoreBlockEntity extends BlockEntity {
         }
 
         mgr.setDirty();
+    }
+
+    /** 次の建物を決めて、建て始める。建たないときは理由を buildStatus に書く */
+    private static void tryBuild(ServerLevel sl, Nation n, NationManager mgr, int presidents, int builders) {
+        List<BuildingType> list = HouseBuilder.candidates(n);
+        if (list.isEmpty()) {
+            n.buildStatus = "建てられる建物はぜんぶ建ちました";
+            return;
+        }
+        if (presidents == 0) {
+            n.buildStatus = "大統領がいないので、建築はお休みです";
+            return;
+        }
+        if (n.atWar()) {
+            n.buildStatus = "戦争中なので、建築はお休みです";
+            return;
+        }
+        if (builders == 0) {
+            n.buildStatus = n.food < 8 ? "大工がいません（食料が8以上たまると来ます）" : "大工がいません（もうすぐ来ます）";
+            return;
+        }
+        if (n.buildRetry > 0) {
+            n.buildRetry--;
+            return;
+        }
+        boolean affordable = false;
+        for (BuildingType t : list) {
+            if (n.money < t.cost) continue;   // 高いものは、お金がたまるまで後回し
+            affordable = true;
+            if (HouseBuilder.startProject(sl, n, mgr, t, true)) {
+                n.buildStatus = "";
+                return;
+            }
+        }
+        BuildingType first = list.get(0);
+        if (!affordable) {
+            n.buildStatus = "お金がたまったら建てます（次は" + first.label + "：" + first.cost + "コイン）";
+        } else {
+            n.buildStatus = "建てる場所が見つかりません（首都から" + HouseBuilder.MIN_DIST + "〜" + HouseBuilder.MAX_DIST
+                    + "ブロックに、水や建物がなく、でこぼこが2段までの土地が必要です）";
+            n.buildRetry = 2; // 1分後にまた探す
+        }
     }
 
     /** 豊作と盗賊のできごと（20秒ごとに1回、くじ引き） */

@@ -9,6 +9,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.LadderBlock;
@@ -44,6 +45,28 @@ public final class HouseBuilder {
     /** 国の様子を見て、次に建てる建物を決める（もう建てるものがなければnull） */
     @Nullable
     public static BuildingType chooseNext(Nation n) {
+        List<BuildingType> c = candidates(n);
+        return c.isEmpty() ? null : c.get(0);
+    }
+
+    /** まだ建てられる建物を、建てたい順に並べたもの */
+    public static List<BuildingType> candidates(Nation n) {
+        List<BuildingType> list = new java.util.ArrayList<>();
+        BuildingType first = chooseByPlan(n);
+        if (first != null) list.add(first);
+        for (BuildingType t : PLAN_ORDER) {
+            if (!list.contains(t) && n.count(t) < t.max()) list.add(t);
+        }
+        return list;
+    }
+
+    private static final BuildingType[] PLAN_ORDER = {
+            BuildingType.HOUSE, BuildingType.MARKET, BuildingType.TOWER, BuildingType.SCHOOL,
+            BuildingType.HOSPITAL, BuildingType.CASTLE
+    };
+
+    @Nullable
+    private static BuildingType chooseByPlan(Nation n) {
         int houses = n.count(BuildingType.HOUSE);
         if (houses < 2) return BuildingType.HOUSE;
         if (!n.has(BuildingType.MARKET)) return BuildingType.MARKET;
@@ -100,16 +123,19 @@ public final class HouseBuilder {
 
         /** 土台と床と、中の掃除 */
         void base(BlockState floor, BlockState rim, int clearTo) {
-            for (int lx = 0; lx < size; lx++)
-                for (int lz = 0; lz < size; lz++)
-                    list.add(new Placement(at(lx, -1, lz), Blocks.COBBLESTONE.defaultBlockState(), true));
+            // 低いところは土台をうめる（2段まで）
+            for (int y = -2; y <= -1; y++)
+                for (int lx = 0; lx < size; lx++)
+                    for (int lz = 0; lz < size; lz++)
+                        list.add(new Placement(at(lx, y, lz), Blocks.COBBLESTONE.defaultBlockState(), true));
             for (int lx = 0; lx < size; lx++)
                 for (int lz = 0; lz < size; lz++)
                     set(lx, 0, lz, edge(lx, lz) ? rim : floor);
+            // 建物の中と外まわりの木・土・草などを片づける（壁はあとで置く）
             for (int y = 1; y <= clearTo; y++)
                 for (int lx = 0; lx < size; lx++)
                     for (int lz = 0; lz < size; lz++)
-                        if (!edge(lx, lz)) set(lx, y, lz, Blocks.AIR.defaultBlockState());
+                        set(lx, y, lz, Blocks.AIR.defaultBlockState());
         }
 
         /** 玄関のドア（lz=0の真ん中） */
@@ -338,24 +364,53 @@ public final class HouseBuilder {
         }
         candidates.sort((a, b) -> Integer.compare(a[2], b[2]));
         // 建てられる場所を近い順に少し集めて、首都と高さが近い（歩いて行きやすい）場所をえらぶ
-        BlockPos best = null;
-        double bestScore = Double.MAX_VALUE;
-        int found = 0;
-        for (int[] c : candidates) {
-            BlockPos origin = checkSite(level, n, mgr, type.size, type.height, n.corePos.getX() + c[0], n.corePos.getZ() + c[1]);
-            if (origin == null) continue;
-            double score = Math.abs(origin.getY() - n.corePos.getY()) * 3 + Math.sqrt(c[0] * c[0] + c[1] * c[1]);
-            if (score < bestScore) {
-                bestScore = score;
-                best = origin;
+        // まず平らな空き地をさがし、なければ木を切ったり、でこぼこ（2段まで）をならしたりして建てる
+        for (boolean relaxed : new boolean[]{false, true}) {
+            BlockPos best = null;
+            double bestScore = Double.MAX_VALUE;
+            int found = 0;
+            for (int[] c : candidates) {
+                BlockPos origin = checkSite(level, n, mgr, type.size, type.height,
+                        n.corePos.getX() + c[0], n.corePos.getZ() + c[1], relaxed);
+                if (origin == null) continue;
+                double score = Math.abs(origin.getY() - n.corePos.getY()) * 3 + Math.sqrt(c[0] * c[0] + c[1] * c[1]);
+                if (score < bestScore) {
+                    bestScore = score;
+                    best = origin;
+                }
+                if (++found >= 40) break;
             }
-            if (++found >= 40) break;
+            if (best != null) return best;
         }
-        return best;
+        return null;
+    }
+
+    /** 木・草・土・石など、大工が片づけてもいい自然のブロックか */
+    private static boolean natural(BlockState s) {
+        return s.isAir() || s.canBeReplaced() || s.is(BlockTags.LOGS) || s.is(BlockTags.LEAVES)
+                || s.is(BlockTags.DIRT) || s.is(BlockTags.SAND) || s.is(BlockTags.BASE_STONE_OVERWORLD)
+                || s.is(BlockTags.SNOW) || s.is(Blocks.GRAVEL) || s.is(Blocks.CLAY) || s.is(BlockTags.FLOWERS)
+                || s.is(BlockTags.SAPLINGS) || s.is(Blocks.SUGAR_CANE) || s.is(Blocks.PUMPKIN) || s.is(Blocks.MELON)
+                || s.is(Blocks.BAMBOO) || s.is(Blocks.CACTUS) || s.is(Blocks.MOSS_BLOCK) || s.is(Blocks.MUD);
+    }
+
+    /** 木の幹や葉っぱをのぞいた、本当の地面の高さ */
+    private static int groundAt(ServerLevel level, int x, int z) {
+        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
+        int min = level.getMinBuildHeight();
+        while (y > min) {
+            BlockState s = level.getBlockState(new BlockPos(x, y, z));
+            if (s.is(BlockTags.LOGS) || s.is(BlockTags.LEAVES) || (s.canBeReplaced() && s.getFluidState().isEmpty())
+                    || s.isAir() || s.is(Blocks.BAMBOO) || s.is(Blocks.CACTUS) || s.is(Blocks.SUGAR_CANE)) {
+                y--;
+            } else break;
+        }
+        return y;
     }
 
     @Nullable
-    private static BlockPos checkSite(ServerLevel level, Nation n, NationManager mgr, int size, int height, int cx, int cz) {
+    private static BlockPos checkSite(ServerLevel level, Nation n, NationManager mgr, int size, int height, int cx, int cz,
+                                      boolean relaxed) {
         int x0 = cx - size / 2, z0 = cz - size / 2;
         int x1 = x0 + size - 1, z1 = z0 + size - 1;
         if (!level.isLoaded(new BlockPos(x0, 0, z0)) || !level.isLoaded(new BlockPos(x1, 0, z1))) return null;
@@ -382,17 +437,27 @@ public final class HouseBuilder {
         }
 
         // 地面がだいたい平らで、水や溶岩がない
-        int groundY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cx, cz) - 1;
+        int groundY = relaxed ? groundAt(level, cx, cz) : level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cx, cz) - 1;
+        int step = relaxed ? 2 : 1;
         for (int dx = 0; dx < size; dx++) {
             for (int dz = 0; dz < size; dz++) {
                 int x = x0 + dx, z = z0 + dz;
-                int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
-                if (Math.abs(y - groundY) > 1) return null;
+                int y = relaxed ? groundAt(level, x, z) : level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
+                if (Math.abs(y - groundY) > step) return null;
                 if (!level.getFluidState(new BlockPos(x, y, z)).isEmpty()) return null;
-                // 上に木やブロックがない（1ブロック高い地面は、大工がならすのでOK）
-                for (int up = Math.max(1, y - groundY + 1); up <= height; up++) {
-                    BlockState s = level.getBlockState(new BlockPos(x, groundY + up, z));
-                    if (!s.isAir() && !s.canBeReplaced()) return null;
+                if (relaxed) {
+                    // 木・土・草などは大工が片づける。人がつくったブロックがあるところはさける
+                    for (int up = 1; up <= height; up++) {
+                        BlockState s = level.getBlockState(new BlockPos(x, groundY + up, z));
+                        if (!natural(s) || !s.getFluidState().isEmpty()) return null;
+                    }
+                    if (y < groundY && !level.getFluidState(new BlockPos(x, groundY, z)).isEmpty()) return null;
+                } else {
+                    // 上に木やブロックがない（1ブロック高い地面は、大工がならすのでOK）
+                    for (int up = Math.max(1, y - groundY + 1); up <= height; up++) {
+                        BlockState s = level.getBlockState(new BlockPos(x, groundY + up, z));
+                        if (!s.isAir() && !s.canBeReplaced()) return null;
+                    }
                 }
             }
         }
