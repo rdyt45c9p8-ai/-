@@ -1,0 +1,29 @@
+package com.kobito.kingdom.registry;
+
+import com.kobito.kingdom.KobitoKingdom;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.RegistryObject;
+
+public class ModTabs {
+    public static final DeferredRegister<CreativeModeTab> TABS =
+            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, KobitoKingdom.MODID);
+
+    public static final RegistryObject<CreativeModeTab> MAIN = TABS.register("main",
+            () -> CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup.kobitokingdom"))
+                    .icon(() -> new ItemStack(ModItems.NATION_CORE.get()))
+                    .displayItems((params, output) -> {
+                        output.accept(ModItems.NATION_CORE.get());
+                        output.accept(ModItems.AIRPORT.get());
+                        output.accept(ModItems.PRESIDENT_SPAWN_EGG.get());
+                        output.accept(ModItems.SOLDIER_SPAWN_EGG.get());
+                        output.accept(ModItems.FARMER_SPAWN_EGG.get());
+                        output.accept(ModItems.PILOT_SPAWN_EGG.get());
+                        output.accept(ModItems.CITIZEN_SPAWN_EGG.get());
+                    })
+                    .build());
+}

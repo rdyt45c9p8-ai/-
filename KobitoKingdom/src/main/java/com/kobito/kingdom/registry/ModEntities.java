@@ -1,0 +1,49 @@
+package com.kobito.kingdom.registry;
+
+import com.kobito.kingdom.KobitoKingdom;
+import com.kobito.kingdom.entity.AirplaneEntity;
+import com.kobito.kingdom.entity.CitizenEntity;
+import com.kobito.kingdom.entity.FarmerEntity;
+import com.kobito.kingdom.entity.KobitoEntity;
+import com.kobito.kingdom.entity.PilotEntity;
+import com.kobito.kingdom.entity.PresidentEntity;
+import com.kobito.kingdom.entity.SoldierEntity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
+
+public class ModEntities {
+    public static final DeferredRegister<EntityType<?>> ENTITIES =
+            DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, KobitoKingdom.MODID);
+
+    public static final RegistryObject<EntityType<CitizenEntity>> CITIZEN = kobito("citizen", CitizenEntity::new);
+    public static final RegistryObject<EntityType<SoldierEntity>> SOLDIER = kobito("soldier", SoldierEntity::new);
+    public static final RegistryObject<EntityType<PresidentEntity>> PRESIDENT = kobito("president", PresidentEntity::new);
+    public static final RegistryObject<EntityType<FarmerEntity>> FARMER = kobito("farmer", FarmerEntity::new);
+    public static final RegistryObject<EntityType<PilotEntity>> PILOT = kobito("pilot", PilotEntity::new);
+
+    public static final RegistryObject<EntityType<AirplaneEntity>> AIRPLANE = ENTITIES.register("airplane",
+            () -> EntityType.Builder.<AirplaneEntity>of(AirplaneEntity::new, MobCategory.MISC)
+                    .sized(2.2f, 1.0f)
+                    .clientTrackingRange(16)
+                    .updateInterval(2)
+                    .build("airplane"));
+
+    private static <T extends KobitoEntity> RegistryObject<EntityType<T>> kobito(String name, EntityType.EntityFactory<T> factory) {
+        return ENTITIES.register(name, () -> EntityType.Builder.of(factory, MobCategory.MISC)
+                .sized(0.4f, 0.95f)
+                .clientTrackingRange(10)
+                .build(name));
+    }
+
+    public static void onAttributes(EntityAttributeCreationEvent event) {
+        event.put(CITIZEN.get(), KobitoEntity.createAttributes().build());
+        event.put(FARMER.get(), KobitoEntity.createAttributes().build());
+        event.put(PILOT.get(), KobitoEntity.createAttributes().build());
+        event.put(SOLDIER.get(), SoldierEntity.createSoldierAttributes().build());
+        event.put(PRESIDENT.get(), PresidentEntity.createPresidentAttributes().build());
+    }
+}

@@ -1,0 +1,27 @@
+package com.kobito.kingdom.client;
+
+import com.kobito.kingdom.KobitoKingdom;
+import com.kobito.kingdom.registry.ModEntities;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+@Mod.EventBusSubscriber(modid = KobitoKingdom.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+public class ClientSetup {
+
+    @SubscribeEvent
+    public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(AirplaneModel.LAYER, AirplaneModel::createBodyLayer);
+    }
+
+    @SubscribeEvent
+    public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(ModEntities.CITIZEN.get(), ctx -> new KobitoRenderer<>(ctx, "citizen"));
+        event.registerEntityRenderer(ModEntities.SOLDIER.get(), ctx -> new KobitoRenderer<>(ctx, "soldier"));
+        event.registerEntityRenderer(ModEntities.PRESIDENT.get(), ctx -> new KobitoRenderer<>(ctx, "president"));
+        event.registerEntityRenderer(ModEntities.FARMER.get(), ctx -> new KobitoRenderer<>(ctx, "farmer"));
+        event.registerEntityRenderer(ModEntities.PILOT.get(), ctx -> new KobitoRenderer<>(ctx, "pilot"));
+        event.registerEntityRenderer(ModEntities.AIRPLANE.get(), AirplaneRenderer::new);
+    }
+}

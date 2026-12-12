@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GBG",
+    "GSG",
+    "III"
+  ],
+  "key": {
+    "G": { "item": "minecraft:gold_ingot" },
+    "B": { "tag": "minecraft:banners" },
+    "S": { "item": "minecraft:wheat_seeds" },
+    "I": { "item": "minecraft:iron_ingot" }
+  },
+  "result": { "item": "kobitokingdom:nation_core" }
+}

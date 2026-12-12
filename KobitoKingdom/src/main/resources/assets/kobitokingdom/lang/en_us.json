@@ -1,0 +1,16 @@
+{
+  "itemGroup.kobitokingdom": "Kobito Kingdom",
+  "block.kobitokingdom.nation_core": "Nation Flag",
+  "block.kobitokingdom.airport": "Airport",
+  "entity.kobitokingdom.citizen": "Kobito Citizen",
+  "entity.kobitokingdom.soldier": "Kobito Soldier",
+  "entity.kobitokingdom.president": "Kobito President",
+  "entity.kobitokingdom.farmer": "Kobito Farmer",
+  "entity.kobitokingdom.pilot": "Kobito Pilot",
+  "entity.kobitokingdom.airplane": "Airplane",
+  "item.kobitokingdom.citizen_spawn_egg": "Citizen Spawn Egg",
+  "item.kobitokingdom.soldier_spawn_egg": "Soldier Spawn Egg",
+  "item.kobitokingdom.president_spawn_egg": "President Spawn Egg",
+  "item.kobitokingdom.farmer_spawn_egg": "Farmer Spawn Egg",
+  "item.kobitokingdom.pilot_spawn_egg": "Pilot Spawn Egg"
+}

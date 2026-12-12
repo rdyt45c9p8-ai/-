@@ -1,0 +1,27 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="kobitokingdom"
+version="1.0.0"
+displayName="Kobito Kingdom - 小人の国"
+authors="Kobito Kingdom Team"
+description='''
+小人たちが国をつくって暮らすMOD。
+大統領・兵士・農家・市民・パイロットが働き、空港から飛行機で貿易したり、国同士で戦争したりします。
+'''
+
+[[dependencies.kobitokingdom]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.kobitokingdom]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1,1.20.2)"
+    ordering="NONE"
+    side="BOTH"

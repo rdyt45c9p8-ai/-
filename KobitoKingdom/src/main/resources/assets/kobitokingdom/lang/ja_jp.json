@@ -1,0 +1,16 @@
+{
+  "itemGroup.kobitokingdom": "小人の国",
+  "block.kobitokingdom.nation_core": "建国の旗",
+  "block.kobitokingdom.airport": "空港",
+  "entity.kobitokingdom.citizen": "小人の市民",
+  "entity.kobitokingdom.soldier": "小人の兵士",
+  "entity.kobitokingdom.president": "小人の大統領",
+  "entity.kobitokingdom.farmer": "小人の農家",
+  "entity.kobitokingdom.pilot": "小人のパイロット",
+  "entity.kobitokingdom.airplane": "飛行機",
+  "item.kobitokingdom.citizen_spawn_egg": "市民のスポーンエッグ",
+  "item.kobitokingdom.soldier_spawn_egg": "兵士のスポーンエッグ",
+  "item.kobitokingdom.president_spawn_egg": "大統領のスポーンエッグ",
+  "item.kobitokingdom.farmer_spawn_egg": "農家のスポーンエッグ",
+  "item.kobitokingdom.pilot_spawn_egg": "パイロットのスポーンエッグ"
+}
