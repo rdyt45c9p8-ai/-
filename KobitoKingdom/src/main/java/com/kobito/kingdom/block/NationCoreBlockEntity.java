@@ -1,11 +1,13 @@
 package com.kobito.kingdom.block;
 
+import com.kobito.kingdom.entity.BuilderEntity;
 import com.kobito.kingdom.entity.CitizenEntity;
 import com.kobito.kingdom.entity.FarmerEntity;
 import com.kobito.kingdom.entity.KobitoEntity;
 import com.kobito.kingdom.entity.PilotEntity;
 import com.kobito.kingdom.entity.PresidentEntity;
 import com.kobito.kingdom.entity.SoldierEntity;
+import com.kobito.kingdom.nation.HouseBuilder;
 import com.kobito.kingdom.nation.Nation;
 import com.kobito.kingdom.nation.NationManager;
 import com.kobito.kingdom.registry.ModBlocks;
@@ -34,7 +36,6 @@ import java.util.List;
  * 人口調査、経済、選挙、兵士などの募集、首都の防衛、外交（戦争と平和）。
  */
 public class NationCoreBlockEntity extends BlockEntity {
-    private static final int MAX_POPULATION = 30;
     private static final int RECRUIT_FOOD = 8;
 
     private int nationId = -1;
@@ -67,13 +68,14 @@ public class NationCoreBlockEntity extends BlockEntity {
         boolean bigTick = be.timer % 400 == 0;
 
         // ---- 1. 人口調査
-        int sol = 0, far = 0, cit = 0, pil = 0, pre = 0;
+        int sol = 0, far = 0, cit = 0, pil = 0, pre = 0, bui = 0;
         for (KobitoEntity k : sl.getEntities(EntityTypeTest.forClass(KobitoEntity.class),
                 e -> e.isAlive() && e.getNationId() == n.id)) {
             if (k instanceof SoldierEntity) sol++;
             else if (k instanceof FarmerEntity) far++;
             else if (k instanceof PilotEntity) pil++;
             else if (k instanceof PresidentEntity) pre++;
+            else if (k instanceof BuilderEntity) bui++;
             else if (k instanceof CitizenEntity) cit++;
         }
         n.soldiers = sol;
@@ -81,11 +83,12 @@ public class NationCoreBlockEntity extends BlockEntity {
         n.citizens = cit;
         n.pilots = pil;
         n.presidents = pre;
+        n.builders = bui;
         int pop = n.population();
 
         // ---- 2. 経済（20秒ごと）
         if (bigTick) {
-            n.money += cit + pre * 2;            // 税金
+            n.money += cit + pre * 2 + n.houses.size(); // 税金（家が多いと少しふえる）
             n.food -= (pop + 3) / 4;             // みんなでごはん
             if (n.food < 0) n.food = 0;
             if (n.food < 10 && n.money >= 15) {  // 食料を輸入
@@ -120,21 +123,31 @@ public class NationCoreBlockEntity extends BlockEntity {
         }
 
         // ---- 4. 国民の募集（10秒ごとに1人）
-        if (be.timer % 200 == 0 && pre > 0 && pop < MAX_POPULATION && n.food >= RECRUIT_FOOD) {
+        if (be.timer % 200 == 0 && pre > 0 && pop < n.maxPopulation() && n.food >= RECRUIT_FOOD) {
             int wantSoldiers = n.atWar() ? 8 : 3;
             int wantPilots = n.airports.isEmpty() ? 0 : 1;
+            int wantBuilders = n.houses.size() >= HouseBuilder.MAX_HOUSES ? 0 : (n.money >= 60 ? 2 : 1);
+            int wantCitizens = 4 + 2 * n.houses.size();
             EntityType<? extends KobitoEntity> type = null;
             if (far < 3) type = ModEntities.FARMER.get();
             else if (sol < wantSoldiers) type = ModEntities.SOLDIER.get();
+            else if (bui < wantBuilders) type = ModEntities.BUILDER.get();
             else if (pil < wantPilots) type = ModEntities.PILOT.get();
-            else if (cit < 4) type = ModEntities.CITIZEN.get();
+            else if (cit < wantCitizens) type = ModEntities.CITIZEN.get();
             if (type != null) {
                 n.food -= RECRUIT_FOOD;
                 KobitoEntity.spawnFor(type, sl, n);
             }
         }
 
-        // ---- 5. 首都の防衛
+        // ---- 5. 家の建築（平和で、大統領と大工がいて、お金があるとき）
+        if (bigTick && pre > 0 && bui > 0 && !n.atWar() && n.buildSite == null
+                && n.houses.size() < HouseBuilder.MAX_HOUSES && n.money >= HouseBuilder.HOUSE_COST
+                && (n.houses.size() < 2 || pop >= n.maxPopulation() - 6)) {
+            HouseBuilder.startProject(sl, n, mgr, true);
+        }
+
+        // ---- 6. 首都の防衛
         int attackers = 0, defenders = 0;
         Nation attackerNation = null;
         for (SoldierEntity s : sl.getEntitiesOfClass(SoldierEntity.class, new AABB(pos).inflate(8, 4, 8), Entity::isAlive)) {
@@ -159,7 +172,7 @@ public class NationCoreBlockEntity extends BlockEntity {
             n.capitalHp++;
         }
 
-        // ---- 6. 外交（大統領がいるときだけ、20秒ごと）
+        // ---- 7. 外交（大統領がいるときだけ、20秒ごと）
         if (bigTick && pre > 0) {
             List<Nation> others = new ArrayList<>(mgr.all());
             for (Nation o : others) {

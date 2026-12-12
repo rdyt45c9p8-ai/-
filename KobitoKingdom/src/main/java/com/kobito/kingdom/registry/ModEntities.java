@@ -2,6 +2,7 @@ package com.kobito.kingdom.registry;
 
 import com.kobito.kingdom.KobitoKingdom;
 import com.kobito.kingdom.entity.AirplaneEntity;
+import com.kobito.kingdom.entity.BuilderEntity;
 import com.kobito.kingdom.entity.CitizenEntity;
 import com.kobito.kingdom.entity.FarmerEntity;
 import com.kobito.kingdom.entity.KobitoEntity;
@@ -24,6 +25,7 @@ public class ModEntities {
     public static final RegistryObject<EntityType<PresidentEntity>> PRESIDENT = kobito("president", PresidentEntity::new);
     public static final RegistryObject<EntityType<FarmerEntity>> FARMER = kobito("farmer", FarmerEntity::new);
     public static final RegistryObject<EntityType<PilotEntity>> PILOT = kobito("pilot", PilotEntity::new);
+    public static final RegistryObject<EntityType<BuilderEntity>> BUILDER = kobito("builder", BuilderEntity::new);
 
     public static final RegistryObject<EntityType<AirplaneEntity>> AIRPLANE = ENTITIES.register("airplane",
             () -> EntityType.Builder.<AirplaneEntity>of(AirplaneEntity::new, MobCategory.MISC)
@@ -43,6 +45,7 @@ public class ModEntities {
         event.put(CITIZEN.get(), KobitoEntity.createAttributes().build());
         event.put(FARMER.get(), KobitoEntity.createAttributes().build());
         event.put(PILOT.get(), KobitoEntity.createAttributes().build());
+        event.put(BUILDER.get(), KobitoEntity.createAttributes().build());
         event.put(SOLDIER.get(), SoldierEntity.createSoldierAttributes().build());
         event.put(PRESIDENT.get(), PresidentEntity.createPresidentAttributes().build());
     }

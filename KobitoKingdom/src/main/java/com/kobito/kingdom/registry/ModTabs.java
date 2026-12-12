@@ -23,6 +23,7 @@ public class ModTabs {
                         output.accept(ModItems.SOLDIER_SPAWN_EGG.get());
                         output.accept(ModItems.FARMER_SPAWN_EGG.get());
                         output.accept(ModItems.PILOT_SPAWN_EGG.get());
+                        output.accept(ModItems.BUILDER_SPAWN_EGG.get());
                         output.accept(ModItems.CITIZEN_SPAWN_EGG.get());
                     })
                     .build());

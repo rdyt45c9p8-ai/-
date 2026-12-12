@@ -22,6 +22,7 @@ public class ClientSetup {
         event.registerEntityRenderer(ModEntities.PRESIDENT.get(), ctx -> new KobitoRenderer<>(ctx, "president"));
         event.registerEntityRenderer(ModEntities.FARMER.get(), ctx -> new KobitoRenderer<>(ctx, "farmer"));
         event.registerEntityRenderer(ModEntities.PILOT.get(), ctx -> new KobitoRenderer<>(ctx, "pilot"));
+        event.registerEntityRenderer(ModEntities.BUILDER.get(), ctx -> new KobitoRenderer<>(ctx, "builder"));
         event.registerEntityRenderer(ModEntities.AIRPLANE.get(), AirplaneRenderer::new);
     }
 }

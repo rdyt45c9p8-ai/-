@@ -1,11 +1,22 @@
 package com.kobito.kingdom.command;
 
+import com.kobito.kingdom.block.NationCoreBlock;
+import com.kobito.kingdom.block.NationCoreBlockEntity;
+import com.kobito.kingdom.entity.KobitoEntity;
+import com.kobito.kingdom.registry.ModBlocks;
+import net.minecraft.commands.arguments.coordinates.ColumnPosArgument;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ColumnPos;
+import net.minecraft.world.level.levelgen.Heightmap;
+import com.kobito.kingdom.nation.HouseBuilder;
 import com.kobito.kingdom.nation.Nation;
 import com.kobito.kingdom.nation.NationManager;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import com.kobito.kingdom.registry.ModEntities;
 import net.minecraftforge.event.RegisterCommandsEvent;
 
 /**
@@ -13,6 +24,8 @@ import net.minecraftforge.event.RegisterCommandsEvent;
  * /kobito info <国ID>     … 国のくわしい情報
  * /kobito war <国ID> <国ID>   … 戦争させる（OPのみ）
  * /kobito peace <国ID> <国ID> … 平和にする（OPのみ）
+ * /kobito house <国ID>        … すぐに家を建て始める（OPのみ）
+ * /kobito found <x> <z>       … その場所に建国する（OPのみ）
  */
 public class KobitoCommand {
 
@@ -33,7 +46,13 @@ public class KobitoCommand {
                                 .then(Commands.argument("nation2", IntegerArgumentType.integer(1))
                                         .executes(ctx -> peace(ctx.getSource(),
                                                 IntegerArgumentType.getInteger(ctx, "nation1"),
-                                                IntegerArgumentType.getInteger(ctx, "nation2")))))));
+                                                IntegerArgumentType.getInteger(ctx, "nation2"))))))
+                .then(Commands.literal("found").requires(s -> s.hasPermission(2))
+                        .then(Commands.argument("pos", ColumnPosArgument.columnPos())
+                                .executes(ctx -> found(ctx.getSource(), ColumnPosArgument.getColumnPos(ctx, "pos")))))
+                .then(Commands.literal("house").requires(s -> s.hasPermission(2))
+                        .then(Commands.argument("nation", IntegerArgumentType.integer(1))
+                                .executes(ctx -> house(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "nation"))))));
     }
 
     private static NationManager mgr(CommandSourceStack src) {
@@ -76,6 +95,45 @@ public class KobitoCommand {
             return 0;
         }
         mgr.declareWar(src.getServer(), na, nb);
+        return 1;
+    }
+
+    private static int found(CommandSourceStack src, ColumnPos col) {
+        ServerLevel level = src.getLevel();
+        BlockPos pos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(col.x(), 0, col.z()));
+        level.setBlock(pos, ModBlocks.NATION_CORE.get().defaultBlockState(), 3);
+        if (!(level.getBlockEntity(pos) instanceof NationCoreBlockEntity be)) {
+            src.sendFailure(Component.literal("建国の旗を置けませんでした。"));
+            return 0;
+        }
+        Nation n = NationCoreBlock.found(level, pos, be, null);
+        src.sendSuccess(() -> Component.literal("ID " + n.id + " の国をつくりました。"), true);
+        return n.id;
+    }
+
+    private static int house(CommandSourceStack src, int id) {
+        NationManager mgr = mgr(src);
+        Nation n = mgr.getNation(id);
+        if (n == null) {
+            src.sendFailure(Component.literal("ID " + id + " の国はありません。"));
+            return 0;
+        }
+        ServerLevel level = null;
+        for (ServerLevel l : src.getServer().getAllLevels()) if (n.isIn(l)) level = l;
+        if (level == null) return 0;
+        if (n.buildSite != null) {
+            src.sendFailure(Component.literal("その国はもう家を建てています。"));
+            return 0;
+        }
+        if (n.houses.size() >= HouseBuilder.MAX_HOUSES) {
+            src.sendFailure(Component.literal("その国の家はもういっぱいです（" + HouseBuilder.MAX_HOUSES + "軒まで）。"));
+            return 0;
+        }
+        if (!HouseBuilder.startProject(level, n, mgr, false)) {
+            src.sendFailure(Component.literal("首都のまわりに平らな場所が見つかりませんでした。"));
+            return 0;
+        }
+        if (n.builders == 0) KobitoEntity.spawnFor(ModEntities.BUILDER.get(), level, n);
         return 1;
     }
 

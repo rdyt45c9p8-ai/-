@@ -60,8 +60,13 @@ public class NationCoreBlock extends BaseEntityBlock {
         if (!(level instanceof ServerLevel sl)) return;
         if (!(level.getBlockEntity(pos) instanceof NationCoreBlockEntity be)) return;
 
-        NationManager mgr = NationManager.get(sl);
         String custom = stack.hasCustomHoverName() ? stack.getHoverName().getString() : null;
+        found(sl, pos, be, custom);
+    }
+
+    /** 建国する（旗を置いたときと、/kobito found のとき） */
+    public static Nation found(ServerLevel sl, BlockPos pos, NationCoreBlockEntity be, @Nullable String custom) {
+        NationManager mgr = NationManager.get(sl);
         Nation n = mgr.create(sl, pos, custom);
         be.setNationId(n.id);
 
@@ -75,12 +80,14 @@ public class NationCoreBlock extends BaseEntityBlock {
             KobitoEntity.spawnFor(ModEntities.SOLDIER.get(), sl, n);
             KobitoEntity.spawnFor(ModEntities.CITIZEN.get(), sl, n);
         }
+        KobitoEntity.spawnFor(ModEntities.BUILDER.get(), sl, n);
         mgr.setDirty();
 
         NationManager.broadcast(sl.getServer(), Component.literal("🏰 新しい国 ").withStyle(ChatFormatting.YELLOW)
                 .append(n.displayName())
                 .append(Component.literal(" が建国されました！ 初代大統領は " + n.presidentName + " です。")
                         .withStyle(ChatFormatting.YELLOW)));
+        return n;
     }
 
     /** 首都の東側に小さな畑をつくる */

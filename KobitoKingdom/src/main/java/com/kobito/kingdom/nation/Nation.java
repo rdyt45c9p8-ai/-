@@ -2,6 +2,7 @@ package com.kobito.kingdom.nation;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -37,9 +38,17 @@ public class Nation {
     /** 戦争が続いている時間（tick） */
     public final Map<Integer, Integer> warTicks = new HashMap<>();
     public final List<BlockPos> airports = new ArrayList<>();
+    /** 完成した家（家の北西の角の床の位置） */
+    public final List<BlockPos> houses = new ArrayList<>();
+    /** 建築中の家（なければnull） */
+    public BlockPos buildSite;
+    /** 建築中の家の玄関の向き */
+    public Direction buildFacing = Direction.NORTH;
+    /** 建築中の家で、何個目のブロックまで置いたか */
+    public int buildProgress;
 
     // 人口調査の結果（保存しない）
-    public int soldiers, farmers, citizens, pilots, presidents;
+    public int soldiers, farmers, citizens, pilots, presidents, builders;
     public int presidentlessTicks;
 
     public Nation(int id, String name, int color, BlockPos corePos, String dimension) {
@@ -63,12 +72,17 @@ public class Nation {
     }
 
     public int population() {
-        return soldiers + farmers + citizens + pilots + presidents;
+        return soldiers + farmers + citizens + pilots + presidents + builders;
     }
 
     public void addTension(int otherId, int amount) {
         int v = Math.max(0, tension.getOrDefault(otherId, 0) + amount);
         tension.put(otherId, v);
+    }
+
+    /** 家が多いほど、たくさんの国民が住める */
+    public int maxPopulation() {
+        return Math.min(50, 18 + 4 * houses.size());
     }
 
     public MutableComponent displayName() {
@@ -81,7 +95,8 @@ public class Nation {
         lines.add(Component.literal("===== ").append(displayName()).append(" (ID " + id + ") ====="));
         lines.add(Component.literal("👑 大統領: " + (presidents > 0 && !presidentName.isEmpty() ? presidentName : "不在（もうすぐ選挙）")));
         lines.add(Component.literal("👥 人口: " + population() + "人（兵士" + soldiers + " / 農家" + farmers
-                + " / 市民" + citizens + " / パイロット" + pilots + "）"));
+                + " / 大工" + builders + " / 市民" + citizens + " / パイロット" + pilots + "）上限" + maxPopulation() + "人"));
+        lines.add(Component.literal("🏠 家: " + houses.size() + "軒" + (buildSite != null ? "（いま1軒建築中）" : "")));
         lines.add(Component.literal("🌾 食料: " + food + "   💰 お金: " + money + "コイン"));
         lines.add(Component.literal("🏰 首都HP: " + capitalHp + "/" + MAX_CAPITAL_HP + "   ✈ 空港: " + airports.size() + "か所"));
         if (atWar()) {
@@ -127,6 +142,12 @@ public class Nation {
         warTicks.forEach((k, v) -> wt.putInt(String.valueOf(k), v));
         t.put("WarTicks", wt);
         t.putLongArray("Airports", airports.stream().mapToLong(BlockPos::asLong).toArray());
+        t.putLongArray("Houses", houses.stream().mapToLong(BlockPos::asLong).toArray());
+        if (buildSite != null) {
+            t.putLong("BuildSite", buildSite.asLong());
+            t.putInt("BuildFacing", buildFacing.get3DDataValue());
+            t.putInt("BuildProgress", buildProgress);
+        }
         return t;
     }
 
@@ -143,6 +164,12 @@ public class Nation {
         CompoundTag wt = t.getCompound("WarTicks");
         for (String k : wt.getAllKeys()) n.warTicks.put(Integer.parseInt(k), wt.getInt(k));
         for (long l : t.getLongArray("Airports")) n.airports.add(BlockPos.of(l));
+        for (long l : t.getLongArray("Houses")) n.houses.add(BlockPos.of(l));
+        if (t.contains("BuildSite")) {
+            n.buildSite = BlockPos.of(t.getLong("BuildSite"));
+            n.buildFacing = Direction.from3DDataValue(t.getInt("BuildFacing"));
+            n.buildProgress = t.getInt("BuildProgress");
+        }
         return n;
     }
 }

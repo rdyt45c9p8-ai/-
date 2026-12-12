@@ -27,4 +27,6 @@ public class ModItems {
             () -> new ForgeSpawnEggItem(ModEntities.FARMER, 0x3E64A8, 0xE8C766, new Item.Properties()));
     public static final RegistryObject<Item> PILOT_SPAWN_EGG = ITEMS.register("pilot_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.PILOT, 0x6B4423, 0xFFFFFF, new Item.Properties()));
+    public static final RegistryObject<Item> BUILDER_SPAWN_EGG = ITEMS.register("builder_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.BUILDER, 0xF07818, 0xFAC814, new Item.Properties()));
 }

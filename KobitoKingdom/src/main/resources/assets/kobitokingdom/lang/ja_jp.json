@@ -12,5 +12,7 @@
   "item.kobitokingdom.soldier_spawn_egg": "兵士のスポーンエッグ",
   "item.kobitokingdom.president_spawn_egg": "大統領のスポーンエッグ",
   "item.kobitokingdom.farmer_spawn_egg": "農家のスポーンエッグ",
-  "item.kobitokingdom.pilot_spawn_egg": "パイロットのスポーンエッグ"
+  "item.kobitokingdom.pilot_spawn_egg": "パイロットのスポーンエッグ",
+  "entity.kobitokingdom.builder": "小人の大工",
+  "item.kobitokingdom.builder_spawn_egg": "大工のスポーンエッグ"
 }
