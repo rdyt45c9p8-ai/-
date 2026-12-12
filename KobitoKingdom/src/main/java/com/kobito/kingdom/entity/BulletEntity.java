@@ -17,6 +17,8 @@ import net.minecraft.world.phys.HitResult;
 /** 銃の弾。まっすぐ飛んで、当たるとダメージ。味方の小人には当たらない */
 public class BulletEntity extends ThrowableItemProjectile {
     private float damage = 4.0f;
+    /** 撃った国（同じ国の小人には当たらない） */
+    private int nationId = -1;
 
     public BulletEntity(EntityType<? extends BulletEntity> type, Level level) {
         super(type, level);
@@ -25,6 +27,14 @@ public class BulletEntity extends ThrowableItemProjectile {
     public BulletEntity(Level level, LivingEntity shooter, float damage) {
         super(ModEntities.BULLET.get(), shooter, level);
         this.damage = damage;
+        if (shooter instanceof KobitoEntity k) this.nationId = k.getNationId();
+    }
+
+    /** 軍事基地の機関銃から撃つ弾 */
+    public BulletEntity(Level level, double x, double y, double z, int nationId, float damage) {
+        super(ModEntities.BULLET.get(), x, y, z, level);
+        this.damage = damage;
+        this.nationId = nationId;
     }
 
     @Override
@@ -48,8 +58,7 @@ public class BulletEntity extends ThrowableItemProjectile {
         if (!super.canHitEntity(target)) return false;
         Entity owner = getOwner();
         // 同じ国の小人や、撃った人が乗っている乗り物には当たらない
-        if (owner instanceof KobitoEntity k && target instanceof KobitoEntity t
-                && k.getNationId() >= 0 && k.getNationId() == t.getNationId()) return false;
+        if (target instanceof KobitoEntity t && nationId >= 0 && nationId == t.getNationId()) return false;
         return owner == null || !owner.isPassengerOfSameVehicle(target);
     }
 
@@ -74,11 +83,13 @@ public class BulletEntity extends ThrowableItemProjectile {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putFloat("Damage", damage);
+        tag.putInt("NationId", nationId);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         if (tag.contains("Damage")) damage = tag.getFloat("Damage");
+        if (tag.contains("NationId")) nationId = tag.getInt("NationId");
     }
 }

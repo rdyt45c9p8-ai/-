@@ -38,6 +38,10 @@ public class Nation {
     /** 戦争が続いている時間（tick） */
     public final Map<Integer, Integer> warTicks = new HashMap<>();
     public final List<BlockPos> airports = new ArrayList<>();
+    /** 軍事基地 */
+    public final List<BlockPos> bases = new ArrayList<>();
+    /** 港 */
+    public final List<BlockPos> harbors = new ArrayList<>();
     /** 完成した家（家の北西の角の床の位置） */
     public final List<BlockPos> houses = new ArrayList<>();
     /** 建築中の家（なければnull） */
@@ -48,7 +52,7 @@ public class Nation {
     public int buildProgress;
 
     // 人口調査の結果（保存しない）
-    public int soldiers, farmers, citizens, pilots, presidents, builders;
+    public int soldiers, farmers, citizens, pilots, presidents, builders, sailors;
     public int presidentlessTicks;
 
     public Nation(int id, String name, int color, BlockPos corePos, String dimension) {
@@ -72,7 +76,7 @@ public class Nation {
     }
 
     public int population() {
-        return soldiers + farmers + citizens + pilots + presidents + builders;
+        return soldiers + farmers + citizens + pilots + presidents + builders + sailors;
     }
 
     public void addTension(int otherId, int amount) {
@@ -85,6 +89,21 @@ public class Nation {
         return Math.min(50, 18 + 4 * houses.size());
     }
 
+    /** pos から一番近い施設（なければnull） */
+    @javax.annotation.Nullable
+    public static BlockPos nearest(List<BlockPos> list, BlockPos pos) {
+        BlockPos best = null;
+        double bestDist = Double.MAX_VALUE;
+        for (BlockPos p : list) {
+            double d = p.distSqr(pos);
+            if (d < bestDist) {
+                bestDist = d;
+                best = p;
+            }
+        }
+        return best;
+    }
+
     public MutableComponent displayName() {
         return Component.literal(name).withStyle(Style.EMPTY.withColor(color).withBold(true));
     }
@@ -95,10 +114,11 @@ public class Nation {
         lines.add(Component.literal("===== ").append(displayName()).append(" (ID " + id + ") ====="));
         lines.add(Component.literal("👑 大統領: " + (presidents > 0 && !presidentName.isEmpty() ? presidentName : "不在（もうすぐ選挙）")));
         lines.add(Component.literal("👥 人口: " + population() + "人（兵士" + soldiers + " / 農家" + farmers
-                + " / 大工" + builders + " / 市民" + citizens + " / パイロット" + pilots + "）上限" + maxPopulation() + "人"));
+                + " / 大工" + builders + " / 市民" + citizens + " / パイロット" + pilots + " / 船乗り" + sailors + "）上限" + maxPopulation() + "人"));
         lines.add(Component.literal("🏠 家: " + houses.size() + "軒" + (buildSite != null ? "（いま1軒建築中）" : "")));
         lines.add(Component.literal("🌾 食料: " + food + "   💰 お金: " + money + "コイン"));
-        lines.add(Component.literal("🏰 首都HP: " + capitalHp + "/" + MAX_CAPITAL_HP + "   ✈ 空港: " + airports.size() + "か所"));
+        lines.add(Component.literal("🏰 首都HP: " + capitalHp + "/" + MAX_CAPITAL_HP + "   ✈ 空港: " + airports.size() + "か所"
+                + "   🪖 軍事基地: " + bases.size() + "か所   ⚓ 港: " + harbors.size() + "か所"));
         if (atWar()) {
             MutableComponent war = Component.literal("⚔ 戦争中: ").withStyle(ChatFormatting.RED);
             boolean first = true;
@@ -142,6 +162,8 @@ public class Nation {
         warTicks.forEach((k, v) -> wt.putInt(String.valueOf(k), v));
         t.put("WarTicks", wt);
         t.putLongArray("Airports", airports.stream().mapToLong(BlockPos::asLong).toArray());
+        t.putLongArray("Bases", bases.stream().mapToLong(BlockPos::asLong).toArray());
+        t.putLongArray("Harbors", harbors.stream().mapToLong(BlockPos::asLong).toArray());
         t.putLongArray("Houses", houses.stream().mapToLong(BlockPos::asLong).toArray());
         if (buildSite != null) {
             t.putLong("BuildSite", buildSite.asLong());
@@ -165,6 +187,8 @@ public class Nation {
         for (String k : wt.getAllKeys()) n.warTicks.put(Integer.parseInt(k), wt.getInt(k));
         for (long l : t.getLongArray("Airports")) n.airports.add(BlockPos.of(l));
         for (long l : t.getLongArray("Houses")) n.houses.add(BlockPos.of(l));
+        for (long l : t.getLongArray("Bases")) n.bases.add(BlockPos.of(l));
+        for (long l : t.getLongArray("Harbors")) n.harbors.add(BlockPos.of(l));
         if (t.contains("BuildSite")) {
             n.buildSite = BlockPos.of(t.getLong("BuildSite"));
             n.buildFacing = Direction.from3DDataValue(t.getInt("BuildFacing"));

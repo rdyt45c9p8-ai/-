@@ -1,11 +1,21 @@
 package com.kobito.kingdom.block;
 
 import com.kobito.kingdom.entity.BuilderEntity;
+import com.kobito.kingdom.entity.BulletEntity;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import com.kobito.kingdom.entity.CitizenEntity;
 import com.kobito.kingdom.entity.FarmerEntity;
 import com.kobito.kingdom.entity.KobitoEntity;
 import com.kobito.kingdom.entity.PilotEntity;
 import com.kobito.kingdom.entity.PresidentEntity;
+import com.kobito.kingdom.entity.SailorEntity;
 import com.kobito.kingdom.entity.SoldierEntity;
 import com.kobito.kingdom.nation.HouseBuilder;
 import com.kobito.kingdom.nation.Nation;
@@ -57,6 +67,7 @@ public class NationCoreBlockEntity extends BlockEntity {
     public static void serverTick(Level level, BlockPos pos, BlockState state, NationCoreBlockEntity be) {
         if (!(level instanceof ServerLevel sl)) return;
         be.timer++;
+        if (be.timer % 20 == 0) fireTurrets(sl, be.nationId);
         if (be.timer % 100 != 0) return;
 
         NationManager mgr = NationManager.get(sl);
@@ -68,7 +79,7 @@ public class NationCoreBlockEntity extends BlockEntity {
         boolean bigTick = be.timer % 400 == 0;
 
         // ---- 1. 人口調査
-        int sol = 0, far = 0, cit = 0, pil = 0, pre = 0, bui = 0;
+        int sol = 0, far = 0, cit = 0, pil = 0, pre = 0, bui = 0, sai = 0;
         for (KobitoEntity k : sl.getEntities(EntityTypeTest.forClass(KobitoEntity.class),
                 e -> e.isAlive() && e.getNationId() == n.id)) {
             if (k instanceof SoldierEntity) sol++;
@@ -76,6 +87,7 @@ public class NationCoreBlockEntity extends BlockEntity {
             else if (k instanceof PilotEntity) pil++;
             else if (k instanceof PresidentEntity) pre++;
             else if (k instanceof BuilderEntity) bui++;
+            else if (k instanceof SailorEntity) sai++;
             else if (k instanceof CitizenEntity) cit++;
         }
         n.soldiers = sol;
@@ -84,6 +96,7 @@ public class NationCoreBlockEntity extends BlockEntity {
         n.pilots = pil;
         n.presidents = pre;
         n.builders = bui;
+        n.sailors = sai;
         int pop = n.population();
 
         // ---- 2. 経済（20秒ごと）
@@ -124,15 +137,17 @@ public class NationCoreBlockEntity extends BlockEntity {
 
         // ---- 4. 国民の募集（10秒ごとに1人）
         if (be.timer % 200 == 0 && pre > 0 && pop < n.maxPopulation() && n.food >= RECRUIT_FOOD) {
-            int wantSoldiers = n.atWar() ? 8 : 3;
+            int wantSoldiers = (n.atWar() ? 8 : 3) + 3 * Math.min(2, n.bases.size());
             int wantPilots = n.airports.isEmpty() ? 0 : 1;
             int wantBuilders = n.houses.size() >= HouseBuilder.MAX_HOUSES ? 0 : (n.money >= 60 ? 2 : 1);
             int wantCitizens = 4 + 2 * n.houses.size();
+            int wantSailors = n.harbors.isEmpty() ? 0 : 1;
             EntityType<? extends KobitoEntity> type = null;
             if (far < 3) type = ModEntities.FARMER.get();
             else if (sol < wantSoldiers) type = ModEntities.SOLDIER.get();
             else if (bui < wantBuilders) type = ModEntities.BUILDER.get();
             else if (pil < wantPilots) type = ModEntities.PILOT.get();
+            else if (sai < wantSailors) type = ModEntities.SAILOR.get();
             else if (cit < wantCitizens) type = ModEntities.CITIZEN.get();
             if (type != null) {
                 n.food -= RECRUIT_FOOD;
@@ -199,6 +214,40 @@ public class NationCoreBlockEntity extends BlockEntity {
         }
 
         mgr.setDirty();
+    }
+
+    /** 軍事基地の機関銃：近くの敵の兵士やモンスターを撃つ（1秒ごと） */
+    private static void fireTurrets(ServerLevel sl, int nationId) {
+        NationManager mgr = NationManager.get(sl);
+        Nation n = mgr.getNation(nationId);
+        if (n == null || n.bases.isEmpty()) return;
+        n.bases.removeIf(b -> sl.isLoaded(b) && !sl.getBlockState(b).is(ModBlocks.MILITARY_BASE.get()));
+        for (BlockPos base : n.bases) {
+            if (!sl.isLoaded(base)) continue;
+            Vec3 gun = new Vec3(base.getX() + 0.5, base.getY() + 1.4, base.getZ() + 0.5);
+            LivingEntity target = null;
+            double best = MilitaryBaseBlock.TURRET_RANGE * MilitaryBaseBlock.TURRET_RANGE;
+            for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class,
+                    new AABB(base).inflate(MilitaryBaseBlock.TURRET_RANGE), LivingEntity::isAlive)) {
+                boolean enemy = (e instanceof Monster && !(e instanceof Creeper))
+                        || (e instanceof SoldierEntity s && n.isAtWarWith(s.getNationId()));
+                if (!enemy) continue;
+                double d = e.distanceToSqr(gun);
+                if (d < best && sl.clip(new ClipContext(gun, e.getEyePosition(), ClipContext.Block.COLLIDER,
+                        ClipContext.Fluid.NONE, null)).getType() == HitResult.Type.MISS) {
+                    best = d;
+                    target = e;
+                }
+            }
+            if (target == null) continue;
+            for (int i = 0; i < 2; i++) {
+                BulletEntity bullet = new BulletEntity(sl, gun.x, gun.y, gun.z, n.id, 3.0f);
+                bullet.shoot(target.getX() - gun.x, target.getY(0.5) - gun.y, target.getZ() - gun.z, 2.8f, 2.5f);
+                sl.addFreshEntity(bullet);
+            }
+            sl.playSound(null, base, SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.BLOCKS, 0.9f, 1.9f);
+            sl.sendParticles(ParticleTypes.SMOKE, gun.x, gun.y, gun.z, 3, 0.1, 0.1, 0.1, 0.01);
+        }
     }
 
     @Override

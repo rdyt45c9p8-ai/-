@@ -4,12 +4,12 @@ license="All Rights Reserved"
 
 [[mods]]
 modId="kobitokingdom"
-version="1.0.0"
+version="1.1.0"
 displayName="Kobito Kingdom - 小人の国"
 authors="Kobito Kingdom Team"
 description='''
 小人たちが国をつくって暮らすMOD。
-大統領・兵士・農家・市民・パイロットが働き、空港から飛行機で貿易したり、国同士で戦争したりします。
+大統領・兵士・農家・市民・パイロット・大工・船乗りが働き、家を建て、空港や港から貿易したり、銃や軍事基地で国同士の戦争をしたりします。
 '''
 
 [[dependencies.kobitokingdom]]

@@ -19,12 +19,15 @@ public class ModTabs {
                     .displayItems((params, output) -> {
                         output.accept(ModItems.NATION_CORE.get());
                         output.accept(ModItems.AIRPORT.get());
+                        output.accept(ModItems.MILITARY_BASE.get());
+                        output.accept(ModItems.HARBOR.get());
                         output.accept(ModItems.KOBITO_GUN.get());
                         output.accept(ModItems.PRESIDENT_SPAWN_EGG.get());
                         output.accept(ModItems.SOLDIER_SPAWN_EGG.get());
                         output.accept(ModItems.FARMER_SPAWN_EGG.get());
                         output.accept(ModItems.PILOT_SPAWN_EGG.get());
                         output.accept(ModItems.BUILDER_SPAWN_EGG.get());
+                        output.accept(ModItems.SAILOR_SPAWN_EGG.get());
                         output.accept(ModItems.CITIZEN_SPAWN_EGG.get());
                     })
                     .build());

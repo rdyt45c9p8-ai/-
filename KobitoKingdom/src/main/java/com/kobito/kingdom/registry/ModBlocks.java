@@ -2,6 +2,8 @@ package com.kobito.kingdom.registry;
 
 import com.kobito.kingdom.KobitoKingdom;
 import com.kobito.kingdom.block.AirportBlock;
+import com.kobito.kingdom.block.HarborBlock;
+import com.kobito.kingdom.block.MilitaryBaseBlock;
 import com.kobito.kingdom.block.NationCoreBlock;
 import com.kobito.kingdom.block.NationCoreBlockEntity;
 import net.minecraft.world.level.block.Block;
@@ -33,6 +35,20 @@ public class ModBlocks {
                     .mapColor(MapColor.STONE)
                     .strength(2.0f, 6.0f)
                     .sound(SoundType.STONE)));
+
+    /** 軍事基地：兵士がふえて、機関銃が敵を撃つ */
+    public static final RegistryObject<Block> MILITARY_BASE = BLOCKS.register("military_base",
+            () -> new MilitaryBaseBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_GREEN)
+                    .strength(4.0f, 12.0f)
+                    .sound(SoundType.METAL)));
+
+    /** 港：水のそばに置くと、船乗りが船を出す */
+    public static final RegistryObject<Block> HARBOR = BLOCKS.register("harbor",
+            () -> new HarborBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .strength(2.0f, 3.0f)
+                    .sound(SoundType.WOOD)));
 
     @SuppressWarnings("DataFlowIssue")
     public static final RegistryObject<BlockEntityType<NationCoreBlockEntity>> NATION_CORE_BE =

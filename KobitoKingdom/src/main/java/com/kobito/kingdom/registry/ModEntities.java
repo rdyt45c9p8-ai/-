@@ -9,6 +9,8 @@ import com.kobito.kingdom.entity.FarmerEntity;
 import com.kobito.kingdom.entity.KobitoEntity;
 import com.kobito.kingdom.entity.PilotEntity;
 import com.kobito.kingdom.entity.PresidentEntity;
+import com.kobito.kingdom.entity.SailorEntity;
+import com.kobito.kingdom.entity.ShipEntity;
 import com.kobito.kingdom.entity.SoldierEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -27,6 +29,13 @@ public class ModEntities {
     public static final RegistryObject<EntityType<FarmerEntity>> FARMER = kobito("farmer", FarmerEntity::new);
     public static final RegistryObject<EntityType<PilotEntity>> PILOT = kobito("pilot", PilotEntity::new);
     public static final RegistryObject<EntityType<BuilderEntity>> BUILDER = kobito("builder", BuilderEntity::new);
+    public static final RegistryObject<EntityType<SailorEntity>> SAILOR = kobito("sailor", SailorEntity::new);
+
+    public static final RegistryObject<EntityType<ShipEntity>> SHIP = ENTITIES.register("ship",
+            () -> EntityType.Builder.<ShipEntity>of(ShipEntity::new, MobCategory.MISC)
+                    .sized(1.375f, 0.5625f)
+                    .clientTrackingRange(10)
+                    .build("ship"));
 
     public static final RegistryObject<EntityType<AirplaneEntity>> AIRPLANE = ENTITIES.register("airplane",
             () -> EntityType.Builder.<AirplaneEntity>of(AirplaneEntity::new, MobCategory.MISC)
@@ -54,6 +63,7 @@ public class ModEntities {
         event.put(FARMER.get(), KobitoEntity.createAttributes().build());
         event.put(PILOT.get(), KobitoEntity.createAttributes().build());
         event.put(BUILDER.get(), KobitoEntity.createAttributes().build());
+        event.put(SAILOR.get(), KobitoEntity.createAttributes().build());
         event.put(SOLDIER.get(), SoldierEntity.createSoldierAttributes().build());
         event.put(PRESIDENT.get(), PresidentEntity.createPresidentAttributes().build());
     }

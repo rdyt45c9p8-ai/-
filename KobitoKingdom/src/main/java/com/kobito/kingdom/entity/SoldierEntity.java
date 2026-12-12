@@ -92,10 +92,37 @@ public class SoldierEntity extends KobitoEntity implements RangedAttackMob {
         return (getUUID().getLeastSignificantBits() & 3L) == 0L;
     }
 
+    /** 4人に1人は軍事基地を守る（基地があるとき） */
+    public boolean isBaseGuard() {
+        return ((getUUID().getLeastSignificantBits() >> 2) & 3L) == 1L;
+    }
+
+    @Override
+    public BlockPos homePos(Nation n) {
+        if (isBaseGuard() && !n.bases.isEmpty()) {
+            BlockPos base = Nation.nearest(n.bases, blockPosition());
+            if (base != null) return base;
+        }
+        return n.corePos;
+    }
+
     @Override
     public boolean shouldStayHome() {
         Nation n = getNation();
-        return n == null || !n.atWar() || isDefender();
+        return n == null || !n.atWar() || isDefender() || (isBaseGuard() && !n.bases.isEmpty());
+    }
+
+    @Override
+    public void aiStep() {
+        super.aiStep();
+        // 軍事基地のそばでは、ケガが早く治る
+        if (!level().isClientSide && tickCount % 100 == 50 && getHealth() < getMaxHealth()) {
+            Nation n = getNation();
+            if (n != null) {
+                BlockPos base = Nation.nearest(n.bases, blockPosition());
+                if (base != null && base.closerToCenterThan(position(), 12.0)) heal(2.0f);
+            }
+        }
     }
 
     /** 一番近い敵の首都 */

@@ -16,5 +16,10 @@
   "entity.kobitokingdom.builder": "Kobito Builder",
   "item.kobitokingdom.builder_spawn_egg": "Builder Spawn Egg",
   "item.kobitokingdom.kobito_gun": "Kobito Gun",
-  "entity.kobitokingdom.bullet": "Bullet"
+  "entity.kobitokingdom.bullet": "Bullet",
+  "block.kobitokingdom.military_base": "Military Base",
+  "block.kobitokingdom.harbor": "Harbor",
+  "entity.kobitokingdom.sailor": "Kobito Sailor",
+  "entity.kobitokingdom.ship": "Ship",
+  "item.kobitokingdom.sailor_spawn_egg": "Sailor Spawn Egg"
 }

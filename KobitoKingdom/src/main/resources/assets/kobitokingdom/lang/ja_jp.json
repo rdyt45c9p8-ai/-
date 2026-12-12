@@ -16,5 +16,10 @@
   "entity.kobitokingdom.builder": "小人の大工",
   "item.kobitokingdom.builder_spawn_egg": "大工のスポーンエッグ",
   "item.kobitokingdom.kobito_gun": "小人の銃",
-  "entity.kobitokingdom.bullet": "弾"
+  "entity.kobitokingdom.bullet": "弾",
+  "block.kobitokingdom.military_base": "軍事基地",
+  "block.kobitokingdom.harbor": "港",
+  "entity.kobitokingdom.sailor": "小人の船乗り",
+  "entity.kobitokingdom.ship": "船",
+  "item.kobitokingdom.sailor_spawn_egg": "船乗りのスポーンエッグ"
 }

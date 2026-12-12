@@ -18,6 +18,10 @@ public class ModItems {
     public static final RegistryObject<Item> AIRPORT = ITEMS.register("airport",
             () -> new BlockItem(ModBlocks.AIRPORT.get(), new Item.Properties()));
 
+    public static final RegistryObject<Item> MILITARY_BASE = ITEMS.register("military_base",
+            () -> new BlockItem(ModBlocks.MILITARY_BASE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> HARBOR = ITEMS.register("harbor",
+            () -> new BlockItem(ModBlocks.HARBOR.get(), new Item.Properties()));
     public static final RegistryObject<Item> KOBITO_GUN = ITEMS.register("kobito_gun",
             () -> new KobitoGunItem(new Item.Properties().durability(250)));
 
@@ -31,6 +35,8 @@ public class ModItems {
             () -> new ForgeSpawnEggItem(ModEntities.FARMER, 0x3E64A8, 0xE8C766, new Item.Properties()));
     public static final RegistryObject<Item> PILOT_SPAWN_EGG = ITEMS.register("pilot_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.PILOT, 0x6B4423, 0xFFFFFF, new Item.Properties()));
+    public static final RegistryObject<Item> SAILOR_SPAWN_EGG = ITEMS.register("sailor_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.SAILOR, 0xF0F0F0, 0x28346E, new Item.Properties()));
     public static final RegistryObject<Item> BUILDER_SPAWN_EGG = ITEMS.register("builder_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.BUILDER, 0xF07818, 0xFAC814, new Item.Properties()));
 }

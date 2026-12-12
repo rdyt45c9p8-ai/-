@@ -100,6 +100,11 @@ public abstract class KobitoEntity extends PathfinderMob {
         return 22.0;
     }
 
+    /** ふだんいる場所（ふつうは首都） */
+    public BlockPos homePos(Nation n) {
+        return n.corePos;
+    }
+
     /** 首都の近くにいるべきか（兵士は戦争中はfalseになる） */
     public boolean shouldStayHome() {
         return true;
@@ -275,7 +280,7 @@ public abstract class KobitoEntity extends PathfinderMob {
             if (mob.getRandom().nextInt(20) != 0) return false;
             Nation n = mob.getNation();
             if (n == null || !n.isIn(mob.level())) return false;
-            home = n.corePos;
+            home = mob.homePos(n);
             double r = mob.homeRadius();
             return home.distSqr(mob.blockPosition()) > r * r;
         }
