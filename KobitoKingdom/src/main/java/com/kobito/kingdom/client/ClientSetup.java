@@ -63,4 +63,15 @@ public class ClientSetup {
             return ((int) (c[0] * 255) << 16) | ((int) (c[1] * 255) << 8) | (int) (c[2] * 255);
         }, ModBlocks.MINI_BUILDING.get());
     }
+
+    /** ミニチュアの家のアイテムの屋根は、赤（置いたときの色） */
+    @SubscribeEvent
+    public static void registerItemColors(RegisterColorHandlersEvent.Item event) {
+        float[] c = DyeColor.byId(com.kobito.kingdom.item.MiniHouseItem.DEFAULT_COLOR).getTextureDiffuseColors();
+        int red = ((int) (c[0] * 255) << 16) | ((int) (c[1] * 255) << 8) | (int) (c[2] * 255);
+        event.register((stack, tint) -> tint == 0 ? red : 0xFFFFFF,
+                com.kobito.kingdom.registry.ModItems.MINI_SMALL_HOUSE.get(), com.kobito.kingdom.registry.ModItems.MINI_TWO_STORY.get(),
+                com.kobito.kingdom.registry.ModItems.MINI_APARTMENT.get(), com.kobito.kingdom.registry.ModItems.MINI_OFFICE.get(),
+                com.kobito.kingdom.registry.ModItems.MINI_TOWER_MANSION.get());
+    }
 }

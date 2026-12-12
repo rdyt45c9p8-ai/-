@@ -98,7 +98,7 @@ public class CarEntity extends Entity {
         }
         if (showcase || !(level() instanceof ServerLevel sl)) return;
         Nation n = NationManager.get(sl).getNation(nationId);
-        if (n == null || !n.isIn(sl) || n.rank < RoadPlanner.ROAD_RANK) {
+        if (n == null || !n.isIn(sl)) {
             discard();
             return;
         }
@@ -136,34 +136,38 @@ public class CarEntity extends Entity {
         setYRot(Mth.approachDegrees(getYRot(), yaw, 20.0f));
     }
 
-    /** 次の行き先を決める：いまいる広場の場所から、ぐるっとまわって、どこかの建物の前まで */
+    /** 次の行き先を決める：なめらかな石の道路の上だけを通って、どこかへ走る（プレイヤーが置いた石も道路） */
     private boolean planTrip(ServerLevel sl, Nation n) {
-        List<List<BlockPos>> routes = RoadPlanner.drivableRoutes(sl, n);
-        if (routes.isEmpty()) return false;
-        List<BlockPos> to = routes.get(random.nextInt(routes.size()));
-        List<BlockPos> tiles = new ArrayList<>();
-        BlockPos here = BlockPos.containing(getX(), 0, getZ());
-        boolean atBuilding = Math.max(Math.abs(here.getX() - n.corePos.getX()), Math.abs(here.getZ() - n.corePos.getZ())) > 2;
-        if (atBuilding) {
-            // いまいる建物の道をもどって、広場に出る
-            List<BlockPos> back = null;
-            for (List<BlockPos> r : routes) if (r.get(0).getX() == here.getX() && r.get(0).getZ() == here.getZ()) back = r;
-            if (back != null) tiles.addAll(back);
+        java.util.Map<Long, Integer> net = RoadPlanner.network(sl, n);
+        if (net.isEmpty()) return false;
+        int x = Mth.floor(getX()), z = Mth.floor(getZ());
+        long here = RoadPlanner.key(x, z);
+        if (!net.containsKey(here)) {
+            // 道路からはみ出したときは、いちばん近い道路のマスにもどる
+            long best = 0;
+            double bd = 9;
+            boolean found = false;
+            for (int dx = -2; dx <= 2; dx++) {
+                for (int dz = -2; dz <= 2; dz++) {
+                    long k = RoadPlanner.key(x + dx, z + dz);
+                    if (net.containsKey(k) && dx * dx + dz * dz < bd) {
+                        bd = dx * dx + dz * dz;
+                        best = k;
+                        found = true;
+                    }
+                }
+            }
+            if (!found) return false;
+            here = best;
         }
-        BlockPos plazaFrom = tiles.isEmpty() ? here : tiles.get(tiles.size() - 1);
-        BlockPos plazaTo = to.get(to.size() - 1);
-        tiles.addAll(RoadPlanner.aroundPlaza(n, plazaFrom, plazaTo));
-        for (int i = to.size() - 1; i >= 0; i--) tiles.add(to.get(i));
-
+        List<Long> trip = RoadPlanner.randomTrip(net, here, random);
+        if (trip.isEmpty()) return false;
         path.clear();
         index = 0;
-        BlockPos last = null;
-        for (BlockPos t : tiles) {
-            if (t.equals(last) || RoadPlanner.blocked(n, t)) continue;
-            BlockPos g = RoadPlanner.ground(sl, t);
-            if (g == null) return false;
-            path.add(new Vec3(t.getX() + 0.5, g.getY() + 1.0, t.getZ() + 0.5));
-            last = t;
+        for (long k : trip) {
+            Integer y = net.get(k);
+            if (y == null) break;
+            path.add(new Vec3(RoadPlanner.keyX(k) + 0.5, y + 1.0, RoadPlanner.keyZ(k) + 0.5));
         }
         return !path.isEmpty();
     }

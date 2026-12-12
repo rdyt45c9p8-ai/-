@@ -203,7 +203,7 @@ public class NationCoreBlockEntity extends BlockEntity {
         if (be.timer % 200 == 0) spawnArmy(sl, n);
 
         // ---- 5d. 道路を走る車
-        if (be.timer % 200 == 0 && n.rank >= com.kobito.kingdom.nation.RoadPlanner.ROAD_RANK) spawnCars(sl, n, r);
+        if (be.timer % 200 == 0) spawnCars(sl, n, r);
 
         // ---- 5c. できごと（豊作・盗賊）
         if (bigTick) randomEvents(sl, n, sol, r);
@@ -352,23 +352,27 @@ public class NationCoreBlockEntity extends BlockEntity {
         }
     }
 
-    /** 道路ができた建物の数に合わせて、車を出す（最大6台） */
+    /** なめらかな石の道路（プレイヤーが置いた石もふくむ）の長さに合わせて、車を出す（最大6台） */
     private static void spawnCars(ServerLevel sl, Nation n, RandomSource r) {
-        List<List<BlockPos>> routes = com.kobito.kingdom.nation.RoadPlanner.drivableRoutes(sl, n);
-        int want = Math.min(6, (routes.size() + 1) / 2);
-        if (want <= 0) return;
+        java.util.Map<Long, Integer> net = com.kobito.kingdom.nation.RoadPlanner.network(sl, n);
+        if (net.size() < 6) return;
+        int want = Math.min(6, 1 + net.size() / 15);
         int have = sl.getEntities(EntityTypeTest.forClass(com.kobito.kingdom.entity.CarEntity.class),
                 c -> c.isAlive() && c.getNationId() == n.id).size();
         if (have >= want) return;
-        List<BlockPos> route = routes.get(r.nextInt(routes.size()));
-        BlockPos start = route.get(route.size() - 1); // 広場から出発
-        BlockPos g = com.kobito.kingdom.nation.RoadPlanner.ground(sl, start);
-        if (g == null) return;
-        com.kobito.kingdom.entity.CarEntity car = ModEntities.CAR.get().create(sl);
-        if (car == null) return;
-        car.setup(n, r);
-        car.moveTo(start.getX() + 0.5, g.getY() + 1.0, start.getZ() + 0.5, r.nextFloat() * 360f, 0f);
-        sl.addFreshEntity(car);
+        List<Long> keys = new ArrayList<>(net.keySet());
+        for (int tries = 0; tries < 10; tries++) {
+            long k = keys.get(r.nextInt(keys.size()));
+            int x = com.kobito.kingdom.nation.RoadPlanner.keyX(k), z = com.kobito.kingdom.nation.RoadPlanner.keyZ(k);
+            // 走れる道がつながっているマスから出す
+            if (com.kobito.kingdom.nation.RoadPlanner.randomTrip(net, k, r).isEmpty()) continue;
+            com.kobito.kingdom.entity.CarEntity car = ModEntities.CAR.get().create(sl);
+            if (car == null) return;
+            car.setup(n, r);
+            car.moveTo(x + 0.5, net.get(k) + 1.0, z + 0.5, r.nextFloat() * 360f, 0f);
+            sl.addFreshEntity(car);
+            return;
+        }
     }
 
     private static void randomEvents(ServerLevel sl, Nation n, int soldiers, RandomSource r) {

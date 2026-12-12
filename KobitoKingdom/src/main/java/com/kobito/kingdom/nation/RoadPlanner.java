@@ -97,12 +97,6 @@ public final class RoadPlanner {
         return new BlockPos(col.getX(), y, col.getZ());
     }
 
-    /** もう道路になっているか */
-    public static boolean isRoad(ServerLevel level, BlockPos col) {
-        BlockPos g = ground(level, col);
-        return g == null || level.getBlockState(g).is(Blocks.SMOOTH_STONE);
-    }
-
     /** 道路にしてもいい地面か（土・草・砂・石・水面など） */
     public static boolean canPave(ServerLevel level, BlockPos g) {
         BlockState s = level.getBlockState(g);
@@ -142,51 +136,93 @@ public final class RoadPlanner {
         }
     }
 
-    /** 道がぜんぶできている建物の道（車が走れる道）。なければ空 */
-    public static List<List<BlockPos>> drivableRoutes(ServerLevel level, Nation n) {
-        List<List<BlockPos>> out = new ArrayList<>();
-        for (Nation.Building b : n.buildings) {
-            List<BlockPos> r = route(n, b);
-            boolean ok = r.size() >= 3;
-            for (BlockPos p : r) {
-                if (blocked(n, p)) continue;
-                if (!isRoad(level, p)) {
-                    ok = false;
-                    break;
-                }
-            }
-            if (ok) out.add(r);
-        }
-        return out;
+    // ---------------------------------------------------------------- 車が走れる道（なめらかな石）
+
+    /** 首都から何ブロックまでの道路を、車が走れる道として調べるか */
+    public static final int NETWORK_RADIUS = 48;
+
+    /** その柱の地面が道路（なめらかな石）なら、その高さ。ちがえば null */
+    @Nullable
+    public static Integer roadHeight(ServerLevel level, int x, int z) {
+        BlockPos g = ground(level, new BlockPos(x, 0, z));
+        if (g == null) return null;
+        BlockState s = level.getBlockState(g);
+        if (s.is(Blocks.SMOOTH_STONE) || s.is(Blocks.SMOOTH_STONE_SLAB)) return g.getY();
+        return null;
     }
 
-    /** 広場の上で、a から b までまわって行く道 */
-    public static List<BlockPos> aroundPlaza(Nation n, BlockPos a, BlockPos b) {
-        List<BlockPos> ring = plaza(n);
-        int ia = nearestIndex(ring, a), ib = nearestIndex(ring, b);
-        List<BlockPos> cw = new ArrayList<>(), ccw = new ArrayList<>();
-        for (int i = ia; ; i = (i + 1) % ring.size()) {
-            cw.add(ring.get(i));
-            if (i == ib) break;
-        }
-        for (int i = ia; ; i = (i - 1 + ring.size()) % ring.size()) {
-            ccw.add(ring.get(i));
-            if (i == ib) break;
-        }
-        return cw.size() <= ccw.size() ? cw : ccw;
-    }
-
-    private static int nearestIndex(List<BlockPos> ring, BlockPos p) {
-        int best = 0;
-        long bd = Long.MAX_VALUE;
-        for (int i = 0; i < ring.size(); i++) {
-            long dx = ring.get(i).getX() - p.getX(), dz = ring.get(i).getZ() - p.getZ();
-            long d = dx * dx + dz * dz;
-            if (d < bd) {
-                bd = d;
-                best = i;
+    /**
+     * 首都のまわりの、なめらかな石のマスをぜんぶ調べる（プレイヤーが置いた石も道路になる）。
+     * 答えは「x,z をまとめた数 → 地面の高さ」。1分に1回だけ調べなおす。
+     */
+    public static java.util.Map<Long, Integer> network(ServerLevel level, Nation n) {
+        long now = level.getGameTime();
+        if (n.roadNet != null && now - n.roadNetTime < 1200) return n.roadNet;
+        java.util.Map<Long, Integer> net = new java.util.HashMap<>();
+        int kx = n.corePos.getX(), kz = n.corePos.getZ();
+        for (int x = kx - NETWORK_RADIUS; x <= kx + NETWORK_RADIUS; x++) {
+            for (int z = kz - NETWORK_RADIUS; z <= kz + NETWORK_RADIUS; z++) {
+                if (!level.isLoaded(new BlockPos(x, 0, z))) continue;
+                Integer y = roadHeight(level, x, z);
+                if (y != null) net.put(key(x, z), y);
             }
         }
-        return best;
+        n.roadNet = net;
+        n.roadNetTime = now;
+        return net;
+    }
+
+    /** 道路をつくったときに、次に調べなおすようにする */
+    public static void invalidate(Nation n) {
+        n.roadNet = null;
+    }
+
+    public static long key(int x, int z) {
+        return ((long) x << 32) ^ (z & 0xffffffffL);
+    }
+
+    public static int keyX(long k) {
+        return (int) (k >> 32);
+    }
+
+    public static int keyZ(long k) {
+        return (int) k;
+    }
+
+    /** start から道路の上だけを通って行ける、ランダムな行き先までの道（なければ空） */
+    public static List<Long> randomTrip(java.util.Map<Long, Integer> net, long start, net.minecraft.util.RandomSource random) {
+        if (!net.containsKey(start)) return List.of();
+        java.util.Map<Long, Long> prev = new java.util.HashMap<>();
+        java.util.ArrayDeque<Long> queue = new java.util.ArrayDeque<>();
+        List<Long> far = new ArrayList<>();
+        java.util.Map<Long, Integer> dist = new java.util.HashMap<>();
+        queue.add(start);
+        dist.put(start, 0);
+        int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        while (!queue.isEmpty()) {
+            long cur = queue.poll();
+            int d = dist.get(cur);
+            if (d >= 6) far.add(cur);
+            if (d > 300) continue;
+            int x = keyX(cur), z = keyZ(cur), y = net.get(cur);
+            for (int[] dir : dirs) {
+                long nk = key(x + dir[0], z + dir[1]);
+                Integer ny = net.get(nk);
+                if (ny == null || dist.containsKey(nk) || Math.abs(ny - y) > 1) continue;
+                dist.put(nk, d + 1);
+                prev.put(nk, cur);
+                queue.add(nk);
+            }
+        }
+        if (far.isEmpty()) {
+            if (dist.size() < 3) return List.of();
+            far.addAll(dist.keySet());
+            far.remove(start);
+        }
+        long goal = far.get(random.nextInt(far.size()));
+        List<Long> path = new ArrayList<>();
+        for (Long k = goal; k != null && k != start; k = prev.get(k)) path.add(k);
+        java.util.Collections.reverse(path);
+        return path;
     }
 }

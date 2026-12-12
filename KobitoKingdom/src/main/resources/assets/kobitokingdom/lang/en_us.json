@@ -31,5 +31,10 @@
   "item.kobitokingdom.miner_spawn_egg": "Miner Spawn Egg",
   "item.kobitokingdom.grenade": "Grenade",
   "item.kobitokingdom.medal": "Kobito Medal",
-  "block.kobitokingdom.mini_building": "Miniature Building"
+  "block.kobitokingdom.mini_building": "Miniature Building",
+  "item.kobitokingdom.mini_small_house": "Miniature House",
+  "item.kobitokingdom.mini_two_story": "Miniature Two-Story House",
+  "item.kobitokingdom.mini_apartment": "Miniature Apartment",
+  "item.kobitokingdom.mini_office": "Miniature Office Building",
+  "item.kobitokingdom.mini_tower_mansion": "Miniature Tower Mansion"
 }

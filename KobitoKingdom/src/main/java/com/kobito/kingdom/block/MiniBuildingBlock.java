@@ -68,21 +68,55 @@ public class MiniBuildingBlock extends HorizontalDirectionalBlock {
         return state.getValue(KIND) == MiniKind.TOWER_MANSION && state.getValue(PART) == 3 ? 7 : 0;
     }
 
-    /** 1ブロックこわしたら、同じ建物の上と下もいっしょにくずれる */
+    /** 同じ建物のブロック（下から上まで）の場所 */
+    private java.util.List<BlockPos> wholeBuilding(net.minecraft.world.level.LevelAccessor level, BlockPos pos, BlockState state) {
+        MiniKind kind = state.getValue(KIND);
+        BlockPos bottom = pos.below(state.getValue(PART));
+        java.util.List<BlockPos> out = new java.util.ArrayList<>();
+        for (int i = 0; i < kind.height; i++) {
+            BlockPos p = bottom.above(i);
+            BlockState s = level.getBlockState(p);
+            if (s.is(this) && s.getValue(KIND) == kind && s.getValue(PART) == i) out.add(p);
+        }
+        return out;
+    }
+
+    /** 1ブロックこわしたら、同じ建物の上と下もいっしょにくずれる。サバイバルなら家のアイテムが1つ出る */
     @Override
     public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         if (!level.isClientSide) {
-            MiniKind kind = state.getValue(KIND);
-            for (Direction d : new Direction[]{Direction.UP, Direction.DOWN}) {
-                BlockPos p = pos.relative(d);
-                for (int i = 0; i < 4; i++) {
-                    BlockState s = level.getBlockState(p);
-                    if (!s.is(this) || s.getValue(KIND) != kind) break;
-                    level.destroyBlock(p, false);
-                    p = p.relative(d);
-                }
+            for (BlockPos p : wholeBuilding(level, pos, state)) {
+                if (!p.equals(pos)) level.destroyBlock(p, false);
+            }
+            if (!player.getAbilities().instabuild) {
+                Block.popResource(level, pos, new net.minecraft.world.item.ItemStack(
+                        com.kobito.kingdom.registry.ModItems.miniHouse(state.getValue(KIND))));
             }
         }
         super.playerWillDestroy(level, pos, state, player);
+    }
+
+    /** ミドルクリック（ブロック選択）で、その家のアイテムを取れる */
+    @Override
+    public net.minecraft.world.item.ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
+        return new net.minecraft.world.item.ItemStack(com.kobito.kingdom.registry.ModItems.miniHouse(state.getValue(KIND)));
+    }
+
+    /** 染料を持って右クリックすると、建物ぜんぶの屋根の色が変わる */
+    @Override
+    public net.minecraft.world.InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
+                                                     net.minecraft.world.InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
+        net.minecraft.world.item.ItemStack held = player.getItemInHand(hand);
+        if (!(held.getItem() instanceof net.minecraft.world.item.DyeItem dye)) return net.minecraft.world.InteractionResult.PASS;
+        int color = dye.getDyeColor().getId();
+        if (state.getValue(COLOR) == color) return net.minecraft.world.InteractionResult.PASS;
+        if (!level.isClientSide) {
+            for (BlockPos p : wholeBuilding(level, pos, state)) {
+                level.setBlock(p, level.getBlockState(p).setValue(COLOR, color), 3);
+            }
+            level.playSound(null, pos, net.minecraft.sounds.SoundEvents.DYE_USE, net.minecraft.sounds.SoundSource.BLOCKS, 1.0f, 1.0f);
+            if (!player.getAbilities().instabuild) held.shrink(1);
+        }
+        return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
     }
 }

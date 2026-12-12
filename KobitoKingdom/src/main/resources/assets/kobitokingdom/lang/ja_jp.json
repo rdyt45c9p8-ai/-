@@ -31,5 +31,10 @@
   "item.kobitokingdom.miner_spawn_egg": "鉱夫のスポーンエッグ",
   "item.kobitokingdom.grenade": "手りゅう弾",
   "item.kobitokingdom.medal": "小人の勲章",
-  "block.kobitokingdom.mini_building": "ミニチュアの建物"
+  "block.kobitokingdom.mini_building": "ミニチュアの建物",
+  "item.kobitokingdom.mini_small_house": "ミニチュアの一軒家",
+  "item.kobitokingdom.mini_two_story": "ミニチュアの戸建て",
+  "item.kobitokingdom.mini_apartment": "ミニチュアのマンション",
+  "item.kobitokingdom.mini_office": "ミニチュアのビル",
+  "item.kobitokingdom.mini_tower_mansion": "ミニチュアのタワマン"
 }

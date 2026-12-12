@@ -28,6 +28,28 @@ public class ModItems {
     public static final RegistryObject<Item> KOBITO_GUN = ITEMS.register("kobito_gun",
             () -> new KobitoGunItem(new Item.Properties().durability(250)));
 
+    public static final RegistryObject<Item> MINI_SMALL_HOUSE = ITEMS.register("mini_small_house",
+            () -> new com.kobito.kingdom.item.MiniHouseItem(com.kobito.kingdom.block.MiniKind.SMALL_HOUSE, new Item.Properties()));
+    public static final RegistryObject<Item> MINI_TWO_STORY = ITEMS.register("mini_two_story",
+            () -> new com.kobito.kingdom.item.MiniHouseItem(com.kobito.kingdom.block.MiniKind.TWO_STORY, new Item.Properties()));
+    public static final RegistryObject<Item> MINI_APARTMENT = ITEMS.register("mini_apartment",
+            () -> new com.kobito.kingdom.item.MiniHouseItem(com.kobito.kingdom.block.MiniKind.APARTMENT, new Item.Properties()));
+    public static final RegistryObject<Item> MINI_OFFICE = ITEMS.register("mini_office",
+            () -> new com.kobito.kingdom.item.MiniHouseItem(com.kobito.kingdom.block.MiniKind.OFFICE, new Item.Properties()));
+    public static final RegistryObject<Item> MINI_TOWER_MANSION = ITEMS.register("mini_tower_mansion",
+            () -> new com.kobito.kingdom.item.MiniHouseItem(com.kobito.kingdom.block.MiniKind.TOWER_MANSION, new Item.Properties()));
+
+    /** 種類ごとのミニチュアの家のアイテム */
+    public static Item miniHouse(com.kobito.kingdom.block.MiniKind kind) {
+        return switch (kind) {
+            case SMALL_HOUSE -> MINI_SMALL_HOUSE.get();
+            case TWO_STORY -> MINI_TWO_STORY.get();
+            case APARTMENT -> MINI_APARTMENT.get();
+            case OFFICE -> MINI_OFFICE.get();
+            case TOWER_MANSION -> MINI_TOWER_MANSION.get();
+        };
+    }
+
     public static final RegistryObject<Item> GRENADE = ITEMS.register("grenade",
             () -> new GrenadeItem(new Item.Properties().stacksTo(16)));
     public static final RegistryObject<Item> MEDAL = ITEMS.register("medal",

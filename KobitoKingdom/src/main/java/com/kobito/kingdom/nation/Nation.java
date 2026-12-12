@@ -88,6 +88,9 @@ public class Nation {
     public transient int builderCount;
     /** 陸軍の乗り物がこわされたあと、次が出るまでの時間（保存しない） */
     public transient int vehicleCooldown;
+    /** 車が走れる道路（なめらかな石）のマス。調べた時間といっしょに覚えておく（保存しない） */
+    public transient java.util.Map<Long, Integer> roadNet;
+    public transient long roadNetTime;
     /** 道路の完成をもう知らせたか（保存しない） */
     private transient boolean roadsAnnounced;
 
@@ -205,6 +208,7 @@ public class Nation {
     public void announceRoadsDone(net.minecraft.server.level.ServerLevel level) {
         if (roadsAnnounced || roadsBuilt == 0) return;
         roadsAnnounced = true;
+        RoadPlanner.invalidate(this);
         NationManager.broadcast(level.getServer(), Component.literal("🛣 ").append(displayName())
                 .append(" の道路ができあがりました！ 小さな車が走りはじめます").withStyle(ChatFormatting.GRAY));
     }
