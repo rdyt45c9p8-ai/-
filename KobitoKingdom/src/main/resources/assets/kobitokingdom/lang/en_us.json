@@ -36,5 +36,10 @@
   "item.kobitokingdom.mini_two_story": "Miniature Two-Story House",
   "item.kobitokingdom.mini_apartment": "Miniature Apartment",
   "item.kobitokingdom.mini_office": "Miniature Office Building",
-  "item.kobitokingdom.mini_tower_mansion": "Miniature Tower Mansion"
+  "item.kobitokingdom.mini_tower_mansion": "Miniature Tower Mansion",
+  "item.kobitokingdom.mini_market": "Miniature Market",
+  "item.kobitokingdom.mini_watch_tower": "Miniature Watch Tower",
+  "item.kobitokingdom.mini_school": "Miniature School",
+  "item.kobitokingdom.mini_hospital": "Miniature Hospital",
+  "item.kobitokingdom.mini_castle": "Miniature Castle"
 }

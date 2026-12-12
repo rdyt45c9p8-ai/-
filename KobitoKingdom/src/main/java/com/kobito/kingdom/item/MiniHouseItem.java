@@ -75,7 +75,8 @@ public class MiniHouseItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.literal("高さ " + kind.height + " ブロック・" + kind.capacity + "人が住めるミニチュア").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.literal("高さ " + kind.height + " ブロック・" + (kind.isHome() ? kind.capacity + "人が住めるミニチュア"
+                : "飾りのミニチュア")).withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.literal("染料を持って右クリックすると、屋根の色が変わります").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

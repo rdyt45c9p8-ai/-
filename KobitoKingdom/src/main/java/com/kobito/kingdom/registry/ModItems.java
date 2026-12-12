@@ -40,6 +40,17 @@ public class ModItems {
             () -> new com.kobito.kingdom.item.MiniHouseItem(com.kobito.kingdom.block.MiniKind.TOWER_MANSION, new Item.Properties()));
 
     /** 種類ごとのミニチュアの家のアイテム */
+    public static final RegistryObject<Item> MINI_MARKET = ITEMS.register("mini_market",
+            () -> new com.kobito.kingdom.item.MiniHouseItem(com.kobito.kingdom.block.MiniKind.MARKET, new Item.Properties()));
+    public static final RegistryObject<Item> MINI_WATCH_TOWER = ITEMS.register("mini_watch_tower",
+            () -> new com.kobito.kingdom.item.MiniHouseItem(com.kobito.kingdom.block.MiniKind.WATCH_TOWER, new Item.Properties()));
+    public static final RegistryObject<Item> MINI_SCHOOL = ITEMS.register("mini_school",
+            () -> new com.kobito.kingdom.item.MiniHouseItem(com.kobito.kingdom.block.MiniKind.SCHOOL, new Item.Properties()));
+    public static final RegistryObject<Item> MINI_HOSPITAL = ITEMS.register("mini_hospital",
+            () -> new com.kobito.kingdom.item.MiniHouseItem(com.kobito.kingdom.block.MiniKind.HOSPITAL, new Item.Properties()));
+    public static final RegistryObject<Item> MINI_CASTLE = ITEMS.register("mini_castle",
+            () -> new com.kobito.kingdom.item.MiniHouseItem(com.kobito.kingdom.block.MiniKind.CASTLE, new Item.Properties()));
+
     public static Item miniHouse(com.kobito.kingdom.block.MiniKind kind) {
         return switch (kind) {
             case SMALL_HOUSE -> MINI_SMALL_HOUSE.get();
@@ -47,6 +58,11 @@ public class ModItems {
             case APARTMENT -> MINI_APARTMENT.get();
             case OFFICE -> MINI_OFFICE.get();
             case TOWER_MANSION -> MINI_TOWER_MANSION.get();
+            case MARKET -> MINI_MARKET.get();
+            case WATCH_TOWER -> MINI_WATCH_TOWER.get();
+            case SCHOOL -> MINI_SCHOOL.get();
+            case HOSPITAL -> MINI_HOSPITAL.get();
+            case CASTLE -> MINI_CASTLE.get();
         };
     }
 

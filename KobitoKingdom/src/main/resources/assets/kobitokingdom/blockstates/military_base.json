@@ -1,7 +1,1 @@
-{
-  "variants": {
-    "": {
-      "model": "kobitokingdom:block/military_base"
-    }
-  }
-}
+{ "variants": { "": { "model": "kobitokingdom:block/mini/facility_military_base" } } }

@@ -1,5 +1,7 @@
 package com.kobito.kingdom.block;
 
+import net.minecraft.world.level.block.state.BlockState;
+
 import com.kobito.kingdom.nation.Nation;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -18,6 +20,15 @@ public class HarborBlock extends FacilityBlock {
 
     public HarborBlock(Properties properties) {
         super(properties);
+    }
+
+    private static final net.minecraft.world.phys.shapes.VoxelShape SHAPE = net.minecraft.world.level.block.Block.box(0, 0, 0, 16, 6, 16);
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public net.minecraft.world.phys.shapes.VoxelShape getShape(BlockState state, net.minecraft.world.level.BlockGetter level,
+                                                                BlockPos pos, net.minecraft.world.phys.shapes.CollisionContext ctx) {
+        return SHAPE;
     }
 
     @Override

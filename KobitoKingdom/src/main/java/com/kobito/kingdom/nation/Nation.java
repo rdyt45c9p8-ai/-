@@ -37,8 +37,9 @@ public class Nation {
             return sizeOf(type, variant);
         }
 
-        /** 建物の中の真ん中（床の1つ上） */
+        /** 建物の中の真ん中（床の1つ上）。ミニチュアなら、入口の前 */
         public BlockPos center() {
+            if (mini() != null) return HouseBuilder.localToWorld(origin, facing, size(), 1, 1, 0);
             return origin.offset(size() / 2, 1, size() / 2);
         }
 
@@ -46,6 +47,19 @@ public class Nation {
         @org.jetbrains.annotations.Nullable
         public MiniKind miniKind() {
             return type == BuildingType.HOUSE && variant >= 0 ? MiniKind.byId(variant) : null;
+        }
+
+        /** ミニチュアの建物の種類（家も市場なども。前のバージョンの大きな建物はnull） */
+        @org.jetbrains.annotations.Nullable
+        public MiniKind mini() {
+            return variant >= 0 ? MiniKind.byId(variant) : null;
+        }
+
+        /** ミニチュアの建物のてっぺん（見張り塔の機関銃の場所） */
+        public BlockPos top() {
+            MiniKind k = mini();
+            if (k == null) return center().above(9);
+            return HouseBuilder.localToWorld(origin, facing, size(), 1, 1 + k.height, 1);
         }
 
         /** 住める国民の数 */
@@ -63,7 +77,8 @@ public class Nation {
     }
 
     public static int sizeOf(BuildingType type, int variant) {
-        return type == BuildingType.HOUSE && variant < 0 ? 5 : type.size;
+        if (variant >= 0) return 3;   // ミニチュアは3×3の土地
+        return type == BuildingType.HOUSE ? 5 : type.size;
     }
 
     public final int id;
@@ -225,7 +240,7 @@ public class Nation {
 
     /** 建築中の建物の名前（家なら一軒家・タワマンなど） */
     public String buildLabel() {
-        return buildType == BuildingType.HOUSE && buildVariant >= 0 ? MiniKind.byId(buildVariant).label : buildType.label;
+        return buildVariant >= 0 ? MiniKind.byId(buildVariant).label : buildType.label;
     }
 
     /** 建築中の建物の大きさ */

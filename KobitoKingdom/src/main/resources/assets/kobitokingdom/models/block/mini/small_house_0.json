@@ -1,12 +1,12 @@
 {
  "parent": "minecraft:block/block",
  "textures": {
-  "house_side": "kobitokingdom:block/mini/house_side",
+  "base": "kobitokingdom:block/mini/base",
   "roof_flat": "kobitokingdom:block/mini/roof_flat",
+  "house_front": "kobitokingdom:block/mini/house_front",
+  "house_side": "kobitokingdom:block/mini/house_side",
   "roof": "kobitokingdom:block/mini/roof",
   "accent": "kobitokingdom:block/mini/accent",
-  "base": "kobitokingdom:block/mini/base",
-  "house_front": "kobitokingdom:block/mini/house_front",
   "particle": "kobitokingdom:block/mini/house_side"
  },
  "elements": [

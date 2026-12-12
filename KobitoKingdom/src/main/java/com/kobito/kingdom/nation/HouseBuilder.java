@@ -189,7 +189,7 @@ public final class HouseBuilder {
     public static List<Placement> blueprint(BuildingType type, int variant, BlockPos origin, Direction facing, int nationColor) {
         Plan p = new Plan(origin, facing, Nation.sizeOf(type, variant));
         BlockState wool = woolFor(nationColor);
-        if (type == BuildingType.HOUSE && variant >= 0) {
+        if (variant >= 0) {
             miniHouse(p, MiniKind.byId(variant), dyeFor(nationColor));
             return p.list;
         }
@@ -211,10 +211,12 @@ public final class HouseBuilder {
                 for (int lz = 0; lz < 3; lz++)
                     p.list.add(new Placement(p.at(lx, y, lz), Blocks.DIRT.defaultBlockState(), true));
         boolean city = kind == MiniKind.OFFICE || kind == MiniKind.TOWER_MANSION;
+        boolean civic = !kind.isHome();
         for (int lx = 0; lx < 3; lx++)
             for (int lz = 0; lz < 3; lz++) {
                 BlockState ground = city ? Blocks.SMOOTH_STONE.defaultBlockState() : Blocks.GRASS_BLOCK.defaultBlockState();
                 if (lx == 1 && lz == 0) ground = city ? Blocks.POLISHED_ANDESITE.defaultBlockState() : Blocks.DIRT_PATH.defaultBlockState();
+                if (civic) ground = (lx == 1 || lz == 0) ? Blocks.POLISHED_ANDESITE.defaultBlockState() : Blocks.GRASS_BLOCK.defaultBlockState();
                 p.set(lx, 0, lz, ground);
             }
         for (int y = 1; y <= kind.height + 1; y++)
@@ -230,7 +232,12 @@ public final class HouseBuilder {
         }
         // ジオラマの飾り：庭木や花、街灯
         int seed = Math.floorMod(p.origin.hashCode(), 4);
-        if (city) {
+        if (civic) {
+            p.set(0, 1, 0, Blocks.LANTERN.defaultBlockState());
+            p.set(2, 1, 0, Blocks.LANTERN.defaultBlockState());
+            p.set(0, 1, 2, Blocks.AZALEA.defaultBlockState());
+            p.set(2, 1, 2, Blocks.FLOWERING_AZALEA.defaultBlockState());
+        } else if (city) {
             p.set(seed % 2 == 0 ? 0 : 2, 1, 0, Blocks.LANTERN.defaultBlockState());
             p.set(seed % 2 == 0 ? 2 : 0, 1, 2, Blocks.POTTED_AZALEA.defaultBlockState());
         } else {
@@ -434,7 +441,8 @@ public final class HouseBuilder {
     /** 首都のまわりで、建物を建てられる場所をさがす（近いところから順に全部しらべる） */
     @Nullable
     public static BlockPos findSite(ServerLevel level, Nation n, NationManager mgr, BuildingType type) {
-        return findSite(level, n, mgr, type, type == BuildingType.HOUSE ? nextHomeKind(n).height + 1 : type.height);
+        MiniKind k = type == BuildingType.HOUSE ? nextHomeKind(n) : MiniKind.of(type);
+        return findSite(level, n, mgr, type, k.height + 1);
     }
 
     @Nullable
@@ -457,7 +465,7 @@ public final class HouseBuilder {
             double bestScore = Double.MAX_VALUE;
             int found = 0;
             for (int[] c : candidates) {
-                BlockPos origin = checkSite(level, n, mgr, type.size, height,
+                BlockPos origin = checkSite(level, n, mgr, 3, height,
                         n.corePos.getX() + c[0], n.corePos.getZ() + c[1], relaxed);
                 if (origin == null) continue;
                 double score = Math.abs(origin.getY() - n.corePos.getY()) * 3 + Math.sqrt(c[0] * c[0] + c[1] * c[1]);
@@ -576,17 +584,17 @@ public final class HouseBuilder {
                                        @Nullable MiniKind kind, boolean pay) {
         if (n.buildSite != null) return false;
         if (type == BuildingType.HOUSE && kind == null) kind = nextHomeKind(n);
-        if (type != BuildingType.HOUSE) kind = null;
-        BlockPos site = findSite(level, n, mgr, type, kind != null ? kind.height + 1 : type.height);
+        if (type != BuildingType.HOUSE) kind = MiniKind.of(type);
+        BlockPos site = findSite(level, n, mgr, type, kind.height + 1);
         if (site == null) return false;
-        if (pay) n.money -= kind != null ? kind.cost : type.cost;
-        n.buildVariant = kind != null ? kind.ordinal() : -1;
+        if (pay) n.money -= kind.cost;
+        n.buildVariant = kind.ordinal();
         n.buildSite = site;
         n.buildType = type;
-        n.buildFacing = facingToward(site, type.size, n.corePos);
+        n.buildFacing = facingToward(site, 3, n.corePos);
         n.buildProgress = 0;
         mgr.setDirty();
-        int c = type.size / 2;
+        int c = 1;
         NationManager.broadcast(level.getServer(), Component.literal("🔨 ").withStyle(ChatFormatting.GOLD)
                 .append(n.displayName())
                 .append(Component.literal(" で" + n.buildLabel() + "の建築が始まりました！（"
@@ -599,7 +607,7 @@ public final class HouseBuilder {
     public static void finishProject(ServerLevel level, Nation n, NationManager mgr) {
         if (n.buildSite == null) return;
         BuildingType type = n.buildType;
-        Nation.Building built = new Nation.Building(type, n.buildSite, n.buildFacing, type == BuildingType.HOUSE ? n.buildVariant : -1);
+        Nation.Building built = new Nation.Building(type, n.buildSite, n.buildFacing, n.buildVariant);
         String label = n.buildLabel();
         n.buildings.add(built);
         n.buildVariant = -1;
@@ -614,7 +622,7 @@ public final class HouseBuilder {
             case HOSPITAL -> "医者がやってきて、ケガが早く治るようになります。";
             case CASTLE -> "首都HPが" + n.maxCapitalHp() + "になりました！ 大統領はお城でくらします。";
         };
-        String icon = built.miniKind() != null ? built.miniKind().icon : type.icon;
+        String icon = built.mini() != null ? built.mini().icon : type.icon;
         NationManager.broadcast(level.getServer(), Component.literal(icon + " ").withStyle(ChatFormatting.GREEN)
                 .append(n.displayName())
                 .append(Component.literal(" に" + label + "が完成しました！ " + effect).withStyle(ChatFormatting.GREEN)));

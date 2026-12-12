@@ -1,0 +1,43 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "base": "kobitokingdom:block/mini/base",
+  "stone_wall": "kobitokingdom:block/mini/stone_wall",
+  "stone_slit": "kobitokingdom:block/mini/stone_slit",
+  "particle": "kobitokingdom:block/mini/stone_wall"
+ },
+ "elements": [
+  {
+   "from": [
+    4,
+    0,
+    4
+   ],
+   "to": [
+    12,
+    16,
+    12
+   ],
+   "faces": {
+    "north": {
+     "texture": "#stone_slit"
+    },
+    "south": {
+     "texture": "#stone_slit"
+    },
+    "east": {
+     "texture": "#stone_wall"
+    },
+    "west": {
+     "texture": "#stone_wall"
+    },
+    "up": {
+     "texture": "#base"
+    },
+    "down": {
+     "texture": "#base"
+    }
+   }
+  }
+ ]
+}

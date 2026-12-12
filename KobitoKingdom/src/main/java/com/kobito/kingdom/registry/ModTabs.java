@@ -26,6 +26,11 @@ public class ModTabs {
                         output.accept(ModItems.MINI_APARTMENT.get());
                         output.accept(ModItems.MINI_OFFICE.get());
                         output.accept(ModItems.MINI_TOWER_MANSION.get());
+                        output.accept(ModItems.MINI_MARKET.get());
+                        output.accept(ModItems.MINI_WATCH_TOWER.get());
+                        output.accept(ModItems.MINI_SCHOOL.get());
+                        output.accept(ModItems.MINI_HOSPITAL.get());
+                        output.accept(ModItems.MINI_CASTLE.get());
                         output.accept(ModItems.KOBITO_GUN.get());
                         output.accept(ModItems.GRENADE.get());
                         output.accept(ModItems.MEDAL.get());

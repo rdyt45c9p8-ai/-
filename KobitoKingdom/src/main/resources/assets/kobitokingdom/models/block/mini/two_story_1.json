@@ -2,9 +2,9 @@
  "parent": "minecraft:block/block",
  "textures": {
   "roof_flat": "kobitokingdom:block/mini/roof_flat",
+  "base": "kobitokingdom:block/mini/base",
   "roof": "kobitokingdom:block/mini/roof",
   "two_story_upper": "kobitokingdom:block/mini/two_story_upper",
-  "base": "kobitokingdom:block/mini/base",
   "particle": "kobitokingdom:block/mini/two_story_upper"
  },
  "elements": [

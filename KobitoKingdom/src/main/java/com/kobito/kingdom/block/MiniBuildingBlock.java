@@ -34,6 +34,16 @@ public class MiniBuildingBlock extends HorizontalDirectionalBlock {
     private static final VoxelShape TOWER_BASE = Shapes.or(Block.box(1, 0, 1, 15, 5, 15), Block.box(3, 5, 3, 13, 16, 13));
     private static final VoxelShape TOWER_MID = Block.box(3, 0, 3, 13, 16, 13);
     private static final VoxelShape TOWER_TOP = Block.box(2.5, 0, 2.5, 13.5, 14.5, 13.5);
+    private static final VoxelShape MARKET = Block.box(0.5, 0, 0.5, 15.5, 8, 15.5);
+    private static final VoxelShape WATCH_LOW = Block.box(4, 0, 4, 12, 16, 12);
+    private static final VoxelShape WATCH_TOP = Block.box(3, 0, 3, 13, 9, 13);
+    private static final VoxelShape SCHOOL_LOW = Block.box(1, 0, 3, 15, 16, 13);
+    private static final VoxelShape SCHOOL_TOP = Block.box(1, 0, 3, 15, 15, 13);
+    private static final VoxelShape HOSPITAL_LOW = Block.box(1, 0, 2, 15, 16, 14);
+    private static final VoxelShape HOSPITAL_TOP = Block.box(0.6, 0, 1.6, 15.4, 13, 14.4);
+    private static final VoxelShape CASTLE_LOW = Block.box(0, 0, 0, 16, 16, 16);
+    private static final VoxelShape CASTLE_MID = Block.box(2.5, 0, 2.5, 13.5, 16, 13.5);
+    private static final VoxelShape CASTLE_TOP = Block.box(3.5, 0, 3.5, 12.5, 10, 12.5);
 
     public MiniBuildingBlock(Properties props) {
         super(props);
@@ -60,6 +70,11 @@ public class MiniBuildingBlock extends HorizontalDirectionalBlock {
             case APARTMENT -> part == 0 ? WIDE_FULL : APT_TOP;
             case OFFICE -> part < 2 ? WIDE_FULL : OFFICE_TOP;
             case TOWER_MANSION -> part == 0 ? TOWER_BASE : part < 3 ? TOWER_MID : TOWER_TOP;
+            case MARKET -> MARKET;
+            case WATCH_TOWER -> part < 2 ? WATCH_LOW : WATCH_TOP;
+            case SCHOOL -> part == 0 ? SCHOOL_LOW : SCHOOL_TOP;
+            case HOSPITAL -> part == 0 ? HOSPITAL_LOW : HOSPITAL_TOP;
+            case CASTLE -> part == 0 ? CASTLE_LOW : part == 1 ? CASTLE_MID : CASTLE_TOP;
         };
     }
 

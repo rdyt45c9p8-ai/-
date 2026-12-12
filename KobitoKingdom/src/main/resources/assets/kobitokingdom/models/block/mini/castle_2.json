@@ -1,0 +1,333 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "base": "kobitokingdom:block/mini/base",
+  "roof_flat": "kobitokingdom:block/mini/roof_flat",
+  "gold": "kobitokingdom:block/mini/gold",
+  "castle_roof": "kobitokingdom:block/mini/castle_roof",
+  "castle_wall": "kobitokingdom:block/mini/castle_wall",
+  "particle": "kobitokingdom:block/mini/castle_wall"
+ },
+ "elements": [
+  {
+   "from": [
+    3.5,
+    0,
+    3.5
+   ],
+   "to": [
+    12.5,
+    1,
+    12.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#castle_roof"
+    },
+    "south": {
+     "texture": "#castle_roof"
+    },
+    "east": {
+     "texture": "#castle_roof"
+    },
+    "west": {
+     "texture": "#castle_roof"
+    },
+    "up": {
+     "texture": "#castle_roof"
+    },
+    "down": {
+     "texture": "#castle_roof"
+    }
+   }
+  },
+  {
+   "from": [
+    4.5,
+    1,
+    4.5
+   ],
+   "to": [
+    11.5,
+    2,
+    11.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#castle_roof"
+    },
+    "south": {
+     "texture": "#castle_roof"
+    },
+    "east": {
+     "texture": "#castle_roof"
+    },
+    "west": {
+     "texture": "#castle_roof"
+    },
+    "up": {
+     "texture": "#castle_roof"
+    },
+    "down": {
+     "texture": "#castle_roof"
+    }
+   }
+  },
+  {
+   "from": [
+    5.5,
+    2,
+    5.5
+   ],
+   "to": [
+    10.5,
+    3,
+    10.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#castle_roof"
+    },
+    "south": {
+     "texture": "#castle_roof"
+    },
+    "east": {
+     "texture": "#castle_roof"
+    },
+    "west": {
+     "texture": "#castle_roof"
+    },
+    "up": {
+     "texture": "#castle_roof"
+    },
+    "down": {
+     "texture": "#castle_roof"
+    }
+   }
+  },
+  {
+   "from": [
+    6,
+    3,
+    6
+   ],
+   "to": [
+    10,
+    7,
+    10
+   ],
+   "faces": {
+    "north": {
+     "texture": "#castle_wall"
+    },
+    "south": {
+     "texture": "#castle_wall"
+    },
+    "east": {
+     "texture": "#castle_wall"
+    },
+    "west": {
+     "texture": "#castle_wall"
+    },
+    "up": {
+     "texture": "#roof_flat"
+    },
+    "down": {
+     "texture": "#base"
+    }
+   }
+  },
+  {
+   "from": [
+    5,
+    7,
+    5
+   ],
+   "to": [
+    11,
+    8,
+    11
+   ],
+   "faces": {
+    "north": {
+     "texture": "#castle_roof"
+    },
+    "south": {
+     "texture": "#castle_roof"
+    },
+    "east": {
+     "texture": "#castle_roof"
+    },
+    "west": {
+     "texture": "#castle_roof"
+    },
+    "up": {
+     "texture": "#castle_roof"
+    },
+    "down": {
+     "texture": "#castle_roof"
+    }
+   }
+  },
+  {
+   "from": [
+    6,
+    8,
+    6
+   ],
+   "to": [
+    10,
+    9,
+    10
+   ],
+   "faces": {
+    "north": {
+     "texture": "#castle_roof"
+    },
+    "south": {
+     "texture": "#castle_roof"
+    },
+    "east": {
+     "texture": "#castle_roof"
+    },
+    "west": {
+     "texture": "#castle_roof"
+    },
+    "up": {
+     "texture": "#castle_roof"
+    },
+    "down": {
+     "texture": "#castle_roof"
+    }
+   }
+  },
+  {
+   "from": [
+    7,
+    9,
+    7
+   ],
+   "to": [
+    9,
+    10,
+    9
+   ],
+   "faces": {
+    "north": {
+     "texture": "#castle_roof"
+    },
+    "south": {
+     "texture": "#castle_roof"
+    },
+    "east": {
+     "texture": "#castle_roof"
+    },
+    "west": {
+     "texture": "#castle_roof"
+    },
+    "up": {
+     "texture": "#castle_roof"
+    },
+    "down": {
+     "texture": "#castle_roof"
+    }
+   }
+  },
+  {
+   "from": [
+    4.5,
+    10,
+    7.5
+   ],
+   "to": [
+    5.5,
+    11.5,
+    8.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#gold"
+    },
+    "south": {
+     "texture": "#gold"
+    },
+    "east": {
+     "texture": "#gold"
+    },
+    "west": {
+     "texture": "#gold"
+    },
+    "up": {
+     "texture": "#gold"
+    },
+    "down": {
+     "texture": "#gold"
+    }
+   }
+  },
+  {
+   "from": [
+    10.5,
+    10,
+    7.5
+   ],
+   "to": [
+    11.5,
+    11.5,
+    8.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#gold"
+    },
+    "south": {
+     "texture": "#gold"
+    },
+    "east": {
+     "texture": "#gold"
+    },
+    "west": {
+     "texture": "#gold"
+    },
+    "up": {
+     "texture": "#gold"
+    },
+    "down": {
+     "texture": "#gold"
+    }
+   }
+  },
+  {
+   "from": [
+    7.5,
+    10,
+    7.5
+   ],
+   "to": [
+    8.5,
+    11,
+    8.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#castle_roof"
+    },
+    "south": {
+     "texture": "#castle_roof"
+    },
+    "east": {
+     "texture": "#castle_roof"
+    },
+    "west": {
+     "texture": "#castle_roof"
+    },
+    "up": {
+     "texture": "#castle_roof"
+    },
+    "down": {
+     "texture": "#castle_roof"
+    }
+   }
+  }
+ ]
+}

@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/cube_bottom_top",
-  "textures": {
-    "top": "kobitokingdom:block/harbor_top",
-    "bottom": "kobitokingdom:block/harbor_side",
-    "side": "kobitokingdom:block/harbor_side"
-  }
-}

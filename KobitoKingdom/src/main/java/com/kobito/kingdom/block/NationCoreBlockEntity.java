@@ -82,6 +82,10 @@ public class NationCoreBlockEntity extends BlockEntity {
         MinecraftServer server = sl.getServer();
         RandomSource r = sl.getRandom();
         if (!n.corePos.equals(pos)) n.corePos = pos.immutable();
+        int flag = com.kobito.kingdom.nation.HouseBuilder.dyeFor(n.color).getId();   // 旗を国の色にする
+        if (state.hasProperty(NationCoreBlock.COLOR) && state.getValue(NationCoreBlock.COLOR) != flag) {
+            level.setBlock(pos, state.setValue(NationCoreBlock.COLOR, flag), 3);
+        }
         boolean bigTick = be.timer % 400 == 0;
 
         // ---- 1. 人口調査
@@ -452,7 +456,7 @@ public class NationCoreBlockEntity extends BlockEntity {
         }
         for (Nation.Building b : n.buildings) {   // 見張り塔のてっぺんからも撃つ
             if (b.type() != BuildingType.TOWER) continue;
-            BlockPos top = b.center().above(9);
+            BlockPos top = b.top();
             if (!sl.isLoaded(top)) continue;
             guns.add(new Vec3(top.getX() + 0.5, top.getY() + 0.6, top.getZ() + 0.5));
             ranges.add(18.0);

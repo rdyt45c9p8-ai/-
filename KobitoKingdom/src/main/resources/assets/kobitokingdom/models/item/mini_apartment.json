@@ -1,12 +1,12 @@
 {
  "parent": "minecraft:block/block",
  "textures": {
-  "roof_flat": "kobitokingdom:block/mini/roof_flat",
-  "apartment_side": "kobitokingdom:block/mini/apartment_side",
-  "accent": "kobitokingdom:block/mini/accent",
-  "metal": "kobitokingdom:block/mini/metal",
-  "apartment_entrance": "kobitokingdom:block/mini/apartment_entrance",
   "base": "kobitokingdom:block/mini/base",
+  "apartment_side": "kobitokingdom:block/mini/apartment_side",
+  "metal": "kobitokingdom:block/mini/metal",
+  "roof_flat": "kobitokingdom:block/mini/roof_flat",
+  "apartment_entrance": "kobitokingdom:block/mini/apartment_entrance",
+  "accent": "kobitokingdom:block/mini/accent",
   "particle": "kobitokingdom:block/mini/apartment_side",
   "apartment_top": "kobitokingdom:block/mini/apartment_top"
  },

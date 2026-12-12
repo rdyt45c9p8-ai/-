@@ -68,11 +68,12 @@ public class KobitoCommand {
                                 .then(Commands.argument("type", StringArgumentType.word())
                                         .suggests((ctx, b) -> SharedSuggestionProvider.suggest(Stream.concat(
                                                 Arrays.stream(BuildingType.values()).map(t -> t.name().toLowerCase(Locale.ROOT)),
-                                                Arrays.stream(MiniKind.values()).map(MiniKind::getSerializedName)), b))
+                                                Arrays.stream(MiniKind.values()).filter(MiniKind::isHome).map(MiniKind::getSerializedName)), b))
                                         .executes(ctx -> {
                                             String name = StringArgumentType.getString(ctx, "type");
                                             MiniKind kind = MiniKind.parse(name);
-                                            BuildingType t = kind != null ? BuildingType.HOUSE : BuildingType.parse(name);
+                                            BuildingType t = kind != null ? kind.buildingType() : BuildingType.parse(name);
+                                            if (kind != null && !kind.isHome()) kind = null;
                                             if (t == null) {
                                                 ctx.getSource().sendFailure(Component.literal("建物の種類は house / market / tower / school / hospital / castle、"
                                                         + "家の種類は small_house（一軒家）/ two_story（戸建て）/ apartment（マンション）/ office（ビル）/ tower_mansion（タワマン）です。"));
@@ -240,8 +241,7 @@ public class KobitoCommand {
         if (!HouseBuilder.startProject(level, n, mgr, type, kind, false)) {
             String label = kind != null ? kind.label : HouseBuilder.labelOf(n, type);
             src.sendFailure(Component.literal("首都から" + HouseBuilder.MIN_DIST + "〜" + HouseBuilder.MAX_DIST
-                    + "ブロックのところに、" + label + "を建てられる場所（" + type.size + "×" + type.size
-                    + "で、でこぼこが2段まで、水や建物がない）が見つかりませんでした。"));
+                    + "ブロックのところに、" + label + "を建てられる場所（3×3で、でこぼこが2段まで、水や建物がない）が見つかりませんでした。"));
             return 0;
         }
         if (n.builders == 0) KobitoEntity.spawnFor(ModEntities.BUILDER.get(), level, n);

@@ -31,9 +31,26 @@ import javax.annotation.Nullable;
 
 /** 建国の旗：置いた場所が新しい国の首都になる */
 public class NationCoreBlock extends BaseEntityBlock {
+    /** 旗の色（国の色にいちばん近い染料） */
+    public static final net.minecraft.world.level.block.state.properties.IntegerProperty COLOR = MiniBuildingBlock.COLOR;
 
     public NationCoreBlock(Properties properties) {
         super(properties);
+        registerDefaultState(stateDefinition.any().setValue(COLOR, 14));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<net.minecraft.world.level.block.Block, BlockState> builder) {
+        builder.add(COLOR);
+    }
+
+    private static final net.minecraft.world.phys.shapes.VoxelShape SHAPE = net.minecraft.world.phys.shapes.Shapes.or(net.minecraft.world.level.block.Block.box(0, 0, 0, 16, 7, 16), net.minecraft.world.level.block.Block.box(4.4, 0, 3.4, 5.6, 16, 4.6));
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public net.minecraft.world.phys.shapes.VoxelShape getShape(BlockState state, net.minecraft.world.level.BlockGetter level,
+                                                                BlockPos pos, net.minecraft.world.phys.shapes.CollisionContext ctx) {
+        return SHAPE;
     }
 
     @Override

@@ -13,7 +13,17 @@ public enum MiniKind implements StringRepresentable {
     /** ビル：3ブロック */
     OFFICE("office", "ビル", "🏢", 3, 4, 45),
     /** タワーマンション：4ブロック */
-    TOWER_MANSION("tower_mansion", "タワマン", "🏙", 4, 8, 60);
+    TOWER_MANSION("tower_mansion", "タワマン", "🏙", 4, 8, 60),
+    /** 市場：屋台がならぶ（1ブロック） */
+    MARKET("market", "市場", "🛒", 1, 0, 40),
+    /** 見張り塔：石の塔（3ブロック） */
+    WATCH_TOWER("watch_tower", "見張り塔", "🗼", 3, 0, 35),
+    /** 学校：時計台のある校舎（2ブロック） */
+    SCHOOL("school", "学校", "🏫", 2, 0, 50),
+    /** 病院：赤十字とヘリポート（2ブロック） */
+    HOSPITAL("hospital", "病院", "🏥", 2, 0, 45),
+    /** お城：石垣の上の天守（3ブロック） */
+    CASTLE("castle", "お城", "🏯", 3, 0, 80);
 
     private final String id;
     public final String label;
@@ -32,6 +42,36 @@ public enum MiniKind implements StringRepresentable {
         this.height = height;
         this.capacity = capacity;
         this.cost = cost;
+    }
+
+    /** 住むための家か（市場・学校などはfalse） */
+    public boolean isHome() {
+        return ordinal() <= TOWER_MANSION.ordinal();
+    }
+
+    /** 国が建てる建物の種類 */
+    public com.kobito.kingdom.nation.BuildingType buildingType() {
+        return switch (this) {
+            case MARKET -> com.kobito.kingdom.nation.BuildingType.MARKET;
+            case WATCH_TOWER -> com.kobito.kingdom.nation.BuildingType.TOWER;
+            case SCHOOL -> com.kobito.kingdom.nation.BuildingType.SCHOOL;
+            case HOSPITAL -> com.kobito.kingdom.nation.BuildingType.HOSPITAL;
+            case CASTLE -> com.kobito.kingdom.nation.BuildingType.CASTLE;
+            default -> com.kobito.kingdom.nation.BuildingType.HOUSE;
+        };
+    }
+
+    /** 家いがいの建物のミニチュア（家ならnull） */
+    @org.jetbrains.annotations.Nullable
+    public static MiniKind of(com.kobito.kingdom.nation.BuildingType type) {
+        return switch (type) {
+            case MARKET -> MARKET;
+            case TOWER -> WATCH_TOWER;
+            case SCHOOL -> SCHOOL;
+            case HOSPITAL -> HOSPITAL;
+            case CASTLE -> CASTLE;
+            default -> null;
+        };
     }
 
     @Override

@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/cube_bottom_top",
-  "textures": {
-    "top": "kobitokingdom:block/military_base_top",
-    "bottom": "kobitokingdom:block/military_base_top",
-    "side": "kobitokingdom:block/military_base_side"
-  }
-}

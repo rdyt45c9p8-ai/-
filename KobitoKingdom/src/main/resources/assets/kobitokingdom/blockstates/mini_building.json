@@ -60,6 +60,66 @@
   "facing=north,kind=tower_mansion,part=3": {
    "model": "kobitokingdom:block/mini/tower_mansion_3"
   },
+  "facing=north,kind=market,part=0": {
+   "model": "kobitokingdom:block/mini/market_0"
+  },
+  "facing=north,kind=market,part=1": {
+   "model": "kobitokingdom:block/mini/market_0"
+  },
+  "facing=north,kind=market,part=2": {
+   "model": "kobitokingdom:block/mini/market_0"
+  },
+  "facing=north,kind=market,part=3": {
+   "model": "kobitokingdom:block/mini/market_0"
+  },
+  "facing=north,kind=watch_tower,part=0": {
+   "model": "kobitokingdom:block/mini/watch_tower_0"
+  },
+  "facing=north,kind=watch_tower,part=1": {
+   "model": "kobitokingdom:block/mini/watch_tower_1"
+  },
+  "facing=north,kind=watch_tower,part=2": {
+   "model": "kobitokingdom:block/mini/watch_tower_2"
+  },
+  "facing=north,kind=watch_tower,part=3": {
+   "model": "kobitokingdom:block/mini/watch_tower_2"
+  },
+  "facing=north,kind=school,part=0": {
+   "model": "kobitokingdom:block/mini/school_0"
+  },
+  "facing=north,kind=school,part=1": {
+   "model": "kobitokingdom:block/mini/school_1"
+  },
+  "facing=north,kind=school,part=2": {
+   "model": "kobitokingdom:block/mini/school_1"
+  },
+  "facing=north,kind=school,part=3": {
+   "model": "kobitokingdom:block/mini/school_1"
+  },
+  "facing=north,kind=hospital,part=0": {
+   "model": "kobitokingdom:block/mini/hospital_0"
+  },
+  "facing=north,kind=hospital,part=1": {
+   "model": "kobitokingdom:block/mini/hospital_1"
+  },
+  "facing=north,kind=hospital,part=2": {
+   "model": "kobitokingdom:block/mini/hospital_1"
+  },
+  "facing=north,kind=hospital,part=3": {
+   "model": "kobitokingdom:block/mini/hospital_1"
+  },
+  "facing=north,kind=castle,part=0": {
+   "model": "kobitokingdom:block/mini/castle_0"
+  },
+  "facing=north,kind=castle,part=1": {
+   "model": "kobitokingdom:block/mini/castle_1"
+  },
+  "facing=north,kind=castle,part=2": {
+   "model": "kobitokingdom:block/mini/castle_2"
+  },
+  "facing=north,kind=castle,part=3": {
+   "model": "kobitokingdom:block/mini/castle_2"
+  },
   "facing=east,kind=small_house,part=0": {
    "model": "kobitokingdom:block/mini/small_house_0",
    "y": 90
@@ -138,6 +198,86 @@
   },
   "facing=east,kind=tower_mansion,part=3": {
    "model": "kobitokingdom:block/mini/tower_mansion_3",
+   "y": 90
+  },
+  "facing=east,kind=market,part=0": {
+   "model": "kobitokingdom:block/mini/market_0",
+   "y": 90
+  },
+  "facing=east,kind=market,part=1": {
+   "model": "kobitokingdom:block/mini/market_0",
+   "y": 90
+  },
+  "facing=east,kind=market,part=2": {
+   "model": "kobitokingdom:block/mini/market_0",
+   "y": 90
+  },
+  "facing=east,kind=market,part=3": {
+   "model": "kobitokingdom:block/mini/market_0",
+   "y": 90
+  },
+  "facing=east,kind=watch_tower,part=0": {
+   "model": "kobitokingdom:block/mini/watch_tower_0",
+   "y": 90
+  },
+  "facing=east,kind=watch_tower,part=1": {
+   "model": "kobitokingdom:block/mini/watch_tower_1",
+   "y": 90
+  },
+  "facing=east,kind=watch_tower,part=2": {
+   "model": "kobitokingdom:block/mini/watch_tower_2",
+   "y": 90
+  },
+  "facing=east,kind=watch_tower,part=3": {
+   "model": "kobitokingdom:block/mini/watch_tower_2",
+   "y": 90
+  },
+  "facing=east,kind=school,part=0": {
+   "model": "kobitokingdom:block/mini/school_0",
+   "y": 90
+  },
+  "facing=east,kind=school,part=1": {
+   "model": "kobitokingdom:block/mini/school_1",
+   "y": 90
+  },
+  "facing=east,kind=school,part=2": {
+   "model": "kobitokingdom:block/mini/school_1",
+   "y": 90
+  },
+  "facing=east,kind=school,part=3": {
+   "model": "kobitokingdom:block/mini/school_1",
+   "y": 90
+  },
+  "facing=east,kind=hospital,part=0": {
+   "model": "kobitokingdom:block/mini/hospital_0",
+   "y": 90
+  },
+  "facing=east,kind=hospital,part=1": {
+   "model": "kobitokingdom:block/mini/hospital_1",
+   "y": 90
+  },
+  "facing=east,kind=hospital,part=2": {
+   "model": "kobitokingdom:block/mini/hospital_1",
+   "y": 90
+  },
+  "facing=east,kind=hospital,part=3": {
+   "model": "kobitokingdom:block/mini/hospital_1",
+   "y": 90
+  },
+  "facing=east,kind=castle,part=0": {
+   "model": "kobitokingdom:block/mini/castle_0",
+   "y": 90
+  },
+  "facing=east,kind=castle,part=1": {
+   "model": "kobitokingdom:block/mini/castle_1",
+   "y": 90
+  },
+  "facing=east,kind=castle,part=2": {
+   "model": "kobitokingdom:block/mini/castle_2",
+   "y": 90
+  },
+  "facing=east,kind=castle,part=3": {
+   "model": "kobitokingdom:block/mini/castle_2",
    "y": 90
   },
   "facing=south,kind=small_house,part=0": {
@@ -220,6 +360,86 @@
    "model": "kobitokingdom:block/mini/tower_mansion_3",
    "y": 180
   },
+  "facing=south,kind=market,part=0": {
+   "model": "kobitokingdom:block/mini/market_0",
+   "y": 180
+  },
+  "facing=south,kind=market,part=1": {
+   "model": "kobitokingdom:block/mini/market_0",
+   "y": 180
+  },
+  "facing=south,kind=market,part=2": {
+   "model": "kobitokingdom:block/mini/market_0",
+   "y": 180
+  },
+  "facing=south,kind=market,part=3": {
+   "model": "kobitokingdom:block/mini/market_0",
+   "y": 180
+  },
+  "facing=south,kind=watch_tower,part=0": {
+   "model": "kobitokingdom:block/mini/watch_tower_0",
+   "y": 180
+  },
+  "facing=south,kind=watch_tower,part=1": {
+   "model": "kobitokingdom:block/mini/watch_tower_1",
+   "y": 180
+  },
+  "facing=south,kind=watch_tower,part=2": {
+   "model": "kobitokingdom:block/mini/watch_tower_2",
+   "y": 180
+  },
+  "facing=south,kind=watch_tower,part=3": {
+   "model": "kobitokingdom:block/mini/watch_tower_2",
+   "y": 180
+  },
+  "facing=south,kind=school,part=0": {
+   "model": "kobitokingdom:block/mini/school_0",
+   "y": 180
+  },
+  "facing=south,kind=school,part=1": {
+   "model": "kobitokingdom:block/mini/school_1",
+   "y": 180
+  },
+  "facing=south,kind=school,part=2": {
+   "model": "kobitokingdom:block/mini/school_1",
+   "y": 180
+  },
+  "facing=south,kind=school,part=3": {
+   "model": "kobitokingdom:block/mini/school_1",
+   "y": 180
+  },
+  "facing=south,kind=hospital,part=0": {
+   "model": "kobitokingdom:block/mini/hospital_0",
+   "y": 180
+  },
+  "facing=south,kind=hospital,part=1": {
+   "model": "kobitokingdom:block/mini/hospital_1",
+   "y": 180
+  },
+  "facing=south,kind=hospital,part=2": {
+   "model": "kobitokingdom:block/mini/hospital_1",
+   "y": 180
+  },
+  "facing=south,kind=hospital,part=3": {
+   "model": "kobitokingdom:block/mini/hospital_1",
+   "y": 180
+  },
+  "facing=south,kind=castle,part=0": {
+   "model": "kobitokingdom:block/mini/castle_0",
+   "y": 180
+  },
+  "facing=south,kind=castle,part=1": {
+   "model": "kobitokingdom:block/mini/castle_1",
+   "y": 180
+  },
+  "facing=south,kind=castle,part=2": {
+   "model": "kobitokingdom:block/mini/castle_2",
+   "y": 180
+  },
+  "facing=south,kind=castle,part=3": {
+   "model": "kobitokingdom:block/mini/castle_2",
+   "y": 180
+  },
   "facing=west,kind=small_house,part=0": {
    "model": "kobitokingdom:block/mini/small_house_0",
    "y": 270
@@ -298,6 +518,86 @@
   },
   "facing=west,kind=tower_mansion,part=3": {
    "model": "kobitokingdom:block/mini/tower_mansion_3",
+   "y": 270
+  },
+  "facing=west,kind=market,part=0": {
+   "model": "kobitokingdom:block/mini/market_0",
+   "y": 270
+  },
+  "facing=west,kind=market,part=1": {
+   "model": "kobitokingdom:block/mini/market_0",
+   "y": 270
+  },
+  "facing=west,kind=market,part=2": {
+   "model": "kobitokingdom:block/mini/market_0",
+   "y": 270
+  },
+  "facing=west,kind=market,part=3": {
+   "model": "kobitokingdom:block/mini/market_0",
+   "y": 270
+  },
+  "facing=west,kind=watch_tower,part=0": {
+   "model": "kobitokingdom:block/mini/watch_tower_0",
+   "y": 270
+  },
+  "facing=west,kind=watch_tower,part=1": {
+   "model": "kobitokingdom:block/mini/watch_tower_1",
+   "y": 270
+  },
+  "facing=west,kind=watch_tower,part=2": {
+   "model": "kobitokingdom:block/mini/watch_tower_2",
+   "y": 270
+  },
+  "facing=west,kind=watch_tower,part=3": {
+   "model": "kobitokingdom:block/mini/watch_tower_2",
+   "y": 270
+  },
+  "facing=west,kind=school,part=0": {
+   "model": "kobitokingdom:block/mini/school_0",
+   "y": 270
+  },
+  "facing=west,kind=school,part=1": {
+   "model": "kobitokingdom:block/mini/school_1",
+   "y": 270
+  },
+  "facing=west,kind=school,part=2": {
+   "model": "kobitokingdom:block/mini/school_1",
+   "y": 270
+  },
+  "facing=west,kind=school,part=3": {
+   "model": "kobitokingdom:block/mini/school_1",
+   "y": 270
+  },
+  "facing=west,kind=hospital,part=0": {
+   "model": "kobitokingdom:block/mini/hospital_0",
+   "y": 270
+  },
+  "facing=west,kind=hospital,part=1": {
+   "model": "kobitokingdom:block/mini/hospital_1",
+   "y": 270
+  },
+  "facing=west,kind=hospital,part=2": {
+   "model": "kobitokingdom:block/mini/hospital_1",
+   "y": 270
+  },
+  "facing=west,kind=hospital,part=3": {
+   "model": "kobitokingdom:block/mini/hospital_1",
+   "y": 270
+  },
+  "facing=west,kind=castle,part=0": {
+   "model": "kobitokingdom:block/mini/castle_0",
+   "y": 270
+  },
+  "facing=west,kind=castle,part=1": {
+   "model": "kobitokingdom:block/mini/castle_1",
+   "y": 270
+  },
+  "facing=west,kind=castle,part=2": {
+   "model": "kobitokingdom:block/mini/castle_2",
+   "y": 270
+  },
+  "facing=west,kind=castle,part=3": {
+   "model": "kobitokingdom:block/mini/castle_2",
    "y": 270
   }
  }

@@ -1,7 +1,1 @@
-{
-  "variants": {
-    "": {
-      "model": "kobitokingdom:block/harbor"
-    }
-  }
-}
+{ "variants": { "": { "model": "kobitokingdom:block/mini/facility_harbor" } } }

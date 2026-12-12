@@ -28,28 +28,32 @@ public class ModBlocks {
                     .mapColor(MapColor.GOLD)
                     .strength(5.0f, 1200.0f)
                     .sound(SoundType.METAL)
-                    .lightLevel(s -> 10)));
+                    .lightLevel(s -> 10)
+                    .noOcclusion()));
 
     /** 空港：国の近くに置くとパイロットが飛行機を飛ばす */
     public static final RegistryObject<Block> AIRPORT = BLOCKS.register("airport",
             () -> new AirportBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.STONE)
                     .strength(2.0f, 6.0f)
-                    .sound(SoundType.STONE)));
+                    .sound(SoundType.STONE)
+                    .noOcclusion()));
 
     /** 軍事基地：兵士がふえて、機関銃が敵を撃つ */
     public static final RegistryObject<Block> MILITARY_BASE = BLOCKS.register("military_base",
             () -> new MilitaryBaseBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_GREEN)
                     .strength(4.0f, 12.0f)
-                    .sound(SoundType.METAL)));
+                    .sound(SoundType.METAL)
+                    .noOcclusion()));
 
     /** 港：水のそばに置くと、船乗りが船を出す */
     public static final RegistryObject<Block> HARBOR = BLOCKS.register("harbor",
             () -> new HarborBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.WOOD)
                     .strength(2.0f, 3.0f)
-                    .sound(SoundType.WOOD)));
+                    .sound(SoundType.WOOD)
+                    .noOcclusion()));
 
     /** ミニチュアの家（一軒家・戸建て・マンション・ビル・タワマン）。大工が建てる */
     public static final RegistryObject<Block> MINI_BUILDING = BLOCKS.register("mini_building",

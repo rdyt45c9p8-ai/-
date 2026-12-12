@@ -1,0 +1,140 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "base": "kobitokingdom:block/mini/base",
+  "castle_roof": "kobitokingdom:block/mini/castle_roof",
+  "castle_wall": "kobitokingdom:block/mini/castle_wall",
+  "roof_flat": "kobitokingdom:block/mini/roof_flat",
+  "particle": "kobitokingdom:block/mini/castle_wall"
+ },
+ "elements": [
+  {
+   "from": [
+    4,
+    0,
+    4
+   ],
+   "to": [
+    12,
+    7,
+    12
+   ],
+   "faces": {
+    "north": {
+     "texture": "#castle_wall"
+    },
+    "south": {
+     "texture": "#castle_wall"
+    },
+    "east": {
+     "texture": "#castle_wall"
+    },
+    "west": {
+     "texture": "#castle_wall"
+    },
+    "up": {
+     "texture": "#roof_flat"
+    },
+    "down": {
+     "texture": "#base"
+    }
+   }
+  },
+  {
+   "from": [
+    2.5,
+    7,
+    2.5
+   ],
+   "to": [
+    13.5,
+    8,
+    13.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#castle_roof"
+    },
+    "south": {
+     "texture": "#castle_roof"
+    },
+    "east": {
+     "texture": "#castle_roof"
+    },
+    "west": {
+     "texture": "#castle_roof"
+    },
+    "up": {
+     "texture": "#castle_roof"
+    },
+    "down": {
+     "texture": "#castle_roof"
+    }
+   }
+  },
+  {
+   "from": [
+    3.5,
+    8,
+    3.5
+   ],
+   "to": [
+    12.5,
+    9,
+    12.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#castle_roof"
+    },
+    "south": {
+     "texture": "#castle_roof"
+    },
+    "east": {
+     "texture": "#castle_roof"
+    },
+    "west": {
+     "texture": "#castle_roof"
+    },
+    "up": {
+     "texture": "#castle_roof"
+    },
+    "down": {
+     "texture": "#castle_roof"
+    }
+   }
+  },
+  {
+   "from": [
+    5,
+    9,
+    5
+   ],
+   "to": [
+    11,
+    16,
+    11
+   ],
+   "faces": {
+    "north": {
+     "texture": "#castle_wall"
+    },
+    "south": {
+     "texture": "#castle_wall"
+    },
+    "east": {
+     "texture": "#castle_wall"
+    },
+    "west": {
+     "texture": "#castle_wall"
+    },
+    "up": {
+     "texture": "#roof_flat"
+    },
+    "down": {
+     "texture": "#base"
+    }
+   }
+  }
+ ]
+}
