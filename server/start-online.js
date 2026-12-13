@@ -23,10 +23,10 @@ function findCloudflared() {
 }
 
 // cloudflared を起動。止まったら理由を表示して、少し待ってから自動でやり直す（最大5回）
-let tries = 0, missing = false;
+let tries = 0, missing = false, renew = false;
 function startTunnel() {
   tries++;
-  let found = false, buf = '';
+  let found = false, buf = '', dead = false;
   const last = [];
   const cf = spawn(findCloudflared(), ['tunnel', '--url', `http://localhost:${PORT}`], { stdio: ['ignore', 'pipe', 'pipe'] });
   kids.push(cf);
@@ -43,13 +43,22 @@ function startTunnel() {
     for (const l of lines) {
       if (l.trim()) { last.push(l.replace(/^\S+Z\s+/, '')); if (last.length > 8) last.shift(); }
       if (found && / ERR /.test(l)) console.log('[cloudflared] ' + l.replace(/^\S+\s+ERR\s+/, ''));
+      if (found && !dead && /Tunnel not found|Unauthorized/i.test(l)) {
+        dead = true;
+        console.log('');
+        console.log('いまのアドレスは Cloudflare 側で使えなくなりました（Tunnel not found）。');
+        console.log('新しいアドレスを作り直します。少し待ってください…');
+        renew = true; try { cf.kill(); } catch (e) {}
+      }
       const m = !found && l.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/);
       if (m) { found = true; show(m[0]); }
     }
   };
   cf.stdout.on('data', read); cf.stderr.on('data', read);
   cf.on('exit', c => {
-    if (c === null || missing) return;
+    if (missing) return;
+    if (renew) { renew = false; tries = 0; console.log('  20秒後に新しいアドレスを作ります。出たら、それを送り直してください。'); setTimeout(startTunnel, 20000); return; }
+    if (c === null) return;
     console.log('');
     console.log(`cloudflared が止まりました（コード ${c}）。外からは入れなくなっています。`);
     if (last.length) { console.log('  cloudflared の最後のメッセージ：'); for (const l of last) console.log('    ' + l.slice(0, 160)); }
@@ -61,6 +70,18 @@ function startTunnel() {
     } else console.log('  何度やってもつながりませんでした。しばらく時間をおいてから、このウィンドウを閉じて開き直してください。');
   });
 }
+try {
+  const home = process.env.USERPROFILE || process.env.HOME || '';
+  for (const f of ['config.yml', 'config.yaml']) {
+    const fp = path.join(home, '.cloudflared', f);
+    if (home && fs.existsSync(fp)) {
+      console.log('');
+      console.log('注意：' + fp + ' があります。');
+      console.log('  前に作った cloudflared の設定が、一時アドレスのじゃまをすることがあります。');
+      console.log('  「Tunnel not found」が続くときは、このファイルの名前を config_old.yml に変えてください。');
+    }
+  }
+} catch (e) {}
 setTimeout(startTunnel, 1200);
 
 function show(url) {

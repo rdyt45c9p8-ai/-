@@ -63,6 +63,10 @@
   ・このアドレスは、cloudflared を起動するたびに変わります
   ・アドレスを知っている人は誰でも入れます。知らない人には教えないでください
   ・遊び終わったら cloudflared の画面で Ctrl + C を押して止めてください
+  ・「Tunnel not found」「Unauthorized」と出たら、そのアドレスは使えなくなっています。
+    start-online.bat なら自動で新しいアドレスを作り直すので、新しいアドレスを送り直してください。
+    何度も出るときは、cloudflared を新しくする（winget upgrade --id Cloudflare.cloudflared）か、
+    C:\Users\（あなたの名前）\.cloudflared\config.yml があれば名前を config_old.yml に変えてください。
   ・ルーターのポート開放でも外から入れますが、パソコンを直接インターネットに出すことになるので、おすすめしません
 
 
