@@ -331,6 +331,11 @@ textarea.tinput{min-height:150px;resize:vertical}
       <div class="label">声の高さ <span id="pitchV">1.0</span></div>
       <input type="range" id="pitch" min="0.5" max="1.8" step="0.1" value="1" aria-label="声の高さ">
       <button class="ghost" id="voiceTest">🔊 試し聞き</button>
+      <div id="vcOpt" class="tcol hidden">
+        <div class="label">音声で得点（マイクで「Aチーム」「Bチーム」「取り消し」）</div>
+        <div class="seg" id="segVoiceCmd"><button data-v="0" class="on">OFF</button><button data-v="1">ON</button></div>
+        <p>選手名でも得点できます。聞き取った言葉は画面に出ます。間違えたら「取り消し」と言うか、取り消しボタンで戻せます。</p>
+      </div>
       <div class="label">屋外モード（日差しの下でも見やすい白黒くっきり表示・大きい文字）</div>
       <div class="seg" id="segOutdoor"><button data-v="0" class="on">OFF</button><button data-v="1">ON</button></div>
       <div class="label">得点は長押しで入れる（押し間違い防止）</div>
@@ -361,7 +366,7 @@ textarea.tinput{min-height:150px;resize:vertical}
     <button class="panel t0" id="p0"></button>
     <button class="panel t1" id="p1"></button>
   </div>
-  <div id="holdHint" class="hidden">得点は長押し（押し間違い防止）</div>
+  <div id="holdHint" class="hidden"></div>
   <div id="msg" aria-live="polite"></div>
   <div id="resultBar" class="row hidden">
     <button class="big" id="shareTextBtn">📝 結果をテキストで</button>
@@ -1851,6 +1856,105 @@ textarea.tinput{min-height:150px;resize:vertical}
 });
 </script>
 
+<script id="voicecmd">
+/*
+ * スマホ審判（バドミントン） 音声で得点（13.1-2 / フェーズ3-4）の聞き取り結果を操作に変える。画面に依存しない。
+ *
+ *  - 「Aチーム」「青」→ Aに1点、「Bチーム」「ビー」「赤」→ Bに1点
+ *    （「エー」だけはつなぎの言葉と区別できないので使わない。「あかん」なども点にしない）
+ *  - 登録した選手名・チーム名（「山田」「山田佐藤」など）でもそのチームに1点
+ *  - 「取り消し」「戻して」→ 取り消し、「レット」→ レット
+ *  - A と B の両方が聞こえたとき、長すぎる言葉のときは何もしない（誤認識で点が入らないように）
+ *
+ * ブラウザでは window.BadmintonVoiceCmd、Node では require() で使う。
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.BadmintonVoiceCmd = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var MAX_LEN = 16;   // これより長い言葉は会話とみなして無視する
+
+  /** 全角・半角、カタカナ・ひらがな、大文字・小文字、空白と記号の違いをなくす */
+  function normalize(text) {
+    var s = String(text || '');
+    if (s.normalize) s = s.normalize('NFKC');
+    s = s.toLowerCase().replace(/[\s、。,.!！?？・ー\-〜~「」『』"']/g, function (c) { return c === 'ー' ? 'ー' : ''; });
+    // カタカナ → ひらがな
+    s = s.replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); });
+    return s;
+  }
+
+  var UNDO = ['とりけし', '取り消し', '取消', '取りけし', 'もどして', '戻して', 'もどす', '戻す', 'きゃんせる', 'あんどぅ', 'undo'];
+  var LET = ['れっと', 'let'];
+  // チームの呼び方。LONG は文の中に含まれていればよい。EXACT はそれだけを言ったとき
+  // （「あかん」「えー（つなぎの言葉）」「びっくり」などで点が入らないように）
+  var LONG = [
+    ['aちーむ', 'えーちーむ', 'えいちーむ', '青ちーむ', 'ぶるー', 'blue'],
+    ['bちーむ', 'びーちーむ', 'びーちむ', '赤ちーむ', 'れっど', 'red']
+  ];
+  var EXACT = [['a', 'あお', '青'], ['b', 'び', 'びー', 'あか', '赤']];
+  var SUFFIX = ['', 'ちーむ', 'てん', '点', 'に1点', 'に1てん'];
+
+  function hasAny(s, words) {
+    for (var i = 0; i < words.length; i++) if (s.indexOf(normalize(words[i])) >= 0) return true;
+    return false;
+  }
+
+  function teamHit(s, t) {
+    if (LONG[t].some(function (w) { return s.indexOf(normalize(w)) >= 0; })) return true;
+    return EXACT[t].some(function (w) {
+      var n = normalize(w);
+      return SUFFIX.some(function (x) { return s === n + normalize(x); });
+    });
+  }
+
+  /** 選手名・チーム名の一致（2文字以上の名前だけ） */
+  function nameHit(s, names) {
+    return (names || []).some(function (n) {
+      var k = normalize(n);
+      return k.length >= 2 && s.indexOf(k) >= 0;
+    });
+  }
+
+  /**
+   * 聞き取った文字列を操作に変える。
+   * names: [[Aの名前...], [Bの名前...]]（選手名・チーム名。空欄は無視）
+   * 戻り値: { type: 'point', team } | { type: 'undo' } | { type: 'let' } | null
+   */
+  function parse(text, names) {
+    var s = normalize(text);
+    if (!s || s.length > MAX_LEN) return null;
+    if (hasAny(s, UNDO)) return { type: 'undo' };
+    if (hasAny(s, LET)) return { type: 'let' };
+    var hit = [0, 1].map(function (t) { return teamHit(s, t) || nameHit(s, names && names[t]); });
+    if (hit[0] && !hit[1]) return { type: 'point', team: 0 };
+    if (hit[1] && !hit[0]) return { type: 'point', team: 1 };
+    return null;
+  }
+
+  /** 認識候補（複数）のうち、最初に操作になるもの */
+  function pick(alternatives, names) {
+    for (var i = 0; i < (alternatives || []).length; i++) {
+      var c = parse(alternatives[i], names);
+      if (c) return { cmd: c, text: alternatives[i] };
+    }
+    return null;
+  }
+
+  /** 状態から、聞き取りに使う名前の一覧を作る */
+  function namesFromState(state) {
+    return [0, 1].map(function (t) {
+      var ps = (state.teams[t] && state.teams[t].players || []).filter(Boolean);
+      return ps.length > 1 ? ps.concat([ps.join('')]) : ps;
+    });
+  }
+
+  return { MAX_LEN: MAX_LEN, normalize: normalize, parse: parse, pick: pick, namesFromState: namesFromState };
+});
+</script>
+
 <script id="tournament">
 /*
  * スマホ審判（バドミントン） 大会モード（13.2-5）
@@ -2340,6 +2444,7 @@ var R = window.BadmintonResults;
 var Rot = window.BadmintonRotation;
 var Tour = window.BadmintonTournament;
 var Link = window.BadmintonLink;
+var VC = window.BadmintonVoiceCmd;
 var link = null;     // 審判側の2台連動 { pc, dc, allowInput, open }
 var viewer = null;   // 相手側（観戦） { pc, dc, allowInput, canUndo, open }
 var $ = function (id) { return document.getElementById(id); };
@@ -2352,7 +2457,7 @@ var TP = window.BadmintonTimePlan;
 // 詳しい設定（ルール・ハンデ・貸切時間・声・屋外）。端末に覚えておく
 var SET_KEY = 'badminton-referee-settings';
 var DEFAULT_SETTINGS = { points: 21, games: 3, handicap: [0, 0], voiceChar: 'normal', voiceName: '', rate: 1, pitch: 1,
-                         outdoor: false, longPress: false, wind: false, rental: null };
+                         outdoor: false, longPress: false, wind: false, rental: null, voiceCmd: false };
 var settings = loadSettings();
 function loadSettings() {
   var d = null;
@@ -2410,6 +2515,11 @@ function speak(text) {
     if (jaVoice) u.voice = jaVoice;
     u.rate = Number(settings.rate) || 1;
     u.pitch = Number(settings.pitch) || 1;
+    // 自分の読み上げを聞き取らないよう、話している間はマイクを止める
+    if (typeof vcPause === 'function') {
+      vcPause(true);
+      u.onend = u.onerror = function () { setTimeout(function () { vcPause(false); }, 400); };
+    }
     speechSynthesis.speak(u);
   } catch (e) {}
 }
@@ -2561,7 +2671,11 @@ function render() {
   [0, 1].forEach(function (t) {
     var bar = document.createElement('span'); bar.className = 'hold'; $('p' + t).appendChild(bar);
   });
-  $('holdHint').classList.toggle('hidden', !settings.longPress || over);
+  var hints = [];
+  if (settings.longPress && !over && !viewer) hints.push('得点は長押し');
+  if (vc && vc.on && !over) hints.push(vc.listening ? '🎤 聞いています' : '🎤 待機中');
+  $('holdHint').textContent = hints.join('　');
+  $('holdHint').classList.toggle('hidden', !hints.length);
   $('undoBtn').disabled = !ref.canUndo();
   $('letBtn').disabled = over;
   $('resultBar').classList.toggle('hidden', !over);
@@ -2583,9 +2697,11 @@ function showGame() {
   if (ui.intervalEndsAt > Date.now()) tick(); else ui.intervalEndsAt = 0;
   render();
   rentTick();
+  vcStart();
 }
 
 function showSetup() {
+  vcStop();
   if (typeof closeCamera === 'function') closeCamera();
   stopCountdown(); showBanner('');
   try { if (wakeLock) wakeLock.release(); } catch (e) {}
@@ -2691,6 +2807,7 @@ function renderOptions() {
   setSeg('segOutdoor', settings.outdoor ? 1 : 0);
   setSeg('segLong', settings.longPress ? 1 : 0);
   setSeg('segWind', settings.wind ? 1 : 0);
+  setSeg('segVoiceCmd', settings.voiceCmd ? 1 : 0);
   $('hc0').textContent = 'A ' + (settings.handicap[0] ? '+' + settings.handicap[0] : '0');
   $('hc1').textContent = 'B ' + (settings.handicap[1] ? '+' + settings.handicap[1] : '0');
   $('rate').value = settings.rate; $('rateV').textContent = Number(settings.rate).toFixed(1);
@@ -2712,6 +2829,7 @@ bindSeg('segOutdoor', function (v) {
 });
 bindSeg('segLong', function (v) { settings.longPress = v === '1'; });
 bindSeg('segWind', function (v) { settings.wind = v === '1'; });
+bindSeg('segVoiceCmd', function (v) { settings.voiceCmd = v === '1'; });
 Array.prototype.forEach.call(document.querySelectorAll('.hcap button'), function (b) {
   b.addEventListener('click', function () {
     var t = Number(b.dataset.t), max = Math.min(B.MAX_HANDICAP, currentRules().pointsToWin - 2);
@@ -3039,6 +3157,7 @@ function restText(state, r) {
   return r.rest.length ? '休み：' + r.rest.map(function (id) { return Rot.playerName(state, id); }).join('、') : '休みなし';
 }
 function showRotation() {
+  vcStop();
   if (typeof closeCamera === 'function') closeCamera();
   stopCountdown(); showBanner('');
   try { if (wakeLock) wakeLock.release(); } catch (e) {}
@@ -3235,6 +3354,7 @@ function saveTour() {
 }
 function tourMsg(text) { $('tourMsg').textContent = text || ''; }
 function showTournament() {
+  vcStop();
   if (typeof closeCamera === 'function') closeCamera();
   stopCountdown(); showBanner('');
   try { if (wakeLock) wakeLock.release(); } catch (e) {}
@@ -3958,6 +4078,70 @@ updateInstallBtn();
 // オフラインで使えるようにする（https で公開したときだけ）
 if (canInstallHere && 'serviceWorker' in navigator) {
   try { navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {}
+}
+
+// ---------- 音声で得点（13.1-2） ----------
+var Recog = window.SpeechRecognition || window.webkitSpeechRecognition;
+var vc = null;          // { rec, on, listening, paused }
+$('vcOpt').classList.toggle('hidden', typeof Recog !== 'function');
+function vcStart() {
+  if (vc || !settings.voiceCmd || typeof Recog !== 'function' || viewer) return;
+  var rec;
+  try { rec = new Recog(); } catch (e) { return; }
+  rec.lang = 'ja-JP'; rec.continuous = true; rec.interimResults = false; rec.maxAlternatives = 3;
+  var me = vc = { rec: rec, on: true, listening: false, paused: false };
+  rec.onstart = function () { me.listening = true; if (ref) render(); };
+  rec.onend = function () {
+    me.listening = false;
+    // 黙っていると止まるので、使っている間は聞き直す
+    if (vc === me && me.on && !me.paused) setTimeout(function () { if (vc === me && me.on && !me.paused) { try { rec.start(); } catch (e) {} } }, 250);
+    else if (ref && !$('game').classList.contains('hidden')) render();
+  };
+  rec.onerror = function (e) {
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+      me.on = false; vc = null;
+      settings.voiceCmd = false; saveSettings(); renderOptions();
+      ui.note = 'マイクが使えないため、音声で得点をオフにしました'; if (ref) render();
+    }
+  };
+  rec.onresult = function (e) {
+    if (me.paused || !ref || $('game').classList.contains('hidden')) return;
+    for (var i = e.resultIndex; i < e.results.length; i++) {
+      if (!e.results[i].isFinal) continue;
+      var alts = [];
+      for (var k = 0; k < e.results[i].length; k++) alts.push(e.results[i][k].transcript);
+      vcHandle(alts);
+    }
+  };
+  try { rec.start(); } catch (e) {}
+}
+function vcStop() {
+  if (!vc) return;
+  vc.on = false;
+  try { vc.rec.abort(); } catch (e) {}
+  vc = null;
+}
+function vcPause(p) {
+  if (!vc || !vc.on) return;
+  vc.paused = p;
+  if (p) { try { vc.rec.abort(); } catch (e) {} }
+  else { try { vc.rec.start(); } catch (e) {} }
+}
+/** 聞き取った言葉（候補つき）で操作する。結果は画面に出す */
+function vcHandle(alts) {
+  var hit = VC.pick(alts, VC.namesFromState(ref.state));
+  if (!hit) { ui.note = '🎤「' + (alts[0] || '') + '」（操作なし）'; render(); return; }
+  var heard = '🎤「' + hit.text + '」→ ';
+  if (hit.cmd.type === 'point') {
+    if (ref.state.status !== 'playing') return;
+    point(hit.cmd.team);
+    ui.note = heard + B.teamName(ref.state, hit.cmd.team) + 'に1点。' + ui.note;
+  } else if (hit.cmd.type === 'undo') {
+    undo(); ui.note = heard + ui.note;
+  } else if (hit.cmd.type === 'let') {
+    letCall(); ui.note = heard + ui.note;
+  }
+  save(); render();
 }
 
 // ---------- 2台連動（13.2-4） ----------
