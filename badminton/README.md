@@ -4,13 +4,15 @@
 カメラ機能まで使うには、Web で公開して https で開きます → [公開のしかた.md](公開のしかた.md)
 
 ## ファイル
-- `badminton_referee.html` … アプリ本体（`scoring.js`・`results.js`・`camera.js`・`rotation.js`・`timeplan.js`・`tournament.js` を埋め込み済み）
+- `badminton_referee.html` … アプリ本体（`scoring.js`・`results.js`・`camera.js`・`rotation.js`・`timeplan.js`・`tournament.js`・`link.js` を埋め込み済み）
 - `scoring.js` … 得点・サーブ判定・ゲーム終了判定・コール文のロジック（画面に依存しない）
 - `results.js` … 試合結果・履歴・共有テキストのロジック
 - `camera.js` … カメラの仮想コート・ネットの計算（射影変換、コート寸法、スロー再生のコマ管理）
 - `rotation.js` … メンバー回し（ダブルスの組み合わせと休む順番を自動で作る）
 - `timeplan.js` … 貸切時間モード（残り時間に収まる試合の形を提案）
 - `tournament.js` … 大会モード（総当たり・トーナメントの対戦表、順位表）
+- `link.js` … 2台連動（QRコードでスマホ同士を直接つなぐ。サーバーなし）
+- `vendor/` … 2台連動のときだけ読み込む QRコードのライブラリ（ライセンスは `vendor/README.md`）
 - `test/` … 自動テスト（ロジック、HTMLへの埋め込み）
 - `build.js` … ロジックの .js を HTML に埋め込み、`sw.js` の版番号を更新する
 - `manifest.webmanifest`・`sw.js`・`icons/` … アプリとしてインストール・オフライン動作（PWA）

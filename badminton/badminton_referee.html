@@ -48,7 +48,7 @@ button:disabled{opacity:.4}
 #installMsg{font-size:16px;opacity:1;white-space:pre-line;line-height:1.7;text-align:left}
 #askMsg{font-size:16px;opacity:1;white-space:pre-line;line-height:1.5}
 #askOk.danger{background:#ff7043;color:#fff}
-#nameBtn,#camBtn{padding:8px 10px;font-size:14px;border-radius:10px;border:2px solid #3b7d66;background:transparent;color:#fff;white-space:nowrap}
+#nameBtn,#camBtn,#linkBtn{padding:8px 10px;font-size:14px;border-radius:10px;border:2px solid #3b7d66;background:transparent;color:#fff;white-space:nowrap}
 /* history & share (phase 2-2) */
 #history{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0;padding-top:8px}
 .hhead{display:flex;align-items:center;gap:10px}
@@ -112,6 +112,25 @@ body.outdoor #banner{font-size:19px}
 .panel .hold{position:absolute;left:0;bottom:0;height:8px;width:0;background:#fff;opacity:.9}
 .panel.holding .hold{width:100%;transition:width var(--hold,450ms) linear}
 #holdHint{font-size:13px;opacity:.85;text-align:center}
+/* two-phone link (13.2-4) */
+#linkBtn.on{border-color:#7bd88f;background:rgba(123,216,143,.2)}
+#linkDlg .sheet,#joinDlg .sheet{max-height:100%;overflow-y:auto}
+.qrBox{background:#fff;border-radius:12px;padding:10px;align-self:center}
+.qrBox canvas{display:block;width:min(70vw,300px);height:min(70vw,300px);image-rendering:pixelated}
+.chk{display:flex;gap:8px;align-items:center;justify-content:center;font-size:15px}
+.chk input{width:22px;height:22px}
+#scanBox{position:relative;border-radius:12px;overflow:hidden;background:#000}
+#scanBox video{display:block;width:100%;max-height:45vh;object-fit:cover}
+#scanBox::after{content:'';position:absolute;inset:18%;border:3px solid #f5c518;border-radius:12px}
+.lstat{font-weight:700;color:#f5c518;min-height:1.2em}
+.lstat.ok{color:#7bd88f}
+.lstat.ng{color:#ff7043}
+.codeIn{width:100%;min-height:70px;font-size:13px;border-radius:10px;padding:8px;font-family:monospace;box-sizing:border-box;user-select:text;-webkit-user-select:text}
+#more2 summary,#linkMore summary{cursor:pointer;font-size:14px;opacity:.9;padding:6px 0}
+body.viewer #undoBtn,body.viewer #letBtn,body.viewer #voiceBtn,body.viewer #camBtn,body.viewer #nameBtn,body.viewer #linkBtn,body.viewer #resultBar,body.viewer #holdHint{display:none!important}
+body.viewer.input #undoBtn{display:block!important}
+#viewTag{display:none;font-size:13px;color:#7bd88f;white-space:nowrap}
+body.viewer #viewTag{display:inline}
 /* tournament (13.2-5) */
 #tourScreen{flex:1;display:flex;flex-direction:column;gap:12px;min-height:0;padding-top:8px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:12px}
 #tourScreen .hhead .ghost{flex:0 0 auto}
@@ -255,6 +274,8 @@ textarea.tinput{min-height:150px;resize:vertical}
 }
 @media (max-width:360px){
   #bar{gap:5px}
+  #top{gap:4px}
+  #nameBtn,#camBtn,#linkBtn{padding:8px 6px}
   #bar button{font-size:13px;padding-left:0;padding-right:0;letter-spacing:-.5px}
 }
 @media (max-width:400px){
@@ -334,7 +355,7 @@ textarea.tinput{min-height:150px;resize:vertical}
 </div>
 
 <div id="game" class="hidden">
-  <div id="top"><span>ゲーム <b id="gno">1</b></span><span id="past"></span><span id="rentTop" class="hidden"></span><button id="camBtn" aria-label="カメラ">📷<span class="bt"> カメラ</span></button><button id="nameBtn" aria-label="名前">✏️<span class="bt"> 名前</span></button></div>
+  <div id="top"><span>ゲーム <b id="gno">1</b></span><span id="past"></span><span id="rentTop" class="hidden"></span><button id="camBtn" aria-label="カメラ">📷<span class="bt"> カメラ</span></button><button id="nameBtn" aria-label="名前">✏️<span class="bt"> 名前</span></button><button id="linkBtn" class="hidden" aria-label="2台連動">📡</button><span id="viewTag">📡 観戦中</span></div>
   <div id="banner" class="hidden"></div>
   <div id="panels">
     <button class="panel t0" id="p0"></button>
@@ -433,6 +454,47 @@ textarea.tinput{min-height:150px;resize:vertical}
   </div>
 </div>
 
+</div>
+
+<div id="linkDlg" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="linkTitle">
+  <div class="sheet">
+    <h2 id="linkTitle">📡 2台連動</h2>
+    <div id="linkSteps" class="tcol">
+      <p>① 相手のスマホのカメラでこのQRを読むか、リンクを送ってください</p>
+      <div class="qrBox"><canvas id="linkQR" width="300" height="300" aria-label="相手のスマホで読むQRコード"></canvas></div>
+      <div class="row"><button class="ghost" id="linkCopy">リンクをコピー</button><button class="ghost" id="linkShare">リンクを送る</button></div>
+      <p>② 相手の画面に出たQRを、このスマホで読み取ります</p>
+      <button class="big" id="linkScan">📷 相手のQRを読む</button>
+      <div id="scanBox" class="hidden"><video id="scanVideo" playsinline muted autoplay></video></div>
+      <details id="linkMore"><summary>QRが読めないとき（コードを貼り付け）</summary>
+        <textarea id="linkCodeIn" class="codeIn" placeholder="相手から届いたコード（1a…）を貼り付け"></textarea>
+        <button class="ghost" id="linkCodeGo" style="width:100%">つなぐ</button>
+      </details>
+    </div>
+    <label class="chk"><input type="checkbox" id="linkInput"> 相手のスマホからも得点できるようにする</label>
+    <div id="linkStatus" class="lstat" aria-live="polite"></div>
+    <p id="linkTip">うまくつながらないときは、2台を同じWi-Fiにつなぐか、審判のスマホのテザリングに相手をつないでください</p>
+    <div class="row">
+      <button class="ghost" id="linkClose">閉じる</button>
+      <button class="ghost hidden" id="linkStop">切断する</button>
+    </div>
+  </div>
+</div>
+
+<div id="joinDlg" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="joinTitle">
+  <div class="sheet">
+    <h2 id="joinTitle">📡 審判のスマホとつなぐ</h2>
+    <div id="joinSteps" class="tcol hidden">
+      <p>このQRを、審判のスマホの「相手のQRを読む」で読み取ってください</p>
+      <div class="qrBox"><canvas id="joinQR" width="300" height="300" aria-label="審判のスマホで読むQRコード"></canvas></div>
+      <details id="more2"><summary>QRが読めないとき（コードを送る）</summary>
+        <textarea id="joinCode" class="codeIn" readonly></textarea>
+        <button class="ghost" id="joinCopy" style="width:100%">コードをコピー</button>
+      </details>
+    </div>
+    <div id="joinStatus" class="lstat" aria-live="polite">準備しています…</div>
+    <button class="ghost" id="joinClose">やめる</button>
+  </div>
 </div>
 
 <div id="tResDlg" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="tResTitle">
@@ -1597,6 +1659,198 @@ textarea.tinput{min-height:150px;resize:vertical}
 });
 </script>
 
+<script id="link">
+/*
+ * スマホ審判（バドミントン） 2台連動（13.2-4）の通信まわり。画面に依存しない。
+ *
+ * 仕組み
+ *  - サーバーを使わず、2台のスマホを WebRTC のデータチャネルで直接つなぐ（P2P）。
+ *  - 接続に必要な情報（SDP）は小さくまとめて QRコード / リンクでやりとりする。
+ *      審判のスマホ: QR（リンク）を表示 → 相手のスマホがカメラで読む（ブラウザで開く）
+ *      相手のスマホ: 返事のQRを表示 → 審判のスマホのアプリで読む
+ *  - つながったら、審判のスマホが点数が変わるたびに状態を送る。相手は表示するだけ（閲覧専用）。
+ *    「相手からも得点できる」設定のときだけ、相手の「+1」「取り消し」を受け付ける。
+ *  - 試合ごとの使い捨ての接続。名前と点数以外の個人情報は送らない。
+ *
+ * ブラウザでは window.BadmintonLink、Node では require() で使う。
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.BadmintonLink = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var VERSION = 1;
+  var MAX_CANDIDATES = 4;
+
+  // ---------- base64url ----------
+  var B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+  function toB64url(bytes) {
+    var out = '', i;
+    for (i = 0; i + 2 < bytes.length; i += 3) {
+      var n = (bytes[i] << 16) | (bytes[i + 1] << 8) | bytes[i + 2];
+      out += B64[n >> 18 & 63] + B64[n >> 12 & 63] + B64[n >> 6 & 63] + B64[n & 63];
+    }
+    var rest = bytes.length - i;
+    if (rest === 1) { var a = bytes[i] << 16; out += B64[a >> 18 & 63] + B64[a >> 12 & 63]; }
+    if (rest === 2) { var b = (bytes[i] << 16) | (bytes[i + 1] << 8); out += B64[b >> 18 & 63] + B64[b >> 12 & 63] + B64[b >> 6 & 63]; }
+    return out;
+  }
+  function fromB64url(str) {
+    var clean = String(str).replace(/[^A-Za-z0-9\-_]/g, ''), bytes = [], buf = 0, bits = 0;
+    for (var i = 0; i < clean.length; i++) {
+      buf = (buf << 6) | B64.indexOf(clean[i]); bits += 6;
+      if (bits >= 8) { bits -= 8; bytes.push((buf >> bits) & 255); }
+    }
+    return new Uint8Array(bytes);
+  }
+  function hexToB64url(hex) {
+    var h = String(hex).replace(/:/g, ''), bytes = [];
+    for (var i = 0; i + 1 < h.length; i += 2) bytes.push(parseInt(h.substr(i, 2), 16));
+    return toB64url(bytes);
+  }
+  function b64urlToHex(s) {
+    return Array.prototype.map.call(fromB64url(s), function (x) { return (x < 16 ? '0' : '') + x.toString(16).toUpperCase(); }).join(':');
+  }
+
+  // ---------- SDP を小さくする / 戻す ----------
+  /**
+   * データチャネル用の SDP から、接続に必要な部分だけを取り出す。
+   * 戻り値: { u: ufrag, p: pwd, f: 指紋(base64url), h: ハッシュ名, s: setup(a|p|c), m: mid, c: [候補...] }
+   */
+  function compactSdp(sdp) {
+    var lines = String(sdp).split(/\r?\n/);
+    var get = function (key) {
+      for (var i = 0; i < lines.length; i++) if (lines[i].indexOf('a=' + key + ':') === 0) return lines[i].slice(key.length + 3).trim();
+      return null;
+    };
+    var fp = (get('fingerprint') || '').split(' ');
+    var setup = get('setup') || 'actpass';
+    var cands = lines.filter(function (l) { return l.indexOf('a=candidate:') === 0; }).map(function (l) {
+      // "foundation comp proto prio addr port typ type [raddr x rport y]" だけ残す
+      var p = l.slice(12).trim().split(/\s+/);
+      var keep = p.slice(0, 8);
+      var ri = p.indexOf('raddr'), pi = p.indexOf('rport');
+      if (ri > 0 && pi > 0) keep.push('raddr', p[ri + 1], 'rport', p[pi + 1]);
+      return keep.join(' ');
+    }).filter(function (c) { return / udp /i.test(' ' + c + ' '); }).slice(0, MAX_CANDIDATES);
+    var out = {
+      u: get('ice-ufrag'), p: get('ice-pwd'), h: fp[0] || 'sha-256', f: hexToB64url(fp[1] || ''),
+      s: setup === 'active' ? 'a' : setup === 'passive' ? 'p' : 'c', m: get('mid') || '0', c: cands
+    };
+    var port = get('sctp-port');
+    if (port && port !== '5000') out.t = port;
+    if (!out.u || !out.p || !fp[1]) throw new Error('接続情報が足りません');
+    return out;
+  }
+
+  /** compactSdp の結果から SDP を組み立てる */
+  function expandSdp(c) {
+    if (!c || !c.u || !c.p || !c.f) throw new Error('接続情報が壊れています');
+    var setup = c.s === 'a' ? 'active' : c.s === 'p' ? 'passive' : 'actpass';
+    var mid = c.m || '0';
+    var out = [
+      'v=0',
+      'o=- ' + Math.floor(Math.random() * 1e15) + ' 2 IN IP4 127.0.0.1',
+      's=-',
+      't=0 0',
+      'a=group:BUNDLE ' + mid,
+      'a=msid-semantic: WMS',
+      'm=application 9 UDP/DTLS/SCTP webrtc-datachannel',
+      'c=IN IP4 0.0.0.0'
+    ];
+    (c.c || []).forEach(function (x) { out.push('a=candidate:' + x); });
+    out.push('a=ice-ufrag:' + c.u, 'a=ice-pwd:' + c.p,
+             'a=fingerprint:' + (c.h || 'sha-256') + ' ' + b64urlToHex(c.f),
+             'a=setup:' + setup, 'a=mid:' + mid, 'a=sctp-port:' + (c.t || '5000'), 'a=max-message-size:262144');
+    return out.join('\r\n') + '\r\n';
+  }
+
+  // ---------- コード（QR・リンクに入れる文字列） ----------
+  function utf8(s) { return typeof TextEncoder !== 'undefined' ? new TextEncoder().encode(s) : Buffer.from(s, 'utf8'); }
+  function fromUtf8(b) { return typeof TextDecoder !== 'undefined' ? new TextDecoder().decode(b) : Buffer.from(b).toString('utf8'); }
+
+  /**
+   * 接続情報を文字列にする。kind: 'o'（審判のスマホから）| 'a'（相手から）
+   * 形式: "1" + kind + base64url(JSON)
+   */
+  function encode(kind, sdp) {
+    if (kind !== 'o' && kind !== 'a') throw new Error('kind は o か a です');
+    return VERSION + kind + toB64url(utf8(JSON.stringify(compactSdp(sdp))));
+  }
+  /** encode の逆。{ kind, sdp }。読めなければ例外 */
+  function decode(code) {
+    var s = String(code || '').trim();
+    var m = /^(\d)([oa])([A-Za-z0-9\-_]+)$/.exec(s);
+    if (!m || Number(m[1]) !== VERSION) throw new Error('コードが読めません');
+    var obj;
+    try { obj = JSON.parse(fromUtf8(fromB64url(m[3]))); } catch (e) { throw new Error('コードが読めません'); }
+    return { kind: m[2], sdp: expandSdp(obj) };
+  }
+
+  /** 相手が開くリンク（アプリの URL + #join=コード） */
+  function joinUrl(base, code) { return String(base).split('#')[0] + '#join=' + code; }
+  /** URL の # 部分から相手用のコードを取り出す（なければ null） */
+  function joinCode(hash) {
+    var m = /[#&]join=([0-9][oa][A-Za-z0-9\-_]+)/.exec(String(hash || ''));
+    return m ? m[1] : null;
+  }
+
+  // ---------- メッセージ ----------
+  /** 審判 → 相手: 表示用の状態 */
+  function stateMessage(state, extra) {
+    extra = extra || {};
+    return {
+      type: 'state', v: VERSION, state: state,
+      note: String(extra.note || '').slice(0, 300),
+      banner: String(extra.banner || '').slice(0, 200),
+      canUndo: !!extra.canUndo,
+      allowInput: !!extra.allowInput,
+      at: extra.at || Date.now()
+    };
+  }
+
+  /** 相手 → 審判 のメッセージを確かめる。受け付けるものだけ返す（それ以外は null） */
+  function checkFromViewer(msg, allowInput) {
+    if (!msg || typeof msg !== 'object') return null;
+    if (msg.type === 'hello') return { type: 'hello' };
+    if (!allowInput) return null;
+    if (msg.type === 'rally' && (msg.team === 0 || msg.team === 1)) return { type: 'rally', team: msg.team };
+    if (msg.type === 'undo') return { type: 'undo' };
+    return null;
+  }
+
+  /** 審判 → 相手 のメッセージを確かめる */
+  function checkFromHost(msg) {
+    if (!msg || msg.type !== 'state' || !msg.state) return null;
+    var s = msg.state;
+    if (!Array.isArray(s.score) || s.score.length !== 2 || !Array.isArray(s.teams) || s.teams.length !== 2 ||
+        !s.server || !Array.isArray(s.games) || !s.rules || !Array.isArray(s.courts)) return null;
+    return msg;
+  }
+
+  function parse(data) {
+    try { return JSON.parse(data); } catch (e) { return null; }
+  }
+
+  return {
+    VERSION: VERSION,
+    toB64url: toB64url,
+    fromB64url: fromB64url,
+    compactSdp: compactSdp,
+    expandSdp: expandSdp,
+    encode: encode,
+    decode: decode,
+    joinUrl: joinUrl,
+    joinCode: joinCode,
+    stateMessage: stateMessage,
+    checkFromViewer: checkFromViewer,
+    checkFromHost: checkFromHost,
+    parse: parse
+  };
+});
+</script>
+
 <script id="tournament">
 /*
  * スマホ審判（バドミントン） 大会モード（13.2-5）
@@ -2085,6 +2339,9 @@ var B = window.BadmintonScoring;
 var R = window.BadmintonResults;
 var Rot = window.BadmintonRotation;
 var Tour = window.BadmintonTournament;
+var Link = window.BadmintonLink;
+var link = null;     // 審判側の2台連動 { pc, dc, allowInput, open }
+var viewer = null;   // 相手側（観戦） { pc, dc, allowInput, canUndo, open }
 var $ = function (id) { return document.getElementById(id); };
 var KEY = 'badminton-referee-v2';
 
@@ -2193,6 +2450,7 @@ function stopCountdown() {
 /** インターバル明け（時間切れ、またはバナーをタップ） */
 function endInterval() {
   if (!ui.intervalEndsAt) return;
+  if (viewer) { stopCountdown(); showBanner(''); return; }   // 観戦側は表示を消すだけ
   stopCountdown(); showBanner('');
   var call = callsNow(ref.state, true);
   ui.note = call.join('、');
@@ -2209,7 +2467,7 @@ function tick() {
       endInterval();
       return;
     }
-    showBanner(ui.intervalLabel + ' 残り ' + left + ' 秒（タップで終了）', left <= 20);
+    showBanner(ui.intervalLabel + ' 残り ' + left + ' 秒' + (viewer ? '' : '（タップで終了）'), left <= 20);
   };
   update();
   if (ui.intervalEndsAt) cdTimer = setInterval(update, 500);
@@ -2219,6 +2477,7 @@ function scoreCall(s) { return callsNow(s); }
 
 // ---------- 操作 ----------
 function point(t) {
+  if (viewer) { viewerSend({ type: 'rally', team: t }); return; }
   if (!ref || ref.state.status !== 'playing') return;
   ref.rally(t);
   stopCountdown(); showBanner('');
@@ -2245,6 +2504,7 @@ function point(t) {
 }
 
 function undo() {
+  if (viewer) { viewerSend({ type: 'undo' }); return; }
   if (!ref || !ref.canUndo()) return;
   if (ref.state.status === 'matchOver') unrecordResult();   // 試合終了を取り消したら履歴からも外す
   ref.undo();
@@ -2308,6 +2568,8 @@ function render() {
   $('voiceBtn').textContent = !canSpeak ? '🔇 音声なし' : ui.voice ? '🔊 音声ON' : '🔇 音声OFF';
   $('voiceBtn').disabled = !canSpeak;
   if (typeof camRenderScore === 'function') camRenderScore();
+  if (viewer) $('undoBtn').disabled = !viewer.canUndo;
+  linkSend();
 }
 
 function showGame() {
@@ -2651,6 +2913,10 @@ $('voiceBtn').addEventListener('click', function () {
   save(); render();
 });
 $('endBtn').addEventListener('click', function () {
+  if (viewer) {
+    askConfirm('観戦をやめて最初の画面に戻りますか？', 'やめる', function () { $('joinClose').click(); });
+    return;
+  }
   if (ref.state.status !== 'playing') { finishMatch(); return; }
   var played = R.hasPlay(ref.state);
   askConfirm('試合を終了して' + returnLabel() + '戻りますか？' + (played ? '\n途中までの結果は履歴に残ります。' : ''),
@@ -3694,8 +3960,307 @@ if (canInstallHere && 'serviceWorker' in navigator) {
   try { navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {}
 }
 
+// ---------- 2台連動（13.2-4） ----------
+var ICE = [{ urls: 'stun:stun.l.google.com:19302' }];   // 別のネットワーク同士でつなぐための案内役（IPアドレスだけが送られる）
+function canLink() {
+  return /^https?:$/.test(location.protocol) && !inArtifact && typeof window.RTCPeerConnection === 'function';
+}
+var scriptCache = {};
+function loadScript(src) {
+  if (!scriptCache[src]) {
+    scriptCache[src] = new Promise(function (resolve, reject) {
+      var sc = document.createElement('script');
+      sc.src = src; sc.onload = resolve;
+      sc.onerror = function () { delete scriptCache[src]; reject(new Error('部品を読み込めませんでした（' + src + '）')); };
+      document.head.appendChild(sc);
+    });
+  }
+  return scriptCache[src];
+}
+function drawQR(canvas, text) {
+  return loadScript('vendor/qrcode.min.js').then(function () {
+    var qr = window.qrcode(0, 'L');
+    qr.addData(text); qr.make();
+    var n = qr.getModuleCount(), quiet = 4, cell = Math.max(2, Math.floor(600 / (n + quiet * 2)));
+    var size = (n + quiet * 2) * cell;
+    canvas.width = size; canvas.height = size;
+    var g = canvas.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, size, size);
+    g.fillStyle = '#000';
+    for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) {
+      if (qr.isDark(r, c)) g.fillRect((c + quiet) * cell, (r + quiet) * cell, cell, cell);
+    }
+  });
+}
+/** 接続情報（候補）が出そろうのを待つ。長くても2.5秒 */
+function waitIce(pc) {
+  return new Promise(function (resolve) {
+    if (pc.iceGatheringState === 'complete') { resolve(); return; }
+    var done = function () { clearTimeout(timer); resolve(); };
+    var timer = setTimeout(done, 2500);
+    pc.addEventListener('icegatheringstatechange', function () { if (pc.iceGatheringState === 'complete') done(); });
+  });
+}
+function copyText(text, onDone) {
+  var fallback = function () {
+    var t = document.createElement('textarea');
+    t.value = text; document.body.appendChild(t); t.select();
+    try { document.execCommand('copy'); onDone(true); } catch (e) { onDone(false); }
+    t.remove();
+  };
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { onDone(true); }, fallback);
+    else fallback();
+  } catch (e) { fallback(); }
+}
+function lstat(id, text, kind) {
+  var e = $(id); e.textContent = text || '';
+  e.classList.toggle('ok', kind === 'ok'); e.classList.toggle('ng', kind === 'ng');
+}
+
+// --- 審判側 ---
+function linkSend() {
+  if (!link || !link.open || !ref) return;
+  var left = ui.intervalEndsAt ? ui.intervalEndsAt - Date.now() : 0;
+  var msg = Link.stateMessage(ref.state, {
+    note: ui.note, banner: $('banner').classList.contains('hidden') ? '' : $('banner').textContent,
+    canUndo: ref.canUndo(), allowInput: link.allowInput
+  });
+  msg.intervalLeft = left > 0 ? left : 0;
+  msg.intervalLabel = ui.intervalLabel || '';
+  try { link.dc.send(JSON.stringify(msg)); } catch (e) {}
+}
+function linkClosed(text) {
+  if (!link) return;
+  try { link.pc.close(); } catch (e) {}
+  link = null;
+  stopScan();
+  $('linkBtn').classList.remove('on');
+  lstat('linkStatus', text || '', text ? 'ng' : '');
+  $('linkStop').classList.add('hidden');
+}
+function openLink() {
+  $('linkDlg').classList.remove('hidden');
+  if (link && link.open) { showLinkState(); return; }
+  if (link) linkClosed();
+  $('linkSteps').classList.remove('hidden');
+  $('linkCodeIn').value = '';
+  lstat('linkStatus', 'QRを作っています…');
+  var pc, dc;
+  try {
+    pc = new RTCPeerConnection({ iceServers: ICE });
+    dc = pc.createDataChannel('score', { ordered: true });
+  } catch (e) { lstat('linkStatus', 'この端末では2台連動が使えません', 'ng'); return; }
+  link = { pc: pc, dc: dc, allowInput: $('linkInput').checked, open: false, url: '' };
+  var me = link;
+  dc.onopen = function () {
+    if (link !== me) return;
+    link.open = true; stopScan();
+    $('linkBtn').classList.add('on');
+    showLinkState();
+    vib(80);
+    linkSend();
+  };
+  dc.onclose = function () { if (link === me) linkClosed('相手との接続が切れました。もう一度つなぐときは「📡」から'); };
+  dc.onmessage = function (e) {
+    var cmd = Link.checkFromViewer(Link.parse(e.data), link && link.allowInput);
+    if (!cmd) return;
+    if (cmd.type === 'hello') { linkSend(); return; }
+    if ($('game').classList.contains('hidden')) return;
+    if (cmd.type === 'rally') point(cmd.team);
+    if (cmd.type === 'undo') undo();
+  };
+  pc.onconnectionstatechange = function () {
+    if (link === me && pc.connectionState === 'failed') linkClosed('つながりませんでした。下の方法を試してください');
+  };
+  pc.createOffer().then(function (o) { return pc.setLocalDescription(o); })
+    .then(function () { return waitIce(pc); })
+    .then(function () {
+      if (link !== me) return;
+      me.url = Link.joinUrl(location.href, Link.encode('o', pc.localDescription.sdp));
+      return drawQR($('linkQR'), me.url).then(function () { lstat('linkStatus', '相手がQRを読むのを待っています'); });
+    })
+    .catch(function (e) { lstat('linkStatus', e.message || 'QRを作れませんでした', 'ng'); });
+}
+function showLinkState() {
+  $('linkSteps').classList.add('hidden');
+  $('linkStop').classList.remove('hidden');
+  lstat('linkStatus', 'つながりました（' + (link.allowInput ? '相手からも得点できます' : '相手は見るだけです') + '）', 'ok');
+}
+/** 相手のコード（1a…）でつなぐ */
+function acceptAnswer(code) {
+  if (!link || link.open) return false;
+  var d;
+  try { d = Link.decode(code); } catch (e) { return false; }
+  if (d.kind !== 'a') return false;
+  stopScan();
+  lstat('linkStatus', 'つないでいます…');
+  link.pc.setRemoteDescription({ type: 'answer', sdp: d.sdp }).catch(function () {
+    lstat('linkStatus', 'このQRではつなげませんでした。最初からやり直してください', 'ng');
+  });
+  var me = link;
+  setTimeout(function () {
+    if (link === me && !me.open) lstat('linkStatus', 'つながりません。2台を同じWi-Fiにつなぐか、テザリングを試してください', 'ng');
+  }, 15000);
+  return true;
+}
+// QRの読み取り（BarcodeDetector があれば使い、なければ jsQR）
+var scan = null;
+function stopScan() {
+  if (!scan) return;
+  scan.stop = true;
+  try { scan.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+  scan = null;
+  $('scanBox').classList.add('hidden');
+  $('linkScan').textContent = '📷 相手のQRを読む';
+}
+function startScan() {
+  if (scan) { stopScan(); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    lstat('linkStatus', 'カメラが使えません。「QRが読めないとき」からコードを貼り付けてください', 'ng'); return;
+  }
+  if (typeof closeCamera === 'function') closeCamera();
+  var useNative = typeof window.BarcodeDetector === 'function';
+  var ready = useNative ? Promise.resolve() : loadScript('vendor/jsQR.min.js');
+  var cur = scan = { stop: false, stream: null };
+  Promise.all([ready, navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false })])
+    .then(function (r) {
+      var stream = r[1];
+      if (cur.stop) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+      cur.stream = stream;
+      var v = $('scanVideo'); v.srcObject = stream;
+      try { v.play(); } catch (e) {}
+      $('scanBox').classList.remove('hidden');
+      $('linkScan').textContent = '読み取りをやめる';
+      lstat('linkStatus', '相手のQRを枠に入れてください');
+      var det = useNative ? new window.BarcodeDetector({ formats: ['qr_code'] }) : null;
+      var cv = document.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true });
+      var loop = function () {
+        if (cur.stop) return;
+        if (v.readyState < 2) { setTimeout(loop, 150); return; }
+        var found = function (text) { if (text && acceptAnswer(text)) return; setTimeout(loop, 200); };
+        if (det) {
+          det.detect(v).then(function (codes) { found(codes[0] && codes[0].rawValue); }, function () { setTimeout(loop, 300); });
+        } else {
+          var w = Math.min(640, v.videoWidth), h = Math.round(v.videoHeight * w / v.videoWidth);
+          cv.width = w; cv.height = h; g.drawImage(v, 0, 0, w, h);
+          var res = window.jsQR(g.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'dontInvert' });
+          found(res && res.data);
+        }
+      };
+      loop();
+    })
+    .catch(function (e) {
+      if (scan === cur) stopScan();
+      lstat('linkStatus', (e && e.name === 'NotAllowedError' ? 'カメラの使用が許可されませんでした。' : 'カメラを起動できませんでした。') +
+        '「QRが読めないとき」からコードを貼り付けてください', 'ng');
+    });
+}
+$('linkBtn').addEventListener('click', openLink);
+$('linkClose').addEventListener('click', function () { stopScan(); $('linkDlg').classList.add('hidden'); });
+$('linkStop').addEventListener('click', function () {
+  askConfirm('相手のスマホとの接続を切りますか？', '切断する', function () { linkClosed(''); $('linkDlg').classList.add('hidden'); });
+});
+$('linkScan').addEventListener('click', startScan);
+$('linkInput').addEventListener('change', function () {
+  if (link) { link.allowInput = $('linkInput').checked; linkSend(); if (link.open) showLinkState(); }
+});
+$('linkCopy').addEventListener('click', function () {
+  if (!link || !link.url) return;
+  copyText(link.url, function (ok) { lstat('linkStatus', ok ? 'リンクをコピーしました。LINE などで相手に送ってください' : 'コピーできませんでした', ok ? '' : 'ng'); });
+});
+$('linkShare').classList.toggle('hidden', typeof navigator.share !== 'function');
+$('linkShare').addEventListener('click', function () {
+  if (link && link.url) navigator.share({ title: 'スマホ審判（観戦）', url: link.url }).catch(function () {});
+});
+$('linkCodeGo').addEventListener('click', function () {
+  if (!acceptAnswer($('linkCodeIn').value)) lstat('linkStatus', 'コードが正しくありません（1a で始まるコードです）', 'ng');
+});
+
+// --- 相手側（観戦） ---
+function viewerSend(msg) {
+  if (!viewer || !viewer.open) return;
+  if ((msg.type === 'rally' || msg.type === 'undo') && !viewer.allowInput) {
+    ui.note = 'このスマホは見るだけです（審判のスマホで得点してください）'; $('msg').textContent = ui.note; return;
+  }
+  try { viewer.dc.send(JSON.stringify(msg)); } catch (e) {}
+}
+function startViewer(code) {
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  ['setup', 'history', 'rotScreen', 'tourScreen'].forEach(function (id) { $(id).classList.add('hidden'); });
+  $('joinDlg').classList.remove('hidden');
+  var d;
+  try { d = Link.decode(code); } catch (e) { d = null; }
+  if (!d || d.kind !== 'o') { lstat('joinStatus', 'リンクが正しくありません。審判のスマホでQRを作り直してください', 'ng'); return; }
+  if (typeof window.RTCPeerConnection !== 'function') { lstat('joinStatus', 'この端末では2台連動が使えません', 'ng'); return; }
+  var pc = new RTCPeerConnection({ iceServers: ICE });
+  var me = viewer = { pc: pc, dc: null, allowInput: false, canUndo: false, open: false };
+  document.body.classList.add('viewer');
+  ui = { voice: false, intervalEndsAt: 0, note: '' };
+  pc.ondatachannel = function (e) {
+    var dc = me.dc = e.channel;
+    dc.onopen = function () {
+      me.open = true;
+      $('joinDlg').classList.add('hidden');
+      dc.send(JSON.stringify({ type: 'hello' }));
+    };
+    dc.onclose = function () {
+      me.open = false;
+      ui.note = '審判のスマホとの接続が切れました。もう一度QRを読んでください';
+      if (ref) render(); else lstat('joinStatus', ui.note, 'ng');
+    };
+    dc.onmessage = function (ev) {
+      var msg = Link.checkFromHost(Link.parse(ev.data));
+      if (!msg) return;
+      me.allowInput = msg.allowInput; me.canUndo = msg.canUndo;
+      document.body.classList.toggle('input', !!msg.allowInput);
+      ref = new B.Referee(msg.state, []);
+      ui.note = msg.note;
+      if ($('game').classList.contains('hidden')) {
+        $('game').classList.remove('hidden');
+        wake();
+      }
+      stopCountdown();
+      if (msg.intervalLeft > 0) {
+        ui.intervalEndsAt = Date.now() + msg.intervalLeft; ui.intervalLabel = msg.intervalLabel; tick();
+      } else showBanner(msg.banner);
+      render();
+    };
+  };
+  pc.onconnectionstatechange = function () {
+    if (pc.connectionState === 'failed') lstat('joinStatus', 'つながりませんでした。同じWi-Fiにつなぐか、審判のスマホのテザリングにつないでください', 'ng');
+  };
+  pc.setRemoteDescription({ type: 'offer', sdp: d.sdp })
+    .then(function () { return pc.createAnswer(); })
+    .then(function (a) { return pc.setLocalDescription(a); })
+    .then(function () { return waitIce(pc); })
+    .then(function () {
+      var ans = Link.encode('a', pc.localDescription.sdp);
+      $('joinCode').value = ans;
+      return drawQR($('joinQR'), ans);
+    })
+    .then(function () {
+      $('joinSteps').classList.remove('hidden');
+      lstat('joinStatus', '審判のスマホが読み取るのを待っています');
+    })
+    .catch(function (e) { lstat('joinStatus', (e && e.message) || 'つなぐ準備ができませんでした', 'ng'); });
+}
+$('joinCopy').addEventListener('click', function () {
+  copyText($('joinCode').value, function (ok) { lstat('joinStatus', ok ? 'コピーしました。LINE などで審判に送ってください' : 'コードを長押ししてコピーしてください', ok ? '' : 'ng'); });
+});
+$('joinClose').addEventListener('click', function () {
+  try { if (viewer) viewer.pc.close(); } catch (e) {}
+  viewer = null; ref = null;
+  document.body.classList.remove('viewer', 'input');
+  ui = { voice: true, intervalEndsAt: 0, note: '' };
+  $('joinDlg').classList.add('hidden'); $('game').classList.add('hidden');
+  showSetup();
+});
+$('linkBtn').classList.toggle('hidden', !canLink());
+
 if (!canSpeak) $('voiceNote').classList.remove('hidden');
-showSetup();
+var joinAt = Link.joinCode(location.hash);
+if (joinAt) startViewer(joinAt); else showSetup();
 })();
 </script>
 </body>

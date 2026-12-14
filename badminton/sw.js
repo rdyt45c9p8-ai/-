@@ -5,7 +5,7 @@
  * VERSION は npm run build で自動更新される。ここは直接編集しない。
  */
 'use strict';
-var VERSION = '332451ba9e90';
+var VERSION = '7efee9fd4697';
 var CACHE = 'badminton-referee-' + VERSION;
 var FILES = [
   './',
@@ -14,7 +14,9 @@ var FILES = [
   './manifest.webmanifest',
   './icons/icon-180.png',
   './icons/icon-192.png',
-  './icons/icon-512.png'
+  './icons/icon-512.png',
+  './vendor/qrcode.min.js',
+  './vendor/jsQR.min.js'
 ];
 
 self.addEventListener('install', function (e) {

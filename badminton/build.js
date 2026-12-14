@@ -8,10 +8,10 @@ const path = require('path');
 const crypto = require('crypto');
 
 const DIR = __dirname;
-const MODULES = ['scoring', 'results', 'camera', 'rotation', 'timeplan', 'tournament'];
+const MODULES = ['scoring', 'results', 'camera', 'rotation', 'timeplan', 'tournament', 'link'];
 // オフライン用に保存するファイル（sw.js の FILES と同じもの。'./' を除く）
 const APP_FILES = ['index.html', 'badminton_referee.html', 'manifest.webmanifest',
-  'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
+  'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'vendor/qrcode.min.js', 'vendor/jsQR.min.js'];
 
 function embedModules(html) {
   for (const name of MODULES) {
