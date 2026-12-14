@@ -12,6 +12,11 @@
  *  - 先に11点に達したらインターバル60秒。最終ゲームではこのときコート交代
  *  - ゲーム終了ごとにコート交代、ゲーム間のインターバル120秒
  *
+ * 追加ルール（どれも省略すれば上の公式ルールのまま）
+ *  - ルール選択（2-4）: 21点 / 15点 / 11点、3ゲームマッチ / 1ゲームマッチ
+ *  - ハンデ（13.1-3）: 各ゲームを指定の点数から始める。終了の判定は変えない
+ *  - 風の日（13.4）: 先にリードした側の得点が5点ごとにコート交代（最終ゲームの11点交代の代わり）
+ *
  * 状態はイミュータブル。各関数は新しい state を返す。
  * ブラウザでは window.BadmintonScoring、Node では require() で使う。
  * badminton_referee.html にはこのファイルが埋め込まれている（npm run build で同期）。
@@ -22,14 +27,36 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  var DEFAULT_RULES = { pointsToWin: 21, gamesToWin: 2, intervalSeconds: 60, gameIntervalSeconds: 120 };
+  var DEFAULT_RULES = { pointsToWin: 21, gamesToWin: 2, intervalSeconds: 60, gameIntervalSeconds: 120, windChangeEvery: 0 };
   var TEAM_LETTERS = ['A', 'B'];
+  /** 点数ごとの上限（延長の終わり）。15点は21点、11点は15点まで */
+  var CAPS = { 21: 30, 15: 21, 11: 15 };
+  var MAX_HANDICAP = 10;
 
   function normalizeRules(rules) {
     var r = Object.assign({}, DEFAULT_RULES, rules || {});
-    if (r.cap == null) r.cap = r.pointsToWin + 9;                              // 21 → 30
+    if (r.cap == null) r.cap = CAPS[r.pointsToWin] || r.pointsToWin + 9;      // 21 → 30
     if (r.intervalAt == null) r.intervalAt = Math.ceil(r.pointsToWin / 2);     // 21 → 11
     return r;
+  }
+
+  /** ルール選択（2-4）。points: 21|15|11、games: 3（2ゲーム先取）|1 */
+  function rulesFor(points, games, extra) {
+    var pts = CAPS[points] ? Number(points) : 21;
+    return normalizeRules(Object.assign({ pointsToWin: pts, gamesToWin: Number(games) === 1 ? 1 : 2 }, extra || {}));
+  }
+
+  /** 表示用: 「21点・3ゲームマッチ」 */
+  function ruleLabel(rules) {
+    var r = normalizeRules(rules);
+    return r.pointsToWin + '点・' + (r.gamesToWin === 1 ? '1ゲームマッチ' : (r.gamesToWin * 2 - 1) + 'ゲームマッチ');
+  }
+
+  function normalizeHandicap(h) {
+    return [0, 1].map(function (t) {
+      var v = Math.floor(Number(h && h[t]) || 0);
+      return Math.max(0, Math.min(MAX_HANDICAP, v));
+    });
   }
 
   function other(t) { return t === 0 ? 1 : 0; }
@@ -75,7 +102,9 @@
    *   firstServingTeam: 0 | 1,                         // 省略時 0
    *   teams: [{ players: ['名前', ...] }, ...],        // 省略・空欄可（A1 などで表示）
    *   rules: { pointsToWin, gamesToWin, cap, intervalAt, intervalSeconds,
-   *            gameIntervalSeconds（ゲーム間。0 でなし） }              // 省略可
+   *            gameIntervalSeconds（ゲーム間。0 でなし）,
+   *            windChangeEvery（5 なら5点ごとにコート交代。0 でなし） },  // 省略可
+   *   handicap: [Aの開始点, Bの開始点]                    // 省略可（0〜10）
    * }
    */
   function createMatch(setup) {
@@ -85,14 +114,21 @@
     }
     var first = setup.firstServingTeam == null ? 0 : setup.firstServingTeam;
     if (first !== 0 && first !== 1) throw new Error('firstServingTeam は 0 か 1 です');
+    var rules = normalizeRules(setup.rules);
+    var handicap = normalizeHandicap(setup.handicap);
+    if (handicap[0] >= rules.pointsToWin - 1 || handicap[1] >= rules.pointsToWin - 1) {
+      throw new Error('ハンデが大きすぎます');
+    }
     return {
       version: 1,
       type: setup.type,
-      rules: normalizeRules(setup.rules),
+      rules: rules,
       teams: normalizeTeams(setup.type, setup.teams),
+      handicap: handicap,     // 各ゲームの開始点
       games: [],              // 終わったゲーム [{ score:[a,b], winner }]
       gameNumber: 1,
-      score: [0, 0],
+      score: handicap.slice(),
+      windMark: 0,            // 風の日のコート交代を最後に行った得点
       courts: initialCourts(),
       server: { team: first, player: 0 },
       endsSwapped: false,     // チームAが最初と反対のコートにいるか
@@ -155,7 +191,8 @@
       }
       // 次のゲームへ: 0-0、勝者がサーブ、位置は初期化、コート交代
       s.gameNumber++;
-      s.score = [0, 0];
+      s.score = (s.handicap || [0, 0]).slice();
+      s.windMark = 0;
       s.courts = initialCourts();
       s.server = { team: winner, player: 0 };
       s.endsSwapped = !s.endsSwapped;
@@ -165,12 +202,25 @@
     }
 
     var ev = { type: 'point', team: team, interval: false, changeEnds: false };
-    if (!s.intervalDone && Math.max(s.score[0], s.score[1]) === s.rules.intervalAt) {
+    var wind = s.rules.windChangeEvery > 0;
+    if (!s.intervalDone && s.score[team] === s.rules.intervalAt) {
       s.intervalDone = true;
       ev.interval = true;
-      if (isDecidingGame(s)) {
+      if (isDecidingGame(s) && !wind) {
         s.endsSwapped = !s.endsSwapped;
         ev.changeEnds = true;
+      }
+    }
+    if (wind) {
+      // ハンデを除いた、このゲームで取った点の多いほうが N の倍数に届いたら交代
+      var h = s.handicap || [0, 0];
+      var lead = Math.max(s.score[0] - h[0], s.score[1] - h[1]);
+      var mark = Math.floor(lead / s.rules.windChangeEvery) * s.rules.windChangeEvery;
+      if (mark > (s.windMark || 0)) {
+        s.windMark = mark;
+        s.endsSwapped = !s.endsSwapped;
+        ev.changeEnds = true;
+        ev.wind = true;
       }
     }
     s.lastEvent = ev;
@@ -251,6 +301,56 @@
     sayNumber: function (n) { return n === 0 ? 'ラブ' : String(n); }
   };
 
+  /*
+   * 声キャラ（13.1-1）。CALLS の一部を差し替えるだけ。点数・チーム名・ゲームポイントの中身は同じで、言い回しだけ変わる。
+   */
+  var VOICE_CHARS = {
+    normal: { label: '通常', dict: {} },
+    kansai: {
+      label: '関西弁',
+      dict: {
+        start: function (p) { return [p.server + 'のサーブからいくで', 'ラブオール、プレーや']; },
+        score: function (p) { return [p.say(p.serverScore) + ' ' + p.say(p.receiverScore) + 'や']; },
+        all: function (p) { return [p.say(p.serverScore) + ' オールやで']; },
+        deuce: function () { return ['デュースや！ここからが勝負やで']; },
+        gamePoint: function (p) { return ['ゲームポイントや', p.team + '、あと1点やで']; },
+        matchPoint: function (p) { return ['マッチポイントや！', p.team + '、あと1点で勝ちやで']; },
+        interval: function (p) { return ['インターバルや、' + p.seconds + '秒休憩しよか']; },
+        changeEnds: function () { return ['チェンジエンドや。コート替わってな']; },
+        game: function (p) {
+          var out = ['ゲームや、' + p.winner + 'が取ったで', 'ゲームカウント ' + p.gamesWon[0] + ' 対 ' + p.gamesWon[1],
+                     'コート替わってな'];
+          return out.concat(p.seconds > 0 ? ['インターバル、' + p.seconds + '秒や'] : [p.server + 'のサーブ。ラブオール、プレーや']);
+        },
+        intervalEnd: function () { return ['インターバル終わりや']; },
+        play: function () { return ['ほな、プレー']; },
+        match: function (p) { return ['ゲームや、' + p.winner, 'マッチ、' + p.winner + 'の勝ちや！', 'おつかれさん']; }
+      }
+    },
+    jikkyo: {
+      label: '実況風',
+      dict: {
+        start: function (p) { return ['さあ、試合開始です！', p.server + 'のサーブから', 'ラブオール、プレー！']; },
+        score: function (p) { return [p.say(p.serverScore) + ' 対 ' + p.say(p.receiverScore) + '！']; },
+        all: function (p) { return [p.say(p.serverScore) + ' オール！譲りません！']; },
+        deuce: function () { return ['デュース！勝負は延長戦へ！']; },
+        gamePoint: function (p) { return ['ここでゲームポイント！', p.team + '、あと1点！']; },
+        matchPoint: function (p) { return ['ついにマッチポイント！', p.team + '、勝利まであと1点！']; },
+        interval: function (p) { return ['ここでインターバル、' + p.seconds + '秒です']; },
+        changeEnds: function () { return ['チェンジエンド！コートを交代します']; },
+        game: function (p) {
+          var out = ['ゲーム！このゲームは' + p.winner + 'が奪いました！', 'ゲームカウント ' + p.gamesWon[0] + ' 対 ' + p.gamesWon[1],
+                     'コートを交代します'];
+          return out.concat(p.seconds > 0 ? ['インターバル、' + p.seconds + '秒'] : [p.server + 'のサーブで再開！ラブオール、プレー！']);
+        },
+        intervalEnd: function () { return ['インターバル明け！']; },
+        play: function () { return ['プレー！']; },
+        match: function (p) { return ['ゲーム！', 'マッチ！' + p.winner + 'の勝利です！', '両チームに拍手を！']; }
+      }
+    }
+  };
+  function voiceDict(name) { return (VOICE_CHARS[name] || VOICE_CHARS.normal).dict; }
+
   /** 直前の出来事に対するコールを文の配列で返す */
   function callPhrases(state, dict) {
     var d = Object.assign({}, CALLS, dict || {});
@@ -294,7 +394,8 @@
     var d = Object.assign({}, CALLS, dict || {});
     var out = afterInterval ? d.intervalEnd({}) : [];
     if (state.status !== 'playing') return callPhrases(state, dict);
-    if (state.score[0] + state.score[1] === 0) {
+    var h = state.handicap || [0, 0];
+    if (state.score[0] === h[0] && state.score[1] === h[1]) {
       return out.concat(callPhrases(Object.assign({}, state, { lastEvent: { type: 'start' } }), dict));
     }
     out = out.concat(callPhrases(Object.assign({}, state, { lastEvent: { type: 'point' } }), dict));
@@ -339,8 +440,13 @@
 
   return {
     DEFAULT_RULES: DEFAULT_RULES,
+    MAX_HANDICAP: MAX_HANDICAP,
     CALLS: CALLS,
+    VOICE_CHARS: VOICE_CHARS,
+    voiceDict: voiceDict,
     normalizeRules: normalizeRules,
+    rulesFor: rulesFor,
+    ruleLabel: ruleLabel,
     gameWinner: gameWinner,
     createMatch: createMatch,
     rallyWon: rallyWon,

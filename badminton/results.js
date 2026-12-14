@@ -29,7 +29,7 @@
   function matchResult(state, id, date) {
     var games = state.games.map(function (g) { return { score: g.score.slice(), winner: g.winner }; });
     var finished = state.status === 'matchOver';
-    if (!finished && state.score[0] + state.score[1] > 0) {
+    if (!finished && hasPlay(Object.assign({}, state, { games: [] }))) {
       games.push({ score: state.score.slice(), winner: null, partial: true }); // 途中のゲーム
     }
     return {
@@ -37,6 +37,9 @@
       date: (date instanceof Date ? date : new Date(date)).toISOString(),
       type: state.type,
       teams: [S.teamName(state, 0), S.teamName(state, 1)],
+      players: state.teams.map(function (t) { return t.players.slice(); }),   // 戦績の集計用（空欄は ''）
+      rules: S.ruleLabel(state.rules),
+      handicap: (state.handicap || [0, 0]).slice(),
       games: games,
       gamesWon: S.winsCount(state),
       winner: finished ? state.matchWinner : null,
@@ -46,9 +49,18 @@
 
   /** 記録する価値があるか（1点も入っていない試合は残さない） */
   function hasPlay(state) {
-    return state.games.length > 0 || state.score[0] + state.score[1] > 0;
+    var h = state.handicap || [0, 0];
+    return state.games.length > 0 || state.score[0] !== h[0] || state.score[1] !== h[1];
   }
 
+  /** 「ハンデあり（B +3）」。ハンデなしなら '' */
+  function handicapText(rec) {
+    var h = rec.handicap || [0, 0];
+    if (!h[0] && !h[1]) return '';
+    return 'ハンデあり（' + [0, 1].filter(function (t) { return h[t]; }).map(function (t) {
+      return rec.teams[t] + ' +' + h[t];
+    }).join('、') + '）';
+  }
   function typeLabel(type) { return type === 'singles' ? 'シングルス' : 'ダブルス'; }
 
   /** 一覧用の1行: 山田・佐藤 2 - 1 鈴木・高橋 */
@@ -65,7 +77,9 @@
 
   /** 共有用テキスト */
   function resultText(rec) {
-    var lines = ['🏸 バドミントン試合結果', formatDate(rec.date) + ' ' + typeLabel(rec.type), summaryLine(rec)];
+    var lines = ['🏸 バドミントン試合結果', formatDate(rec.date) + ' ' + typeLabel(rec.type) + (rec.rules ? '（' + rec.rules + '）' : ''),
+                 summaryLine(rec)];
+    if (handicapText(rec)) lines.push(handicapText(rec));
     gameLines(rec).forEach(function (g, i) { lines.push('第' + (i + 1) + 'ゲーム ' + g); });
     lines.push(rec.finished ? '勝者：' + rec.teams[rec.winner] : '途中終了');
     return lines.join('\n');
@@ -100,6 +114,7 @@
     matchResult: matchResult,
     hasPlay: hasPlay,
     typeLabel: typeLabel,
+    handicapText: handicapText,
     summaryLine: summaryLine,
     gameLines: gameLines,
     resultText: resultText,

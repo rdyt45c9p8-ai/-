@@ -30,7 +30,7 @@ test('[2-2] 終わった試合の結果: 各ゲームの点数・ゲーム数・
   assert.equal(R.summaryLine(r), '山田・佐藤 2 - 1 鈴木・高橋');
   assert.equal(R.resultText(r), [
     '🏸 バドミントン試合結果',
-    '2026/12/1 14:05 ダブルス',
+    '2026/12/1 14:05 ダブルス（21点・3ゲームマッチ）',
     '山田・佐藤 2 - 1 鈴木・高橋',
     '第1ゲーム 21-19',
     '第2ゲーム 0-21',
@@ -46,7 +46,7 @@ test('[2-2] 途中で終えた試合: 途中のゲームも残し、勝者なし
   assert.equal(r.finished, false);
   assert.equal(r.winner, null);
   assert.deepEqual(R.gameLines(r), ['0-21', '3-1（途中）']);
-  assert.match(R.resultText(r), /シングルス\nAチーム 0 - 1 Bチーム\n第1ゲーム 0-21\n第2ゲーム 3-1（途中）\n途中終了$/);
+  assert.match(R.resultText(r), /シングルス（21点・3ゲームマッチ）\nAチーム 0 - 1 Bチーム\n第1ゲーム 0-21\n第2ゲーム 3-1（途中）\n途中終了$/);
   // ゲームが終わった直後（0-0）なら途中のゲームは付けない
   const t = play(S.createMatch({ type: 'singles' }), '1'.repeat(21));
   assert.deepEqual(R.gameLines(R.matchResult(t, 'x', when)), ['0-21']);
@@ -87,4 +87,20 @@ test('[2-2] 履歴の読み込み: 壊れたデータは捨てる', () => {
 test('[2-2] 結果は選手名の表示名を使う（未登録なら Aチーム）', () => {
   const s = play(S.createMatch({ type: 'singles', teams: [{ players: ['田中'] }, {}] }), '0');
   assert.deepEqual(R.matchResult(s, 'a', when).teams, ['田中', 'Bチーム']);
+});
+
+test('[2-4][13.1-3] 結果にルールとハンデを残す', () => {
+  const S = require('../scoring.js');
+  let s = S.createMatch({ type: 'singles', rules: S.rulesFor(11, 1), handicap: [0, 3],
+    teams: [{ players: ['田中'] }, { players: ['伊藤'] }] });
+  for (let i = 0; i < 11; i++) s = S.rallyWon(s, 0);
+  const rec = R.matchResult(s, 'x', new Date('2026-12-14T10:00:00Z'));
+  assert.equal(rec.rules, '11点・1ゲームマッチ');
+  assert.deepEqual(rec.handicap, [0, 3]);
+  assert.deepEqual(rec.players, [['田中'], ['伊藤']]);
+  assert.equal(R.handicapText(rec), 'ハンデあり（伊藤 +3）');
+  const text = R.resultText(rec);
+  assert.match(text, /シングルス（11点・1ゲームマッチ）/);
+  assert.match(text, /ハンデあり（伊藤 \+3）/);
+  assert.equal(R.handicapText({ teams: ['a', 'b'] }), '');     // 古い記録にはない
 });

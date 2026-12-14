@@ -65,9 +65,56 @@ button:disabled{opacity:.4}
 .hbtns button{flex:1;padding:10px 4px;font-size:14px;border-radius:10px;border:2px solid #3b7d66;background:transparent;color:#fff}
 .hbtns button.del{flex:0 0 auto;padding:10px 12px}
 .empty{text-align:center;opacity:.8;margin-top:40px}
+/* rules & options (2-4, 13.x) */
+#more{text-align:left;background:#0f4a3c;border-radius:14px;padding:4px 12px}
+#more summary{padding:12px 0;font-size:16px;font-weight:700;cursor:pointer}
+#more .opt{display:flex;flex-direction:column;gap:14px;padding:4px 0 14px}
+#more .label{margin-bottom:-6px}
+#more p{text-align:left}
+.hcap{display:flex;gap:8px}
+.hcap .side{flex:1;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px;border-radius:12px}
+.hcap .side.t0{background:rgba(31,111,181,.55)}
+.hcap .side.t1{background:rgba(192,57,43,.55)}
+.hcap button{width:44px;height:44px;font-size:22px;border-radius:10px;border:none;background:rgba(255,255,255,.2);color:#fff}
+.hcap b{font-size:20px;min-width:2.4em;text-align:center}
+.rentRow{display:flex;gap:8px;align-items:center}
+.rentRow input{width:5.5em;font-size:18px;padding:10px;border-radius:10px;border:2px solid transparent;background:#fff;color:#222;user-select:text;-webkit-user-select:text;font-family:inherit}
+.rentRow button{white-space:nowrap;padding:12px 12px;font-size:15px;border-radius:10px;border:2px solid #3b7d66;background:transparent;color:#fff}
+.rentRow button.on{background:#f5c518;border-color:#f5c518;color:#222;font-weight:700}
+#rentInfo{display:flex;flex-direction:column;gap:6px}
+#rentInfo .now{font-size:18px;font-weight:700;color:#f5c518}
+#rentInfo button{text-align:left;padding:10px 12px;font-size:15px;border-radius:10px;border:2px solid #3b7d66;background:transparent;color:#fff}
+#rentInfo button.ok{border-color:#7bd88f}
+#rentInfo button.maybe{border-color:#f5c518}
+#rentInfo button.no{opacity:.45}
+#rentInfo button.pick{background:#f5c518;color:#222;border-color:#f5c518;font-weight:700}
+#voiceSel{font-size:16px;padding:10px;border-radius:10px;font-family:inherit;width:100%}
+#more input[type=range]{width:100%;height:32px}
+#ruleNote{text-align:center}
+#rentTop{font-weight:700;color:#f5c518;white-space:nowrap}
+#rentTop.warn{color:#ff7043}
+/* outdoor mode (13.4) */
+body.outdoor,body.outdoor #app{background:#000}
+body.outdoor .panel.t0{background:#0050d0}
+body.outdoor .panel.t1{background:#d10000}
+body.outdoor .panel{border-width:6px}
+body.outdoor .panel.serve{border-color:#ffe600;box-shadow:0 0 0 4px #ffe600}
+body.outdoor .pname{font-size:22px;font-weight:800}
+body.outdoor .pinfo{font-size:18px}
+body.outdoor .pcourt{font-size:15px;opacity:1}
+body.outdoor .pgames{font-size:16px;opacity:1}
+body.outdoor .pscore{font-size:min(34vw,15.5vh);font-size:min(34vw,15.5dvh);text-shadow:0 2px 0 #000}
+body.outdoor #msg{font-size:17px;font-weight:700}
+body.outdoor #bar button{background:#222;box-shadow:inset 0 0 0 2px #fff}
+body.outdoor #banner{font-size:19px}
+/* long press to score */
+.panel{position:relative}
+.panel .hold{position:absolute;left:0;bottom:0;height:8px;width:0;background:#fff;opacity:.9}
+.panel.holding .hold{width:100%;transition:width var(--hold,450ms) linear}
+#holdHint{font-size:13px;opacity:.85;text-align:center}
 /* member rotation (phase 2-3) */
-#rotation{flex:1;display:flex;flex-direction:column;gap:12px;min-height:0;padding-top:8px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:12px}
-#rotation .hhead .ghost{flex:0 0 auto}
+#rotScreen{flex:1;display:flex;flex-direction:column;gap:12px;min-height:0;padding-top:8px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:12px}
+#rotScreen .hhead .ghost{flex:0 0 auto}
 #rotNames,#rotAddName{width:100%;font-size:16px;padding:10px;border-radius:10px;border:2px solid transparent;background:#fff;color:#222;user-select:text;-webkit-user-select:text;font-family:inherit;box-sizing:border-box}
 #rotNames{min-height:150px;resize:vertical}
 #rotNames:focus,#rotAddName:focus{outline:none;border-color:#f5c518}
@@ -134,6 +181,7 @@ button:disabled{opacity:.4}
 #game{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0}
 #top{display:flex;justify-content:space-between;align-items:center;font-size:15px;padding-top:6px;gap:8px}
 #top b{font-size:17px}
+#top>span{white-space:nowrap}
 #past{font-size:13px;opacity:.85;text-align:center;min-height:0}
 #banner{cursor:pointer;background:#f5c518;color:#222;border-radius:12px;padding:10px;text-align:center;font-weight:700;font-size:17px}
 #banner.warn{background:#ff7043;color:#fff}
@@ -164,6 +212,19 @@ button:disabled{opacity:.4}
   #msg{min-height:0;font-size:14px;padding:2px}
   #banner{padding:6px 8px;font-size:14px}
   #bar button{padding:12px 2px}
+  body.outdoor .pscore{font-size:min(32vw,13dvh)}
+  body.outdoor .pname{font-size:18px}
+  body.outdoor .pinfo{font-size:15px}
+  body.outdoor .pcourt{font-size:13px}
+  body.outdoor #msg{font-size:15px}
+  #holdHint{display:none}
+}
+@media (max-width:360px){
+  #bar{gap:5px}
+  #bar button{font-size:13px;padding-left:0;padding-right:0;letter-spacing:-.5px}
+}
+@media (max-width:400px){
+  #top.tight .bt{display:none}
 }
 </style>
 </head>
@@ -185,6 +246,44 @@ button:disabled{opacity:.4}
   </div>
   <div class="label">選手名（空欄なら A1・A2 などで表示）</div>
   <div class="names" id="setupNames"></div>
+  <div class="label">ルール</div>
+  <div class="seg" id="segPoints">
+    <button data-v="21" class="on">21点</button><button data-v="15">15点</button><button data-v="11">11点</button>
+  </div>
+  <div class="seg" id="segGames">
+    <button data-v="3" class="on">3ゲームマッチ</button><button data-v="1">1ゲームだけ</button>
+  </div>
+  <details id="more">
+    <summary>⚙️ 詳しい設定（ハンデ・貸切時間・声・屋外）</summary>
+    <div class="opt">
+      <div class="label">ハンデ（各ゲームをこの点数から始めます）</div>
+      <div class="hcap">
+        <div class="side t0"><button data-t="0" data-d="-1" aria-label="Aのハンデを減らす">−</button><b id="hc0">A 0</b><button data-t="0" data-d="1" aria-label="Aのハンデを増やす">＋</button></div>
+        <div class="side t1"><button data-t="1" data-d="-1" aria-label="Bのハンデを減らす">−</button><b id="hc1">B 0</b><button data-t="1" data-d="1" aria-label="Bのハンデを増やす">＋</button></div>
+      </div>
+      <div class="label">貸切時間（コートの残り時間を入れると、収まる試合を提案します）</div>
+      <div class="rentRow">
+        <input type="number" id="rentMin" min="1" max="600" inputmode="numeric" placeholder="60" aria-label="残り時間（分）"><span>分</span>
+        <button id="rentSet">セット</button><button id="rentClear" class="hidden">解除</button>
+      </div>
+      <div id="rentInfo"></div>
+      <div class="label">声キャラ</div>
+      <div class="seg" id="segChar"><button data-v="normal" class="on">通常</button><button data-v="kansai">関西弁</button><button data-v="jikkyo">実況風</button></div>
+      <div class="label">声の種類</div>
+      <select id="voiceSel" aria-label="声の種類"><option value="">自動</option></select>
+      <div class="label">話す速さ <span id="rateV">1.0</span></div>
+      <input type="range" id="rate" min="0.6" max="1.6" step="0.1" value="1" aria-label="話す速さ">
+      <div class="label">声の高さ <span id="pitchV">1.0</span></div>
+      <input type="range" id="pitch" min="0.5" max="1.8" step="0.1" value="1" aria-label="声の高さ">
+      <button class="ghost" id="voiceTest">🔊 試し聞き</button>
+      <div class="label">屋外モード（日差しの下でも見やすい白黒くっきり表示・大きい文字）</div>
+      <div class="seg" id="segOutdoor"><button data-v="0" class="on">OFF</button><button data-v="1">ON</button></div>
+      <div class="label">得点は長押しで入れる（押し間違い防止）</div>
+      <div class="seg" id="segLong"><button data-v="0" class="on">OFF</button><button data-v="1">ON</button></div>
+      <div class="label">風の日：5点ごとにコート交代</div>
+      <div class="seg" id="segWind"><button data-v="0" class="on">OFF</button><button data-v="1">ON</button></div>
+    </div>
+  </details>
   <div class="label">音声コール</div>
   <div class="seg" id="segVoice">
     <button data-v="1" class="on">ON</button>
@@ -195,17 +294,18 @@ button:disabled{opacity:.4}
   <button class="ghost" id="rotBtn">👥 メンバー回し（組み合わせを自動で作る）</button>
   <button class="ghost" id="historyBtn">📋 試合の履歴</button>
   <button class="ghost hidden" id="installBtn">📲 アプリとしてインストール</button>
-  <p>ルール: 21点・2点差・上限30点・3ゲームマッチ</p>
+  <p id="ruleNote">ルール: 21点・2点差・上限30点・3ゲームマッチ</p>
   <p id="voiceNote" class="hidden">この端末は音声コールに対応していません。画面表示だけで進められます。</p>
 </div>
 
 <div id="game" class="hidden">
-  <div id="top"><span>ゲーム <b id="gno">1</b></span><span id="past"></span><button id="camBtn">📷 カメラ</button><button id="nameBtn">✏️ 名前</button></div>
+  <div id="top"><span>ゲーム <b id="gno">1</b></span><span id="past"></span><span id="rentTop" class="hidden"></span><button id="camBtn" aria-label="カメラ">📷<span class="bt"> カメラ</span></button><button id="nameBtn" aria-label="名前">✏️<span class="bt"> 名前</span></button></div>
   <div id="banner" class="hidden"></div>
   <div id="panels">
     <button class="panel t0" id="p0"></button>
     <button class="panel t1" id="p1"></button>
   </div>
+  <div id="holdHint" class="hidden">得点は長押し（押し間違い防止）</div>
   <div id="msg" aria-live="polite"></div>
   <div id="resultBar" class="row hidden">
     <button class="big" id="shareTextBtn">📝 結果をテキストで</button>
@@ -225,7 +325,7 @@ button:disabled{opacity:.4}
   <button class="ghost" id="histClear">すべて削除</button>
 </div>
 
-<div id="rotation" class="hidden">
+<div id="rotScreen" class="hidden">
   <div class="hhead"><button class="ghost" id="rotBack">← 戻る</button><h2>メンバー回し</h2></div>
   <div id="rotSetup">
     <div class="label">参加する人（1行に1人。「、」で区切っても大丈夫です）</div>
@@ -362,6 +462,11 @@ button:disabled{opacity:.4}
  *  - 先に11点に達したらインターバル60秒。最終ゲームではこのときコート交代
  *  - ゲーム終了ごとにコート交代、ゲーム間のインターバル120秒
  *
+ * 追加ルール（どれも省略すれば上の公式ルールのまま）
+ *  - ルール選択（2-4）: 21点 / 15点 / 11点、3ゲームマッチ / 1ゲームマッチ
+ *  - ハンデ（13.1-3）: 各ゲームを指定の点数から始める。終了の判定は変えない
+ *  - 風の日（13.4）: 先にリードした側の得点が5点ごとにコート交代（最終ゲームの11点交代の代わり）
+ *
  * 状態はイミュータブル。各関数は新しい state を返す。
  * ブラウザでは window.BadmintonScoring、Node では require() で使う。
  * badminton_referee.html にはこのファイルが埋め込まれている（npm run build で同期）。
@@ -372,14 +477,36 @@ button:disabled{opacity:.4}
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  var DEFAULT_RULES = { pointsToWin: 21, gamesToWin: 2, intervalSeconds: 60, gameIntervalSeconds: 120 };
+  var DEFAULT_RULES = { pointsToWin: 21, gamesToWin: 2, intervalSeconds: 60, gameIntervalSeconds: 120, windChangeEvery: 0 };
   var TEAM_LETTERS = ['A', 'B'];
+  /** 点数ごとの上限（延長の終わり）。15点は21点、11点は15点まで */
+  var CAPS = { 21: 30, 15: 21, 11: 15 };
+  var MAX_HANDICAP = 10;
 
   function normalizeRules(rules) {
     var r = Object.assign({}, DEFAULT_RULES, rules || {});
-    if (r.cap == null) r.cap = r.pointsToWin + 9;                              // 21 → 30
+    if (r.cap == null) r.cap = CAPS[r.pointsToWin] || r.pointsToWin + 9;      // 21 → 30
     if (r.intervalAt == null) r.intervalAt = Math.ceil(r.pointsToWin / 2);     // 21 → 11
     return r;
+  }
+
+  /** ルール選択（2-4）。points: 21|15|11、games: 3（2ゲーム先取）|1 */
+  function rulesFor(points, games, extra) {
+    var pts = CAPS[points] ? Number(points) : 21;
+    return normalizeRules(Object.assign({ pointsToWin: pts, gamesToWin: Number(games) === 1 ? 1 : 2 }, extra || {}));
+  }
+
+  /** 表示用: 「21点・3ゲームマッチ」 */
+  function ruleLabel(rules) {
+    var r = normalizeRules(rules);
+    return r.pointsToWin + '点・' + (r.gamesToWin === 1 ? '1ゲームマッチ' : (r.gamesToWin * 2 - 1) + 'ゲームマッチ');
+  }
+
+  function normalizeHandicap(h) {
+    return [0, 1].map(function (t) {
+      var v = Math.floor(Number(h && h[t]) || 0);
+      return Math.max(0, Math.min(MAX_HANDICAP, v));
+    });
   }
 
   function other(t) { return t === 0 ? 1 : 0; }
@@ -425,7 +552,9 @@ button:disabled{opacity:.4}
    *   firstServingTeam: 0 | 1,                         // 省略時 0
    *   teams: [{ players: ['名前', ...] }, ...],        // 省略・空欄可（A1 などで表示）
    *   rules: { pointsToWin, gamesToWin, cap, intervalAt, intervalSeconds,
-   *            gameIntervalSeconds（ゲーム間。0 でなし） }              // 省略可
+   *            gameIntervalSeconds（ゲーム間。0 でなし）,
+   *            windChangeEvery（5 なら5点ごとにコート交代。0 でなし） },  // 省略可
+   *   handicap: [Aの開始点, Bの開始点]                    // 省略可（0〜10）
    * }
    */
   function createMatch(setup) {
@@ -435,14 +564,21 @@ button:disabled{opacity:.4}
     }
     var first = setup.firstServingTeam == null ? 0 : setup.firstServingTeam;
     if (first !== 0 && first !== 1) throw new Error('firstServingTeam は 0 か 1 です');
+    var rules = normalizeRules(setup.rules);
+    var handicap = normalizeHandicap(setup.handicap);
+    if (handicap[0] >= rules.pointsToWin - 1 || handicap[1] >= rules.pointsToWin - 1) {
+      throw new Error('ハンデが大きすぎます');
+    }
     return {
       version: 1,
       type: setup.type,
-      rules: normalizeRules(setup.rules),
+      rules: rules,
       teams: normalizeTeams(setup.type, setup.teams),
+      handicap: handicap,     // 各ゲームの開始点
       games: [],              // 終わったゲーム [{ score:[a,b], winner }]
       gameNumber: 1,
-      score: [0, 0],
+      score: handicap.slice(),
+      windMark: 0,            // 風の日のコート交代を最後に行った得点
       courts: initialCourts(),
       server: { team: first, player: 0 },
       endsSwapped: false,     // チームAが最初と反対のコートにいるか
@@ -505,7 +641,8 @@ button:disabled{opacity:.4}
       }
       // 次のゲームへ: 0-0、勝者がサーブ、位置は初期化、コート交代
       s.gameNumber++;
-      s.score = [0, 0];
+      s.score = (s.handicap || [0, 0]).slice();
+      s.windMark = 0;
       s.courts = initialCourts();
       s.server = { team: winner, player: 0 };
       s.endsSwapped = !s.endsSwapped;
@@ -515,12 +652,25 @@ button:disabled{opacity:.4}
     }
 
     var ev = { type: 'point', team: team, interval: false, changeEnds: false };
-    if (!s.intervalDone && Math.max(s.score[0], s.score[1]) === s.rules.intervalAt) {
+    var wind = s.rules.windChangeEvery > 0;
+    if (!s.intervalDone && s.score[team] === s.rules.intervalAt) {
       s.intervalDone = true;
       ev.interval = true;
-      if (isDecidingGame(s)) {
+      if (isDecidingGame(s) && !wind) {
         s.endsSwapped = !s.endsSwapped;
         ev.changeEnds = true;
+      }
+    }
+    if (wind) {
+      // ハンデを除いた、このゲームで取った点の多いほうが N の倍数に届いたら交代
+      var h = s.handicap || [0, 0];
+      var lead = Math.max(s.score[0] - h[0], s.score[1] - h[1]);
+      var mark = Math.floor(lead / s.rules.windChangeEvery) * s.rules.windChangeEvery;
+      if (mark > (s.windMark || 0)) {
+        s.windMark = mark;
+        s.endsSwapped = !s.endsSwapped;
+        ev.changeEnds = true;
+        ev.wind = true;
       }
     }
     s.lastEvent = ev;
@@ -601,6 +751,56 @@ button:disabled{opacity:.4}
     sayNumber: function (n) { return n === 0 ? 'ラブ' : String(n); }
   };
 
+  /*
+   * 声キャラ（13.1-1）。CALLS の一部を差し替えるだけ。点数・チーム名・ゲームポイントの中身は同じで、言い回しだけ変わる。
+   */
+  var VOICE_CHARS = {
+    normal: { label: '通常', dict: {} },
+    kansai: {
+      label: '関西弁',
+      dict: {
+        start: function (p) { return [p.server + 'のサーブからいくで', 'ラブオール、プレーや']; },
+        score: function (p) { return [p.say(p.serverScore) + ' ' + p.say(p.receiverScore) + 'や']; },
+        all: function (p) { return [p.say(p.serverScore) + ' オールやで']; },
+        deuce: function () { return ['デュースや！ここからが勝負やで']; },
+        gamePoint: function (p) { return ['ゲームポイントや', p.team + '、あと1点やで']; },
+        matchPoint: function (p) { return ['マッチポイントや！', p.team + '、あと1点で勝ちやで']; },
+        interval: function (p) { return ['インターバルや、' + p.seconds + '秒休憩しよか']; },
+        changeEnds: function () { return ['チェンジエンドや。コート替わってな']; },
+        game: function (p) {
+          var out = ['ゲームや、' + p.winner + 'が取ったで', 'ゲームカウント ' + p.gamesWon[0] + ' 対 ' + p.gamesWon[1],
+                     'コート替わってな'];
+          return out.concat(p.seconds > 0 ? ['インターバル、' + p.seconds + '秒や'] : [p.server + 'のサーブ。ラブオール、プレーや']);
+        },
+        intervalEnd: function () { return ['インターバル終わりや']; },
+        play: function () { return ['ほな、プレー']; },
+        match: function (p) { return ['ゲームや、' + p.winner, 'マッチ、' + p.winner + 'の勝ちや！', 'おつかれさん']; }
+      }
+    },
+    jikkyo: {
+      label: '実況風',
+      dict: {
+        start: function (p) { return ['さあ、試合開始です！', p.server + 'のサーブから', 'ラブオール、プレー！']; },
+        score: function (p) { return [p.say(p.serverScore) + ' 対 ' + p.say(p.receiverScore) + '！']; },
+        all: function (p) { return [p.say(p.serverScore) + ' オール！譲りません！']; },
+        deuce: function () { return ['デュース！勝負は延長戦へ！']; },
+        gamePoint: function (p) { return ['ここでゲームポイント！', p.team + '、あと1点！']; },
+        matchPoint: function (p) { return ['ついにマッチポイント！', p.team + '、勝利まであと1点！']; },
+        interval: function (p) { return ['ここでインターバル、' + p.seconds + '秒です']; },
+        changeEnds: function () { return ['チェンジエンド！コートを交代します']; },
+        game: function (p) {
+          var out = ['ゲーム！このゲームは' + p.winner + 'が奪いました！', 'ゲームカウント ' + p.gamesWon[0] + ' 対 ' + p.gamesWon[1],
+                     'コートを交代します'];
+          return out.concat(p.seconds > 0 ? ['インターバル、' + p.seconds + '秒'] : [p.server + 'のサーブで再開！ラブオール、プレー！']);
+        },
+        intervalEnd: function () { return ['インターバル明け！']; },
+        play: function () { return ['プレー！']; },
+        match: function (p) { return ['ゲーム！', 'マッチ！' + p.winner + 'の勝利です！', '両チームに拍手を！']; }
+      }
+    }
+  };
+  function voiceDict(name) { return (VOICE_CHARS[name] || VOICE_CHARS.normal).dict; }
+
   /** 直前の出来事に対するコールを文の配列で返す */
   function callPhrases(state, dict) {
     var d = Object.assign({}, CALLS, dict || {});
@@ -644,7 +844,8 @@ button:disabled{opacity:.4}
     var d = Object.assign({}, CALLS, dict || {});
     var out = afterInterval ? d.intervalEnd({}) : [];
     if (state.status !== 'playing') return callPhrases(state, dict);
-    if (state.score[0] + state.score[1] === 0) {
+    var h = state.handicap || [0, 0];
+    if (state.score[0] === h[0] && state.score[1] === h[1]) {
       return out.concat(callPhrases(Object.assign({}, state, { lastEvent: { type: 'start' } }), dict));
     }
     out = out.concat(callPhrases(Object.assign({}, state, { lastEvent: { type: 'point' } }), dict));
@@ -689,8 +890,13 @@ button:disabled{opacity:.4}
 
   return {
     DEFAULT_RULES: DEFAULT_RULES,
+    MAX_HANDICAP: MAX_HANDICAP,
     CALLS: CALLS,
+    VOICE_CHARS: VOICE_CHARS,
+    voiceDict: voiceDict,
     normalizeRules: normalizeRules,
+    rulesFor: rulesFor,
+    ruleLabel: ruleLabel,
     gameWinner: gameWinner,
     createMatch: createMatch,
     rallyWon: rallyWon,
@@ -928,6 +1134,103 @@ button:disabled{opacity:.4}
 </script>
 
 <!-- 試合結果・履歴ロジック（results.js を npm run build で埋め込み。ここは直接編集しない） -->
+<script id="timeplan">
+/*
+ * スマホ審判（バドミントン） 貸切時間モード（13.2-6）
+ * コートの残り時間から、収まる試合の形（21点3ゲーム・1ゲームだけ・11点マッチなど）を提案する。画面に依存しない。
+ *
+ * 目安の考え方
+ *  - 1ラリー（サーブから次のサーブまで）を平均25秒とする（仲間内のダブルスの実測に近い値）
+ *  - 1ゲームのラリー数は「勝ち点 × 1.65」が平均（負けた側が勝ち点の6〜7割を取る）。
+ *    長引いたとき（デュースで2点差）は「勝ち点 × 2 + 1」
+ *  - 3ゲームマッチの平均は2.4ゲーム、長引くと3ゲーム
+ *  - インターバル（ゲーム中60秒、ゲーム間120秒）も足す
+ *
+ * ブラウザでは window.BadmintonTimePlan、Node では require() で使う。
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.BadmintonTimePlan = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var SEC_PER_RALLY = 25;
+  var FORMATS = [
+    { points: 21, games: 3 }, { points: 21, games: 1 },
+    { points: 15, games: 3 }, { points: 15, games: 1 },
+    { points: 11, games: 3 }, { points: 11, games: 1 }
+  ];
+
+  function label(f) { return f.points + '点・' + (f.games === 1 ? '1ゲームだけ' : '3ゲームマッチ'); }
+
+  /** 試合にかかる時間（分）。typical: ふつう、long: 長引いたとき */
+  function estimate(points, games, secPerRally) {
+    var spr = secPerRally || SEC_PER_RALLY;
+    var gameTypical = points * 1.65 * spr + 60;
+    var gameLong = (points * 2 + 1) * spr + 60;
+    var nTypical = games === 1 ? 1 : 2.4, nLong = games === 1 ? 1 : 3;
+    return {
+      typical: Math.round((gameTypical * nTypical + 120 * (nTypical - 1)) / 60),
+      long: Math.round((gameLong * nLong + 120 * (nLong - 1)) / 60)
+    };
+  }
+
+  /**
+   * 残り minutes 分で、どの形が収まるか。
+   * 戻り値: [{ points, games, label, typical, long, fit: 'ok'|'maybe'|'no' }]（上ほど長い試合）
+   *  ok: 長引いても収まる / maybe: ふつうなら収まる / no: 収まらない
+   */
+  function suggest(minutes, secPerRally) {
+    var m = Number(minutes) || 0;
+    return FORMATS.map(function (f) {
+      var e = estimate(f.points, f.games, secPerRally);
+      return { points: f.points, games: f.games, label: label(f), typical: e.typical, long: e.long,
+               fit: e.long <= m ? 'ok' : e.typical <= m ? 'maybe' : 'no' };
+    });
+  }
+
+  /** いちばんのおすすめ: 長引いても収まる中でいちばん長い形。なければ、ふつうなら収まる形。どれもだめなら null */
+  function best(minutes, secPerRally) {
+    var list = suggest(minutes, secPerRally);
+    var pick = function (fit) {
+      var c = list.filter(function (x) { return x.fit === fit; });
+      c.sort(function (a, b) { return b.typical - a.typical; });
+      return c[0] || null;
+    };
+    return pick('ok') || pick('maybe');
+  }
+
+  /** 残り時間の表示: 「残り 23分」「残り 0:45」「時間です」 */
+  function remainText(ms) {
+    if (ms <= 0) return '時間です';
+    var sec = Math.ceil(ms / 1000);
+    if (sec < 60) return '残り 0:' + (sec < 10 ? '0' : '') + sec;
+    return '残り ' + Math.ceil(sec / 60) + '分';
+  }
+
+  /**
+   * 知らせるタイミング。warned = { five, end } はもう知らせたか。
+   * 戻り値: 'five'（5分前）| 'end'（時間）| null
+   */
+  function alertDue(ms, warned) {
+    warned = warned || {};
+    if (ms <= 0 && !warned.end) return 'end';
+    if (ms > 0 && ms <= 5 * 60000 && !warned.five) return 'five';
+    return null;
+  }
+
+  return {
+    SEC_PER_RALLY: SEC_PER_RALLY,
+    FORMATS: FORMATS,
+    estimate: estimate,
+    suggest: suggest,
+    best: best,
+    remainText: remainText,
+    alertDue: alertDue
+  };
+});
+</script>
+
 <script id="rotation">
 /*
  * スマホ審判（バドミントン） メンバー回し（フェーズ2-3）
@@ -1240,7 +1543,7 @@ button:disabled{opacity:.4}
   function matchResult(state, id, date) {
     var games = state.games.map(function (g) { return { score: g.score.slice(), winner: g.winner }; });
     var finished = state.status === 'matchOver';
-    if (!finished && state.score[0] + state.score[1] > 0) {
+    if (!finished && hasPlay(Object.assign({}, state, { games: [] }))) {
       games.push({ score: state.score.slice(), winner: null, partial: true }); // 途中のゲーム
     }
     return {
@@ -1248,6 +1551,9 @@ button:disabled{opacity:.4}
       date: (date instanceof Date ? date : new Date(date)).toISOString(),
       type: state.type,
       teams: [S.teamName(state, 0), S.teamName(state, 1)],
+      players: state.teams.map(function (t) { return t.players.slice(); }),   // 戦績の集計用（空欄は ''）
+      rules: S.ruleLabel(state.rules),
+      handicap: (state.handicap || [0, 0]).slice(),
       games: games,
       gamesWon: S.winsCount(state),
       winner: finished ? state.matchWinner : null,
@@ -1257,9 +1563,18 @@ button:disabled{opacity:.4}
 
   /** 記録する価値があるか（1点も入っていない試合は残さない） */
   function hasPlay(state) {
-    return state.games.length > 0 || state.score[0] + state.score[1] > 0;
+    var h = state.handicap || [0, 0];
+    return state.games.length > 0 || state.score[0] !== h[0] || state.score[1] !== h[1];
   }
 
+  /** 「ハンデあり（B +3）」。ハンデなしなら '' */
+  function handicapText(rec) {
+    var h = rec.handicap || [0, 0];
+    if (!h[0] && !h[1]) return '';
+    return 'ハンデあり（' + [0, 1].filter(function (t) { return h[t]; }).map(function (t) {
+      return rec.teams[t] + ' +' + h[t];
+    }).join('、') + '）';
+  }
   function typeLabel(type) { return type === 'singles' ? 'シングルス' : 'ダブルス'; }
 
   /** 一覧用の1行: 山田・佐藤 2 - 1 鈴木・高橋 */
@@ -1276,7 +1591,9 @@ button:disabled{opacity:.4}
 
   /** 共有用テキスト */
   function resultText(rec) {
-    var lines = ['🏸 バドミントン試合結果', formatDate(rec.date) + ' ' + typeLabel(rec.type), summaryLine(rec)];
+    var lines = ['🏸 バドミントン試合結果', formatDate(rec.date) + ' ' + typeLabel(rec.type) + (rec.rules ? '（' + rec.rules + '）' : ''),
+                 summaryLine(rec)];
+    if (handicapText(rec)) lines.push(handicapText(rec));
     gameLines(rec).forEach(function (g, i) { lines.push('第' + (i + 1) + 'ゲーム ' + g); });
     lines.push(rec.finished ? '勝者：' + rec.teams[rec.winner] : '途中終了');
     return lines.join('\n');
@@ -1311,6 +1628,7 @@ button:disabled{opacity:.4}
     matchResult: matchResult,
     hasPlay: hasPlay,
     typeLabel: typeLabel,
+    handicapText: handicapText,
     summaryLine: summaryLine,
     gameLines: gameLines,
     resultText: resultText,
@@ -1333,6 +1651,26 @@ var KEY = 'badminton-referee-v2';
 var ref = null;            // B.Referee（状態＋取り消し用スナップショット）
 var ui = { voice: true, intervalEndsAt: 0, note: '' };
 var setup = { type: 'doubles', first: 0, voice: 1 };
+var TP = window.BadmintonTimePlan;
+// 詳しい設定（ルール・ハンデ・貸切時間・声・屋外）。端末に覚えておく
+var SET_KEY = 'badminton-referee-settings';
+var DEFAULT_SETTINGS = { points: 21, games: 3, handicap: [0, 0], voiceChar: 'normal', voiceName: '', rate: 1, pitch: 1,
+                         outdoor: false, longPress: false, wind: false, rental: null };
+var settings = loadSettings();
+function loadSettings() {
+  var d = null;
+  try { d = JSON.parse(localStorage.getItem(SET_KEY)); } catch (e) {}
+  var st = Object.assign({}, DEFAULT_SETTINGS, d && typeof d === 'object' ? d : {});
+  if (!Array.isArray(st.handicap)) st.handicap = [0, 0];
+  return st;
+}
+function saveSettings() { try { localStorage.setItem(SET_KEY, JSON.stringify(settings)); } catch (e) {} }
+function currentRules() {
+  return B.rulesFor(settings.points, settings.games, { windChangeEvery: settings.wind ? 5 : 0 });
+}
+/** コール文（声キャラの言い回しで） */
+function calls(state) { return B.callPhrases(state, B.voiceDict(settings.voiceChar)); }
+function callsNow(state, afterInterval) { return B.currentCall(state, B.voiceDict(settings.voiceChar), afterInterval); }
 var cdTimer = null;
 
 // ---------- 保存（失敗しても試合は続けられる） ----------
@@ -1356,7 +1694,9 @@ function pickVoice() {
   if (!canSpeak) return;
   try {
     var vs = speechSynthesis.getVoices() || [];
-    jaVoice = vs.filter(function (v) { return /^ja(-|_|$)/i.test(v.lang); })[0] || null;
+    var ja = vs.filter(function (v) { return /^ja(-|_|$)/i.test(v.lang); });
+    jaVoice = ja.filter(function (v) { return settings && v.name === settings.voiceName; })[0] || ja[0] || null;
+    if (typeof fillVoices === 'function') fillVoices(ja);
   } catch (e) {}
 }
 if (canSpeak) {
@@ -1371,7 +1711,8 @@ function speak(text) {
     var u = new SpeechSynthesisUtterance(text);
     u.lang = 'ja-JP';
     if (jaVoice) u.voice = jaVoice;
-    u.rate = 1.0;
+    u.rate = Number(settings.rate) || 1;
+    u.pitch = Number(settings.pitch) || 1;
     speechSynthesis.speak(u);
   } catch (e) {}
 }
@@ -1413,7 +1754,7 @@ function stopCountdown() {
 function endInterval() {
   if (!ui.intervalEndsAt) return;
   stopCountdown(); showBanner('');
-  var call = B.currentCall(ref.state, null, true);
+  var call = callsNow(ref.state, true);
   ui.note = call.join('、');
   speak(call.join('。')); vib(300);
   save(); render();
@@ -1434,7 +1775,7 @@ function tick() {
   if (ui.intervalEndsAt) cdTimer = setInterval(update, 500);
 }
 
-function scoreCall(s) { return B.currentCall(s); }
+function scoreCall(s) { return callsNow(s); }
 
 // ---------- 操作 ----------
 function point(t) {
@@ -1442,10 +1783,12 @@ function point(t) {
   ref.rally(t);
   stopCountdown(); showBanner('');
   var s = ref.state, ev = s.lastEvent;
-  var phrases = B.callPhrases(s);
+  var phrases = calls(s);
   ui.note = phrases.join('、');
   if (ev.type === 'point' && ev.interval) {
     startCountdown(s.rules.intervalSeconds, ev.changeEnds ? 'インターバル＋コート交代' : 'インターバル');
+  } else if (ev.type === 'point' && ev.changeEnds) {
+    showBanner('🌬 コート交代（' + s.rules.windChangeEvery + '点ごと）');
   } else if (ev.type === 'gameEnd') {
     var head = '第' + s.games.length + 'ゲーム ' + ev.gameScore[0] + '-' + ev.gameScore[1] + '：' +
                B.teamName(s, ev.winner) + '。コート交代';
@@ -1515,6 +1858,10 @@ function render() {
     });
     el.setAttribute('aria-label', B.teamName(s, t) + ' ' + s.score[t] + '点。タップで得点');
   });
+  [0, 1].forEach(function (t) {
+    var bar = document.createElement('span'); bar.className = 'hold'; $('p' + t).appendChild(bar);
+  });
+  $('holdHint').classList.toggle('hidden', !settings.longPress || over);
   $('undoBtn').disabled = !ref.canUndo();
   $('letBtn').disabled = over;
   $('resultBar').classList.toggle('hidden', !over);
@@ -1526,12 +1873,13 @@ function render() {
 function showGame() {
   $('setup').classList.add('hidden');
   $('history').classList.add('hidden');
-  $('rotation').classList.add('hidden');
+  $('rotScreen').classList.add('hidden');
   $('game').classList.remove('hidden');
   wake();
   showBanner('');
   if (ui.intervalEndsAt > Date.now()) tick(); else ui.intervalEndsAt = 0;
   render();
+  rentTick();
 }
 
 function showSetup() {
@@ -1541,7 +1889,7 @@ function showSetup() {
   wakeLock = null;
   $('game').classList.add('hidden');
   $('history').classList.add('hidden');
-  $('rotation').classList.add('hidden');
+  $('rotScreen').classList.add('hidden');
   $('setup').classList.remove('hidden');
   var saved = load();
   $('resumeBtn').classList.toggle('hidden', !(saved && saved.ref.state.status === 'playing'));
@@ -1621,6 +1969,134 @@ $('nameSave').addEventListener('click', function () {
   save(); render();
 });
 
+// ---------- ルール選択（2-4）と詳しい設定（13.x） ----------
+function setSeg(id, value) {
+  Array.prototype.forEach.call($(id).querySelectorAll('button'), function (b) {
+    b.classList.toggle('on', b.dataset.v === String(value));
+  });
+}
+function bindSeg(id, onPick) {
+  Array.prototype.forEach.call($(id).querySelectorAll('button'), function (b) {
+    b.addEventListener('click', function () { onPick(b.dataset.v); saveSettings(); renderOptions(); });
+  });
+}
+function renderOptions() {
+  setSeg('segPoints', settings.points);
+  setSeg('segGames', settings.games);
+  setSeg('segChar', settings.voiceChar);
+  setSeg('segOutdoor', settings.outdoor ? 1 : 0);
+  setSeg('segLong', settings.longPress ? 1 : 0);
+  setSeg('segWind', settings.wind ? 1 : 0);
+  $('hc0').textContent = 'A ' + (settings.handicap[0] ? '+' + settings.handicap[0] : '0');
+  $('hc1').textContent = 'B ' + (settings.handicap[1] ? '+' + settings.handicap[1] : '0');
+  $('rate').value = settings.rate; $('rateV').textContent = Number(settings.rate).toFixed(1);
+  $('pitch').value = settings.pitch; $('pitchV').textContent = Number(settings.pitch).toFixed(1);
+  document.body.classList.toggle('outdoor', !!settings.outdoor);
+  var r = currentRules(), h = settings.handicap;
+  var note = 'ルール: ' + B.ruleLabel(r) + '・2点差・上限' + r.cap + '点';
+  if (h[0] || h[1]) note += '・ハンデ ' + (h[0] ? 'A+' + h[0] : '') + (h[0] && h[1] ? ' ' : '') + (h[1] ? 'B+' + h[1] : '');
+  if (settings.wind) note += '・5点ごとにコート交代';
+  $('ruleNote').textContent = note;
+  renderRental();
+}
+bindSeg('segPoints', function (v) { settings.points = Number(v); });
+bindSeg('segGames', function (v) { settings.games = Number(v); });
+bindSeg('segChar', function (v) { settings.voiceChar = v; });
+bindSeg('segOutdoor', function (v) {
+  settings.outdoor = v === '1';
+  if (settings.outdoor) settings.longPress = true;     // 屋外では押し間違い防止も一緒に
+});
+bindSeg('segLong', function (v) { settings.longPress = v === '1'; });
+bindSeg('segWind', function (v) { settings.wind = v === '1'; });
+Array.prototype.forEach.call(document.querySelectorAll('.hcap button'), function (b) {
+  b.addEventListener('click', function () {
+    var t = Number(b.dataset.t), max = Math.min(B.MAX_HANDICAP, currentRules().pointsToWin - 2);
+    settings.handicap[t] = Math.max(0, Math.min(max, settings.handicap[t] + Number(b.dataset.d)));
+    saveSettings(); renderOptions();
+  });
+});
+['rate', 'pitch'].forEach(function (k) {
+  $(k).addEventListener('input', function () { settings[k] = Number($(k).value); saveSettings(); renderOptions(); });
+});
+$('voiceSel').addEventListener('change', function () { settings.voiceName = $('voiceSel').value; saveSettings(); pickVoice(); });
+function fillVoices(ja) {
+  var sel = $('voiceSel'), keep = settings.voiceName;
+  sel.innerHTML = '';
+  var auto = document.createElement('option'); auto.value = ''; auto.textContent = '自動'; sel.appendChild(auto);
+  ja.forEach(function (v) {
+    var o = document.createElement('option'); o.value = v.name; o.textContent = v.name; sel.appendChild(o);
+  });
+  sel.value = ja.some(function (v) { return v.name === keep; }) ? keep : '';
+}
+$('voiceTest').addEventListener('click', function () {
+  var demo = B.createMatch({ type: 'doubles', teams: readNames($('setupNames')) });
+  demo = B.rallyWon(B.rallyWon(demo, 0), 0);
+  var was = ui.voice; ui.voice = true;
+  speak(calls(demo).join('。'));
+  ui.voice = was;
+  if (!canSpeak) $('voiceTest').textContent = '🔇 この端末は音声に対応していません';
+});
+
+// --- 貸切時間（13.2-6） ---
+function rentLeft() { return settings.rental ? settings.rental.endsAt - Date.now() : null; }
+function renderRental() {
+  var box = $('rentInfo'), left = rentLeft();
+  $('rentClear').classList.toggle('hidden', !settings.rental);
+  $('rentSet').textContent = settings.rental ? '入れ直す' : 'セット';
+  box.innerHTML = '';
+  var mins = settings.rental ? Math.max(0, left / 60000) : Number($('rentMin').value) || 0;
+  if (settings.rental) box.appendChild(el('div', 'now', '⏱ コート ' + TP.remainText(left)));
+  if (!mins) {
+    if (!settings.rental) box.appendChild(el('p', '', '残り時間を入れると、21点3ゲーム・1ゲームだけ・11点などから収まるものを提案します。'));
+    return;
+  }
+  var bestF = TP.best(mins);
+  TP.suggest(mins).forEach(function (x) {
+    var mark = x.fit === 'ok' ? '◎' : x.fit === 'maybe' ? '△' : '×';
+    var cur = x.points === settings.points && x.games === settings.games;
+    var b = el('button', x.fit + (cur ? ' pick' : ''), mark + ' ' + x.label + '（約' + x.typical + '分、長引くと' + x.long + '分）' +
+      (bestF && bestF.points === x.points && bestF.games === x.games ? ' おすすめ' : ''));
+    b.addEventListener('click', function () { settings.points = x.points; settings.games = x.games; saveSettings(); renderOptions(); });
+    box.appendChild(b);
+  });
+  box.appendChild(el('p', '', '◎ 長引いても収まる　△ ふつうなら収まる　× 収まらない（タップでそのルールにします）'));
+}
+$('rentMin').addEventListener('input', renderRental);
+$('rentSet').addEventListener('click', function () {
+  var m = Math.floor(Number($('rentMin').value));
+  if (!(m > 0)) { $('rentMin').focus(); return; }
+  settings.rental = { endsAt: Date.now() + m * 60000, five: m <= 5, end: false };
+  var bestF = TP.best(m);
+  if (bestF) { settings.points = bestF.points; settings.games = bestF.games; }
+  saveSettings(); renderOptions();
+});
+$('rentClear').addEventListener('click', function () {
+  settings.rental = null; $('rentMin').value = '';
+  saveSettings(); renderOptions(); rentTick();
+});
+/** 毎秒: 画面の残り時間を更新し、5分前と時間で知らせる */
+function rentTick() {
+  var left = rentLeft(), top = $('rentTop');
+  top.classList.toggle('hidden', left == null);
+  $('top').classList.toggle('tight', left != null);
+  if (left == null) return;
+  top.textContent = '⏱ ' + TP.remainText(left);
+  top.classList.toggle('warn', left <= 5 * 60000);
+  var due = TP.alertDue(left, settings.rental);
+  if (due) {
+    settings.rental[due] = true;
+    if (due === 'end') settings.rental.five = true;
+    saveSettings();
+    var msg = due === 'five' ? 'コートの残り時間は5分です' : 'コートの時間になりました';
+    speak(msg); vib([200, 100, 200]);
+    if (ref && !$('game').classList.contains('hidden')) { ui.note = '⏱ ' + msg; render(); }
+  }
+  if (!$('setup').classList.contains('hidden')) renderRental();
+}
+setInterval(rentTick, 1000);
+renderOptions();
+rentTick();
+
 // ---------- 確認ダイアログ（confirm() が使えない環境でも動くよう画面内に表示） ----------
 var askAction = null;
 function askConfirm(message, okLabel, onOk, danger) {
@@ -1671,10 +2147,20 @@ function hasUnfinishedGame() {
 }
 /** 試合を始める。fromRotation はメンバー回しの何回目・何試合目か */
 function beginMatch(type, first, teams, fromRotation) {
-  ref = B.Referee.create({ type: type, firstServingTeam: first, teams: teams });
+  try {
+    ref = B.Referee.create({ type: type, firstServingTeam: first, teams: teams,
+                             rules: currentRules(), handicap: settings.handicap });
+  } catch (e) {
+    // ハンデが大きすぎるなど
+    askConfirm(e.message + '\nハンデなしで始めますか？', 'ハンデなしで始める', function () {
+      settings.handicap = [0, 0]; saveSettings(); renderOptions();
+      beginMatch(type, first, teams, fromRotation);
+    });
+    return;
+  }
   ui = { voice: !!setup.voice, intervalEndsAt: 0, note: '', matchId: newMatchId() };
   if (fromRotation) ui.fromRotation = fromRotation;
-  var phrases = B.callPhrases(ref.state);
+  var phrases = calls(ref.state);
   ui.note = phrases.join('、');
   showGame();
   speak(phrases.join('。'));   // iPhone はタップの中で最初の音声を出す必要がある
@@ -1691,8 +2177,26 @@ $('resumeBtn').addEventListener('click', function () {
   showGame();
   speak('再開します。' + call.join('。'));
 });
-$('p0').addEventListener('click', function () { point(0); });
-$('p1').addEventListener('click', function () { point(1); });
+// 得点パネル。長押しモードでは 0.45秒 押し続けたときだけ得点（キーボード操作はそのまま）
+var HOLD_MS = 450;
+[0, 1].forEach(function (t) {
+  var el = $('p' + t), timer = null;
+  var cancel = function () { clearTimeout(timer); timer = null; el.classList.remove('holding'); };
+  el.style.setProperty('--hold', HOLD_MS + 'ms');
+  el.addEventListener('click', function (e) {
+    if (settings.longPress && e.detail !== 0) return;
+    point(t);
+  });
+  el.addEventListener('pointerdown', function (e) {
+    if (!settings.longPress || el.disabled || (e.button != null && e.button !== 0)) return;
+    cancel();
+    void el.offsetWidth;            // 進み具合のバーを最初から
+    el.classList.add('holding');
+    timer = setTimeout(function () { cancel(); vib(20); point(t); }, HOLD_MS);
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { el.addEventListener(ev, cancel); });
+  el.addEventListener('contextmenu', function (e) { if (settings.longPress) e.preventDefault(); });
+});
 $('undoBtn').addEventListener('click', undo);
 $('letBtn').addEventListener('click', letCall);
 $('voiceBtn').addEventListener('click', function () {
@@ -1750,7 +2254,8 @@ function renderHistory() {
   list.forEach(function (rec) {
     var item = el('div', 'hitem');
     var meta = el('div', 'hmeta');
-    meta.appendChild(el('span', '', R.formatDate(rec.date) + '　' + R.typeLabel(rec.type)));
+    meta.appendChild(el('span', '', R.formatDate(rec.date) + '　' + R.typeLabel(rec.type) + (rec.rules ? '　' + rec.rules : '')));
+    if (R.handicapText(rec)) meta.appendChild(el('span', 'tag', 'ハンデ'));
     if (!rec.finished) meta.appendChild(el('span', 'tag', '途中終了'));
     item.appendChild(meta);
     var sum = el('div', 'hsum');
@@ -1827,7 +2332,7 @@ function showRotation() {
   $('setup').classList.add('hidden');
   $('history').classList.add('hidden');
   $('game').classList.add('hidden');
-  $('rotation').classList.remove('hidden');
+  $('rotScreen').classList.remove('hidden');
   renderRotation();
 }
 function rotCountText() {
@@ -1964,12 +2469,12 @@ $('rotMake').addEventListener('click', function () {
   saveRot();
   renderRotation();
   rotMsg('組み合わせを作りました');
-  $('rotation').scrollTop = 0;
+  $('rotScreen').scrollTop = 0;
 });
 $('rotNext').addEventListener('click', function () {
   var r = rot && rot.state.rounds[rot.state.current];
   if (!r) return;
-  var go = function () { rotApply(Rot.nextRound, (rot.state.current + 2) + '回目に進みました'); $('rotation').scrollTop = 0; };
+  var go = function () { rotApply(Rot.nextRound, (rot.state.current + 2) + '回目に進みました'); $('rotScreen').scrollTop = 0; };
   if (r.matches.some(function (m) { return !m.done; })) askConfirm('まだ終わっていない試合があります。\n次の回へ進みますか？', '進む', go);
   else go();
 });
@@ -2030,7 +2535,7 @@ function drawCard(rec) {
   g.fillStyle = '#f5c518'; g.font = '800 60px ' + FONT;
   g.fillText('🏸 バドミントン試合結果', W / 2, 130);
   g.fillStyle = 'rgba(255,255,255,.85)'; g.font = '500 38px ' + FONT;
-  g.fillText(R.formatDate(rec.date) + '　' + R.typeLabel(rec.type) + (rec.finished ? '' : '　（途中終了）'), W / 2, 200);
+  g.fillText(R.formatDate(rec.date) + '　' + R.typeLabel(rec.type) + (rec.rules && rec.rules !== '21点・3ゲームマッチ' ? '　' + rec.rules : '') + (rec.finished ? '' : '　（途中終了）'), W / 2, 200);
   [0, 1].forEach(function (t) {
     var x = 90, y = t === 0 ? 260 : 560, w = W - 180, h = 260;
     var win = rec.winner === t;

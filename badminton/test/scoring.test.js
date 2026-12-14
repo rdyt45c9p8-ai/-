@@ -250,7 +250,7 @@ test('不正な入力はエラー', () => {
 test('ルールは設定で変えられる（フェーズ2-4 の準備）', () => {
   let s = singles({ rules: { pointsToWin: 15, gamesToWin: 1 } });
   assert.equal(s.rules.intervalAt, 8);
-  assert.equal(s.rules.cap, 24);
+  assert.equal(s.rules.cap, 21);             // 15点は21点で打ち止め
   s = toScore(s, 7, 3);
   s = S.rallyWon(s, 0);
   assert.equal(s.lastEvent.changeEnds, true); // 唯一のゲーム＝最終ゲーム
@@ -325,4 +325,119 @@ test('今の点数のコール（取り消し・再開・インターバル明�
   assert.deepEqual(S.currentCall(singles()), ['Aチームのサーブ', 'ラブオール、プレー']);
   const m = play(singles(), '0'.repeat(42));
   assert.deepEqual(S.currentCall(m), S.callPhrases(m));    // 試合終了後は結果のコール
+});
+
+// ---- フェーズ2-4: ルール選択 ----
+test('[2-4] ルール選択: 21/15/11点と3ゲーム/1ゲーム。上限・インターバルの点も変わる', () => {
+  const r21 = S.rulesFor(21, 3), r15 = S.rulesFor(15, 3), r11 = S.rulesFor(11, 1);
+  assert.deepEqual([r21.pointsToWin, r21.cap, r21.intervalAt, r21.gamesToWin], [21, 30, 11, 2]);
+  assert.deepEqual([r15.pointsToWin, r15.cap, r15.intervalAt, r15.gamesToWin], [15, 21, 8, 2]);
+  assert.deepEqual([r11.pointsToWin, r11.cap, r11.intervalAt, r11.gamesToWin], [11, 15, 6, 1]);
+  assert.equal(S.rulesFor(99, 7).pointsToWin, 21);                  // おかしな値は標準に
+  assert.equal(S.ruleLabel(r21), '21点・3ゲームマッチ');
+  assert.equal(S.ruleLabel(r11), '11点・1ゲームマッチ');
+  // 11点: 10-10 はデュース、14-14 の次の1点で決着
+  let s = singles({ rules: r11 });
+  s = toScore(s, 10, 10);
+  assert.ok(S.callPhrases(s).includes('デュース'));
+  s = toScore(s, 14, 14);
+  assert.equal(S.pointFor(s, 0), 'match');
+  s = S.rallyWon(s, 1);
+  assert.equal(s.status, 'matchOver');
+  assert.deepEqual(s.games[0].score, [14, 15]);
+  // 15点3ゲーム: 1ゲーム取っても続く、2ゲームで勝ち
+  let m = doubles({ rules: r15 });
+  m = play(m, '0'.repeat(15));
+  assert.equal(m.lastEvent.type, 'gameEnd');
+  m = play(m, '0'.repeat(15));
+  assert.equal(m.status, 'matchOver');
+});
+
+// ---- 13.1-3: ハンデ ----
+test('[13.1-3] ハンデ: 各ゲームを指定の点から始め、終了の判定（21点・2点差・30点）は変わらない', () => {
+  let s = doubles({ handicap: [0, 3] });
+  assert.deepEqual(s.score, [0, 3]);
+  assert.deepEqual(S.currentCall(s), ['Aチームのサーブ', 'ラブオール、プレー']);     // 開始コールはそのまま
+  assert.deepEqual(serve(s), ['A1', '右', 'B1']);
+  assert.equal(S.callPhrases(S.rallyWon(s, 0))[0], '1 3');
+  // B は 8点取ると 11点 → インターバル
+  s = play(s, '1'.repeat(7));
+  assert.equal(s.lastEvent.interval, false);
+  s = S.rallyWon(s, 1);
+  assert.deepEqual(s.score, [0, 11]);
+  assert.equal(s.lastEvent.interval, true);
+  // 20-20 から 2点差、29-29 の次で決着
+  let d = toScore(doubles({ handicap: [0, 3] }), 20, 20);
+  assert.equal(S.pointFor(d, 0), null);                                      // 21-20 では決まらない
+  d = S.rallyWon(d, 0);
+  assert.equal(S.pointFor(d, 0), 'game');
+  d = S.rallyWon(d, 1);
+  assert.equal(d.status, 'playing');
+  d = toScore(d, 29, 29);
+  d = S.rallyWon(d, 1);
+  assert.equal(d.lastEvent.type, 'gameEnd');
+  assert.deepEqual(d.score, [0, 3]);                                          // 次のゲームもハンデから
+  // 範囲外の値は丸める。大きすぎるハンデは作れない
+  assert.deepEqual(doubles({ handicap: [-2, 99] }).handicap, [0, 10]);
+  assert.throws(() => singles({ rules: S.rulesFor(11, 1), handicap: [10, 0] }));
+});
+
+test('[13.1-3] ハンデありでも取り消しで開始点に戻る', () => {
+  const r = S.Referee.create({ type: 'singles', handicap: [2, 0] });
+  r.rally(1); r.rally(1);
+  r.undo(); r.undo();
+  assert.deepEqual(r.state.score, [2, 0]);
+  assert.equal(r.canUndo(), false);
+});
+
+// ---- 13.4: 風の日（5点ごとにコート交代） ----
+test('[13.4] 風の日: リードした側が5点ごとにコート交代。11点の交代は重ならない', () => {
+  let s = singles({ rules: S.rulesFor(21, 1, { windChangeEvery: 5 }) });
+  s = play(s, '0000');
+  assert.equal(s.endsSwapped, false);
+  s = S.rallyWon(s, 0);                                   // 5-0
+  assert.equal(s.lastEvent.changeEnds, true);
+  assert.equal(s.endsSwapped, true);
+  assert.ok(S.callPhrases(s).some((x) => x.includes('チェンジエンド')));
+  s = play(s, '11111');                                    // 5-5 交代しない（もう5点で交代済み）
+  assert.equal(s.endsSwapped, true);
+  s = play(s, '11111');                                    // 5-10 交代
+  assert.equal(s.lastEvent.changeEnds, true);
+  assert.equal(s.lastEvent.interval, false);
+  s = S.rallyWon(s, 1);                                    // 5-11 インターバル（1ゲームマッチでも交代は重ねない）
+  assert.equal(s.lastEvent.interval, true);
+  assert.equal(s.lastEvent.changeEnds, false);
+  // 風なしでは5点で交代しない
+  assert.equal(play(singles(), '00000').lastEvent.changeEnds, false);
+});
+
+// ---- 13.1-1: 声キャラ ----
+test('[13.1-1] 声キャラ: 言い回しだけが変わり、点数・チーム名・ゲームポイントの中身は同じ', () => {
+  const names = { teams: [{ players: ['山田', '佐藤'] }, { players: ['鈴木', '高橋'] }] };
+  const scenes = [];
+  let s = doubles(names);
+  scenes.push(s);
+  for (const ch of '0'.repeat(11) + '1'.repeat(9) + '0'.repeat(9) + '1'.repeat(11) + '01' + '0'.repeat(21) + '0'.repeat(21)) {
+    if (s.status !== 'playing') break;
+    s = S.rallyWon(s, Number(ch));
+    scenes.push(s);
+  }
+  const before = JSON.stringify(scenes);
+  for (const [key, ch] of Object.entries(S.VOICE_CHARS)) {
+    assert.ok(ch.label);
+    for (const st of scenes) {
+      const base = S.callPhrases(st).join(' '), alt = S.callPhrases(st, S.voiceDict(key)).join(' ');
+      assert.ok(alt.length > 0);
+      // 点数（ラブ含む）とチーム名は、通常のコールに出たものがすべて出る
+      for (const tok of base.match(/\d+|ラブ|山田・佐藤|鈴木・高橋/g) || []) {
+        assert.ok(alt.includes(tok), `${key}: 「${tok}」が抜けている → ${alt}`);
+      }
+      for (const word of ['ゲームポイント', 'マッチポイント', 'デュース', 'インターバル', 'チェンジエンド', 'マッチ']) {
+        if (base.includes(word)) assert.ok(alt.includes(word), `${key}: 「${word}」が抜けている → ${alt}`);
+      }
+      assert.deepEqual(S.currentCall(st, S.voiceDict(key)).length > 0, true);
+    }
+  }
+  assert.equal(JSON.stringify(scenes), before);           // コールを作っても状態は変わらない
+  assert.deepEqual(S.voiceDict('nope'), {});
 });
