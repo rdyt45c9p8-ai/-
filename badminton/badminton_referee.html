@@ -112,6 +112,40 @@ body.outdoor #banner{font-size:19px}
 .panel .hold{position:absolute;left:0;bottom:0;height:8px;width:0;background:#fff;opacity:.9}
 .panel.holding .hold{width:100%;transition:width var(--hold,450ms) linear}
 #holdHint{font-size:13px;opacity:.85;text-align:center}
+/* tournament (13.2-5) */
+#tourScreen{flex:1;display:flex;flex-direction:column;gap:12px;min-height:0;padding-top:8px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:12px}
+#tourScreen .hhead .ghost{flex:0 0 auto}
+.tcol{display:flex;flex-direction:column;gap:12px}
+.tcol p{margin:0;font-size:14px;opacity:.85;text-align:center}
+.tinput{width:100%;font-size:16px;padding:10px;border-radius:10px;border:2px solid transparent;background:#fff;color:#222;user-select:text;-webkit-user-select:text;font-family:inherit;box-sizing:border-box}
+textarea.tinput{min-height:150px;resize:vertical}
+.tinput:focus{outline:none;border-color:#f5c518}
+#tourKind button{font-size:15px;padding:10px 4px;line-height:1.3}
+#tourHead{background:#14594a;border-radius:14px;padding:12px;text-align:center}
+#tourHead h3{margin:0 0 4px;font-size:19px;overflow-wrap:anywhere}
+#tourHead .fl{font-size:13px;opacity:.85}
+#tourHead .champ{margin-top:8px;font-size:20px;font-weight:800;color:#f5c518;overflow-wrap:anywhere}
+#tourMsg{min-height:1.2em;color:#f5c518}
+#tourNext{display:flex;flex-direction:column;gap:8px}
+.ttable{width:100%;border-collapse:collapse;font-size:15px;background:#0f4a3c;border-radius:12px;overflow:hidden}
+.ttable th{font-size:12px;font-weight:400;opacity:.85;padding:8px 4px;text-align:center}
+.ttable td{padding:8px 4px;text-align:center;border-top:1px solid rgba(255,255,255,.1);font-variant-numeric:tabular-nums}
+.ttable td.nm{text-align:left;font-weight:700;overflow-wrap:anywhere}
+.ttable tr.top td{color:#f5c518}
+.tround{font-size:13px;opacity:.85;margin:6px 0 2px}
+.tm{width:100%;display:flex;align-items:center;gap:6px;background:#0f4a3c;border:none;border-radius:10px;padding:10px;color:#fff;font-size:15px;text-align:left;margin-bottom:6px}
+.tm .s{flex:1;min-width:0;overflow-wrap:anywhere}
+.tm .s.r{text-align:right}
+.tm .s.w{font-weight:800;color:#f5c518}
+.tm .sc{font-size:13px;opacity:.9;white-space:nowrap;text-align:center;min-width:4.5em}
+.tm:disabled{opacity:.55}
+#tResGames{display:flex;flex-direction:column;gap:8px}
+.tgame{display:flex;align-items:center;gap:8px;justify-content:center}
+.tgame span{font-size:14px;opacity:.85;min-width:4.5em}
+.tgame input{width:4em;font-size:20px;padding:8px;border-radius:10px;border:2px solid transparent;text-align:center;font-family:inherit;user-select:text;-webkit-user-select:text}
+#tResNames{display:flex;gap:6px;font-weight:700}
+#tResNames div{flex:1;padding:6px;border-radius:10px;overflow-wrap:anywhere}
+#tResErr{color:#ff7043;opacity:1;min-height:1em}
 /* member rotation (phase 2-3) */
 #rotScreen{flex:1;display:flex;flex-direction:column;gap:12px;min-height:0;padding-top:8px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:12px}
 #rotScreen .hhead .ghost{flex:0 0 auto}
@@ -292,6 +326,7 @@ body.outdoor #banner{font-size:19px}
   <button class="big" id="startBtn">試合開始</button>
   <button class="ghost hidden" id="resumeBtn">前回の続きから</button>
   <button class="ghost" id="rotBtn">👥 メンバー回し（組み合わせを自動で作る）</button>
+  <button class="ghost" id="tourBtn">🏆 大会モード（総当たり・トーナメント）</button>
   <button class="ghost" id="historyBtn">📋 試合の履歴</button>
   <button class="ghost hidden" id="installBtn">📲 アプリとしてインストール</button>
   <p id="ruleNote">ルール: 21点・2点差・上限30点・3ゲームマッチ</p>
@@ -323,6 +358,43 @@ body.outdoor #banner{font-size:19px}
   <div class="hhead"><button class="ghost" id="histBack">← 戻る</button><h2>試合の履歴</h2></div>
   <div id="histList"></div>
   <button class="ghost" id="histClear">すべて削除</button>
+</div>
+
+<div id="tourScreen" class="hidden">
+  <div class="hhead"><button class="ghost" id="tourBack">← 戻る</button><h2>大会モード</h2></div>
+  <div id="tourSetup" class="tcol">
+    <div class="label">大会名（なくても大丈夫です）</div>
+    <input type="text" id="tourTitle" class="tinput" maxlength="30" autocomplete="off" placeholder="例：12月の練習会">
+    <div class="label">形式</div>
+    <div class="seg" id="tourFormat"><button data-v="league" class="on">総当たり</button><button data-v="knockout">トーナメント</button></div>
+    <div class="label">種目</div>
+    <div class="seg" id="tourKind"><button data-v="singles" class="on">シングルス</button><button data-v="pairs">ダブルス<br>ペア固定</button><button data-v="rotate">ダブルス<br>ペア入れ替え</button></div>
+    <div class="label" id="tourNamesLabel"></div>
+    <textarea id="tourNames" class="tinput" aria-label="参加者"></textarea>
+    <div id="tourRotOpts" class="tcol hidden">
+      <div class="label">コートの数</div>
+      <div class="seg" id="tourCourts"><button data-v="1" class="on">1面</button><button data-v="2">2面</button><button data-v="3">3面</button></div>
+      <div class="label">1人あたりの試合数</div>
+      <div class="seg" id="tourEach"><button data-v="3">3</button><button data-v="4" class="on">4</button><button data-v="5">5</button><button data-v="6">6</button></div>
+    </div>
+    <p id="tourCount"></p>
+    <button class="big" id="tourMake">対戦表を作る</button>
+    <p>試合のルールは、最初の画面の「ルール」の設定を使います</p>
+  </div>
+  <div id="tourMain" class="tcol hidden">
+    <div id="tourHead"></div>
+    <p id="tourMsg" aria-live="polite"></p>
+    <div class="rsec" id="tourNextLabel">次の試合</div>
+    <div id="tourNext"></div>
+    <div class="rsec" id="tourTableLabel">順位表</div>
+    <div id="tourTable"></div>
+    <div class="rsec">すべての試合（タップで結果を入れる・直す）</div>
+    <div id="tourAll"></div>
+    <div class="row">
+      <button class="ghost" id="tourShare">📝 結果をテキストで</button>
+      <button class="ghost" id="tourReset">作り直す</button>
+    </div>
+  </div>
 </div>
 
 <div id="rotScreen" class="hidden">
@@ -361,6 +433,20 @@ body.outdoor #banner{font-size:19px}
   </div>
 </div>
 
+</div>
+
+<div id="tResDlg" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="tResTitle">
+  <div class="sheet">
+    <h2 id="tResTitle">結果を入れる</h2>
+    <div id="tResNames"><div class="t0" style="background:rgba(31,111,181,.7)"></div><div class="t1" style="background:rgba(192,57,43,.7)"></div></div>
+    <div id="tResGames"></div>
+    <p id="tResErr"></p>
+    <div class="row">
+      <button class="ghost" id="tResCancel">閉じる</button>
+      <button class="ghost" id="tResClear">結果を消す</button>
+      <button class="big" id="tResSave">保存</button>
+    </div>
+  </div>
 </div>
 
 <div id="shareDlg" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
@@ -1511,6 +1597,359 @@ body.outdoor #banner{font-size:19px}
 });
 </script>
 
+<script id="tournament">
+/*
+ * スマホ審判（バドミントン） 大会モード（13.2-5）
+ * 参加者から対戦表を作り、結果を入れると順位表（勝ち数・得失点差）や勝ち上がりを更新する。画面に依存しない。
+ *
+ *  - 形式: 総当たり（league）/ トーナメント（knockout）
+ *  - 種目: シングルス / ダブルス（ペア固定）/ ダブルス（ペア入れ替え。毎回ペアが変わる。総当たりのみ）
+ *  - 総当たりは「円卓方式」で、全員が1回ずつ当たる。奇数のときは毎回1人（1組）が休み
+ *  - トーナメントは入力順をシード順とし、上位シードに不戦勝を割り当てる
+ *  - ペア入れ替えはメンバー回し（rotation.js）で組み、個人ごとに勝ち数・得失点差を数える
+ *
+ * 状態はイミュータブル。ブラウザでは window.BadmintonTournament、Node では require() で使う。
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./rotation.js'));
+  else root.BadmintonTournament = factory(root.BadmintonRotation);
+})(typeof self !== 'undefined' ? self : this, function (Rot) {
+  'use strict';
+
+  var MAX_ENTRANTS = 32;
+
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function cleanName(n) { return String(n == null ? '' : n).replace(/\s+/g, ' ').trim().slice(0, 20); }
+
+  /**
+   * 入力（1行に1人、またはペア固定なら1行に「山田・佐藤」）を参加者の配列に。
+   * kind: 'singles' | 'pairs' | 'rotate'
+   */
+  function parseEntrants(text, kind) {
+    var lines = String(text || '').split(/\n+/).map(function (l) { return l.trim(); }).filter(Boolean);
+    if (kind !== 'pairs') {
+      // 1人ずつ。「、」「,」区切りも可
+      lines = lines.join('\n').split(/[\n,、，]+/).map(cleanName).filter(Boolean);
+      return uniq(lines).map(function (n, i) { return { id: i, name: n, players: [n] }; });
+    }
+    return lines.map(function (l, i) {
+      var ps = l.split(/[・\/／,、，\s]+/).map(cleanName).filter(Boolean).slice(0, 2);
+      if (ps.length < 2) ps.push('');
+      return { id: i, name: ps.filter(Boolean).join('・'), players: ps };
+    }).filter(function (e) { return e.name; });
+  }
+  function uniq(names) {
+    var seen = {};
+    return names.map(function (n) {
+      seen[n] = (seen[n] || 0) + 1;
+      return seen[n] > 1 ? n + seen[n] : n;
+    });
+  }
+
+  // ---------- 総当たり（円卓方式） ----------
+  function roundRobin(n) {
+    var ids = [];
+    for (var i = 0; i < n; i++) ids.push(i);
+    if (n % 2) ids.push(null);                  // 休み
+    var m = ids.length, rounds = [];
+    for (var r = 0; r < m - 1; r++) {
+      var pairs = [];
+      for (var k = 0; k < m / 2; k++) {
+        var a = ids[k], b = ids[m - 1 - k];
+        if (a !== null && b !== null) pairs.push(r % 2 ? [b, a] : [a, b]);
+      }
+      rounds.push(pairs);
+      ids.splice(1, 0, ids.pop());              // 1番目を固定して回す
+    }
+    return rounds;
+  }
+
+  // ---------- トーナメント ----------
+  /** シードの並び（1, 8, 4, 5, 2, 7, 3, 6 …）。size は2のべき乗 */
+  function seedOrder(size) {
+    var order = [1];
+    while (order.length < size) {
+      var next = [], s = order.length * 2 + 1;
+      order.forEach(function (x) { next.push(x, s - x); });
+      order = next;
+    }
+    return order;
+  }
+  function roundName(fromEnd) {
+    return fromEnd === 0 ? '決勝' : fromEnd === 1 ? '準決勝' : fromEnd === 2 ? '準々決勝' : null;
+  }
+
+  /**
+   * 大会を作る。
+   * opts = { format: 'league'|'knockout', kind: 'singles'|'pairs'|'rotate', entrants: [...]（parseEntrants の結果）,
+   *          courts（rotate のみ）, gamesEach（rotate: 1人あたりの試合数）, seed }
+   */
+  function createTournament(opts) {
+    opts = opts || {};
+    var kind = opts.kind === 'pairs' || opts.kind === 'rotate' ? opts.kind : 'singles';
+    var format = opts.format === 'knockout' ? 'knockout' : 'league';
+    if (kind === 'rotate') format = 'league';
+    var ents = (opts.entrants || []).slice(0, MAX_ENTRANTS).map(function (e, i) {
+      return { id: i, name: e.name, players: e.players.slice() };
+    });
+    var need = kind === 'rotate' ? 4 : 2;
+    if (ents.length < need) throw new Error((kind === 'rotate' ? '4人' : kind === 'pairs' ? '2組' : '2人') + '以上が必要です');
+    var t = { version: 1, format: format, kind: kind, entrants: ents, matches: [], rounds: 0 };
+    if (kind === 'rotate') buildRotate(t, opts);
+    else if (format === 'league') buildLeague(t);
+    else buildKnockout(t);
+    return t;
+  }
+
+  function buildLeague(t) {
+    var rr = roundRobin(t.entrants.length);
+    t.rounds = rr.length;
+    rr.forEach(function (pairs, r) {
+      pairs.forEach(function (p) {
+        t.matches.push({ id: t.matches.length, round: r, sides: [[p[0]], [p[1]]], result: null });
+      });
+    });
+  }
+
+  function buildRotate(t, opts) {
+    var target = Math.max(1, Math.min(20, Math.floor(opts.gamesEach || 3)));
+    var st = Rot.createRotation({ names: t.entrants.map(function (e) { return e.name; }),
+                                  courts: opts.courts || 1, seed: opts.seed == null ? 1 : opts.seed });
+    var rounds = [];
+    for (var guard = 0; guard < 200; guard++) {
+      if (st.rounds.length < rounds.length + 2) st = Rot.planMore(st, 10);
+      var r = st.rounds[rounds.length];
+      if (!r) break;
+      rounds.push(r);
+      var cnt = {};
+      rounds.forEach(function (x) { x.matches.forEach(function (m) { m.teams.forEach(function (s) { s.forEach(function (id) { cnt[id] = (cnt[id] || 0) + 1; }); }); }); });
+      if (t.entrants.every(function (e) { return (cnt[e.id] || 0) >= target; })) break;
+    }
+    t.rounds = rounds.length;
+    t.gamesEach = target;
+    rounds.forEach(function (r, ri) {
+      r.matches.forEach(function (m) {
+        t.matches.push({ id: t.matches.length, round: ri, sides: clone(m.teams), result: null });
+      });
+    });
+  }
+
+  function buildKnockout(t) {
+    var n = t.entrants.length, size = 1;
+    while (size < n) size *= 2;
+    var order = seedOrder(size), levels = Math.log(size) / Math.log(2);
+    t.rounds = levels;
+    // 1回戦
+    for (var k = 0; k < size / 2; k++) {
+      var a = order[2 * k] - 1, b = order[2 * k + 1] - 1;
+      var m = { id: t.matches.length, round: 0, slot: k, sides: [a < n ? [a] : null, b < n ? [b] : null], result: null };
+      t.matches.push(m);
+    }
+    for (var r = 1; r < levels; r++) {
+      var count = size / Math.pow(2, r + 1);
+      for (var j = 0; j < count; j++) t.matches.push({ id: t.matches.length, round: r, slot: j, sides: [null, null], result: null });
+    }
+    advanceByes(t);
+  }
+
+  function matchAt(t, round, slot) {
+    return t.matches.filter(function (m) { return m.round === round && m.slot === slot; })[0];
+  }
+  /** 不戦勝（相手がいない1回戦）を進める */
+  function advanceByes(t) {
+    t.matches.forEach(function (m) {
+      if (m.round !== 0) return;
+      var has = [!!m.sides[0], !!m.sides[1]];
+      if (has[0] !== has[1]) {
+        m.bye = true;
+        m.result = { games: [], winner: has[0] ? 0 : 1 };
+        propagate(t, m);
+      }
+    });
+  }
+  function propagate(t, m) {
+    if (t.format !== 'knockout') return;
+    var next = matchAt(t, m.round + 1, Math.floor(m.slot / 2));
+    if (!next) return;
+    var pos = m.slot % 2;
+    var win = m.result ? m.sides[m.result.winner] : null;
+    var before = JSON.stringify(next.sides[pos]);
+    next.sides[pos] = win ? win.slice() : null;
+    if (JSON.stringify(next.sides[pos]) !== before && next.result) {
+      // 勝ち上がる人が変わったら、その先の結果は消す
+      next.result = null;
+      propagate(t, next);
+    }
+  }
+
+  /** games = [[a,b], ...]（左が sides[0]）。勝ったゲームの多い側が勝ち */
+  function judge(games) {
+    if (!Array.isArray(games) || !games.length) throw new Error('点数を入れてください');
+    var w = [0, 0];
+    var clean = games.map(function (g) {
+      var a = Math.floor(Number(g[0])), b = Math.floor(Number(g[1]));
+      if (!(a >= 0) || !(b >= 0) || a > 99 || b > 99) throw new Error('点数は0〜99で入れてください');
+      if (a === b) throw new Error('同点のゲームがあります');
+      w[a > b ? 0 : 1]++;
+      return [a, b];
+    });
+    if (w[0] === w[1]) throw new Error('勝ったゲームの数が同じです');
+    return { games: clean, winner: w[0] > w[1] ? 0 : 1 };
+  }
+
+  function setResult(t, matchId, games) {
+    var s = clone(t);
+    var m = s.matches[matchId];
+    if (!m) throw new Error('その試合はありません');
+    if (!m.sides[0] || !m.sides[1]) throw new Error('対戦相手がまだ決まっていません');
+    if (m.bye) throw new Error('不戦勝の試合です');
+    m.result = judge(games);
+    propagate(s, m);
+    return s;
+  }
+
+  function clearResult(t, matchId) {
+    var s = clone(t);
+    var m = s.matches[matchId];
+    if (!m || m.bye) return s;
+    m.result = null;
+    propagate(s, m);
+    return s;
+  }
+
+  /** 名前の単位（シングルス・ペア固定は参加者、ペア入れ替えは個人） */
+  function unitName(t, id) {
+    var e = t.entrants[id];
+    return e ? e.name : '?';
+  }
+  function sideName(t, side) {
+    if (!side) return '（未定）';
+    return side.map(function (id) { return unitName(t, id); }).join('・');
+  }
+  /** 審判画面に渡す選手名 [{ players: [...] }, { players: [...] }] */
+  function sideTeams(t, m) {
+    return m.sides.map(function (side) {
+      if (t.kind === 'rotate') return { players: side.map(function (id) { return unitName(t, id); }) };
+      return { players: t.entrants[side[0]].players.slice() };
+    });
+  }
+  function matchType(t) { return t.kind === 'singles' ? 'singles' : 'doubles'; }
+
+  function roundLabel(t, r) {
+    if (t.format === 'knockout') return roundName(t.rounds - 1 - r) || (r + 1) + '回戦';
+    return (r + 1) + '回戦';
+  }
+
+  /** 試合できる（両方決まっていて、結果がまだ）試合 */
+  function pending(t) {
+    return t.matches.filter(function (m) { return !m.result && m.sides[0] && m.sides[1]; });
+  }
+
+  /**
+   * 順位表: [{ id, name, played, wins, losses, pf, pa, diff, rate, rank }]
+   * 勝ち数（ペア入れ替えは勝率）→ 得失点差 → 総得点 → 直接対決 の順
+   */
+  function standings(t) {
+    var rows = t.entrants.map(function (e) {
+      return { id: e.id, name: e.name, played: 0, wins: 0, losses: 0, pf: 0, pa: 0, diff: 0, rate: 0, rank: 0 };
+    });
+    var h2h = {};
+    t.matches.forEach(function (m) {
+      if (!m.result || m.bye) return;
+      [0, 1].forEach(function (side) {
+        var pf = 0, pa = 0;
+        m.result.games.forEach(function (g) { pf += g[side]; pa += g[1 - side]; });
+        var won = m.result.winner === side;
+        m.sides[side].forEach(function (id) {
+          var r = rows[id];
+          r.played++; r.pf += pf; r.pa += pa;
+          if (won) r.wins++; else r.losses++;
+          if (t.kind !== 'rotate' && won) h2h[id + '>' + m.sides[1 - side][0]] = true;
+        });
+      });
+    });
+    rows.forEach(function (r) { r.diff = r.pf - r.pa; r.rate = r.played ? r.wins / r.played : 0; });
+    var byRate = t.kind === 'rotate';
+    var cmp = function (a, b) {
+      return (byRate ? b.rate - a.rate : b.wins - a.wins) || (b.diff - a.diff) || (b.pf - a.pf) ||
+             (h2h[a.id + '>' + b.id] ? -1 : h2h[b.id + '>' + a.id] ? 1 : 0);
+    };
+    var sorted = rows.slice().sort(function (a, b) { return cmp(a, b) || a.id - b.id; });
+    sorted.forEach(function (r, i) {
+      r.rank = i > 0 && cmp(sorted[i - 1], r) === 0 ? sorted[i - 1].rank : i + 1;
+    });
+    return sorted;
+  }
+
+  /** トーナメントの優勝者の名前（決まっていなければ null） */
+  function champion(t) {
+    if (t.format !== 'knockout') {
+      if (pending(t).length) return null;
+      var s = standings(t);
+      return s.length && (s.length < 2 || s[0].rank !== s[1].rank) ? s[0].name : null;
+    }
+    var fin = t.matches.filter(function (m) { return m.round === t.rounds - 1; })[0];
+    return fin && fin.result ? sideName(t, fin.sides[fin.result.winner]) : null;
+  }
+
+  function isDone(t) { return pending(t).length === 0 && t.matches.every(function (m) { return m.result || !m.sides[0] || !m.sides[1]; }); }
+
+  function scoreText(m) {
+    if (!m.result) return '';
+    if (m.bye) return '不戦勝';
+    return m.result.games.map(function (g) { return g[0] + '-' + g[1]; }).join(', ');
+  }
+
+  /** LINE などに貼る文章 */
+  function summaryText(t, title) {
+    var lines = ['🏆 ' + (title || 'バドミントン大会'), formatLabel(t)];
+    var ch = champion(t);
+    if (ch) lines.push('優勝：' + ch);
+    if (t.format === 'league') {
+      lines.push('', '【順位】');
+      standings(t).forEach(function (r) {
+        lines.push(r.rank + '位 ' + r.name + '　' + r.wins + '勝' + r.losses + '敗　得失点差 ' + (r.diff > 0 ? '+' : '') + r.diff);
+      });
+    }
+    lines.push('', '【結果】');
+    t.matches.forEach(function (m) {
+      if (!m.result || m.bye) return;
+      var w = m.result.winner;
+      lines.push(roundLabel(t, m.round) + '　' + sideName(t, m.sides[0]) + (w === 0 ? '○' : '●') + ' ' + scoreText(m) + ' ' +
+                 (w === 1 ? '○' : '●') + sideName(t, m.sides[1]));
+    });
+    return lines.join('\n');
+  }
+
+  function formatLabel(t) {
+    var kind = t.kind === 'singles' ? 'シングルス' : t.kind === 'pairs' ? 'ダブルス（ペア固定）' : 'ダブルス（ペア入れ替え）';
+    return (t.format === 'knockout' ? 'トーナメント' : '総当たり') + '・' + kind;
+  }
+
+  return {
+    MAX_ENTRANTS: MAX_ENTRANTS,
+    parseEntrants: parseEntrants,
+    roundRobin: roundRobin,
+    seedOrder: seedOrder,
+    createTournament: createTournament,
+    judge: judge,
+    setResult: setResult,
+    clearResult: clearResult,
+    sideName: sideName,
+    sideTeams: sideTeams,
+    matchType: matchType,
+    roundLabel: roundLabel,
+    pending: pending,
+    standings: standings,
+    champion: champion,
+    isDone: isDone,
+    scoreText: scoreText,
+    summaryText: summaryText,
+    formatLabel: formatLabel
+  };
+});
+</script>
+
 <script id="results">
 /*
  * スマホ審判（バドミントン） 試合結果・履歴ロジック（フェーズ2-2）
@@ -1645,6 +2084,7 @@ body.outdoor #banner{font-size:19px}
 var B = window.BadmintonScoring;
 var R = window.BadmintonResults;
 var Rot = window.BadmintonRotation;
+var Tour = window.BadmintonTournament;
 var $ = function (id) { return document.getElementById(id); };
 var KEY = 'badminton-referee-v2';
 
@@ -1797,7 +2237,7 @@ function point(t) {
   } else if (ev.type === 'matchEnd') {
     showBanner('🏆 ' + B.teamName(s, ev.winner) + ' の勝利！ ' + ev.gamesWon[0] + ' - ' + ev.gamesWon[1]);
     recordResult();
-    ui.note = '結果を履歴に保存しました。「終了」で' + (ui.fromRotation ? 'メンバー回しに' : '最初の画面に') + '戻ります';
+    ui.note = '結果を履歴に保存しました。「終了」で' + returnLabel() + '戻ります';
   }
   speak(phrases.join('。'));
   vib(ev.type === 'point' ? 40 : [80, 60, 80]);
@@ -1874,6 +2314,7 @@ function showGame() {
   $('setup').classList.add('hidden');
   $('history').classList.add('hidden');
   $('rotScreen').classList.add('hidden');
+  $('tourScreen').classList.add('hidden');
   $('game').classList.remove('hidden');
   wake();
   showBanner('');
@@ -1890,6 +2331,7 @@ function showSetup() {
   $('game').classList.add('hidden');
   $('history').classList.add('hidden');
   $('rotScreen').classList.add('hidden');
+  $('tourScreen').classList.add('hidden');
   $('setup').classList.remove('hidden');
   var saved = load();
   $('resumeBtn').classList.toggle('hidden', !(saved && saved.ref.state.status === 'playing'));
@@ -2141,12 +2583,15 @@ function startNewMatch() {
   rememberNames(teams);
   beginMatch(setup.type, setup.first, teams, null);
 }
+function returnLabel() {
+  return ui.fromRotation ? 'メンバー回しに' : ui.fromTournament ? '大会の画面に' : '最初の画面に';
+}
 function hasUnfinishedGame() {
   var saved = load();
   return !!(saved && saved.ref.state.status === 'playing');
 }
-/** 試合を始める。fromRotation はメンバー回しの何回目・何試合目か */
-function beginMatch(type, first, teams, fromRotation) {
+/** 試合を始める。fromRotation はメンバー回しの何回目・何試合目か、fromTournament は大会のどの試合か */
+function beginMatch(type, first, teams, fromRotation, fromTournament) {
   try {
     ref = B.Referee.create({ type: type, firstServingTeam: first, teams: teams,
                              rules: currentRules(), handicap: settings.handicap });
@@ -2154,12 +2599,13 @@ function beginMatch(type, first, teams, fromRotation) {
     // ハンデが大きすぎるなど
     askConfirm(e.message + '\nハンデなしで始めますか？', 'ハンデなしで始める', function () {
       settings.handicap = [0, 0]; saveSettings(); renderOptions();
-      beginMatch(type, first, teams, fromRotation);
+      beginMatch(type, first, teams, fromRotation, fromTournament);
     });
     return;
   }
   ui = { voice: !!setup.voice, intervalEndsAt: 0, note: '', matchId: newMatchId() };
   if (fromRotation) ui.fromRotation = fromRotation;
+  if (fromTournament) ui.fromTournament = fromTournament;
   var phrases = calls(ref.state);
   ui.note = phrases.join('、');
   showGame();
@@ -2207,14 +2653,16 @@ $('voiceBtn').addEventListener('click', function () {
 $('endBtn').addEventListener('click', function () {
   if (ref.state.status !== 'playing') { finishMatch(); return; }
   var played = R.hasPlay(ref.state);
-  askConfirm('試合を終了して' + (ui.fromRotation ? 'メンバー回しに' : '最初の画面に') + '戻りますか？' + (played ? '\n途中までの結果は履歴に残ります。' : ''),
+  askConfirm('試合を終了して' + returnLabel() + '戻りますか？' + (played ? '\n途中までの結果は履歴に残ります。' : ''),
     '終了する', function () { if (played) recordResult(); finishMatch(); }, true);
 });
 function finishMatch() {
-  var from = ui && ui.fromRotation;
+  var from = ui && ui.fromRotation, ft = ui && ui.fromTournament;
   var played = !!(ref && R.hasPlay(ref.state));
+  var games = ref && ref.state.status === 'matchOver' ? ref.state.games.map(function (g) { return g.score.slice(); }) : null;
   clearSave();
   ref = null;
+  if (ft) { if (games) tourFinished(ft, games); showTournament(); return; }
   if (!from) { showSetup(); return; }
   if (played) rotFinished(from);
   showRotation();
@@ -2332,6 +2780,7 @@ function showRotation() {
   $('setup').classList.add('hidden');
   $('history').classList.add('hidden');
   $('game').classList.add('hidden');
+  $('tourScreen').classList.add('hidden');
   $('rotScreen').classList.remove('hidden');
   renderRotation();
 }
@@ -2503,6 +2952,231 @@ $('rotReset').addEventListener('click', function () {
   }, true);
 });
 
+// ---------- 大会モード（13.2-5） ----------
+var TOUR_KEY = 'badminton-referee-tournament';
+var tour = loadTour();           // { t, title }
+var tourOpt = { format: 'league', kind: 'singles', courts: 1, each: 4 };
+var tResId = null;
+function loadTour() {
+  try {
+    var d = JSON.parse(localStorage.getItem(TOUR_KEY));
+    if (d && d.t && d.t.version === 1 && Array.isArray(d.t.matches)) return d;
+  } catch (e) {}
+  return null;
+}
+function saveTour() {
+  try { if (tour) localStorage.setItem(TOUR_KEY, JSON.stringify(tour)); else localStorage.removeItem(TOUR_KEY); } catch (e) {}
+}
+function tourMsg(text) { $('tourMsg').textContent = text || ''; }
+function showTournament() {
+  if (typeof closeCamera === 'function') closeCamera();
+  stopCountdown(); showBanner('');
+  try { if (wakeLock) wakeLock.release(); } catch (e) {}
+  wakeLock = null;
+  ['setup', 'history', 'game', 'rotScreen'].forEach(function (id) { $(id).classList.add('hidden'); });
+  $('tourScreen').classList.remove('hidden');
+  renderTour();
+}
+function tourEntrants() { return Tour.parseEntrants($('tourNames').value, tourOpt.kind); }
+function renderTourSetup() {
+  var k = tourOpt.kind;
+  if (k === 'rotate' && tourOpt.format === 'knockout') tourOpt.format = 'league';
+  setSeg('tourFormat', tourOpt.format); setSeg('tourKind', k);
+  setSeg('tourCourts', tourOpt.courts); setSeg('tourEach', tourOpt.each);
+  $('tourFormat').querySelector('[data-v="knockout"]').disabled = k === 'rotate';
+  $('tourRotOpts').classList.toggle('hidden', k !== 'rotate');
+  $('tourNamesLabel').textContent = k === 'pairs'
+    ? '参加するペア（1行に1組。「山田・佐藤」のように2人の名前）'
+    : '参加する人（1行に1人。「、」で区切っても大丈夫です）';
+  $('tourNames').placeholder = k === 'pairs' ? '山田・佐藤\n鈴木・高橋\n田中・伊藤' : '山田\n佐藤\n鈴木\n高橋';
+  var n = tourEntrants().length, need = k === 'rotate' ? 4 : 2, unit = k === 'pairs' ? '組' : '人';
+  var txt = n + unit;
+  if (n < need) txt += '（あと' + (need - n) + unit + '必要です）';
+  else if (n > Tour.MAX_ENTRANTS) txt += '（' + Tour.MAX_ENTRANTS + unit + 'までです）';
+  else if (tourOpt.format === 'league' && k !== 'rotate') txt += '：全部で' + (n * (n - 1) / 2) + '試合';
+  else if (tourOpt.format === 'knockout') txt += '：全部で' + (n - 1) + '試合' + (n % 2 || (n & (n - 1)) ? '（不戦勝あり。上の人ほどシード）' : '');
+  if (tourOpt.format === 'knockout') txt += (k === 'pairs' ? '' : '');
+  $('tourCount').textContent = txt;
+  $('tourMake').disabled = n < need || n > Tour.MAX_ENTRANTS;
+}
+function tourSideEls(box, t, m, cls) {
+  [0, 1].forEach(function (i) {
+    if (i === 1) box.appendChild(el('span', 'vs', 'vs'));
+    box.appendChild(el('span', cls + ' t' + i, Tour.sideName(t, m.sides[i])));
+  });
+}
+function renderTour() {
+  var has = !!tour;
+  $('tourSetup').classList.toggle('hidden', has);
+  $('tourMain').classList.toggle('hidden', !has);
+  if (!has) { renderTourSetup(); return; }
+  var t = tour.t;
+  // 見出し
+  var head = $('tourHead'); head.innerHTML = '';
+  head.appendChild(el('h3', '', tour.title || '大会'));
+  head.appendChild(el('div', 'fl', Tour.formatLabel(t) + '・' + B.ruleLabel(currentRules())));
+  var ch = Tour.champion(t);
+  if (ch) head.appendChild(el('div', 'champ', '🏆 優勝：' + ch));
+  // 次の試合（最大3つ）
+  var next = $('tourNext'); next.innerHTML = '';
+  var pend = Tour.pending(t);
+  $('tourNextLabel').classList.toggle('hidden', !pend.length);
+  pend.slice(0, 3).forEach(function (m) {
+    var card = el('div', 'rcard');
+    card.appendChild(el('div', 'rhead', Tour.roundLabel(t, m.round)));
+    var teams = el('div', 'rteams'); tourSideEls(teams, t, m, 'rt');
+    card.appendChild(teams);
+    var btns = el('div', 'rbtns');
+    var bRef = el('button', 'ref', '▶ 審判する');
+    bRef.addEventListener('click', function () { startTourMatch(m.id); });
+    var bIn = el('button', '', '✏️ 結果を入れる');
+    bIn.addEventListener('click', function () { openTourResult(m.id); });
+    btns.appendChild(bRef); btns.appendChild(bIn);
+    card.appendChild(btns);
+    next.appendChild(card);
+  });
+  // 順位表（総当たり）
+  var table = $('tourTable'); table.innerHTML = '';
+  var league = t.format === 'league';
+  $('tourTableLabel').classList.toggle('hidden', !league);
+  if (league) {
+    var tb = el('table', 'ttable'), hr = el('tr');
+    var cols = t.kind === 'rotate' ? ['順位', '名前', '試合', '勝', '勝率', '差'] : ['順位', '名前', '勝', '敗', '得失点差'];
+    cols.forEach(function (c) { hr.appendChild(el('th', '', c)); });
+    tb.appendChild(hr);
+    Tour.standings(t).forEach(function (r) {
+      var tr = el('tr', r.rank === 1 && r.played ? 'top' : '');
+      var d = (r.diff > 0 ? '+' : '') + r.diff;
+      var vals = t.kind === 'rotate'
+        ? [r.rank, r.name, r.played, r.wins, r.played ? Math.round(r.rate * 100) + '%' : '-', d]
+        : [r.rank, r.name, r.wins, r.losses, d];
+      vals.forEach(function (v, i) { tr.appendChild(el('td', i === 1 ? 'nm' : '', String(v))); });
+      tb.appendChild(tr);
+    });
+    table.appendChild(tb);
+  }
+  // すべての試合（回ごと）
+  var all = $('tourAll'); all.innerHTML = '';
+  for (var r = 0; r < t.rounds; r++) {
+    var ms = t.matches.filter(function (m) { return m.round === r; });
+    if (!ms.length) continue;
+    all.appendChild(el('div', 'tround', Tour.roundLabel(t, r)));
+    ms.forEach(function (m) {
+      var w = m.result ? m.result.winner : null;
+      var b = el('button', 'tm');
+      var nm = function (i) { return m.bye && !m.sides[i] ? '—' : Tour.sideName(t, m.sides[i]); };
+      b.appendChild(el('span', 's' + (w === 0 ? ' w' : ''), nm(0)));
+      b.appendChild(el('span', 'sc', m.result ? Tour.scoreText(m) : 'vs'));
+      b.appendChild(el('span', 's r' + (w === 1 ? ' w' : ''), nm(1)));
+      b.disabled = !m.sides[0] || !m.sides[1] || !!m.bye;
+      b.addEventListener('click', function () { openTourResult(m.id); });
+      all.appendChild(b);
+    });
+  }
+}
+function startTourMatch(id) {
+  var t = tour.t, m = t.matches[id];
+  var go = function () {
+    beginMatch(Tour.matchType(t), 0, Tour.sideTeams(t, m), null, { match: id, key: JSON.stringify(m.sides) });
+  };
+  if (hasUnfinishedGame()) askConfirm('前回の試合の続きは消えます。\nこの試合の審判を始めますか？', '始める', go);
+  else go();
+}
+/** 審判していた試合が終わったら、大会の結果に入れる */
+function tourFinished(ft, games) {
+  if (!tour) return;
+  var m = tour.t.matches[ft.match];
+  if (!m || JSON.stringify(m.sides) !== ft.key) return;    // 対戦が変わっていたら入れない
+  try {
+    tour.t = Tour.setResult(tour.t, ft.match, games);
+    saveTour();
+    tourMsg('試合の結果を入れました');
+  } catch (e) { tourMsg(e.message); }
+}
+function openTourResult(id) {
+  var t = tour.t, m = t.matches[id];
+  if (!m || !m.sides[0] || !m.sides[1] || m.bye) return;
+  tResId = id;
+  $('tResTitle').textContent = Tour.roundLabel(t, m.round) + 'の結果';
+  $('tResNames').children[0].textContent = Tour.sideName(t, m.sides[0]);
+  $('tResNames').children[1].textContent = Tour.sideName(t, m.sides[1]);
+  var box = $('tResGames'); box.innerHTML = '';
+  var rows = Math.max(currentRules().gamesToWin * 2 - 1, m.result ? m.result.games.length : 0);
+  for (var i = 0; i < rows; i++) {
+    var g = m.result && m.result.games[i];
+    var row = el('div', 'tgame');
+    row.appendChild(el('span', '', rows > 1 ? '第' + (i + 1) + 'ゲーム' : '点数'));
+    [0, 1].forEach(function (k) {
+      var inp = document.createElement('input');
+      inp.type = 'number'; inp.min = 0; inp.max = 99; inp.inputMode = 'numeric';
+      inp.setAttribute('aria-label', '第' + (i + 1) + 'ゲーム ' + Tour.sideName(t, m.sides[k]) + 'の点');
+      inp.value = g ? g[k] : '';
+      row.appendChild(inp);
+      if (k === 0) row.appendChild(el('b', '', '-'));
+    });
+    box.appendChild(row);
+  }
+  if (rows > 1) box.appendChild(el('p', '', '第3ゲームがなかったときは空欄のままにしてください'));
+  $('tResErr').textContent = '';
+  $('tResClear').classList.toggle('hidden', !m.result);
+  $('tResDlg').classList.remove('hidden');
+  var first = box.querySelector('input'); if (first) first.focus();
+}
+function closeTourResult() { $('tResDlg').classList.add('hidden'); tResId = null; }
+$('tResCancel').addEventListener('click', closeTourResult);
+$('tResDlg').addEventListener('click', function (e) { if (e.target === $('tResDlg')) closeTourResult(); });
+$('tResSave').addEventListener('click', function () {
+  var games = [];
+  Array.prototype.forEach.call($('tResGames').querySelectorAll('.tgame'), function (row) {
+    var ins = row.querySelectorAll('input');
+    if (ins[0].value === '' && ins[1].value === '') return;
+    games.push([ins[0].value === '' ? NaN : Number(ins[0].value), ins[1].value === '' ? NaN : Number(ins[1].value)]);
+  });
+  try {
+    tour.t = Tour.setResult(tour.t, tResId, games);
+  } catch (e) { $('tResErr').textContent = e.message; return; }
+  saveTour(); closeTourResult(); tourMsg('結果を入れました'); renderTour();
+});
+$('tResClear').addEventListener('click', function () {
+  tour.t = Tour.clearResult(tour.t, tResId);
+  saveTour(); closeTourResult(); tourMsg('結果を消しました'); renderTour();
+});
+['tourFormat', 'tourKind', 'tourCourts', 'tourEach'].forEach(function (id) {
+  var key = { tourFormat: 'format', tourKind: 'kind', tourCourts: 'courts', tourEach: 'each' }[id];
+  Array.prototype.forEach.call($(id).querySelectorAll('button'), function (b) {
+    b.addEventListener('click', function () {
+      tourOpt[key] = key === 'courts' || key === 'each' ? Number(b.dataset.v) : b.dataset.v;
+      renderTourSetup();
+    });
+  });
+});
+$('tourNames').addEventListener('input', renderTourSetup);
+$('tourBtn').addEventListener('click', showTournament);
+$('tourBack').addEventListener('click', showSetup);
+$('tourMake').addEventListener('click', function () {
+  try {
+    var t = Tour.createTournament({ format: tourOpt.format, kind: tourOpt.kind, entrants: tourEntrants(),
+                                    courts: tourOpt.courts, gamesEach: tourOpt.each, seed: Date.now() });
+    tour = { t: t, title: $('tourTitle').value.trim().slice(0, 30) };
+  } catch (e) { $('tourCount').textContent = e.message; return; }
+  saveTour(); renderTour(); tourMsg('対戦表を作りました');
+  $('tourScreen').scrollTop = 0;
+});
+$('tourShare').addEventListener('click', function () {
+  openShareText('大会の結果', Tour.summaryText(tour.t, tour.title));
+});
+$('tourReset').addEventListener('click', function () {
+  askConfirm('いまの対戦表と結果を消して、作り直しますか？', '作り直す', function () {
+    var t = tour.t;
+    tourOpt.format = t.format; tourOpt.kind = t.kind;
+    $('tourNames').value = t.entrants.map(function (e) {
+      return t.kind === 'pairs' ? e.players.filter(Boolean).join('・') : e.name;
+    }).join('\n');
+    $('tourTitle').value = tour.title || '';
+    tour = null; saveTour(); renderTour();
+  }, true);
+});
+
 // --- 結果カード画像（canvas） ---
 var FONT = '-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif';
 function roundRect(g, x, y, w, h, r) {
@@ -2565,6 +3239,19 @@ function fileStamp(rec) {
   var d = new Date(rec.date);
   var p = function (n) { return (n < 10 ? '0' : '') + n; };
   return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes());
+}
+/** 文章だけを共有する（大会の結果など） */
+function openShareText(title, text) {
+  shareData = { rec: null, kind: 'text', text: text, file: null, canvas: null };
+  $('shareTitle').textContent = title;
+  $('shareImg').classList.add('hidden');
+  $('shareText').classList.remove('hidden');
+  $('shareCopy').classList.remove('hidden');
+  $('shareSave').classList.add('hidden');
+  $('shareGo').classList.toggle('hidden', typeof navigator.share !== 'function');
+  $('shareText').value = text;
+  $('shareHint').textContent = 'LINE やメールに貼り付けて送れます';
+  $('shareDlg').classList.remove('hidden');
 }
 function openShare(rec, kind) {
   var text = R.resultText(rec);
@@ -2640,7 +3327,7 @@ $('shareGo').addEventListener('click', function () {
   if (!shareData || typeof navigator.share !== 'function') return;
   var data = shareData.kind === 'image' && shareData.file
     ? { files: [shareData.file], title: '試合結果', text: R.summaryLine(shareData.rec) }
-    : { title: '試合結果', text: shareData.text };
+    : { title: shareData.rec ? '試合結果' : $('shareTitle').textContent, text: shareData.text };
   navigator.share(data).catch(function () {});   // キャンセルは何もしない
 });
 $('shareTextBtn').addEventListener('click', function () { if (ref) openShare(currentResult(), 'text'); });

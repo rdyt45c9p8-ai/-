@@ -5,7 +5,7 @@
  * VERSION は npm run build で自動更新される。ここは直接編集しない。
  */
 'use strict';
-var VERSION = '9dde6b8c9775';
+var VERSION = '332451ba9e90';
 var CACHE = 'badminton-referee-' + VERSION;
 var FILES = [
   './',
