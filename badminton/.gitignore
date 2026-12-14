@@ -1,3 +1,4 @@
 *.png
 !icons/*.png
 node_modules/
+*.zip
