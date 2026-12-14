@@ -200,6 +200,32 @@ textarea.tinput{min-height:150px;resize:vertical}
 #rotNext,#rotUndo{padding:14px 8px;font-size:18px;white-space:nowrap}
 .rrest{font-size:14px;opacity:.9;overflow-wrap:anywhere}
 .rsec{font-size:14px;opacity:.85;text-align:left;margin-bottom:-6px}
+/* ラリー練習（フェーズ3-1） */
+#rallyScreen,#statsScreen{flex:1;display:flex;flex-direction:column;gap:12px;min-height:0;padding-top:8px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:12px}
+#rallyScreen>*,#statsScreen>*{flex-shrink:0}
+#rallyScreen .hhead .ghost,#statsScreen .hhead .ghost{flex:0 0 auto}
+#rlTap{flex:1 0 auto;min-height:38dvh;border:none;border-radius:20px;background:#1f5fbf;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;touch-action:manipulation}
+#rlTap:active{filter:brightness(1.15)}
+#rlTap.mic{background:#0f4a3c;border:3px solid #3b7d66}
+#rlTap.flash{background:#f5c518;color:#222}
+#rlNum{font-size:22dvh;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+#rlSub{font-size:16px;opacity:.9}
+#rlLevel{height:8px;border-radius:4px;background:#0f4a3c;overflow:hidden}
+#rlLevel i{display:block;height:100%;width:0;background:#f5c518;transition:width .05s}
+#rlStats{display:flex;gap:8px}
+#rlStats div{flex:1;min-width:0;white-space:nowrap;background:#0f4a3c;border-radius:12px;padding:8px 4px;text-align:center;font-size:13px}
+#rlStats b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+#rallyScreen .row button{padding:14px 6px;font-size:17px;white-space:nowrap}
+.rlrec{display:flex;gap:8px;background:#0f4a3c;border-radius:10px;padding:8px 10px;font-size:14px}
+.rlrec span:first-child{flex:1;opacity:.85}
+/* 戦績（フェーズ3-2） */
+.strow{display:flex;align-items:center;gap:8px;background:#0f4a3c;border-radius:10px;padding:10px;font-size:15px;width:100%;border:none;color:#fff;text-align:left}
+.strow .nm{flex:1;min-width:0;font-weight:700;overflow-wrap:anywhere}
+.strow .wl{font-size:13px;opacity:.85;white-space:nowrap}
+.strow .pc{font-weight:800;font-size:18px;min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
+.strow .bar{display:block;height:4px;border-radius:2px;background:#f5c518;margin-top:4px}
+.strow .nmw{flex:1;min-width:0}
+#statsList,#statsVs,#statsPartner{display:flex;flex-direction:column;gap:6px}
 .rnext{background:#0f4a3c;border-radius:12px;padding:10px;font-size:14px;display:flex;flex-direction:column;gap:4px;overflow-wrap:anywhere}
 .rnext b{font-size:13px;opacity:.85}
 .rmem{display:flex;align-items:center;gap:8px;background:#0f4a3c;border-radius:10px;padding:8px 10px}
@@ -360,6 +386,10 @@ textarea.tinput{min-height:150px;resize:vertical}
   <button class="ghost" id="rotBtn">👥 メンバー回し（組み合わせを自動で作る）</button>
   <button class="ghost" id="tourBtn">🏆 大会モード（総当たり・トーナメント）</button>
   <button class="ghost" id="historyBtn">📋 試合の履歴</button>
+  <div class="row">
+    <button class="ghost" id="statsBtn">📊 戦績</button>
+    <button class="ghost" id="rallyBtn">🏸 ラリー練習</button>
+  </div>
   <button class="ghost hidden" id="installBtn">📲 アプリとしてインストール</button>
   <p id="ruleNote">ルール: 21点・2点差・上限30点・3ゲームマッチ</p>
   <p id="voiceNote" class="hidden">この端末は音声コールに対応していません。画面表示だけで進められます。</p>
@@ -427,6 +457,41 @@ textarea.tinput{min-height:150px;resize:vertical}
       <button class="ghost" id="tourReset">作り直す</button>
     </div>
   </div>
+</div>
+
+<div id="rallyScreen" class="hidden">
+  <div class="hhead"><button class="ghost" id="rallyBack">← 戻る</button><h2>ラリー練習</h2></div>
+  <div class="seg" id="rlMode"><button data-v="tap" class="on">👆 タップ</button><button data-v="mic">🎤 打球音</button></div>
+  <button id="rlTap" aria-live="polite"><span id="rlNum">0</span><span id="rlSub">打つたびにタップ</span></button>
+  <div id="rlLevel" class="hidden" aria-hidden="true"><i></i></div>
+  <p id="rlMsg" aria-live="polite"></p>
+  <div class="row">
+    <button class="ghost" id="rlUndo">↩ 取り消し</button>
+    <button class="big" id="rlMiss">✋ 途切れた</button>
+  </div>
+  <div id="rlStats">
+    <div>今日最高<b id="rlBest">0</b></div>
+    <div>平均<b id="rlAvg">0</b></div>
+    <div>本数<b id="rlTries">0</b></div>
+    <div>ベスト<b id="rlAll">0</b></div>
+  </div>
+  <button class="big" id="rlSave">記録して終わる</button>
+  <div class="rsec">これまでの記録</div>
+  <div id="rlRecords" style="display:flex;flex-direction:column;gap:6px"></div>
+  <p>ネットがなくても、2人で何回続くかを数えます。🎤 では、マイクで打球音を数え、3.5秒ほど音がないと「途切れた」にします。周りがうるさいと数えすぎるので、そのときは 👆 を使ってください。</p>
+</div>
+
+<div id="statsScreen" class="hidden">
+  <div class="hhead"><button class="ghost" id="statsBack">← 戻る</button><h2>戦績</h2></div>
+  <div class="seg" id="statsTab"><button data-v="player" class="on">個人</button><button data-v="pair">ペア</button></div>
+  <div id="statsList"></div>
+  <div id="statsDetail" class="tcol hidden">
+    <div class="rsec" id="statsVsLabel"></div>
+    <div id="statsVs"></div>
+    <div class="rsec" id="statsPartnerLabel"></div>
+    <div id="statsPartner"></div>
+  </div>
+  <p>名前を入れて、最後まで終えた試合だけを数えます（途中終了は数えません）。名前をタップすると、相手別・パートナー別の成績が出ます。</p>
 </div>
 
 <div id="rotScreen" class="hidden">
@@ -2106,6 +2171,215 @@ textarea.tinput{min-height:150px;resize:vertical}
   };
 });
 </script>
+<script id="rally">
+/*
+ * スマホ審判（バドミントン） ネットなしラリーモード（フェーズ3-1）。画面に依存しない。
+ *
+ *  - 続いたラリーの回数を数え、途切れたら1回分の記録にする（最高記録・平均）
+ *  - 数え方は2つ: 打つたびに画面をタップ / マイクで打球音を数える（自動）
+ *  - 打球音の検出: 音の大きさが「まわりの雑音の何倍か」で判定し、連続して数えすぎないよう間をあける。
+ *    しばらく音がなければ「途切れた」とみなす
+ *
+ * ブラウザでは window.BadmintonRally、Node では require() で使う。
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.BadmintonRally = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var MAX_RECORDS = 50;
+
+  // ---------- 回数 ----------
+  function createSession() { return { count: 0, attempts: [], best: 0, past: [] }; }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  function hit(s) {
+    var n = clone(s);
+    n.past = (s.past || []).concat([{ count: s.count, attempts: s.attempts.length }]).slice(-50);
+    n.count++;
+    return n;
+  }
+  /** 途切れた: 今の回数を記録して0に戻す（0回は記録しない） */
+  function miss(s) {
+    var n = clone(s);
+    if (s.count > 0) {
+      n.past = (s.past || []).concat([{ count: s.count, attempts: s.attempts.length }]).slice(-50);
+      n.attempts.push(s.count);
+      n.best = Math.max(s.best, s.count);
+    }
+    n.count = 0;
+    return n;
+  }
+  /** 1つ前に戻す（数えすぎ・途切れの間違いを直す） */
+  function undo(s) {
+    if (!s.past || !s.past.length) return s;
+    var n = clone(s), last = n.past.pop();
+    n.count = last.count;
+    n.attempts = n.attempts.slice(0, last.attempts);
+    n.best = n.attempts.reduce(function (m, x) { return Math.max(m, x); }, 0);
+    return n;
+  }
+  function stats(s) {
+    var a = s.attempts, total = a.reduce(function (x, y) { return x + y; }, 0);
+    return { attempts: a.length, best: Math.max(s.best, s.count), avg: a.length ? Math.round(total / a.length * 10) / 10 : 0,
+             total: total + s.count, current: s.count };
+  }
+  /** 読み上げる区切り: 10回ごと、または最高記録を超えたとき。なければ null */
+  function milestone(s) {
+    if (s.count > 0 && s.best > 0 && s.count === s.best + 1) return { type: 'best', count: s.count };
+    if (s.count > 0 && s.count % 10 === 0) return { type: 'ten', count: s.count };
+    return null;
+  }
+
+  // ---------- 打球音の検出 ----------
+  /**
+   * opts: { ratio: 雑音の何倍で「音」とするか, floor: 最低の大きさ(0〜1), gapMs: 次の音まで最低あける時間, idleMs: 途切れとみなす無音 }
+   */
+  function createDetector(opts) {
+    opts = opts || {};
+    return { ratio: opts.ratio || 4, floor: opts.floor || 0.06, gapMs: opts.gapMs || 280, idleMs: opts.idleMs || 3500,
+             noise: 0.01, lastHit: null, armed: true };
+  }
+  /**
+   * 音の大きさ level（0〜1。短い区間のピーク）を時刻 t(ms) に入れる。
+   * 戻り値: { det, hit: 打球音だった, idle: しばらく音がなく途切れた }
+   */
+  function feed(det, level, t) {
+    var d = Object.assign({}, det);
+    var thr = Math.max(d.floor, d.noise * d.ratio);
+    var isHit = false, idle = false;
+    if (level >= thr && d.armed && (d.lastHit == null || t - d.lastHit >= d.gapMs)) {
+      isHit = true; d.lastHit = t; d.armed = false;
+    }
+    if (level < thr * 0.6) d.armed = true;                       // 一度静かになってから次を数える
+    if (!isHit) d.noise = d.noise * 0.97 + Math.min(level, thr) * 0.03;   // 雑音の大きさを追う（音そのものは入れない）
+    if (d.lastHit != null && !isHit && t - d.lastHit >= d.idleMs) { idle = true; d.lastHit = null; }
+    return { det: d, hit: isHit, idle: idle };
+  }
+
+  // ---------- 記録 ----------
+  function record(s, date, mode) {
+    var st = stats(miss(s));
+    return { date: (date instanceof Date ? date : new Date(date)).toISOString(), best: st.best, attempts: st.attempts,
+             avg: st.avg, mode: mode === 'mic' ? 'mic' : 'tap' };
+  }
+  function addRecord(list, rec) {
+    if (!rec || !rec.attempts) return (list || []).slice();
+    return [rec].concat(list || []).slice(0, MAX_RECORDS);
+  }
+  function parseRecords(json) {
+    try {
+      var a = JSON.parse(json);
+      return Array.isArray(a) ? a.filter(function (r) { return r && typeof r.best === 'number'; }).slice(0, MAX_RECORDS) : [];
+    } catch (e) { return []; }
+  }
+  function allTimeBest(list) { return (list || []).reduce(function (m, r) { return Math.max(m, r.best || 0); }, 0); }
+
+  return {
+    MAX_RECORDS: MAX_RECORDS,
+    createSession: createSession, hit: hit, miss: miss, undo: undo, stats: stats, milestone: milestone,
+    createDetector: createDetector, feed: feed,
+    record: record, addRecord: addRecord, parseRecords: parseRecords, allTimeBest: allTimeBest
+  };
+});
+</script>
+<script id="stats">
+/*
+ * スマホ審判（バドミントン） 戦績（フェーズ3-2）。試合結果の履歴から、個人・ペア・相手別の勝率を出す。画面に依存しない。
+ *
+ *  - 最後まで終わった試合だけを数える（途中終了は数えない）
+ *  - 名前を登録していない選手（A1・Bチームなど）は数えない
+ *  - 名前は前後の空白を除いて比べる。ペアは名前の順番を問わない（「山田・佐藤」=「佐藤・山田」）
+ *
+ * ブラウザでは window.BadmintonStats、Node では require() で使う。
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.BadmintonStats = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  function isDefault(n) { return !n || /^[AB][12]?$/.test(n) || /^[AB]チーム$/.test(n); }
+
+  /** 記録の各チームの選手名（登録された名前だけ） */
+  function playersOf(rec, t) {
+    var ps = rec.players && rec.players[t] ? rec.players[t] : String(rec.teams[t] || '').split('・');
+    return ps.map(function (p) { return String(p || '').trim(); }).filter(function (p) { return !isDefault(p); });
+  }
+
+  function finished(history) {
+    return (history || []).filter(function (r) { return r && r.finished && (r.winner === 0 || r.winner === 1) && r.teams; });
+  }
+
+  function row(map, key, label) {
+    if (!map[key]) map[key] = { name: label, played: 0, wins: 0, losses: 0, rate: 0 };
+    return map[key];
+  }
+  function done(map) {
+    var rows = Object.keys(map).map(function (k) { var r = map[k]; r.rate = r.played ? r.wins / r.played : 0; return r; });
+    return rows.sort(function (a, b) { return (b.rate - a.rate) || (b.wins - a.wins) || (b.played - a.played) || (a.name < b.name ? -1 : 1); });
+  }
+  function count(r, won) { r.played++; if (won) r.wins++; else r.losses++; }
+
+  /** 個人の成績（シングルスもダブルスも） */
+  function playerStats(history) {
+    var m = {};
+    finished(history).forEach(function (rec) {
+      [0, 1].forEach(function (t) {
+        playersOf(rec, t).forEach(function (p) { count(row(m, p, p), rec.winner === t); });
+      });
+    });
+    return done(m);
+  }
+
+  /** ペアの成績（ダブルスで2人とも名前があるときだけ） */
+  function pairStats(history) {
+    var m = {};
+    finished(history).forEach(function (rec) {
+      if (rec.type !== 'doubles') return;
+      [0, 1].forEach(function (t) {
+        var ps = playersOf(rec, t);
+        if (ps.length !== 2) return;
+        var key = ps.slice().sort().join('・');
+        count(row(m, key, key), rec.winner === t);
+      });
+    });
+    return done(m);
+  }
+
+  /** name の相手別の成績（相手の選手ごと） */
+  function vsStats(history, name) {
+    var m = {}, me = String(name || '').trim();
+    finished(history).forEach(function (rec) {
+      [0, 1].forEach(function (t) {
+        if (playersOf(rec, t).indexOf(me) < 0) return;
+        playersOf(rec, 1 - t).forEach(function (o) { count(row(m, o, o), rec.winner === t); });
+      });
+    });
+    return done(m);
+  }
+
+  /** name と組んだ相手（パートナー）別の成績 */
+  function partnerStats(history, name) {
+    var m = {}, me = String(name || '').trim();
+    finished(history).forEach(function (rec) {
+      if (rec.type !== 'doubles') return;
+      [0, 1].forEach(function (t) {
+        var ps = playersOf(rec, t);
+        if (ps.indexOf(me) < 0) return;
+        ps.filter(function (p) { return p !== me; }).forEach(function (o) { count(row(m, o, o), rec.winner === t); });
+      });
+    });
+    return done(m);
+  }
+
+  function percent(rate) { return Math.round(rate * 100) + '%'; }
+
+  return { playersOf: playersOf, playerStats: playerStats, pairStats: pairStats, vsStats: vsStats,
+           partnerStats: partnerStats, percent: percent };
+});
+</script>
 
 <script id="tournament">
 /*
@@ -2600,6 +2874,8 @@ var Tour = window.BadmintonTournament;
 var Link = window.BadmintonLink;
 var VC = window.BadmintonVoiceCmd;
 var HL = window.BadmintonHighlights;
+var RL = window.BadmintonRally;
+var ST = window.BadmintonStats;
 var clips = [];      // ハイライトの映像（メモリだけ。保存しない）
 var link = null;     // 審判側の2台連動 { pc, dc, allowInput, open }
 var viewer = null;   // 相手側（観戦） { pc, dc, allowInput, canUndo, open }
@@ -2685,7 +2961,8 @@ function vib(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e)
 var wakeLock = null;
 function wake() {
   try {
-    if (!navigator.wakeLock || document.visibilityState !== 'visible' || $('game').classList.contains('hidden')) return;
+    if (!navigator.wakeLock || document.visibilityState !== 'visible' ||
+        ($('game').classList.contains('hidden') && $('rallyScreen').classList.contains('hidden'))) return;
     navigator.wakeLock.request('screen').then(function (l) { wakeLock = l; }).catch(function () {});
   } catch (e) {}
 }
@@ -2876,6 +3153,9 @@ function showSetup() {
   $('history').classList.add('hidden');
   $('rotScreen').classList.add('hidden');
   $('tourScreen').classList.add('hidden');
+  if (typeof rallyStopMic === 'function') rallyStopMic();
+  $('rallyScreen').classList.add('hidden');
+  $('statsScreen').classList.add('hidden');
   $('setup').classList.remove('hidden');
   var saved = load();
   $('resumeBtn').classList.toggle('hidden', !(saved && saved.ref.state.status === 'playing'));
@@ -3291,6 +3571,178 @@ $('histClear').addEventListener('click', function () {
     saveHistory([]); renderHistory();
   }, true);
 });
+
+// ---------- ラリー練習（フェーズ3-1） ----------
+var RALLY_KEY = 'badminton-referee-rally';
+var rl = { s: RL.createSession(), mode: 'tap', mic: null, det: null, flashT: 0 };
+function rallyRecords() { try { return RL.parseRecords(localStorage.getItem(RALLY_KEY)); } catch (e) { return []; } }
+function rallySaveRecords(list) { try { localStorage.setItem(RALLY_KEY, JSON.stringify(list)); } catch (e) {} }
+function renderRally() {
+  var st = RL.stats(rl.s), recs = rallyRecords();
+  $('rlNum').textContent = rl.s.count;
+  $('rlSub').textContent = rl.mode === 'mic' ? (rl.mic ? '🎤 聞いています（タップでも＋1）' : 'マイクを準備しています') : '打つたびにタップ';
+  $('rlTap').classList.toggle('mic', rl.mode === 'mic');
+  $('rlBest').textContent = st.best;
+  $('rlAvg').textContent = st.avg;
+  $('rlTries').textContent = st.attempts;
+  $('rlAll').textContent = Math.max(RL.allTimeBest(recs), st.best);
+  $('rlUndo').disabled = !(rl.s.past && rl.s.past.length);
+  $('rlSave').disabled = !(st.attempts || rl.s.count);
+  setSeg('rlMode', rl.mode);
+  var box = $('rlRecords'); box.innerHTML = '';
+  if (!recs.length) box.appendChild(el('p', 'empty', 'まだ記録はありません。'));
+  recs.slice(0, 10).forEach(function (r) {
+    var row = el('div', 'rlrec');
+    row.appendChild(el('span', '', R.formatDate(r.date) + (r.mode === 'mic' ? '　🎤' : '')));
+    row.appendChild(el('span', '', '最高 ' + r.best + '回・平均 ' + r.avg + '回（' + r.attempts + '本）'));
+    box.appendChild(row);
+  });
+}
+function rallyHit() {
+  rl.s = RL.hit(rl.s);
+  var m = RL.milestone(rl.s);
+  if (m && m.type === 'best') { speak('新記録'); vib([40, 40, 40]); }
+  else if (m) speak(m.count + '回');
+  else vib(15);
+  var b = $('rlTap'); b.classList.add('flash'); clearTimeout(rl.flashT);
+  rl.flashT = setTimeout(function () { b.classList.remove('flash'); }, 90);
+  $('rlMsg').textContent = '';
+  renderRally();
+}
+function rallyMiss(auto) {
+  var n = rl.s.count;
+  if (!n) return;
+  var wasBest = n > rl.s.best;
+  rl.s = RL.miss(rl.s);
+  speak(n + '回' + (wasBest && RL.stats(rl.s).attempts > 1 ? '、ベスト更新' : ''));
+  $('rlMsg').textContent = (auto ? '音が止まったので区切りました：' : '') + n + '回' + (wasBest ? '（今日のベスト）' : '');
+  renderRally();
+}
+function rallyStopMic() {
+  var m = rl.mic; rl.mic = null; rl.det = null;
+  if (!m) return;
+  try { cancelAnimationFrame(m.raf); } catch (e) {}
+  try { m.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+  try { m.ctx.close(); } catch (e) {}
+  $('rlLevel').classList.add('hidden');
+}
+function rallyStartMic() {
+  var AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    rl.mode = 'tap'; $('rlMsg').textContent = 'この端末・開き方ではマイクが使えません。👆 タップで数えてください。'; renderRally(); return;
+  }
+  navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(function (stream) {
+    if (rl.mode !== 'mic' || $('rallyScreen').classList.contains('hidden')) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+    var ctx = new AC(), src = ctx.createMediaStreamSource(stream), an = ctx.createAnalyser();
+    an.fftSize = 512; src.connect(an);
+    var buf = new Float32Array(an.fftSize);
+    rl.det = RL.createDetector();
+    rl.mic = { stream: stream, ctx: ctx, raf: 0 };
+    $('rlLevel').classList.remove('hidden');
+    var loop = function () {
+      if (!rl.mic) return;
+      an.getFloatTimeDomainData(buf);
+      var peak = 0;
+      for (var i = 0; i < buf.length; i++) { var v = Math.abs(buf[i]); if (v > peak) peak = v; }
+      // 読み上げ中は自分の声を数えないよう、耳をふさぐ
+      var talking = canSpeak && ui.voice && (speechSynthesis.speaking || speechSynthesis.pending);
+      var r = RL.feed(rl.det, talking ? 0 : peak, performance.now());
+      rl.det = r.det;
+      $('rlLevel').firstChild.style.width = Math.min(100, Math.round(peak * 160)) + '%';
+      if (r.hit) rallyHit();
+      else if (r.idle) rallyMiss(true);
+      rl.mic.raf = requestAnimationFrame(loop);
+    };
+    try { if (ctx.state === 'suspended') ctx.resume(); } catch (e) {}
+    loop();
+    renderRally();
+  }).catch(function () {
+    rl.mode = 'tap';
+    $('rlMsg').textContent = 'マイクが使えませんでした（許可されていない・ほかのアプリが使用中など）。👆 タップで数えてください。';
+    renderRally();
+  });
+}
+function showRally() {
+  vcStop();
+  $('setup').classList.add('hidden');
+  $('rallyScreen').classList.remove('hidden');
+  rl.s = RL.createSession();
+  $('rlMsg').textContent = '';
+  renderRally();
+  wake();
+  if (rl.mode === 'mic') rallyStartMic();
+}
+function rallySaveAndLeave() {
+  rallySaveRecords(RL.addRecord(rallyRecords(), RL.record(rl.s, new Date(), rl.mode)));
+  rl.s = RL.createSession();
+}
+$('rallyBtn').addEventListener('click', showRally);
+$('rlTap').addEventListener('click', rallyHit);
+$('rlMiss').addEventListener('click', function () { rallyMiss(false); });
+$('rlUndo').addEventListener('click', function () { rl.s = RL.undo(rl.s); $('rlMsg').textContent = '1つ戻しました'; renderRally(); });
+bindSeg('rlMode', function (v) {
+  rl.mode = v;
+  if (v === 'mic') rallyStartMic(); else rallyStopMic();
+  renderRally();
+});
+$('rlSave').addEventListener('click', function () {
+  var st = RL.stats(RL.miss(rl.s));
+  rallySaveAndLeave();
+  speak('最高' + st.best + '回、平均' + st.avg + '回');
+  $('rlMsg').textContent = '記録しました：最高 ' + st.best + '回・平均 ' + st.avg + '回';
+  renderRally();
+});
+$('rallyBack').addEventListener('click', function () {
+  var st = RL.stats(rl.s);
+  if (st.attempts || st.current) {
+    askConfirm('今日のラリーを記録してから戻りますか？\n最高 ' + st.best + '回', '記録して戻る', function () { rallySaveAndLeave(); showSetup(); });
+    return;
+  }
+  showSetup();
+});
+
+// ---------- 戦績（フェーズ3-2） ----------
+var statsTab = 'player';
+function statsRow(r, onClick) {
+  var b = el(onClick ? 'button' : 'div', 'strow');
+  var w = el('span', 'nmw');
+  w.appendChild(el('span', 'nm', r.name));
+  var bar = el('span', 'bar'); bar.style.width = Math.round(r.rate * 100) + '%';
+  w.appendChild(bar);
+  b.appendChild(w);
+  b.appendChild(el('span', 'wl', r.wins + '勝' + r.losses + '敗'));
+  b.appendChild(el('span', 'pc', ST.percent(r.rate)));
+  if (onClick) b.addEventListener('click', onClick);
+  return b;
+}
+function fillStats(box, rows, empty, onClick) {
+  box.innerHTML = '';
+  if (!rows.length) { box.appendChild(el('p', 'empty', empty)); return; }
+  rows.forEach(function (r) { box.appendChild(statsRow(r, onClick ? function () { onClick(r); } : null)); });
+}
+function statsDetail(name) {
+  var hist = loadHistory();
+  $('statsDetail').classList.remove('hidden');
+  $('statsVsLabel').textContent = name + ' の相手別（その人に勝った割合）';
+  fillStats($('statsVs'), ST.vsStats(hist, name), 'まだ対戦がありません。');
+  $('statsPartnerLabel').textContent = name + ' のパートナー別（組んだときの勝率）';
+  fillStats($('statsPartner'), ST.partnerStats(hist, name), 'まだダブルスで組んだ記録がありません。');
+  setTimeout(function () { try { $('statsDetail').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }, 0);
+}
+function renderStats() {
+  var hist = loadHistory();
+  setSeg('statsTab', statsTab);
+  $('statsDetail').classList.add('hidden');
+  if (statsTab === 'player') fillStats($('statsList'), ST.playerStats(hist), 'まだ数えられる試合がありません。選手名を入れて試合を最後まで行うと、ここに出ます。', function (r) { statsDetail(r.name); });
+  else fillStats($('statsList'), ST.pairStats(hist), 'まだペアの記録がありません。ダブルスで2人とも名前を入れて試合を行うと、ここに出ます。');
+}
+$('statsBtn').addEventListener('click', function () {
+  $('setup').classList.add('hidden');
+  $('statsScreen').classList.remove('hidden');
+  renderStats();
+});
+bindSeg('statsTab', function (v) { statsTab = v; renderStats(); });
+$('statsBack').addEventListener('click', showSetup);
 
 // ---------- メンバー回し（フェーズ2-3） ----------
 var ROT_KEY = 'badminton-referee-rotation';
