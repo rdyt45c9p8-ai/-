@@ -53,7 +53,7 @@ function frame(text) {
 function ctrl(op, payload = Buffer.alloc(0)) { return Buffer.concat([Buffer.from([0x80 | op, payload.length]), payload]); }
 
 // 受け取った情報は決まった項目・型・長さだけ残す
-const STR = { n: 24, m: 2, t: 12, c: 7, i: 12, cm: 60 }, NUMS = ['x', 'y', 'a', 'h', 's', 'e', 'et', 'rd', 'ct', 'pz'];
+const STR = { n: 24, m: 2, t: 12, c: 7, i: 12, cm: 60 }, NUMS = ['x', 'y', 'a', 'h', 's', 'e', 'et', 'rd', 'ct', 'pz', 'vc'];
 function clean(p) {
   if (!p || typeof p !== 'object' || Array.isArray(p)) return null;
   const o = {};
@@ -105,6 +105,18 @@ function onText(c, text) {
     if (c.id !== hostId()) return;               // ホスト以外の「街の様子」は使わない
     const w = cleanW(d.w);
     if (w) { lastW = JSON.stringify(w); lastWFrom = c.id; }
+    return;
+  }
+  // ボイスチャットのつなぎ方（声そのものは届かない。相手どうしが直接つながるための情報だけ中継する）
+  if (d.rtc) {
+    const r = d.rtc;
+    if (text.length > 16000 || !r || typeof r !== 'object' || !Number.isInteger(r.to) || !['offer', 'answer', 'ice', 'bye'].includes(r.t)) return;
+    const o = clients.get(r.to);
+    if (!o || o === c) return;
+    const m = { from: c.id, t: r.t };
+    if (typeof r.sdp === 'string' && r.sdp.length < 14000) m.sdp = r.sdp;
+    if (r.c && typeof r.c === 'object') m.c = { candidate: String(r.c.candidate || '').slice(0, 600), sdpMid: r.c.sdpMid == null ? null : String(r.c.sdpMid).slice(0, 20), sdpMLineIndex: Number.isInteger(r.c.sdpMLineIndex) ? r.c.sdpMLineIndex : null };
+    send(o, frame(JSON.stringify({ rtc: m })));
     return;
   }
   if (text.length > MAX_SMALL) return;
