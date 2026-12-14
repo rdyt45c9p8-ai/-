@@ -4,10 +4,11 @@
 カメラ機能まで使うには、Web で公開して https で開きます → [公開のしかた.md](公開のしかた.md)
 
 ## ファイル
-- `badminton_referee.html` … アプリ本体（`scoring.js`・`results.js`・`camera.js` を埋め込み済み）
+- `badminton_referee.html` … アプリ本体（`scoring.js`・`results.js`・`camera.js`・`rotation.js` を埋め込み済み）
 - `scoring.js` … 得点・サーブ判定・ゲーム終了判定・コール文のロジック（画面に依存しない）
 - `results.js` … 試合結果・履歴・共有テキストのロジック
 - `camera.js` … カメラの仮想コート・ネットの計算（射影変換、コート寸法、スロー再生のコマ管理）
+- `rotation.js` … メンバー回し（ダブルスの組み合わせと休む順番を自動で作る）
 - `test/` … 自動テスト（ロジック、HTMLへの埋め込み）
 - `build.js` … ロジックの .js を HTML に埋め込み、`sw.js` の版番号を更新する
 - `manifest.webmanifest`・`sw.js`・`icons/` … アプリとしてインストール・オフライン動作（PWA）

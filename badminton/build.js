@@ -8,7 +8,7 @@ const path = require('path');
 const crypto = require('crypto');
 
 const DIR = __dirname;
-const MODULES = ['scoring', 'results', 'camera'];
+const MODULES = ['scoring', 'results', 'camera', 'rotation'];
 // オフライン用に保存するファイル（sw.js の FILES と同じもの。'./' を除く）
 const APP_FILES = ['index.html', 'badminton_referee.html', 'manifest.webmanifest',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];

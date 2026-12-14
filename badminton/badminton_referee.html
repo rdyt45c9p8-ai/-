@@ -65,6 +65,44 @@ button:disabled{opacity:.4}
 .hbtns button{flex:1;padding:10px 4px;font-size:14px;border-radius:10px;border:2px solid #3b7d66;background:transparent;color:#fff}
 .hbtns button.del{flex:0 0 auto;padding:10px 12px}
 .empty{text-align:center;opacity:.8;margin-top:40px}
+/* member rotation (phase 2-3) */
+#rotation{flex:1;display:flex;flex-direction:column;gap:12px;min-height:0;padding-top:8px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:12px}
+#rotation .hhead .ghost{flex:0 0 auto}
+#rotNames,#rotAddName{width:100%;font-size:16px;padding:10px;border-radius:10px;border:2px solid transparent;background:#fff;color:#222;user-select:text;-webkit-user-select:text;font-family:inherit;box-sizing:border-box}
+#rotNames{min-height:150px;resize:vertical}
+#rotNames:focus,#rotAddName:focus{outline:none;border-color:#f5c518}
+#rotSetup,#rotMain{display:flex;flex-direction:column;gap:12px}
+#rotSetup p,#rotMain p{margin:0;font-size:14px;opacity:.85;text-align:center}
+#rotMsg{min-height:1.2em;color:#f5c518}
+.rcard{background:#14594a;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.rcard.now{border:2px solid #f5c518}
+.rhead{font-weight:700;font-size:17px;display:flex;justify-content:space-between;align-items:center}
+.rhead span{font-size:13px;font-weight:400;opacity:.85}
+.rmatch{display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:1px solid rgba(255,255,255,.15)}
+.rmatch:first-of-type{border-top:none;padding-top:0}
+.rcourt{font-size:13px;opacity:.85}
+.rteams{display:flex;align-items:center;gap:6px;font-size:18px;font-weight:700}
+.rteams .rt{flex:1;min-width:0;padding:6px 8px;border-radius:10px;overflow-wrap:anywhere;text-align:center}
+.rteams .rt.t0{background:rgba(31,111,181,.7)}
+.rteams .rt.t1{background:rgba(192,57,43,.7)}
+.rteams .vs{font-size:13px;opacity:.85}
+.rmatch.done .rteams{opacity:.5}
+.rbtns{display:flex;gap:6px}
+.rbtns button{flex:1;padding:12px 4px;font-size:15px;border-radius:10px;border:2px solid #3b7d66;background:transparent;color:#fff}
+.rbtns button.ref{background:#f5c518;border-color:#f5c518;color:#222;font-weight:700}
+.rdone{font-size:14px;color:#f5c518}
+#rotNext,#rotUndo{padding:14px 8px;font-size:18px;white-space:nowrap}
+.rrest{font-size:14px;opacity:.9;overflow-wrap:anywhere}
+.rsec{font-size:14px;opacity:.85;text-align:left;margin-bottom:-6px}
+.rnext{background:#0f4a3c;border-radius:12px;padding:10px;font-size:14px;display:flex;flex-direction:column;gap:4px;overflow-wrap:anywhere}
+.rnext b{font-size:13px;opacity:.85}
+.rmem{display:flex;align-items:center;gap:8px;background:#0f4a3c;border-radius:10px;padding:8px 10px}
+.rmem .nm{flex:1;min-width:0;font-weight:700;overflow-wrap:anywhere}
+.rmem .ct{font-size:13px;opacity:.85;white-space:nowrap}
+.rmem button{padding:8px 10px;font-size:14px;border-radius:10px;border:2px solid #3b7d66;background:transparent;color:#fff;white-space:nowrap}
+.rmem.off .nm,.rmem.off .ct{opacity:.45}
+.radd{display:flex;gap:8px}
+.radd button{flex:0 0 auto;padding:10px 14px;font-size:16px;border-radius:10px;border:none;background:#f5c518;color:#222;font-weight:700}
 #resultBar button{padding:14px 4px;font-size:16px;border-radius:12px}
 #shareImg{width:100%;border-radius:12px;user-select:auto;-webkit-user-select:auto;-webkit-touch-callout:default}
 #shareText{width:100%;min-height:180px;font-size:15px;border-radius:10px;padding:10px;font-family:inherit;user-select:text;-webkit-user-select:text;resize:none}
@@ -154,6 +192,7 @@ button:disabled{opacity:.4}
   </div>
   <button class="big" id="startBtn">試合開始</button>
   <button class="ghost hidden" id="resumeBtn">前回の続きから</button>
+  <button class="ghost" id="rotBtn">👥 メンバー回し（組み合わせを自動で作る）</button>
   <button class="ghost" id="historyBtn">📋 試合の履歴</button>
   <button class="ghost hidden" id="installBtn">📲 アプリとしてインストール</button>
   <p>ルール: 21点・2点差・上限30点・3ゲームマッチ</p>
@@ -184,6 +223,42 @@ button:disabled{opacity:.4}
   <div class="hhead"><button class="ghost" id="histBack">← 戻る</button><h2>試合の履歴</h2></div>
   <div id="histList"></div>
   <button class="ghost" id="histClear">すべて削除</button>
+</div>
+
+<div id="rotation" class="hidden">
+  <div class="hhead"><button class="ghost" id="rotBack">← 戻る</button><h2>メンバー回し</h2></div>
+  <div id="rotSetup">
+    <div class="label">参加する人（1行に1人。「、」で区切っても大丈夫です）</div>
+    <textarea id="rotNames" placeholder="山田&#10;佐藤&#10;鈴木&#10;高橋&#10;田中" aria-label="参加する人の名前"></textarea>
+    <div class="label">コートの数</div>
+    <div class="seg" id="rotCourtsNew">
+      <button data-v="1" class="on">1面</button><button data-v="2">2面</button><button data-v="3">3面</button>
+    </div>
+    <p id="rotCount"></p>
+    <button class="big" id="rotMake">組み合わせを作る</button>
+    <p>試合数がそろい、休みが続かず、同じペアがなるべく重ならないように組みます（ダブルス）</p>
+  </div>
+  <div id="rotMain" class="hidden">
+    <p id="rotMsg" aria-live="polite"></p>
+    <div id="rotNow"></div>
+    <div class="row">
+      <button class="ghost" id="rotUndo">↩ 取り消し</button>
+      <button class="big" id="rotNext">次の回へ ▶</button>
+    </div>
+    <div class="rsec">このあとの組み合わせ</div>
+    <div id="rotAhead" style="display:flex;flex-direction:column;gap:8px"></div>
+    <div class="rsec">メンバー（試合数・休み数）</div>
+    <div id="rotMembers" style="display:flex;flex-direction:column;gap:6px"></div>
+    <div class="radd">
+      <input type="text" id="rotAddName" maxlength="20" autocomplete="off" enterkeyhint="done" placeholder="途中から来た人の名前" aria-label="追加する人の名前">
+      <button id="rotAddBtn">＋ 追加</button>
+    </div>
+    <div class="rsec">コートの数</div>
+    <div class="seg" id="rotCourts">
+      <button data-v="1">1面</button><button data-v="2">2面</button><button data-v="3">3面</button>
+    </div>
+    <button class="ghost" id="rotReset">最初から作り直す</button>
+  </div>
 </div>
 
 </div>
@@ -853,6 +928,286 @@ button:disabled{opacity:.4}
 </script>
 
 <!-- 試合結果・履歴ロジック（results.js を npm run build で埋め込み。ここは直接編集しない） -->
+<script id="rotation">
+/*
+ * スマホ審判（バドミントン） メンバー回し（フェーズ2-3）
+ * 参加者の名前から、ダブルスの組み合わせと休む人を順番に自動で作る。画面に依存しない。
+ *
+ * 公平のルール（上ほど優先）
+ *  1. 試合数をそろえる（試合数が少ない人から出る）
+ *  2. 休みが続かない（休んだ人は次に出る。長く出ていない人から出る）
+ *  3. 同じペアをなるべく繰り返さない。対戦相手もなるべくばらける
+ *
+ * 状態はイミュータブル。同じ seed なら同じ組み合わせになる（テストできる）。
+ * ブラウザでは window.BadmintonRotation、Node では require() で使う。
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.BadmintonRotation = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var MAX_COURTS = 3;
+  var PLAN_AHEAD = 10;      // 先まで作っておく試合数
+  var PARTNER_WEIGHT = 10;  // 同じペアの繰り返しは、同じ相手との対戦より10倍避ける
+  var TRIES = 300;          // コートが2面以上のときに試す並べ方の数
+
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  /** 決まった乱数（mulberry32） */
+  function rng(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function cleanName(n) { return String(n == null ? '' : n).replace(/\s+/g, ' ').trim().slice(0, 20); }
+
+  /** 改行・読点・カンマ区切りの文字列を名前の配列に。空は捨て、同じ名前には番号を付ける */
+  function parseNames(text) {
+    var seen = {};
+    return String(text || '').split(/[\n,、，]+/).map(cleanName).filter(Boolean).map(function (n) {
+      seen[n] = (seen[n] || 0) + 1;
+      return seen[n] > 1 ? n + seen[n] : n;
+    });
+  }
+
+  function activeIds(state) {
+    return state.players.filter(function (p) { return p.active; }).map(function (p) { return p.id; });
+  }
+
+  /** そのラウンドで使うコートの数 */
+  function courtsFor(state, nActive) {
+    return Math.min(state.courts, Math.floor(nActive / 4));
+  }
+
+  /**
+   * 作る。setup = { names: [...], courts: 1〜3, seed }
+   */
+  function createRotation(setup) {
+    setup = setup || {};
+    var names = (setup.names || []).map(cleanName).filter(Boolean);
+    if (names.length < 4) throw new Error('ダブルスには4人以上が必要です');
+    var courts = Math.max(1, Math.min(MAX_COURTS, Math.floor(setup.courts || 1)));
+    var state = {
+      version: 1,
+      seed: (setup.seed == null ? Date.now() : setup.seed) >>> 0,
+      courts: courts,
+      players: names.map(function (n, i) { return { id: i, name: n, active: true, offset: 0 }; }),
+      rounds: [],          // [{ matches: [{ teams: [[a,b],[c,d]], done }], rest: [...] }]
+      current: 0           // いま行っているラウンド
+    };
+    return plan(state);
+  }
+
+  /**
+   * 各選手の集計（ラウンド upto の手前まで）。
+   * played: 試合数（途中参加の補正込み）、restStreak: 今続いている休み、lastPlayed: 最後に出たラウンド
+   */
+  function tally(state, upto) {
+    var s = {};
+    state.players.forEach(function (p) {
+      s[p.id] = { played: p.offset || 0, rested: 0, restStreak: 0, lastPlayed: -1, partners: {}, opponents: {} };
+    });
+    var count = function (m, k) { m[k] = (m[k] || 0) + 1; };
+    state.rounds.slice(0, upto).forEach(function (r, ri) {
+      var playing = {};
+      r.matches.forEach(function (m) {
+        var t = m.teams;
+        [0, 1].forEach(function (side) {
+          t[side].forEach(function (id) {
+            var st = s[id];
+            if (!st) return;
+            st.played++; st.lastPlayed = ri; st.restStreak = 0; playing[id] = true;
+            t[side].forEach(function (o) { if (o !== id) count(st.partners, o); });
+            t[1 - side].forEach(function (o) { count(st.opponents, o); });
+          });
+        });
+      });
+      r.rest.forEach(function (id) { if (s[id] && !playing[id]) { s[id].rested++; s[id].restStreak++; } });
+    });
+    return s;
+  }
+
+  function matchCost(st, a, b, c, d) {
+    var pc = function (x, y) { return st[x].partners[y] || 0; };
+    var oc = function (x, y) { return st[x].opponents[y] || 0; };
+    return PARTNER_WEIGHT * (pc(a, b) + pc(c, d)) + oc(a, c) + oc(a, d) + oc(b, c) + oc(b, d);
+  }
+
+  /** 4人の分け方3通りから、いちばん良いものを選ぶ */
+  function bestOfFour(st, g) {
+    var opts = [[[g[0], g[1]], [g[2], g[3]]], [[g[0], g[2]], [g[1], g[3]]], [[g[0], g[3]], [g[1], g[2]]]];
+    var best = null, bestCost = Infinity;
+    opts.forEach(function (o) {
+      var c = matchCost(st, o[0][0], o[0][1], o[1][0], o[1][1]);
+      if (c < bestCost) { best = o; bestCost = c; }
+    });
+    return { teams: best, cost: bestCost };
+  }
+
+  function shuffle(arr, rand) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(rand() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  /** 次の1ラウンドを作る */
+  function makeRound(state, index) {
+    var rand = rng(state.seed + index * 7919);
+    var st = tally(state, index);
+    var ids = activeIds(state);
+    var k = courtsFor(state, ids.length);
+    if (k < 1) return null;
+    // 出る人を選ぶ: 試合数が少ない → 休みが続いている → 長く出ていない → くじ
+    var tie = {};
+    ids.forEach(function (id) { tie[id] = rand(); });
+    var order = ids.slice().sort(function (x, y) {
+      var a = st[x], b = st[y];
+      return (a.played - b.played) || (b.restStreak - a.restStreak) ||
+             (a.lastPlayed - b.lastPlayed) || (tie[x] - tie[y]);
+    });
+    var playing = order.slice(0, 4 * k);
+    var rest = order.slice(4 * k).sort(function (a, b) { return a - b; });
+    // 組み合わせを決める
+    var best = null, bestCost = Infinity;
+    var tries = k === 1 ? 1 : TRIES;
+    for (var t = 0; t < tries; t++) {
+      var arr = k === 1 ? playing : shuffle(playing, rand);
+      var matches = [], cost = 0;
+      for (var c = 0; c < k; c++) {
+        var m = bestOfFour(st, arr.slice(c * 4, c * 4 + 4));
+        matches.push({ teams: m.teams, done: false });
+        cost += m.cost;
+      }
+      if (cost < bestCost) { best = matches; bestCost = cost; if (cost === 0) break; }
+    }
+    return { matches: best, rest: rest };
+  }
+
+  /** 先の試合を作り直す（終わった試合・始まった試合はそのまま） */
+  function plan(state, ahead) {
+    var s = clone(state);
+    var keep = s.current + (s.rounds[s.current] && s.rounds[s.current].matches.some(function (m) { return m.done; }) ? 1 : 0);
+    s.rounds = s.rounds.slice(0, keep);
+    var target = s.current + (ahead || PLAN_AHEAD);
+    while (s.rounds.length < target) {
+      var r = makeRound(s, s.rounds.length);
+      if (!r) break;
+      s.rounds.push(r);
+    }
+    return s;
+  }
+
+  /** 先をさらに作る */
+  function planMore(state, n) {
+    var s = clone(state);
+    var target = s.rounds.length + (n || 5);
+    while (s.rounds.length < target) {
+      var r = makeRound(s, s.rounds.length);
+      if (!r) break;
+      s.rounds.push(r);
+    }
+    return s;
+  }
+
+  /** ラウンドの1試合を終わったことにする（全部終われば次のラウンドへ） */
+  function markDone(state, roundIndex, matchIndex) {
+    var s = clone(state);
+    var r = s.rounds[roundIndex];
+    if (!r || !r.matches[matchIndex]) throw new Error('その試合はありません');
+    r.matches[matchIndex].done = true;
+    if (roundIndex === s.current && r.matches.every(function (m) { return m.done; })) s.current++;
+    return s.rounds.length - s.current < 3 ? planMore(s, PLAN_AHEAD) : s;
+  }
+
+  /** 今のラウンドを終えて次へ（試合をしなかったコートがあっても進める） */
+  function nextRound(state) {
+    var s = clone(state);
+    if (s.current < s.rounds.length) s.current++;
+    return s.rounds.length - s.current < 3 ? planMore(s, PLAN_AHEAD) : s;
+  }
+
+  /** 途中参加: 今いる人の最少試合数に合わせて加える（いきなり続けて出続けないように） */
+  function addPlayer(state, name) {
+    var n = cleanName(name);
+    if (!n) throw new Error('名前を入れてください');
+    var s = clone(state);
+    var st = tally(s, s.current);
+    var act = activeIds(s);
+    var minPlayed = act.length ? Math.min.apply(null, act.map(function (id) { return st[id].played; })) : 0;
+    var taken = {};
+    s.players.forEach(function (p) { taken[p.name] = true; });
+    var name2 = n, k = 2;
+    while (taken[name2]) name2 = n + (k++);
+    var id = s.players.reduce(function (m, p) { return Math.max(m, p.id); }, -1) + 1;
+    s.players.push({ id: id, name: name2, active: true, offset: minPlayed });
+    return plan(s);
+  }
+
+  /** 帰る / 戻る。戻ったときも最少試合数に合わせる */
+  function setActive(state, id, active) {
+    var s = clone(state);
+    var p = s.players.filter(function (x) { return x.id === id; })[0];
+    if (!p) throw new Error('その人はいません');
+    if (p.active === !!active) return s;
+    if (!active && activeIds(s).length - 1 < 4) throw new Error('ダブルスには4人以上が必要です');
+    if (active) {
+      var st = tally(s, s.current);
+      var act = activeIds(s);
+      var minPlayed = act.length ? Math.min.apply(null, act.map(function (x) { return st[x].played; })) : 0;
+      p.offset += Math.max(0, minPlayed - st[id].played);
+    }
+    p.active = !!active;
+    return plan(s);
+  }
+
+  /** コートの数を変える（今の回で終わった試合があればそのまま、先を作り直す） */
+  function setCourts(state, courts) {
+    var s = clone(state);
+    s.courts = Math.max(1, Math.min(MAX_COURTS, Math.floor(courts || 1)));
+    return plan(s);
+  }
+
+  function playerName(state, id) {
+    var p = state.players.filter(function (x) { return x.id === id; })[0];
+    return p ? p.name : '?';
+  }
+
+  /** 表示用の集計（終わったラウンドまで）: [{ id, name, active, played, rested }] */
+  function summary(state) {
+    var st = tally(state, state.current);
+    return state.players.map(function (p) {
+      return { id: p.id, name: p.name, active: p.active, played: st[p.id].played - (p.offset || 0), rested: st[p.id].rested };
+    });
+  }
+
+  return {
+    MAX_COURTS: MAX_COURTS,
+    parseNames: parseNames,
+    createRotation: createRotation,
+    tally: tally,
+    plan: plan,
+    planMore: planMore,
+    markDone: markDone,
+    nextRound: nextRound,
+    addPlayer: addPlayer,
+    setActive: setActive,
+    setCourts: setCourts,
+    playerName: playerName,
+    summary: summary
+  };
+});
+</script>
+
 <script id="results">
 /*
  * スマホ審判（バドミントン） 試合結果・履歴ロジック（フェーズ2-2）
@@ -971,6 +1326,7 @@ button:disabled{opacity:.4}
 'use strict';
 var B = window.BadmintonScoring;
 var R = window.BadmintonResults;
+var Rot = window.BadmintonRotation;
 var $ = function (id) { return document.getElementById(id); };
 var KEY = 'badminton-referee-v2';
 
@@ -1098,7 +1454,7 @@ function point(t) {
   } else if (ev.type === 'matchEnd') {
     showBanner('🏆 ' + B.teamName(s, ev.winner) + ' の勝利！ ' + ev.gamesWon[0] + ' - ' + ev.gamesWon[1]);
     recordResult();
-    ui.note = '結果を履歴に保存しました。「終了」で最初の画面に戻ります';
+    ui.note = '結果を履歴に保存しました。「終了」で' + (ui.fromRotation ? 'メンバー回しに' : '最初の画面に') + '戻ります';
   }
   speak(phrases.join('。'));
   vib(ev.type === 'point' ? 40 : [80, 60, 80]);
@@ -1169,6 +1525,8 @@ function render() {
 
 function showGame() {
   $('setup').classList.add('hidden');
+  $('history').classList.add('hidden');
+  $('rotation').classList.add('hidden');
   $('game').classList.remove('hidden');
   wake();
   showBanner('');
@@ -1183,6 +1541,7 @@ function showSetup() {
   wakeLock = null;
   $('game').classList.add('hidden');
   $('history').classList.add('hidden');
+  $('rotation').classList.add('hidden');
   $('setup').classList.remove('hidden');
   var saved = load();
   $('resumeBtn').classList.toggle('hidden', !(saved && saved.ref.state.status === 'playing'));
@@ -1304,8 +1663,17 @@ $('startBtn').addEventListener('click', function () {
 function startNewMatch() {
   var teams = readNames($('setupNames'));
   rememberNames(teams);
-  ref = B.Referee.create({ type: setup.type, firstServingTeam: setup.first, teams: teams });
+  beginMatch(setup.type, setup.first, teams, null);
+}
+function hasUnfinishedGame() {
+  var saved = load();
+  return !!(saved && saved.ref.state.status === 'playing');
+}
+/** 試合を始める。fromRotation はメンバー回しの何回目・何試合目か */
+function beginMatch(type, first, teams, fromRotation) {
+  ref = B.Referee.create({ type: type, firstServingTeam: first, teams: teams });
   ui = { voice: !!setup.voice, intervalEndsAt: 0, note: '', matchId: newMatchId() };
+  if (fromRotation) ui.fromRotation = fromRotation;
   var phrases = B.callPhrases(ref.state);
   ui.note = phrases.join('、');
   showGame();
@@ -1335,13 +1703,17 @@ $('voiceBtn').addEventListener('click', function () {
 $('endBtn').addEventListener('click', function () {
   if (ref.state.status !== 'playing') { finishMatch(); return; }
   var played = R.hasPlay(ref.state);
-  askConfirm('試合を終了して最初の画面に戻りますか？' + (played ? '\n途中までの結果は履歴に残ります。' : ''),
+  askConfirm('試合を終了して' + (ui.fromRotation ? 'メンバー回しに' : '最初の画面に') + '戻りますか？' + (played ? '\n途中までの結果は履歴に残ります。' : ''),
     '終了する', function () { if (played) recordResult(); finishMatch(); }, true);
 });
 function finishMatch() {
+  var from = ui && ui.fromRotation;
+  var played = !!(ref && R.hasPlay(ref.state));
   clearSave();
   ref = null;
-  showSetup();
+  if (!from) { showSetup(); return; }
+  if (played) rotFinished(from);
+  showRotation();
 }
 
 // ---------- 試合結果の履歴と共有（フェーズ2-2） ----------
@@ -1411,6 +1783,218 @@ $('histBack').addEventListener('click', showSetup);
 $('histClear').addEventListener('click', function () {
   askConfirm('履歴をすべて削除しますか？\n元に戻せません。', 'すべて削除', function () {
     saveHistory([]); renderHistory();
+  }, true);
+});
+
+// ---------- メンバー回し（フェーズ2-3） ----------
+var ROT_KEY = 'badminton-referee-rotation';
+var rot = loadRot();          // { state, prev }  prev は1つ前（取り消し用）
+var rotNewCourts = 1;
+function loadRot() {
+  try {
+    var d = JSON.parse(localStorage.getItem(ROT_KEY));
+    if (d && d.state && d.state.version === 1 && Array.isArray(d.state.rounds)) return d;
+  } catch (e) {}
+  return null;
+}
+function saveRot() {
+  try {
+    if (rot) localStorage.setItem(ROT_KEY, JSON.stringify(rot)); else localStorage.removeItem(ROT_KEY);
+  } catch (e) {}
+}
+function rotMsg(text) { $('rotMsg').textContent = text || ''; }
+/** 状態を変える。失敗したら理由を表示して何もしない */
+function rotApply(fn, note) {
+  try {
+    var next = fn(rot.state);
+    rot = { state: next, prev: rot.state };
+    saveRot();
+    rotMsg(note);
+  } catch (e) { rotMsg(e.message); }
+  renderRotation();
+}
+function pairName(state, ids) {
+  return ids.map(function (id) { return Rot.playerName(state, id); }).join('・');
+}
+function restText(state, r) {
+  return r.rest.length ? '休み：' + r.rest.map(function (id) { return Rot.playerName(state, id); }).join('、') : '休みなし';
+}
+function showRotation() {
+  if (typeof closeCamera === 'function') closeCamera();
+  stopCountdown(); showBanner('');
+  try { if (wakeLock) wakeLock.release(); } catch (e) {}
+  wakeLock = null;
+  $('setup').classList.add('hidden');
+  $('history').classList.add('hidden');
+  $('game').classList.add('hidden');
+  $('rotation').classList.remove('hidden');
+  renderRotation();
+}
+function rotCountText() {
+  var n = Rot.parseNames($('rotNames').value).length;
+  var k = Math.min(rotNewCourts, Math.floor(n / 4));
+  $('rotMake').disabled = n < 4;
+  if (n < 4) return n + '人（ダブルスには、あと' + (4 - n) + '人必要です）';
+  var rest = n - 4 * k;
+  return n + '人：' + k + '面で試合' + (rest ? '、毎回' + rest + '人が休み' : '、休みなし') +
+         (k < rotNewCourts ? '（' + rotNewCourts + '面には' + 4 * rotNewCourts + '人必要です）' : '');
+}
+function renderRotation() {
+  var has = !!rot;
+  $('rotSetup').classList.toggle('hidden', has);
+  $('rotMain').classList.toggle('hidden', !has);
+  if (!has) { $('rotCount').textContent = rotCountText(); return; }
+  var s = rot.state;
+  $('rotUndo').disabled = !rot.prev;
+  Array.prototype.forEach.call($('rotCourts').querySelectorAll('button'), function (b) {
+    b.classList.toggle('on', Number(b.dataset.v) === s.courts);
+  });
+
+  // いまの回
+  var now = $('rotNow'); now.innerHTML = '';
+  var r = s.rounds[s.current];
+  $('rotNext').disabled = !r;
+  if (!r) {
+    now.appendChild(el('p', '', '組み合わせを作れません。参加する人を4人以上にしてください。'));
+  } else {
+    var card = el('div', 'rcard now');
+    var head = el('div', 'rhead', (s.current + 1) + '回目');
+    head.appendChild(el('span', '', 'いまの試合'));
+    card.appendChild(head);
+    r.matches.forEach(function (m, mi) {
+      var box = el('div', 'rmatch' + (m.done ? ' done' : ''));
+      if (r.matches.length > 1) box.appendChild(el('div', 'rcourt', 'コート' + (mi + 1)));
+      var teams = el('div', 'rteams');
+      teams.appendChild(el('span', 'rt t0', pairName(s, m.teams[0])));
+      teams.appendChild(el('span', 'vs', 'vs'));
+      teams.appendChild(el('span', 'rt t1', pairName(s, m.teams[1])));
+      box.appendChild(teams);
+      if (m.done) {
+        box.appendChild(el('div', 'rdone', '✓ 終わりました'));
+      } else {
+        var btns = el('div', 'rbtns');
+        var bRef = el('button', 'ref', '▶ 審判する');
+        bRef.addEventListener('click', function () { startRotationMatch(s.current, mi); });
+        var bDone = el('button', '', '✓ 終わった');
+        bDone.addEventListener('click', function () {
+          rotApply(function (st) { return Rot.markDone(st, s.current, mi); },
+            (r.matches.length > 1 ? 'コート' + (mi + 1) + 'の' : '') + '試合を終わりにしました');
+        });
+        btns.appendChild(bRef); btns.appendChild(bDone);
+        box.appendChild(btns);
+      }
+      card.appendChild(box);
+    });
+    card.appendChild(el('div', 'rrest', restText(s, r)));
+    now.appendChild(card);
+  }
+
+  // このあと（4回分）
+  var ahead = $('rotAhead'); ahead.innerHTML = '';
+  s.rounds.slice(s.current + 1, s.current + 5).forEach(function (nr, i) {
+    var box = el('div', 'rnext');
+    box.appendChild(el('b', '', (s.current + i + 2) + '回目'));
+    nr.matches.forEach(function (m, mi) {
+      box.appendChild(el('div', '', (nr.matches.length > 1 ? 'コート' + (mi + 1) + '：' : '') +
+        pairName(s, m.teams[0]) + ' vs ' + pairName(s, m.teams[1])));
+    });
+    box.appendChild(el('div', '', restText(s, nr)));
+    ahead.appendChild(box);
+  });
+
+  // メンバー
+  var mem = $('rotMembers'); mem.innerHTML = '';
+  Rot.summary(s).forEach(function (p) {
+    var row = el('div', 'rmem' + (p.active ? '' : ' off'));
+    row.appendChild(el('span', 'nm', p.name));
+    row.appendChild(el('span', 'ct', p.active ? p.played + '試合・休み' + p.rested : '帰った（' + p.played + '試合）'));
+    var b = el('button', '', p.active ? '帰る' : '戻る');
+    b.setAttribute('aria-label', p.name + (p.active ? 'さんを外す' : 'さんを戻す'));
+    b.addEventListener('click', function () {
+      rotApply(function (st) { return Rot.setActive(st, p.id, !p.active); },
+        p.name + (p.active ? 'さんを外して、先の組み合わせを作り直しました' : 'さんを戻して、先の組み合わせを作り直しました'));
+    });
+    row.appendChild(b);
+    mem.appendChild(row);
+  });
+}
+/** メンバー回しの1試合を審判する（ダブルス・左のペアから最初にサーブ） */
+function startRotationMatch(ri, mi) {
+  var s = rot.state, m = s.rounds[ri].matches[mi];
+  var teams = m.teams.map(function (ids) {
+    return { players: ids.map(function (id) { return Rot.playerName(s, id); }) };
+  });
+  var from = { round: ri, match: mi, key: JSON.stringify(m.teams) };
+  var go = function () { beginMatch('doubles', 0, teams, from); };
+  if (hasUnfinishedGame()) askConfirm('前回の試合の続きは消えます。\nこの試合の審判を始めますか？', '始める', go);
+  else go();
+}
+/** 審判していた試合が終わったら、メンバー回しでも終わりにする */
+function rotFinished(from) {
+  if (!rot) return;
+  var r = rot.state.rounds[from.round], m = r && r.matches[from.match];
+  if (!m || m.done || JSON.stringify(m.teams) !== from.key) return;   // 組み合わせが変わっていたら触らない
+  rotApply(function (st) { return Rot.markDone(st, from.round, from.match); }, '試合の結果を記録して、終わりにしました');
+}
+
+$('rotBtn').addEventListener('click', showRotation);
+$('rotBack').addEventListener('click', showSetup);
+$('rotNames').addEventListener('input', function () { $('rotCount').textContent = rotCountText(); });
+(function () {
+  var btns = $('rotCourtsNew').querySelectorAll('button');
+  Array.prototype.forEach.call(btns, function (b) {
+    b.addEventListener('click', function () {
+      Array.prototype.forEach.call(btns, function (x) { x.classList.toggle('on', x === b); });
+      rotNewCourts = Number(b.dataset.v);
+      $('rotCount').textContent = rotCountText();
+    });
+  });
+  Array.prototype.forEach.call($('rotCourts').querySelectorAll('button'), function (b) {
+    b.addEventListener('click', function () {
+      var n = Number(b.dataset.v);
+      if (!rot || n === rot.state.courts) return;
+      rotApply(function (st) { return Rot.setCourts(st, n); }, 'コートを' + n + '面にして、先の組み合わせを作り直しました');
+    });
+  });
+})();
+$('rotMake').addEventListener('click', function () {
+  var names = Rot.parseNames($('rotNames').value);
+  if (names.length < 4) return;
+  rot = { state: Rot.createRotation({ names: names, courts: rotNewCourts, seed: Date.now() }), prev: null };
+  saveRot();
+  renderRotation();
+  rotMsg('組み合わせを作りました');
+  $('rotation').scrollTop = 0;
+});
+$('rotNext').addEventListener('click', function () {
+  var r = rot && rot.state.rounds[rot.state.current];
+  if (!r) return;
+  var go = function () { rotApply(Rot.nextRound, (rot.state.current + 2) + '回目に進みました'); $('rotation').scrollTop = 0; };
+  if (r.matches.some(function (m) { return !m.done; })) askConfirm('まだ終わっていない試合があります。\n次の回へ進みますか？', '進む', go);
+  else go();
+});
+$('rotUndo').addEventListener('click', function () {
+  if (!rot || !rot.prev) return;
+  rot = { state: rot.prev, prev: null };
+  saveRot(); rotMsg('1つ前に戻しました'); renderRotation();
+});
+function rotAdd() {
+  var name = $('rotAddName').value;
+  if (!name.trim()) { rotMsg('追加する人の名前を入れてください'); return; }
+  rotApply(function (st) { return Rot.addPlayer(st, name); }, name.trim() + 'さんを加えて、先の組み合わせを作り直しました');
+  $('rotAddName').value = '';
+}
+$('rotAddBtn').addEventListener('click', rotAdd);
+$('rotAddName').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); rotAdd(); } });
+$('rotReset').addEventListener('click', function () {
+  askConfirm('いまの組み合わせを消して、最初から作り直しますか？', '作り直す', function () {
+    var names = rot.state.players.filter(function (p) { return p.active; }).map(function (p) { return p.name; });
+    rotNewCourts = rot.state.courts;
+    Array.prototype.forEach.call($('rotCourtsNew').querySelectorAll('button'), function (b) {
+      b.classList.toggle('on', Number(b.dataset.v) === rotNewCourts);
+    });
+    $('rotNames').value = names.join('\n');
+    rot = null; saveRot(); renderRotation();
   }, true);
 });
 
