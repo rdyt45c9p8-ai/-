@@ -131,6 +131,12 @@ body.viewer #undoBtn,body.viewer #letBtn,body.viewer #voiceBtn,body.viewer #camB
 body.viewer.input #undoBtn{display:block!important}
 #viewTag{display:none;font-size:13px;color:#7bd88f;white-space:nowrap}
 body.viewer #viewTag{display:inline}
+/* highlights (13.3-8) */
+#hlDlg{z-index:30}
+#hlDlg .sheet{max-height:100%;overflow-y:auto}
+.hlItem{background:#14594a;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;text-align:left}
+.hlItem .row button{padding:10px 4px;font-size:15px;border-radius:10px;border:2px solid #3b7d66;background:transparent;color:#fff}
+.hlItem .nov{font-size:13px;opacity:.75}
 /* tournament (13.2-5) */
 #tourScreen{flex:1;display:flex;flex-direction:column;gap:12px;min-height:0;padding-top:8px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:12px}
 #tourScreen .hhead .ghost{flex:0 0 auto}
@@ -228,7 +234,7 @@ textarea.tinput{min-height:150px;resize:vertical}
 #replay{position:fixed;inset:0;background:#000;z-index:25;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 8px)}
 #rpCanvas{width:100%;max-height:62vh;object-fit:contain;background:#111;border-radius:8px}
 #rpSeek{width:100%;height:36px}
-#rpInfo{text-align:center;font-size:15px;font-variant-numeric:tabular-nums}
+#rpInfo{white-space:pre-line;text-align:center;font-size:15px;font-variant-numeric:tabular-nums}
 #replay .row button{padding:14px 4px;font-size:15px;border-radius:12px;border:2px solid #3b7d66;background:#0b3d2e;color:#fff;white-space:nowrap;min-width:0}
 /* game */
 #game{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0}
@@ -548,8 +554,19 @@ textarea.tinput{min-height:150px;resize:vertical}
       <button class="camBtn" id="camCal">📐 4隅を指定</button>
       <button class="camBtn" id="camType">ダブルス</button>
       <button class="camBtn" id="camReplay">⏪ 判定</button>
+      <button class="camBtn" id="camHl">⭐ 0</button>
     </div>
     <p class="camNote">映像はこのスマホの中だけで使い、保存も送信もしません</p>
+  </div>
+</div>
+
+<div id="hlDlg" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="hlTitle">
+  <div class="sheet">
+    <h2 id="hlTitle">⭐ ハイライト</h2>
+    <p>長いラリー・逆転・デュースからの決着を自動で残します（カメラを開いている間の映像。アプリを閉じると消えます）</p>
+    <div id="hlList" class="tcol"></div>
+    <p id="hlMsg" class="lstat"></p>
+    <button class="ghost" id="hlClose">閉じる</button>
   </div>
 </div>
 
@@ -565,6 +582,7 @@ textarea.tinput{min-height:150px;resize:vertical}
   <div class="row">
     <button id="rpSpeed">速さ 1/4</button>
     <button id="rpLines">ライン ON</button>
+    <button id="rpSave" class="hidden">💾 動画で保存</button>
     <button id="rpClose">戻る</button>
   </div>
 </div>
@@ -1955,6 +1973,140 @@ textarea.tinput{min-height:150px;resize:vertical}
 });
 </script>
 
+<script id="highlights">
+/*
+ * スマホ審判（バドミントン） ハイライト（13.3-8）の判定。画面・カメラに依存しない。
+ *
+ *  - 長いラリー: 点数入力の間隔からラリーの長さを推定する。
+ *      20秒以上、または（12秒以上で、最近のラリーの中央値の2倍以上）
+ *      インターバル・ゲームの切れ目・取り消しをはさんだ間隔は数えない
+ *  - 逆転: そのゲームで5点以上リードされていた側が、リードを奪った点（ゲームごと・チームごとに1回）
+ *  - デュースからの決着: 両方が「勝ち点 - 1」（21点なら20点）以上になってから決まったゲーム
+ *
+ * 録画（カメラ）があるときは、画面側がこの判定を使って該当部分の映像を残す。
+ * ブラウザでは window.BadmintonHighlights、Node では require() で使う。
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.BadmintonHighlights = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var LONG_MS = 20000;
+  var LONG_MIN_MS = 12000;
+  var COMEBACK = 5;
+  var MAX_EVENTS = 20;
+
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  function createTracker() {
+    return { lastAt: null, skip: true, rallies: [], maxBehind: [0, 0], cameBack: [false, false], events: [] };
+  }
+
+  function median(a) {
+    if (!a.length) return 0;
+    var s = a.slice().sort(function (x, y) { return x - y; }), m = s.length >> 1;
+    return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+  }
+
+  function pointsPlayed(state) {
+    var n = state.score[0] + state.score[1];
+    state.games.forEach(function (g) { n += g.score[0] + g.score[1]; });
+    return n;
+  }
+
+  /**
+   * 1点入ったときに呼ぶ。prev: 入る前の状態、next: 入った後の状態、now: 時刻(ms)
+   * 戻り値: { tracker, tags: [{ type, ... }], ms（推定したラリーの長さ。分からなければ null） }
+   */
+  function onPoint(tracker, prev, next, now) {
+    var t = clone(tracker || createTracker());
+    var ev = next.lastEvent || {};
+    var team = ev.team;
+    var ms = (t.lastAt != null && !t.skip) ? now - t.lastAt : null;
+    var tags = [];
+
+    // 長いラリー
+    if (ms != null && ms > 0 && ms < 10 * 60000) {
+      var med = median(t.rallies);
+      if (ms >= LONG_MS || (ms >= LONG_MIN_MS && t.rallies.length >= 4 && ms >= 2 * med)) {
+        tags.push({ type: 'long', sec: Math.round(ms / 1000) });
+      }
+      t.rallies.push(ms);
+      if (t.rallies.length > 15) t.rallies.shift();
+    }
+
+    // 逆転（この点を入れる前の点差で判定）
+    var score = ev.gameScore || next.score;           // ゲームが終わった点は終わったときの点数
+    var before = prev.score;
+    [0, 1].forEach(function (x) {
+      t.maxBehind[x] = Math.max(t.maxBehind[x], before[1 - x] - before[x], score[1 - x] - score[x]);
+    });
+    if ((team === 0 || team === 1) && !t.cameBack[team] && t.maxBehind[team] >= COMEBACK &&
+        score[team] > score[1 - team] && before[team] <= before[1 - team]) {
+      t.cameBack[team] = true;
+      tags.push({ type: 'comeback', from: t.maxBehind[team] });
+    }
+
+    // デュースからの決着
+    if (ev.type === 'gameEnd' || ev.type === 'matchEnd') {
+      var need = next.rules.pointsToWin - 1;
+      if (score[0] >= need && score[1] >= need) tags.push({ type: 'deuce' });
+      t.maxBehind = [0, 0]; t.cameBack = [false, false];
+    }
+
+    if (tags.length) {
+      t.events.push({ game: prev.gameNumber, score: score.slice(), team: team, n: pointsPlayed(next), tags: tags });
+      if (t.events.length > MAX_EVENTS) t.events.shift();
+    }
+    t.lastAt = now;
+    // インターバル・ゲームの切れ目をはさむ次の間隔は数えない
+    t.skip = !!(ev.interval || ev.type === 'gameEnd' || ev.type === 'matchEnd');
+    return { tracker: t, tags: tags, ms: ms };
+  }
+
+  /** 取り消したとき: 取り消した点のハイライトを外し、次の間隔は数えない */
+  function onUndo(tracker, state, now) {
+    var t = clone(tracker || createTracker());
+    var n = pointsPlayed(state);
+    t.events = t.events.filter(function (e) { return e.n <= n; });
+    t.lastAt = now; t.skip = true;
+    return t;
+  }
+
+  /** インターバル明けなど、ここから計り直すとき */
+  function restart(tracker, now) {
+    var t = clone(tracker || createTracker());
+    t.lastAt = now; t.skip = false;
+    return t;
+  }
+
+  function tagLabel(tag) {
+    if (tag.type === 'long') return '長いラリー（' + tag.sec + '秒）';
+    if (tag.type === 'comeback') return '逆転（' + tag.from + '点差から）';
+    if (tag.type === 'deuce') return 'デュースからの決着';
+    return '';
+  }
+
+  /** 「第1ゲーム 18-16 長いラリー（24秒）・逆転（5点差から）」 */
+  function eventLabel(e) {
+    return '第' + e.game + 'ゲーム ' + e.score[0] + '-' + e.score[1] + ' ' + e.tags.map(tagLabel).join('・');
+  }
+
+  /** 録画から残す長さ（秒）: 推定ラリー + 前後の余裕。最大 maxSec */
+  function clipSeconds(ms, maxSec) {
+    var sec = ms ? ms / 1000 + 2 : 8;
+    return Math.max(4, Math.min(maxSec || 10, sec));
+  }
+
+  return {
+    LONG_MS: LONG_MS, COMEBACK: COMEBACK,
+    createTracker: createTracker, onPoint: onPoint, onUndo: onUndo, restart: restart,
+    tagLabel: tagLabel, eventLabel: eventLabel, clipSeconds: clipSeconds
+  };
+});
+</script>
+
 <script id="tournament">
 /*
  * スマホ審判（バドミントン） 大会モード（13.2-5）
@@ -2337,7 +2489,7 @@ textarea.tinput{min-height:150px;resize:vertical}
    * id: 試合ごとの ID（同じ試合を記録し直すと上書きされる）
    * date: 記録した日時
    */
-  function matchResult(state, id, date) {
+  function matchResult(state, id, date, extra) {
     var games = state.games.map(function (g) { return { score: g.score.slice(), winner: g.winner }; });
     var finished = state.status === 'matchOver';
     if (!finished && hasPlay(Object.assign({}, state, { games: [] }))) {
@@ -2351,6 +2503,7 @@ textarea.tinput{min-height:150px;resize:vertical}
       players: state.teams.map(function (t) { return t.players.slice(); }),   // 戦績の集計用（空欄は ''）
       rules: S.ruleLabel(state.rules),
       handicap: (state.handicap || [0, 0]).slice(),
+      highlights: ((extra && extra.highlights) || []).slice(0, 10).map(String),
       games: games,
       gamesWon: S.winsCount(state),
       winner: finished ? state.matchWinner : null,
@@ -2393,6 +2546,7 @@ textarea.tinput{min-height:150px;resize:vertical}
     if (handicapText(rec)) lines.push(handicapText(rec));
     gameLines(rec).forEach(function (g, i) { lines.push('第' + (i + 1) + 'ゲーム ' + g); });
     lines.push(rec.finished ? '勝者：' + rec.teams[rec.winner] : '途中終了');
+    (rec.highlights || []).forEach(function (h) { lines.push('⭐ ' + h); });
     return lines.join('\n');
   }
 
@@ -2445,6 +2599,8 @@ var Rot = window.BadmintonRotation;
 var Tour = window.BadmintonTournament;
 var Link = window.BadmintonLink;
 var VC = window.BadmintonVoiceCmd;
+var HL = window.BadmintonHighlights;
+var clips = [];      // ハイライトの映像（メモリだけ。保存しない）
 var link = null;     // 審判側の2台連動 { pc, dc, allowInput, open }
 var viewer = null;   // 相手側（観戦） { pc, dc, allowInput, canUndo, open }
 var $ = function (id) { return document.getElementById(id); };
@@ -2561,6 +2717,7 @@ function stopCountdown() {
 function endInterval() {
   if (!ui.intervalEndsAt) return;
   if (viewer) { stopCountdown(); showBanner(''); return; }   // 観戦側は表示を消すだけ
+  ui.hl = HL.restart(ui.hl, Date.now());                     // ラリーの長さはインターバル明けから計る
   stopCountdown(); showBanner('');
   var call = callsNow(ref.state, true);
   ui.note = call.join('、');
@@ -2589,11 +2746,19 @@ function scoreCall(s) { return callsNow(s); }
 function point(t) {
   if (viewer) { viewerSend({ type: 'rally', team: t }); return; }
   if (!ref || ref.state.status !== 'playing') return;
+  var prev = ref.state;
   ref.rally(t);
   stopCountdown(); showBanner('');
   var s = ref.state, ev = s.lastEvent;
   var phrases = calls(s);
   ui.note = phrases.join('、');
+  var hl = HL.onPoint(ui.hl || HL.createTracker(), prev, s, Date.now());
+  ui.hl = hl.tracker;
+  if (hl.tags.length) {
+    var hlText = hl.tags.map(HL.tagLabel).join('・');
+    if (typeof saveClip === 'function') saveClip(HL.eventLabel(ui.hl.events[ui.hl.events.length - 1]), hl.ms);
+    setTimeout(function () { if (ref) { ui.note = '⭐ ' + hlText + '　' + ui.note; render(); } }, 0);
+  }
   if (ev.type === 'point' && ev.interval) {
     startCountdown(s.rules.intervalSeconds, ev.changeEnds ? 'インターバル＋コート交代' : 'インターバル');
   } else if (ev.type === 'point' && ev.changeEnds) {
@@ -2618,6 +2783,7 @@ function undo() {
   if (!ref || !ref.canUndo()) return;
   if (ref.state.status === 'matchOver') unrecordResult();   // 試合終了を取り消したら履歴からも外す
   ref.undo();
+  ui.hl = HL.onUndo(ui.hl, ref.state, Date.now());
   stopCountdown(); showBanner('');
   var call = scoreCall(ref.state);
   ui.note = '1つ前に戻しました：' + call.join('、');
@@ -2983,7 +3149,8 @@ function beginMatch(type, first, teams, fromRotation, fromTournament) {
     });
     return;
   }
-  ui = { voice: !!setup.voice, intervalEndsAt: 0, note: '', matchId: newMatchId() };
+  ui = { voice: !!setup.voice, intervalEndsAt: 0, note: '', matchId: newMatchId(), hl: HL.restart(HL.createTracker(), Date.now()) };
+  clips = [];
   if (fromRotation) ui.fromRotation = fromRotation;
   if (fromTournament) ui.fromTournament = fromTournament;
   var phrases = calls(ref.state);
@@ -2998,6 +3165,7 @@ $('resumeBtn').addEventListener('click', function () {
   ref = saved.ref;
   ui = Object.assign({ voice: true, intervalEndsAt: 0, note: '' }, saved.ui);
   if (!ui.matchId) ui.matchId = newMatchId();
+  ui.hl = HL.onUndo(ui.hl, ref.state, Date.now());          // 中断していた時間はラリーに数えない
   var call = scoreCall(ref.state);
   ui.note = '前回の続きから再開：' + call.join('、');
   showGame();
@@ -3063,7 +3231,8 @@ function saveHistory(list) {
 }
 function recordResult() {
   if (!ref || !R.hasPlay(ref.state)) return;
-  saveHistory(R.addToHistory(loadHistory(), R.matchResult(ref.state, ui.matchId, new Date())));
+  var hl = ui.hl ? ui.hl.events.map(HL.eventLabel) : [];
+  saveHistory(R.addToHistory(loadHistory(), R.matchResult(ref.state, ui.matchId, new Date(), { highlights: hl })));
 }
 function unrecordResult() { saveHistory(R.removeFromHistory(loadHistory(), ui.matchId)); }
 function currentResult() {
@@ -3977,13 +4146,20 @@ $('camType').addEventListener('click', function () {
 });
 
 // --- スロー再生（判定） ---
-var rp = { order: [], idx: 0, timer: 0, speed: 0.25, lines: true };
+var rp = { frames: [], times: [], idx: 0, timer: 0, speed: 0.25, lines: true, clip: null, canLines: true };
 function openReplay() {
   if (!cam.ring || cam.ring.size < 2) { camGuide('まだ録画がありません。少し待ってから押してください'); return; }
   cam.replaying = true;                     // 再生中は録画を止めて、コマが上書きされないようにする
-  rp.order = cam.ring.ordered();
-  rp.idx = rp.order.length - 1;
-  $('rpSeek').max = String(rp.order.length - 1);
+  rp.frames = cam.ring.ordered().map(function (i) { return cam.frames[i]; });
+  rp.times = rp.frames.map(function (f) { return f.t || 0; });
+  rp.clip = null; rp.canLines = true;
+  rp.idx = rp.frames.length - 1;
+  rpOpen();
+}
+function rpOpen() {
+  $('rpSeek').max = String(rp.frames.length - 1);
+  $('rpSave').classList.toggle('hidden', !rp.clip || typeof window.MediaRecorder !== 'function');
+  $('rpLines').disabled = !rp.canLines;
   $('replay').classList.remove('hidden');
   rpShow(rp.idx);
 }
@@ -3991,36 +4167,149 @@ function closeReplay() {
   rpStop();
   $('replay').classList.add('hidden');
   cam.replaying = false;
+  if (rp.clip) {
+    rp.frames.forEach(function (b) { try { b.close(); } catch (e) {} });   // 映像のメモリを返す
+    rp.frames = []; rp.clip = null;
+  }
 }
 function rpShow(i) {
-  rp.idx = Math.max(0, Math.min(rp.order.length - 1, i));
-  var f = cam.frames[rp.order[rp.idx]];
+  rp.idx = Math.max(0, Math.min(rp.frames.length - 1, i));
+  var f = rp.frames[rp.idx];
   if (!f) return;
   var c = $('rpCanvas'), k = 2;          // ラインがくっきり見えるよう2倍で描く
   if (c.width !== f.width * k) { c.width = f.width * k; c.height = f.height * k; }
   var ctx = c.getContext('2d');
   ctx.drawImage(f, 0, 0, c.width, c.height);
-  if (rp.lines) {
-    var sx = c.width / cam.vw, sy = c.height / cam.vh;
-    drawCourt(ctx, function (p) { return [p[0] * sx, p[1] * sy]; }, 1.5);
-  }
+  if (rp.lines && rp.canLines) rpLines(ctx, c.width, c.height);
   $('rpSeek').value = String(rp.idx);
-  var last = cam.frames[rp.order[rp.order.length - 1]];
-  var ago = last && f.t ? (last.t - f.t) / 1000 : 0;
-  $('rpInfo').textContent = (rp.idx + 1) + ' / ' + rp.order.length + 'コマ　' +
+  var ago = (rp.times[rp.times.length - 1] - rp.times[rp.idx]) / 1000;
+  $('rpInfo').textContent = (rp.clip ? '⭐ ' + rp.clip.label + '\n' : '') + (rp.idx + 1) + ' / ' + rp.frames.length + 'コマ　' +
     (ago > 0.05 ? ago.toFixed(1) + '秒前' : '最後のコマ');
 }
 function rpStop() { clearInterval(rp.timer); rp.timer = 0; $('rpPlay').textContent = '▶ 再生'; }
 function rpPlay() {
   if (rp.timer) { rpStop(); return; }
-  if (rp.idx >= rp.order.length - 1) rp.idx = 0;
+  if (rp.idx >= rp.frames.length - 1) rp.idx = 0;
   $('rpPlay').textContent = '⏸ 止める';
   rp.timer = setInterval(function () {
-    if (rp.idx >= rp.order.length - 1) { rpStop(); return; }
+    if (rp.idx >= rp.frames.length - 1) { rpStop(); return; }
     rpShow(rp.idx + 1);
   }, 1000 / CAP_FPS / rp.speed);
 }
 $('camReplay').addEventListener('click', openReplay);
+function rpLines(ctx, w, h) {
+  var sx = w / cam.vw, sy = h / cam.vh;
+  drawCourt(ctx, function (p) { return [p[0] * sx, p[1] * sy]; }, 1.5);
+}
+
+// --- ハイライト（13.3-8）: 録画の該当部分を JPEG のコマとして残す ---
+var MAX_CLIPS = 6;
+function saveClip(label, ms) {
+  if (!cam.stream || !cam.ring || cam.ring.size < 2 || cam.replaying) return;
+  var sec = HL.clipSeconds(ms, CAP_SECONDS), now = Date.now();
+  var frames = cam.ring.ordered().map(function (i) { return cam.frames[i]; })
+    .filter(function (f) { return f && f.t && now - f.t <= sec * 1000; });
+  if (frames.length < 2) return;
+  var clip = { id: now, label: label, blobs: new Array(frames.length), times: frames.map(function (f) { return f.t; }),
+               w: frames[0].width, h: frames[0].height, calib: JSON.stringify(cam.pts) + cam.vw + 'x' + cam.vh, ready: 0 };
+  frames.forEach(function (f, i) {
+    // toBlob は呼んだ時点の絵を使うので、このあとコマが上書きされても大丈夫
+    f.toBlob(function (b) { clip.blobs[i] = b; clip.ready++; if (!$('hlDlg').classList.contains('hidden')) renderHl(); }, 'image/jpeg', 0.75);
+  });
+  clips.push(clip);
+  if (clips.length > MAX_CLIPS) clips.shift();
+  updateHlBtn();
+  camGuide('⭐ ハイライトを残しました：' + label);
+  setTimeout(function () { if ($('camGuide').textContent.indexOf('⭐') === 0) camGuide(''); }, 3000);
+}
+function updateHlBtn() { $('camHl').textContent = '⭐ ' + clips.length; }
+function renderHl() {
+  var box = $('hlList'); box.innerHTML = '';
+  var events = (ui.hl && ui.hl.events) || [];
+  if (!clips.length && !events.length) box.appendChild(el('p', '', 'まだありません。試合を続けると自動で残ります。'));
+  clips.slice().reverse().forEach(function (c) {
+    var item = el('div', 'hlItem');
+    item.appendChild(el('div', '', '🎬 ' + c.label));
+    var row = el('div', 'row');
+    var bPlay = el('button', '', '▶ 見る'), bSave = el('button', '', '💾 動画で保存');
+    bPlay.disabled = bSave.disabled = c.ready < c.blobs.length;
+    bPlay.addEventListener('click', function () { playClip(c); });
+    bSave.addEventListener('click', function () { playClip(c, true); });
+    if (typeof window.MediaRecorder !== 'function') bSave.classList.add('hidden');
+    row.appendChild(bPlay); row.appendChild(bSave);
+    item.appendChild(row);
+    box.appendChild(item);
+  });
+  var withVideo = {};
+  clips.forEach(function (c) { withVideo[c.label] = true; });
+  events.filter(function (e) { return !withVideo[HL.eventLabel(e)]; }).slice().reverse().forEach(function (e) {
+    var item = el('div', 'hlItem');
+    item.appendChild(el('div', '', '⭐ ' + HL.eventLabel(e)));
+    item.appendChild(el('div', 'nov', '映像なし（カメラを開いていなかったとき）'));
+    box.appendChild(item);
+  });
+}
+function playClip(c, saveNow) {
+  if (typeof createImageBitmap !== 'function') { $('hlMsg').textContent = 'この端末では再生できません'; return; }
+  $('hlMsg').textContent = '読み込んでいます…';
+  Promise.all(c.blobs.map(function (b) { return createImageBitmap(b); })).then(function (bms) {
+    $('hlMsg').textContent = '';
+    $('hlDlg').classList.add('hidden');
+    rp.frames = bms; rp.times = c.times; rp.clip = c; rp.idx = 0;
+    rp.canLines = c.calib === JSON.stringify(cam.pts) + cam.vw + 'x' + cam.vh && cam.pts.length === 4;
+    rpOpen();
+    if (saveNow) exportClip(); else { rp.speed = 0.5; $('rpSpeed').textContent = '速さ 1/2'; rpPlay(); }
+  }, function () { $('hlMsg').textContent = '映像を読み込めませんでした'; });
+}
+/** 再生中のハイライトを動画ファイルにする（MediaRecorder）。保存か共有 */
+function exportClip() {
+  var c = rp.clip;
+  if (!c || typeof window.MediaRecorder !== 'function') return;
+  var types = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
+  var mime = types.filter(function (t) { try { return MediaRecorder.isTypeSupported(t); } catch (e) { return false; } })[0];
+  var cv = document.createElement('canvas'); cv.width = c.w * 2; cv.height = c.h * 2;
+  var g = cv.getContext('2d');
+  var stream = cv.captureStream ? cv.captureStream(CAP_FPS) : null;
+  if (!stream || !mime) { $('rpInfo').textContent = 'この端末では動画にできません'; return; }
+  var rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 1500000 });
+  var chunks = [];
+  rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+  rec.onstop = function () {
+    var ext = mime.indexOf('mp4') >= 0 ? 'mp4' : 'webm';
+    var blob = new Blob(chunks, { type: mime.split(';')[0] });
+    var name = 'badminton-highlight-' + new Date(c.id).toISOString().slice(0, 19).replace(/[-:T]/g, '') + '.' + ext;
+    var file = typeof File === 'function' ? new File([blob], name, { type: blob.type }) : null;
+    $('rpSave').disabled = false;
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: 'ハイライト', text: c.label }).catch(function () {});
+    } else {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 10000);
+    }
+    $('rpInfo').textContent = '⭐ ' + c.label + '\n動画にしました（' + Math.round(blob.size / 1024) + 'KB）';
+  };
+  rpStop();
+  $('rpSave').disabled = true;
+  $('rpInfo').textContent = '動画にしています…';
+  rec.start();
+  var i = 0;
+  var step = function () {
+    if (i >= rp.frames.length) { setTimeout(function () { rec.stop(); }, 150); return; }
+    g.drawImage(rp.frames[i], 0, 0, cv.width, cv.height);
+    if (rp.lines && rp.canLines) rpLines(g, cv.width, cv.height);
+    g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, cv.height - 34, cv.width, 34);
+    g.fillStyle = '#fff'; g.font = 'bold 20px ' + FONT; g.textAlign = 'left'; g.textBaseline = 'middle';
+    g.fillText('⭐ ' + c.label, 10, cv.height - 17);
+    i++;
+    setTimeout(step, 1000 / CAP_FPS);
+  };
+  step();
+}
+$('camHl').addEventListener('click', function () { $('hlMsg').textContent = ''; renderHl(); $('hlDlg').classList.remove('hidden'); });
+$('hlClose').addEventListener('click', function () { $('hlDlg').classList.add('hidden'); });
+$('rpSave').addEventListener('click', exportClip);
 $('rpClose').addEventListener('click', closeReplay);
 $('rpPlay').addEventListener('click', rpPlay);
 $('rpPrev').addEventListener('click', function () { rpStop(); rpShow(rp.idx - 1); });

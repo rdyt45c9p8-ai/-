@@ -26,7 +26,7 @@
    * id: 試合ごとの ID（同じ試合を記録し直すと上書きされる）
    * date: 記録した日時
    */
-  function matchResult(state, id, date) {
+  function matchResult(state, id, date, extra) {
     var games = state.games.map(function (g) { return { score: g.score.slice(), winner: g.winner }; });
     var finished = state.status === 'matchOver';
     if (!finished && hasPlay(Object.assign({}, state, { games: [] }))) {
@@ -40,6 +40,7 @@
       players: state.teams.map(function (t) { return t.players.slice(); }),   // 戦績の集計用（空欄は ''）
       rules: S.ruleLabel(state.rules),
       handicap: (state.handicap || [0, 0]).slice(),
+      highlights: ((extra && extra.highlights) || []).slice(0, 10).map(String),
       games: games,
       gamesWon: S.winsCount(state),
       winner: finished ? state.matchWinner : null,
@@ -82,6 +83,7 @@
     if (handicapText(rec)) lines.push(handicapText(rec));
     gameLines(rec).forEach(function (g, i) { lines.push('第' + (i + 1) + 'ゲーム ' + g); });
     lines.push(rec.finished ? '勝者：' + rec.teams[rec.winner] : '途中終了');
+    (rec.highlights || []).forEach(function (h) { lines.push('⭐ ' + h); });
     return lines.join('\n');
   }
 

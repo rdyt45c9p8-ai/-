@@ -104,3 +104,13 @@ test('[2-4][13.1-3] 結果にルールとハンデを残す', () => {
   assert.match(text, /ハンデあり（伊藤 \+3）/);
   assert.equal(R.handicapText({ teams: ['a', 'b'] }), '');     // 古い記録にはない
 });
+
+test('[13.3-8] 結果にハイライトを残す', () => {
+  const S = require('../scoring.js');
+  let s = S.createMatch({ type: 'singles', rules: S.rulesFor(11, 1) });
+  for (let i = 0; i < 11; i++) s = S.rallyWon(s, 0);
+  const rec = R.matchResult(s, 'h', new Date(), { highlights: ['第1ゲーム 5-3 長いラリー（25秒）'] });
+  assert.deepEqual(rec.highlights, ['第1ゲーム 5-3 長いラリー（25秒）']);
+  assert.match(R.resultText(rec), /⭐ 第1ゲーム 5-3 長いラリー（25秒）$/);
+  assert.deepEqual(R.matchResult(s, 'h', new Date()).highlights, []);
+});
