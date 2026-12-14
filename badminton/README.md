@@ -9,13 +9,15 @@
 - `results.js` … 試合結果・履歴・共有テキストのロジック
 - `camera.js` … カメラの仮想コート・ネットの計算（射影変換、コート寸法、スロー再生のコマ管理）
 - `test/` … 自動テスト（ロジック、HTMLへの埋め込み）
-- `build.js` … ロジックの .js を HTML に埋め込む
+- `build.js` … ロジックの .js を HTML に埋め込み、`sw.js` の版番号を更新する
+- `manifest.webmanifest`・`sw.js`・`icons/` … アプリとしてインストール・オフライン動作（PWA）
+- `index.html` … 公開 URL の入口（アプリへ移動）
 - `企画書_スマホ審判.md` / `CLAUDE.md` … 企画と進め方
 
 ## 開発
 ```
 npm test        # テスト（Node 18 以上）
-npm run build   # .js を変えたら HTML に反映
+npm run build   # 変更を HTML と sw.js に反映（公開前に必ず実行）
 ```
 ロジックを変えて build を忘れると、テストが失敗して知らせます。
 

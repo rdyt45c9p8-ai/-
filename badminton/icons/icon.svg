@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#0b3d2e"/>
+  <!-- コート（遠近） -->
+  <g fill="none" stroke="#ffffff" stroke-width="10" stroke-linejoin="round" opacity=".9">
+    <path d="M160 300 L352 300 L400 388 L112 388 Z"/>
+    <path d="M256 300 L256 388"/>
+  </g>
+  <!-- ネット -->
+  <rect x="128" y="262" width="256" height="34" fill="#ffffff" opacity=".25"/>
+  <path d="M128 296 L384 296 M128 262 L384 262" stroke="#ffffff" stroke-width="8"/>
+  <!-- シャトル -->
+  <g transform="translate(256 168) rotate(-30)">
+    <path d="M-46 -92 L46 -92 L22 10 L-22 10 Z" fill="#ffffff"/>
+    <path d="M-30 -92 L-12 8 M0 -92 L0 8 M30 -92 L12 8" stroke="#0b3d2e" stroke-width="5" opacity=".35"/>
+    <path d="M-50 -92 L50 -92" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="0" cy="30" r="28" fill="#f5c518"/>
+  </g>
+</svg>

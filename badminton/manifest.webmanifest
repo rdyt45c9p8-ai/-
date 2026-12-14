@@ -1,0 +1,17 @@
+{
+  "name": "スマホ審判 バドミントン",
+  "short_name": "スマホ審判",
+  "description": "バドミントンの点数・サーブ権・コートの左右を自動で判定し、音声でコールする審判アプリ",
+  "lang": "ja",
+  "start_url": "./badminton_referee.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b3d2e",
+  "theme_color": "#0b3d2e",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

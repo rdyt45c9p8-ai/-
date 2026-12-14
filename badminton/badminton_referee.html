@@ -6,6 +6,10 @@
 <meta name="theme-color" content="#0b3d2e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="スマホ審判">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>スマホ審判 バドミントン</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -41,6 +45,7 @@ button:disabled{opacity:.4}
 .sheet p{margin:0;font-size:13px;opacity:.8}
 .row{display:flex;gap:8px}
 .row>*{flex:1}
+#installMsg{font-size:16px;opacity:1;white-space:pre-line;line-height:1.7;text-align:left}
 #askMsg{font-size:16px;opacity:1;white-space:pre-line;line-height:1.5}
 #askOk.danger{background:#ff7043;color:#fff}
 #nameBtn,#camBtn{padding:8px 10px;font-size:14px;border-radius:10px;border:2px solid #3b7d66;background:transparent;color:#fff;white-space:nowrap}
@@ -150,6 +155,7 @@ button:disabled{opacity:.4}
   <button class="big" id="startBtn">試合開始</button>
   <button class="ghost hidden" id="resumeBtn">前回の続きから</button>
   <button class="ghost" id="historyBtn">📋 試合の履歴</button>
+  <button class="ghost hidden" id="installBtn">📲 アプリとしてインストール</button>
   <p>ルール: 21点・2点差・上限30点・3ゲームマッチ</p>
   <p id="voiceNote" class="hidden">この端末は音声コールに対応していません。画面表示だけで進められます。</p>
 </div>
@@ -232,6 +238,14 @@ button:disabled{opacity:.4}
     <button id="rpSpeed">速さ 1/4</button>
     <button id="rpLines">ライン ON</button>
     <button id="rpClose">戻る</button>
+  </div>
+</div>
+
+<div id="installDlg" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+  <div class="sheet">
+    <h2 id="installTitle">アプリとして入れる</h2>
+    <p id="installMsg"></p>
+    <button class="big" id="installClose">わかった</button>
   </div>
 </div>
 
@@ -1860,6 +1874,49 @@ $('rpLines').addEventListener('click', function () {
   $('rpLines').textContent = 'ライン ' + (rp.lines ? 'ON' : 'OFF');
   rpShow(rp.idx);
 });
+
+// ---------- アプリとしてインストール（PWA） ----------
+var canInstallHere = !inArtifact && /^https?:$/.test(location.protocol);
+var deferredInstall = null;
+function isStandalone() {
+  try { if (window.matchMedia && matchMedia('(display-mode: standalone)').matches) return true; } catch (e) {}
+  return navigator.standalone === true;
+}
+function isIOS() {
+  return /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+         (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+function updateInstallBtn() {
+  $('installBtn').classList.toggle('hidden', !(canInstallHere && !isStandalone() && (deferredInstall || isIOS())));
+}
+window.addEventListener('beforeinstallprompt', function (e) {
+  e.preventDefault();          // ブラウザの小さな案内の代わりに、設定画面のボタンから入れてもらう
+  deferredInstall = e;
+  updateInstallBtn();
+});
+window.addEventListener('appinstalled', function () { deferredInstall = null; updateInstallBtn(); });
+$('installBtn').addEventListener('click', function () {
+  if (deferredInstall) {
+    var ev = deferredInstall;
+    deferredInstall = null;
+    ev.prompt();
+    if (ev.userChoice) ev.userChoice.then(updateInstallBtn, updateInstallBtn);
+    return;
+  }
+  $('installMsg').textContent = isIOS()
+    ? '1. 画面の下（iPad は上）の共有ボタン（□に↑）を押す\n' +
+      '2.「ホーム画面に追加」を押す\n' +
+      '3. 右上の「追加」を押す\n\n' +
+      'ホーム画面の「スマホ審判」から、アプリとして起動できます。一度開けば、電波がない場所でも使えます。'
+    : 'ブラウザのメニュー（︙）から「アプリをインストール」または「ホーム画面に追加」を選んでください。';
+  $('installDlg').classList.remove('hidden');
+});
+$('installClose').addEventListener('click', function () { $('installDlg').classList.add('hidden'); });
+updateInstallBtn();
+// オフラインで使えるようにする（https で公開したときだけ）
+if (canInstallHere && 'serviceWorker' in navigator) {
+  try { navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {}
+}
 
 if (!canSpeak) $('voiceNote').classList.remove('hidden');
 showSetup();
