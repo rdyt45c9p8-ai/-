@@ -940,7 +940,7 @@ function update(dt){time+=dt;weather(dt);const pc=clock;clock=(clock+dt*.1)%24;i
   if(OWN.homes.includes('apt')){rentT+=dt;if(rentT>=300){rentT=0;if(money>=50){money-=50;save();toast('ボロアパートの家賃 −$50','#ffb070',2.5)}else{OWN.homes=OWN.homes.filter(h=>h!=='apt');save();toast('家賃が払えず、ボロアパートを追い出された…','#ff6b6b',4)}}}
   propT+=dt;if(propT>=60){propT=0;const inc=propInc();if(inc>0&&!over){money+=inc;if(OWN.props.includes('mint')){mintTotal+=5000000;try{localStorage.setItem('harbor-city-3d-mint',String(mintTotal))}catch(e){}}save();toast(`不動産の収入 +$${inc.toLocaleString()}`,'#9be15d',2.5);beep(988,.06,'sine',.04)}}
   missions(dt);if(pin&&!P.ins&&hyp(pin[0]-P.x,pin[1]-P.y)<60){pin=null;toast('目的地に着いた','#7bdff2')}
-  wanted(dt);copTick(dt);islandTick(dt);motorcadeTick(dt);atrTick(dt);funCarTick(dt);eventTick(dt);raceTick(dt);skyTick(dt);boatTick(dt);casinoTick(dt);fishTick(dt);achTick(dt);heliTick(dt);folTick(dt);lmTick(dt);vcTick(dt);if(time%3<dt)dailyTick();
+  wanted(dt);copTick(dt);islandTick(dt);motorcadeTick(dt);atrTick(dt);funCarTick(dt);eventTick(dt);raceTick(dt);skyTick(dt);boatTick(dt);casinoTick(dt);fishTick(dt);pizTick(dt);achTick(dt);heliTick(dt);folTick(dt);lmTick(dt);vcTick(dt);if(time%3<dt)dailyTick();
   if(!stars&&P.hp<100&&!over){regen+=dt;if(regen>1){regen=0;P.hp=Math.min(100,P.hp+(perk('regen')?6:2))}}
   populate();radioTick();
   if(AC){const t=AC.currentTime,v=P.car?P.car:P.air,sp=v?hyp(v.vx,v.vy):0;engG.gain.setTargetAtTime(v&&!over?(P.air?.06:.045):0,t,.1);
@@ -1644,7 +1644,7 @@ const ACH=[['jump','初ジャンプ','ジャンプ台で飛ぶ',5000,()=>STAT.ju
   ['race1','初完走','レースを完走する',10000,()=>Object.keys(raceBest).length>=1],['raceAll','レース全制覇','全部のレースを完走',200000,()=>RACE.length&&RACE.every(r=>raceBest[r.n])],['sky','スカイダイバー','飛行機やヘリから飛びおりて着地',20000,()=>STAT.sky>=1],
   ['lm5','観光好き','観光名所を5か所',20000,()=>(OWN.stamps||[]).length>=5],['lmAll','世界一周','観光名所を全部',200000,()=>LM.length&&(OWN.stamps||[]).length>=LM.length],['boat','海の男','ボートかジェットスキーに乗る',5000,()=>STAT.boat>=1],
   ['fish1','はじめての1匹','魚を釣る',5000,()=>fishAll()>=1],['fish8','釣り名人','魚を8種類釣る',50000,()=>fishKinds()>=8],['cas','カジノデビュー','カジノで遊ぶ',5000,()=>STAT.cas>=1],['jack','大当たり','カジノで5倍以上を当てる',30000,()=>STAT.jack>=1],
-  ['m1','百万長者','お金を $1,000,000 に',0,()=>money>=1e6],['m100','億万長者','お金を $100,000,000 に',0,()=>money>=1e8],['isl','島のオーナー','エメラルド島を買う',0,()=>(OWN.homes||[]).includes('estate')],['star5','最重要指名手配','手配度を5つ星に',10000,()=>stars>=5],['fly','空の旅','飛行機かヘリで飛ぶ',5000,()=>STAT.fly>=1]];
+  ['m1','百万長者','お金を $1,000,000 に',0,()=>money>=1e6],['m100','億万長者','お金を $100,000,000 に',0,()=>money>=1e8],['isl','島のオーナー','エメラルド島を買う',0,()=>(OWN.homes||[]).includes('estate')],['star5','最重要指名手配','手配度を5つ星に',10000,()=>stars>=5],['fly','空の旅','飛行機かヘリで飛ぶ',5000,()=>STAT.fly>=1],['pizza','ピザ屋さん','ピザを10けん届ける',30000,()=>STAT.pizza>=10]];
 let achT=0,achAir=false,achSky=null;
 function achSave(){try{localStorage.setItem('harbor-city-3d-stat',JSON.stringify(STAT));localStorage.setItem('harbor-city-3d-ach',JSON.stringify(ACHD))}catch(e){}}
 function achTick(dt){const c=P.car;if(c&&!c.dead){const kmh=hyp(c.vx,c.vy)*.36;if(kmh>(STAT.top||0))STAT.top=Math.round(kmh);const air=c.z>0;if(air&&!achAir)STAT.jump=(STAT.jump||0)+1;achAir=air;if(air&&c.z>(STAT.hi||0))STAT.hi=Math.round(c.z);if(CT[c.type].boat)STAT.boat=1;if(NITRO.on)STAT.nitro=1}
@@ -1655,6 +1655,25 @@ function achTick(dt){const c=P.car;if(c&&!c.dead){const kmh=hyp(c.vx,c.vy)*.36;i
 function openAch(){openShop('🏆 トロフィー',L=>{const got=ACH.filter(a=>ACHD[a[0]]).length;const g=adSec(L,`${got}/${ACH.length} こ　（全部そろうと $1,000,000）`);
   for(const[id,n,d,rw]of ACH){const b=adBtn(g,(ACHD[id]?'🏆 ':'🔒 ')+n+'\n'+d+(rw?'（$'+rw.toLocaleString()+'）':''),()=>{});b.style.whiteSpace='pre-line';b.style.fontSize='13px';if(!ACHD[id])b.style.opacity='.55'}})}
 setTimeout(()=>{const b=$('bAch');if(b)b.onclick=()=>openAch()},0);
+
+// ===== ピザ配達のバイト =====
+let PIZ=null,PIZST=null,pizIn=false,PIZM=null;
+function pizBuild(){const d=DOORS.find(d=>d.to==='rest');if(!d)return;const n=rnNearFast(d.x,d.y);if(!n)return;const[x,y]=nodeC(n[0],n[1]);PIZST={x,y,n,comp:rnComp(n[0],n[1])};const G=new THREE.Group();scene.add(G);
+  const ri=new THREE.Mesh(new THREE.RingGeometry(30,36,32).rotateX(-PI/2),new THREE.MeshBasicMaterial({color:0xff922b,transparent:true,opacity:.8}));ri.position.set(x,1.5,y);G.add(ri);const t=textSprite('🍕 ピザ配達のバイト','#fff','#e8590c',32);t.position.set(x,48,y);G.add(t);
+  const mk=new THREE.Group();mk.add(part(CYL,mat('#f4c06a'),16,2,16,0,0,0,false));mk.add(part(CYL,mat('#d9480f'),14,1,14,0,1.4,0,false));for(let i=0;i<6;i++)mk.add(part(CYL,mat('#a61e4d'),2.4,.8,2.4,Math.cos(i)*8,2.2,Math.sin(i)*8,false));
+  const pl=new THREE.Mesh(BOX,new THREE.MeshBasicMaterial({color:0xff922b,transparent:true,opacity:.35}));pl.scale.set(10,300,10);pl.position.y=150;const mg=new THREE.Group();mg.add(mk);mg.add(pl);mg.visible=false;scene.add(mg);PIZM={ri,mg,mk}}
+function pizNext(){const c=P.car||P;for(let k=0;k<30;k++){const a=R()*PI*2,d=rr(900,2600),n=rnNearFast(PIZST.x+Math.cos(a)*d,PIZST.y+Math.sin(a)*d,PIZST.comp);if(!n)continue;const[x,y]=nodeC(n[0],n[1]);const dd=hyp(x-c.x,y-c.y);if(dd<600)continue;
+    PIZ.dest=[x,y];PIZ.lim=Math.round(dd/230*1.5+15);PIZ.t=PIZ.lim;pin=[x,y,'ピザの配達先'];return true}return false}
+function pizStart(){if(PIZ||!PIZST)return;if(P.car)exitCar();const c=mkCar('bike',PIZST.x,PIZST.y,0);c.col='#e8590c';cars.push(c);enterCar(c);PIZ={n:0,tot:0,dest:null,t:0,lim:0};if(!pizNext()){PIZ=null;return}toast('🍕 ピザを届けよう！ 早いほどチップが多い（全部で5けん）','#ff922b',3.5);pizUI()}
+function pizEnd(msg,col){if(!PIZ)return;PIZ=null;pin=null;if(PIZM)PIZM.mg.visible=false;if(msg)toast(msg,col||'#adb5bd',3.5);pizUI()}
+function pizUI(){let d=$('pizUI');if(!d){d=document.createElement('div');d.id='pizUI';d.style.cssText='position:fixed;left:50%;top:calc(58px + env(safe-area-inset-top));transform:translateX(-50%);background:rgba(60,20,0,.82);color:#fff;padding:6px 16px;border-radius:12px;font:800 20px sans-serif;z-index:20;pointer-events:none;display:none;text-align:center';document.body.appendChild(d)}
+  if(!PIZ){d.style.display='none';return}d.style.display='block';const r=Math.max(0,PIZ.t);d.innerHTML=`🍕 配達 ${PIZ.n+1}/5　のこり <span style="color:${r<10?'#ff6b6b':'#ffd43b'}">${fmtT(r)}</span><br><span style="font-size:14px">かせいだお金 $${PIZ.tot.toLocaleString()}</span>`}
+function pizTick(dt){if(!PIZST){if(DOORS.length)pizBuild();return}if(PIZM){PIZM.ri.material.opacity=.5+.35*Math.sin(time*4)}
+  const me=P.car||P,inR=!PIZ&&!P.ins&&!P.air&&hyp(me.x-PIZST.x,me.y-PIZST.y)<40;if(inR&&!pizIn&&state==='play'&&$('shop').classList.contains('hide'))openShop('🍕 ピザ配達のバイト',L=>{const g=adSec(L,'スクーターでピザを5けん届けるバイト。時間内に届けると $300＋チップ、5けん全部で $3,000 のボーナス');adBtn(g,'バイトを始める！',()=>{closeShop();pizStart()})});pizIn=inR;
+  if(!PIZ)return;if(over){pizEnd('バイト失敗…');return}PIZ.t-=dt;const[x,y]=PIZ.dest;PIZM.mg.visible=true;PIZM.mg.position.set(x,4,y);PIZM.mk.rotation.y=time*2;PIZM.mk.position.y=6+Math.sin(time*3)*3;
+  if(hyp(me.x-x,me.y-y)<55){const tip=Math.round(PIZ.t*25),pay=300+tip;money+=pay;PIZ.tot+=pay;PIZ.n++;save();beep(988,.1,'square',.05);toast(`ピザを届けた！ 「ありがとう！」 +$${pay.toLocaleString()}（チップ $${tip}）`,'#ffd43b',2.5);STAT.pizza=(STAT.pizza||0)+1;
+    if(PIZ.n>=5){money+=3000;save();const t=PIZ.tot+3000;pizEnd(`🍕 バイト完了！ ボーナス +$3,000　合計 $${t.toLocaleString()}`,'#9be15d');billBurst(P.x,20,P.y,20,40,70);return}if(!pizNext()){pizEnd('配達先がなくなった');return}}
+  else if(PIZ.t<=0){pizEnd('時間切れ… ピザが冷めてしまった','#ff6b6b');return}pizUI()}
 let raceAsk=-9;
 function raceTick(dt){for(const R_ of RACE)if(R_.ring)R_.ring.material.opacity=.5+.4*Math.sin(time*4);
   if(!RC){if(P.car&&!P.ins&&state==='play'&&time-raceAsk>3)for(const R_ of RACE)if(!!R_.water===!!CT[P.car.type].boat&&hyp(P.car.x-R_.st[0],P.car.y-R_.st[1])<(R_.water?60:38)&&hyp(P.car.vx,P.car.vy)<80){raceAsk=time;openShop('🏁 '+R_.n,L=>{const g=adSec(L,`チェックポイント ${R_.cps.length}こ・約${(R_.len/1000).toFixed(1)}km　金メダル ${fmtT(R_.par)}${raceBest[R_.n]?'　自己ベスト '+fmtT(raceBest[R_.n]):''}`);adBtn(g,'スタート！（金メダルで $100,000、完走で $20,000）',()=>{closeShop();raceStart(R_)})});break}return}
