@@ -936,7 +936,7 @@ function update(dt){time+=dt;weather(dt);const pc=clock;clock=(clock+dt*.1)%24;i
   if(OWN.homes.includes('apt')){rentT+=dt;if(rentT>=300){rentT=0;if(money>=50){money-=50;save();toast('ボロアパートの家賃 −$50','#ffb070',2.5)}else{OWN.homes=OWN.homes.filter(h=>h!=='apt');save();toast('家賃が払えず、ボロアパートを追い出された…','#ff6b6b',4)}}}
   propT+=dt;if(propT>=60){propT=0;const inc=propInc();if(inc>0&&!over){money+=inc;if(OWN.props.includes('mint')){mintTotal+=5000000;try{localStorage.setItem('harbor-city-3d-mint',String(mintTotal))}catch(e){}}save();toast(`不動産の収入 +$${inc.toLocaleString()}`,'#9be15d',2.5);beep(988,.06,'sine',.04)}}
   missions(dt);if(pin&&!P.ins&&hyp(pin[0]-P.x,pin[1]-P.y)<60){pin=null;toast('目的地に着いた','#7bdff2')}
-  wanted(dt);copTick(dt);islandTick(dt);motorcadeTick(dt);atrTick(dt);funCarTick(dt);heliTick(dt);folTick(dt);lmTick(dt);vcTick(dt);if(time%3<dt)dailyTick();
+  wanted(dt);copTick(dt);islandTick(dt);motorcadeTick(dt);atrTick(dt);funCarTick(dt);eventTick(dt);heliTick(dt);folTick(dt);lmTick(dt);vcTick(dt);if(time%3<dt)dailyTick();
   if(!stars&&P.hp<100&&!over){regen+=dt;if(regen>1){regen=0;P.hp=Math.min(100,P.hp+(perk('regen')?6:2))}}
   populate();radioTick();
   if(AC){const t=AC.currentTime,v=P.car?P.car:P.air,sp=v?hyp(v.vx,v.vy):0;engG.gain.setTargetAtTime(v&&!over?(P.air?.06:.045):0,t,.1);
@@ -1466,6 +1466,41 @@ function funCarTick(dt){const c=P.car,nb=$('bNitro');if(nb){const sv=state==='pl
   if(c.hp<(c.lastHp??c.hp)-4&&DRIFT.s>0){DRIFT.s=0;toast('ドリフト失敗…','#adb5bd',1.2)}c.lastHp=c.hp;driftUI(DRIFT.s)}
 function driftUI(v){let d=$('driftUI');if(!d){d=document.createElement('div');d.id='driftUI';d.style.cssText='position:fixed;left:50%;top:24%;transform:translateX(-50%);font:900 34px sans-serif;color:#ff6bd6;text-shadow:0 2px 6px #000;pointer-events:none;z-index:20;display:none';document.body.appendChild(d)}
   const on=v>20;d.style.display=on?'block':'none';if(on)d.textContent='ドリフト '+Math.round(v).toLocaleString()}
+
+/* ========== 楽しい要素2：かくれた金のコイン・街のイベント ========== */
+const COINS=[];let coinGot=new Set(),coinIM=null,beamIM=null;try{(localStorage.getItem('harbor-city-3d-coins')||'').split(',').filter(Boolean).forEach(n=>coinGot.add(+n))}catch(e){}
+function buildCoins(){let sd=4321;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,pool=walkBlocks.filter(b=>b.type!=='air'&&b.type!=='sea'&&b.isl>=0);
+  while(COINS.length<50&&pool.length){const b=pool.splice(Math.floor(rnd()*pool.length),1)[0];if(COINS.some(q=>hyp(q.x-b.x,q.y-b.y)<B*4))continue;const c=Math.floor(rnd()*4),x=b.x+(c%2?IN-6:6),y=b.y+(c>1?IN-6:6);COINS.push({x,y})}
+  coinIM=new THREE.InstancedMesh(new THREE.CylinderGeometry(7,7,1.6,20).rotateX(PI/2),new THREE.MeshStandardMaterial({color:'#ffd43b',emissive:'#a07800',metalness:.6,roughness:.25}),COINS.length);scene.add(coinIM);
+  beamIM=new THREE.InstancedMesh(new THREE.CylinderGeometry(3,3,1,8,1,true).translate(0,.5,0),new THREE.MeshBasicMaterial({color:0xffe066,transparent:true,opacity:.28,blending:THREE.AdditiveBlending,depthWrite:false}),COINS.length);scene.add(beamIM)}
+setTimeout(buildCoins,0);
+const CO=new THREE.Object3D();
+function coinTick(dt){if(!coinIM)return;const px=P.x,py=P.y;COINS.forEach((q,i)=>{const got=coinGot.has(i),d=hyp(q.x-px,q.y-py),vis=!got&&!P.ins&&d<1500;
+    if(vis){CO.position.set(q.x,14+Math.sin(time*2+i)*2,q.y);CO.rotation.set(0,time*2.5+i,0);CO.scale.set(1,1,1)}else CO.scale.set(0,0,0);CO.updateMatrix();coinIM.setMatrixAt(i,CO.matrix);
+    if(vis&&d>60){CO.position.set(q.x,0,q.y);CO.rotation.set(0,0,0);CO.scale.set(1,260,1)}else CO.scale.set(0,0,0);CO.updateMatrix();beamIM.setMatrixAt(i,CO.matrix);
+    if(vis&&d<(P.car?34:22)&&!P.air){coinGot.add(i);try{localStorage.setItem('harbor-city-3d-coins',[...coinGot].join(','))}catch(e){}const n=coinGot.size;money+=5000;save();billBurst(q.x,20,q.y,6,40,60);
+      [988,1319,1568].forEach((f,k)=>setTimeout(()=>beep(f,.08,'square',.04),k*70));const bonus={10:100000,25:500000,50:5000000}[n];toast(`金のコイン ${n}/50　+$5,000`,'#ffd43b',2.5);if(bonus){money+=bonus;save();setTimeout(()=>toast(`コイン${n}枚達成！ ボーナス +$${bonus.toLocaleString()}`,'#ffd43b',4),600)}}});
+  coinIM.instanceMatrix.needsUpdate=true;beamIM.instanceMatrix.needsUpdate=true}
+// 街のイベント（ときどき起きる）
+let EV=null,evT=60;const EVM=[];
+function evClear(){for(const m of EVM)scene.remove(m);EVM.length=0;EV=null}
+function evStart(force){const kinds=['money','ufo','balloon'];if(darkness()>.3)kinds.push('fire','fire');const k=force||kinds[R()*kinds.length|0],a=R()*PI*2;
+  if(k==='money'){EV={k,t:22,c:[]};toast('📢 イベント：お金の雨！ 近くに札束が降ってきた。拾い集めよう','#9be15d',4);for(let i=0;i<14;i++){const r=rr(80,420),b2=R()*PI*2,x=P.x+Math.cos(b2)*r,y=P.y+Math.sin(b2)*r;if(pushOut(x,y,10).length||!isLand(x,y))continue;const m=part(BOX,mat('#7fbf6a','#1d4d10'),12,6,8,x,200+R()*150,y);scene.add(m);EVM.push(m);EV.c.push({m,x,y,vy:0,done:0})}}
+  else if(k==='ufo'){const x=P.x+Math.cos(a)*1500,y=P.y+Math.sin(a)*1500;const g=new THREE.Group();g.add(part(SPH,new THREE.MeshStandardMaterial({color:'#adb5bd',metalness:.8,roughness:.2}),46,9,46,0,0,0));g.add(part(SPH,new THREE.MeshLambertMaterial({color:'#74c0fc',emissive:'#1c7ed6',transparent:true,opacity:.85}),18,14,18,0,7,0));
+    const lights=[];for(let i=0;i<10;i++){const l=part(SPH,gmb('#ffd43b'),2.4,2.4,2.4,Math.cos(i*PI/5)*42,-2,Math.sin(i*PI/5)*42);g.add(l);lights.push(l)}const beam=new THREE.Mesh(new THREE.CylinderGeometry(10,38,1,20,1,true).translate(0,-.5,0),new THREE.MeshBasicMaterial({color:0x8ce99a,transparent:true,opacity:.3,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));g.add(beam);
+    g.position.set(x,320,y);scene.add(g);EVM.push(g);EV={k,t:40,g,beam,lights,x,y,ph:'come',lift:0};toast('📢 イベント：UFOが現れた！ 光の真下に入ってみよう','#8ce99a',4);noise(.6,.12)}
+  else if(k==='balloon'){const x=P.x+Math.cos(a)*1800,y=P.y+Math.sin(a)*1800;let tx=P.x+Math.cos(a+2)*500,ty=P.y+Math.sin(a+2)*500;for(let i=0;i<10&&(!isLand(tx,ty)||pushOut(tx,ty,20).length);i++){tx+=rr(-200,200);ty+=rr(-200,200)}
+    const g=new THREE.Group();g.add(part(SPH,mat('#e03131'),38,46,38,0,60,0));for(let i=0;i<6;i++){const st=part(SPH,mat(i%2?'#ffd43b':'#e03131'),38.5,46.5,6,0,60,0);st.rotation.y=i*PI/6;g.add(st)}g.add(part(BOX,mat('#8b5a2b'),14,10,14,0,0,0));for(const sx of[-1,1])for(const sz of[-1,1])g.add(part(BOX,mat('#5c4033'),.5,22,.5,sx*6,14,sz*6));
+    g.position.set(x,340,y);scene.add(g);EVM.push(g);EV={k,t:70,g,tx,ty,ph:'fly',chest:null};pin=[tx,ty,'宝の気球'];toast('📢 イベント：宝の気球が宝箱を落とすぞ！ 地図のピンへ急げ','#ffd43b',4.5)}
+  else{EV={k:'fire',t:20,n:0};toast('📢 イベント：花火大会がはじまった！ 空を見上げよう','#ff6bd6',4)}}
+function eventTick(dt){if(over||state!=='play'){return}coinTick(dt);if(!EV){if(P.ins||P.flight)return;evT-=dt;if(evT<=0){evT=rr(90,150);evStart()}return}const E=EV;E.t-=dt;
+  if(E.k==='money'){for(const q of E.c){if(q.done)continue;if(q.m.position.y>6){q.vy-=120*dt;q.m.position.y=Math.max(6,q.m.position.y+q.vy*dt);q.m.rotation.y+=dt*2}else q.m.rotation.y+=dt;if(hyp(q.x-P.x,q.y-P.y)<(P.car?30:20)&&q.m.position.y<30){q.done=1;scene.remove(q.m);money+=2000;save();beep(1175,.06,'square',.04);toast('+$2,000','#9be15d',1)}}if(E.t<=0||E.c.every(q=>q.done))evClear()}
+  else if(E.k==='ufo'){const g=E.g;if(E.ph==='come'){const dx=P.x-g.position.x,dy=P.y-g.position.z,d=hyp(dx,dy);if(d>40){g.position.x+=dx/d*Math.min(d,220*dt);g.position.z+=dy/d*Math.min(d,220*dt)}g.position.y+=(180-g.position.y)*dt;if(d<60&&!P.air&&!P.ins){E.lift+=dt;if(E.lift>2.2){E.ph='leave';money+=50000;save();toast('宇宙人「キミ、おもしろいね」 おみやげ +$50,000','#8ce99a',4);billBurst(P.x,40,P.y,20,50,80)}}else E.lift=Math.max(0,E.lift-dt)}
+    else{g.position.y+=200*dt;g.position.x+=300*dt}g.rotation.y+=dt*2;E.lights.forEach((l,i)=>l.material=gmb(((time*6+i)|0)%2?'#ffd43b':'#ff6b6b'));E.beam.scale.set(1,g.position.y,1);E.beam.visible=E.ph==='come';
+    if(E.t<=0||g.position.y>900)evClear()}
+  else if(E.k==='balloon'){const g=E.g;if(E.ph==='fly'){const dx=E.tx-g.position.x,dy=E.ty-g.position.z,d=hyp(dx,dy);g.position.x+=dx/d*Math.min(d,160*dt);g.position.z+=dy/d*Math.min(d,160*dt);g.position.y+=Math.sin(time)*dt*5;if(d<10){E.ph='drop';const ch=new THREE.Group();ch.add(part(BOX,mat('#8b5a2b'),20,12,14,0,6,0));ch.add(part(BOX,mat('#ffd43b'),21,3,15,0,12,0));const pc=part(SPH,mat('#f8f9fa'),20,10,20,0,40,0);ch.add(pc);ch.position.set(E.tx,g.position.y-10,E.ty);scene.add(ch);EVM.push(ch);E.chest=ch;E.pc=pc;toast('宝箱が落ちてきた！','#ffd43b',2)}}
+    else{g.position.x+=120*dt;g.position.y+=40*dt;const ch=E.chest;if(ch.position.y>0){ch.position.y=Math.max(0,ch.position.y-60*dt);if(ch.position.y===0)E.pc.visible=false}if(hyp(E.tx-P.x,E.ty-P.y)<(P.car?36:24)&&ch.position.y<20){money+=100000;save();toast('宝の気球の宝箱をゲット！ +$100,000','#ffd43b',4);billBurst(E.tx,20,E.ty,24,50,80);pin=null;evClear();return}}if(E.t<=0){if(pin&&pin[2]==='宝の気球')pin=null;evClear()}}
+  else if(E.k==='fire'){E.n-=dt;if(E.n<=0){E.n=rr(.3,.8);const C=[0xff4d6d,0xffd23f,0x4dabf7,0x9be15d,0xd0bfff,0xffffff],x=P.x+rr(-500,500),y=P.y+rr(-500,500),h=rr(260,420),c=C[R()*C.length|0];for(let i=0;i<50;i++){const a=R()*PI*2,b=rr(-1,1),sp=rr(130,210);puff('fire',x,h,y,Math.cos(a)*sp*Math.sqrt(1-b*b),b*sp,Math.sin(a)*sp*Math.sqrt(1-b*b),rr(1,1.5),rr(5,8),c)}noise(.3,.2);beep(140,.25,'sawtooth',.04,60)}if(E.t<=0)evClear()}}
 /* ========== お札の絵（紙幣工場・お金のプール・マネーシャワーで使う） ========== */
 const BILLC=cvs(256,112,c=>{const g=c.createLinearGradient(0,0,256,112);g.addColorStop(0,'#cfe8c9');g.addColorStop(1,'#8fc78a');c.fillStyle=g;c.fillRect(0,0,256,112);c.strokeStyle='#2b6b2b';c.lineWidth=6;c.strokeRect(5,5,246,102);c.lineWidth=2;c.strokeRect(13,13,230,86);
   c.fillStyle='#e9f5e6';c.beginPath();c.ellipse(128,56,30,38,0,0,PI*2);c.fill();c.strokeStyle='#2b6b2b';c.stroke();c.fillStyle='#2b6b2b';c.beginPath();c.arc(128,46,12,0,PI*2);c.fill();c.fillRect(110,62,36,22);
@@ -1656,7 +1691,7 @@ function useFurn(it){const d=FC[it.k],u=it.m?it.m.userData:{},Y=(it.in?0:groundH
     case 'tele':{const o2=FURN.find(q=>q!==it&&q.k==='tele'&&q.in===it.in);if(!o2){toast('テレポーターをもう1台置くと、そこへ移動できます','#66d9e8');return}for(let i=0;i<14;i++)puff('fire',P.x,10+i*3,P.y,rr(-30,30),rr(20,60),rr(-30,30),.6,6,0x66d9e8);P.x=o2.x+Math.cos(P.a)*34;P.y=o2.y+Math.sin(P.a)*34;if(P.car){}for(let i=0;i<14;i++)puff('fire',o2.x,10+i*3,o2.y,rr(-30,30),rr(20,60),rr(-30,30),.6,6,0x66d9e8);toast('シュン！ テレポートした','#66d9e8');beep(1500,.12,'sine',.05);beep(600,.15,'sine',.05)}break;
     case 'shine':for(let i=0;i<30;i++)puff('fire',it.x+rr(-15,15),Y+rr(20,60),it.y+rr(-15,15),rr(-20,20),rr(10,50),rr(-20,20),1,4,0xffd43b);toast('金の像がキラキラ光った','#ffd23f');break}}
 let fpT=0;
-function furnTick(dt){fplTick();billTick(dt);tracerTick(dt);const pm=meshes.get(P);mintDivePose(pm);
+function furnTick(dt){fplTick();billTick(dt);tracerTick(dt);const pm=meshes.get(P);mintDivePose(pm);if(EV&&EV.k==='ufo'&&EV.lift>0&&pm&&!P.car){pm.position.y+=EV.lift*14;pm.rotation.z=Math.sin(time*4)*.3}
   if(PB){PB.t+=dt;const T=PB.t,h=T<3.6?Math.abs(Math.sin(T*PI/1.2))*(60+T*10):0;if(pm){pm.position.y+=h;pm.rotation.z=Math.sin(T*3)*.2}if(T>=3.6)PB=null}
   if(JUKE){JUKE.t+=dt;const NOTES=[523,659,784,659,587,698,880,698,523,659,784,1047];if(JUKE.t>.26){JUKE.t=0;beep(NOTES[JUKE.n%NOTES.length],.2,'triangle',.035);JUKE.n++;if(JUKE.n>96)JUKE=null}}
   fpT+=dt;let tvOn=false;
