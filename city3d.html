@@ -285,9 +285,10 @@ const AP=[{name:'ハーバー国際空港',sh:'ハーバー空港',isl:0,st:'cit
     a.park=st==='ind'?[['b777',x0+820,y0+250,0,'#e9e3d6'],['b412',x0+1150,y0+250,0,'#2e86ab']]:st==='res'?[['a320',x0+820,y0+250,PI,'#f4f4f4'],['prop',x0+1080,y0+250,PI,'#ff7a2f'],['b206',x0+1260,y0+240,0,'#1fb5a8']]:st==='neo'?[['a320',x0+340,y0+800,-PI/2,'#eaf6ff'],['b206',x0+330,y0+1150,0,'#111827']]:st==='priv'?[['a320',x0+820,y0+250,PI,'#ffffff'],['b206',x0+1150,y0+240,0,'#d4af37']]:st==='desert'?[['prop',x0+820,y0+250,0,'#f4f4f4'],['b206',x0+1100,y0+240,0,'#c0392b']]:[['b737',x0+340,y0+720,-PI/2,'#f4f4f4'],['doc',x0+330,y0+1020,0,'#f4f4f4']];
     AP.push(a)}}
 // 空港のまわりと滑走路の延長線上には、高い建物を建てない
-{const SHOPK=new Set([...STORES,BANK,GUNSHOP,DEALER,REALTY,CLOTH,...Object.keys(special)]);for(const b of blocks){if(!b.bl.length||b.type==='air'||b.home||b.estMain||b.mount||b.mtn||b.isl<0)continue;const shopB=SHOPK.has(b.i+','+b.j),cx=b.x+IN/2,cy=b.y+IN/2;let near=0,lane=0;
+{const SHOPK=new Set([...STORES,BANK,GUNSHOP,DEALER,REALTY,CLOTH,...Object.keys(special)]);for(const b of blocks){if(!b.bl.length||b.type==='air'||b.home||b.estMain||b.mount||b.mtn||b.isl<0)continue;const shopB=SHOPK.has(b.i+','+b.j),cx=b.x+IN/2,cy=b.y+IN/2;let near=0,lane=0,cap=1e9;
   for(const a of AP){const dx=Math.max(a.x0-cx,0,cx-a.x1),dy=Math.max(a.y0-cy,0,cy-a.y1),d=hyp(dx,dy);if(d<B*1.3)near=2;else if(d<B*3.3)near=Math.max(near,1);
-    const r=a.rw,ux=r.x1-r.x0,uy=r.y1-r.y0,L=hyp(ux,uy)||1,nx=ux/L,ny=uy/L,px=cx-(r.x0+r.x1)/2,py=cy-(r.y0+r.y1)/2;if(Math.abs(px*nx+py*ny)<L/2+B*7&&Math.abs(-px*ny+py*nx)<B*1.7)lane=1}
+    const r=a.rw,ux=r.x1-r.x0,uy=r.y1-r.y0,L=hyp(ux,uy)||1,nx=ux/L,ny=uy/L,px=cx-(r.x0+r.x1)/2,py=cy-(r.y0+r.y1)/2;const al=Math.abs(px*nx+py*ny),cr=Math.abs(-px*ny+py*nx);if(al<L/2+B*7&&cr<B*1.7)lane=1;else if(al<L/2+B*16&&cr<B*2)cap=Math.min(cap,Math.max(30,(al-L/2-B*.7)*.1-70))}
+  if(!near&&!lane&&cap<1e9){for(const o of b.bl){if(o.h3!==undefined)o.h3=Math.min(o.h3,cap);else if(o.ht!==undefined)o.ht=Math.min(o.ht,cap/3)}b.crane=null;continue}
   if(!near&&!lane)continue;
   if(shopB){for(const o of b.bl){if(o.h3!==undefined)o.h3=Math.min(o.h3,60);else if(o.ht!==undefined)o.ht=Math.min(o.ht,10)}continue}
   if(near===2||lane){const keep=b.bl.filter(o=>o.label||o.term||o.condo);for(const o of keep){if(o.h3!==undefined)o.h3=Math.min(o.h3,50);else if(o.ht!==undefined)o.ht=Math.min(o.ht,8)}b.bl=keep;b.crane=null;b.chim=null;b.airClr=1;if(!keep.length){if(b.type==='bld')b.type='park';for(let k=0;k<8;k++)b.trees.push({x:b.x+SWK+16+srnd2()*(IN-2*SWK-32),y:b.y+SWK+16+srnd2()*(IN-2*SWK-32),r:12+srnd2()*8,palm:b.z!=='city'})}}
@@ -1934,7 +1935,7 @@ function syncCar(c,nk){let g=meshes.get(c);if(!g||c.repaint){if(g)scene.remove(g
   if(u.red){const on=(c.ai&&c.ai.kind==='chase')||(c.rw&&c.tg>0)||!!c.siren||!!c.esc,f=Math.sin(time*18)>0;u.red.color.setHex(on&&f?0xff2030:0x661111);u.blue.color.setHex(on&&!f?0x2a70ff:0x112266)}if(u.rider)u.rider.visible=!c.dead&&!!(c.ai||c.rwAi||c===P.car)}
 function airModel(type,col,police){const T=AT[type];return police||!T?heliR('b412',col,true):T.k==='heli'?heliR(type,col):T.jet?jetModel(type,col):planeR(col)}
 function syncAir(o,key){let g=meshes.get(key);if(!g){g=airModel(o.type,o.col,o.police);meshes.set(key,g)}g.userData.seen=frameNo;const u=g.userData;
-  g.position.set(o.x,o.alt,o.y);g.rotation.set(o.roll||0,-o.a,o.pitch||0);if(u.rotor){u.rotor.rotation.y=o.rot;u.tr.rotation.z=o.rot*1.5}if(u.prop)u.prop.rotation.x=o.rot;airAnim(u,o.alt);
+  g.position.set(o.x,o.alt,o.y);if(g.rotation.order!=='YZX')g.rotation.order='YZX';g.rotation.set(o.roll||0,-o.a,o.pitch||0);if(u.rotor){u.rotor.rotation.y=o.rot;u.tr.rotation.z=o.rot*1.5}if(u.prop)u.prop.rotation.x=o.rot;airAnim(u,o.alt);
   if(o.dead&&!u.dead){u.dead=1;g.traverse(q=>{if(q.isMesh)q.material=mat('#2a2724')})}}
 const groundH=(x,y)=>{if(x<-9000)return 0;const i=Math.floor(x/B),j=Math.floor(y/B),b=blk(i,j);return x-i*B>=RD&&y-j*B>=RD&&b&&b.type!=='air'&&b.type!=='sea'&&b.type!=='farm'&&b.type!=='jung'&&b.type!=='desert'?3:0};
 
@@ -2415,7 +2416,7 @@ function heliFly(o,tx,ty,talt,vmax,dt,land){o.rpm=o.rpm??1;o.rpm+=clamp((o.rpmT?
   return dist}
 function heliTo(o,tx,ty,talt,vmax,dt){const d=hyp(tx-o.x,ty-o.y),want=Math.atan2(ty-o.y,tx-o.x);if(talt>0||d>110){const la=Math.max(120,o.v*1.4),tp=Math.max(bldTop(o.x,o.y,64),bldTop(o.x+Math.cos(o.a)*la*.5,o.y+Math.sin(o.a)*la*.5,64),bldTop(o.x+Math.cos(o.a)*la,o.y+Math.sin(o.a)*la,64));if(tp>0){talt=Math.max(talt,tp+50);if(o.alt<tp+25)vmax=Math.min(vmax,60)}}if(d>20){const da=wrapA(want-o.a);o.a+=clamp(da,-1.4*dt,1.4*dt);o.roll+=(clamp(-da*.8,-.35,.35)-o.roll)*Math.min(1,dt*2)}else o.roll*=.9;const v=Math.min(vmax,d*1.1);o.v+=(v-o.v)*Math.min(1,dt*1.5);o.pitch+=(clamp(o.v/1800,0,.2)-o.pitch)*Math.min(1,dt*2);o.alt+=clamp(talt-o.alt,-70*dt,90*dt);o.vx=Math.cos(o.a)*o.v;o.vy=Math.sin(o.a)*o.v;o.x+=o.vx*dt;o.y+=o.vy*dt;o.rot+=dt*32;return d}
 function heliTick(dt){const h=HS;if(!h||P.flight&&P.flight.heli)return;const o=h.o;h.t+=dt;
-  if(h.ph==='come'){o.rpmT=1;const dd=hyp(h.lx-o.x,h.ly-o.y),close=dd<8&&o.v<12;const d=heliFly(o,h.lx,h.ly,close?0:clamp(dd*.38,22,260),420,dt);if(close&&o.alt<.6){o.alt=0;o.vx=o.vy=o.v=0;o.pitch=o.roll=0;o.rpmT=.72;h.ph='wait';toast('専属ヘリが着陸しました。近づいて「乗る」（E）','#d4af37',3.5)}}
+  if(h.ph==='come'){o.rpmT=1;const dd=hyp(h.lx-o.x,h.ly-o.y),close=dd<8&&o.v<12;const d=heliFly(o,h.lx,h.ly,close?0:clamp(dd*.38,22,260),620,dt);if(close&&o.alt<.6){o.alt=0;o.vx=o.vy=o.v=0;o.pitch=o.roll=0;o.rpmT=.72;h.ph='wait';toast('専属ヘリが着陸しました。近づいて「乗る」（E）','#d4af37',3.5)}}
   else if(h.ph==='wait'){o.rpm+=clamp((o.rpmT??.72)-o.rpm,-.35*dt,.35*dt);o.rot+=dt*34*o.rpm;o.pitch*=.9;o.roll*=.9;o.thT=(o.thT||0)-dt;if(o.thT<=0){o.thT=.12/o.rpm;const d=hyp(o.x-P.x,o.y-P.y);if(d<500)beep(52+o.rpm*18,.05,'sine',.025*(1-d/500),0)}if(hyp(P.x-o.x,P.y-o.y)<110&&!P.car&&!P.ins&&!h.asked){h.asked=1;openHeliMenu()}if(hyp(P.x-o.x,P.y-o.y)>300)h.asked=0}
   else if(h.ph==='leave'){o.rpmT=1;if(!h.lv)h.lv=[o.x+Math.cos(o.a)*2600,o.y+Math.sin(o.a)*2600];heliFly(o,h.lv[0],h.lv[1],h.t<2.5?40:360,420,dt);if(h.t>9){const g=meshes.get(o);if(g){scene.remove(g);meshes.delete(o)}HS=null}}}
 function openHeliMenu(){if(!HS||HS.ph!=='wait')return;openShop('専属ヘリ：行き先（島へも飛べます）',L=>{const go=(x,y,n)=>{closeShop();startHeli(x,y,n)};
@@ -2427,7 +2428,7 @@ function openHeliMenu(){if(!HS||HS.ph!=='wait')return;openShop('専属ヘリ：�
 function startHeli(x,y,n){if(!HS||HS.ph!=='wait')return;if(hyp(P.x-HS.o.x,P.y-HS.o.y)>160){toast('ヘリのそばで選んでください','#ff6b6b');return}for(let k=0;k<10;k++){const r=pushOut(x,y,42);if(!r.length)break;for(const[nx,ny,pen]of r){x+=nx*pen;y+=ny*pen}}
   const o=HS.o;HS.ph='fly';o.rpmT=1;FL={o,heli:1,ph:'go',tx:x,ty:y,name:n,view:'out',t:0};P.flight=FL;P.air=o;P.x=o.x;P.y=o.y;camYaw=o.a;toast(`専属ヘリに乗った。パイロット「${n}へまいります」`,'#d4af37',3.5);beep(523,.1);beep(784,.14,'sine',.05)}
 function stepHeliFlight(f,dt){const o=f.o;f.t+=dt;const d=hyp(f.tx-o.x,f.ty-o.y);
-  const close=d<8&&o.v<12;heliFly(o,f.tx,f.ty,f.t<1.4?0:close?0:clamp(d*.38,22,280),440,dt);
+  const close=d<8&&o.v<12;heliFly(o,f.tx,f.ty,f.t<1.4?0:close?0:clamp(d*.38,22,280),620,dt);
   {if(close&&o.alt<.6&&f.t>3){o.vx=o.vy=0;o.pitch=o.roll=0;o.alt=0;o.v=0;FL=null;P.flight=null;P.air=null;let x=o.x+Math.cos(o.a+PI/2)*45,y=o.y+Math.sin(o.a+PI/2)*45;for(const[nx,ny,pen]of pushOut(x,y,8)){x+=nx*pen;y+=ny*pen}P.x=x;P.y=y;P.inv=1;camYaw=o.a;HS.ph='leave';HS.t=0;toast(`${f.name}に到着しました。パイロット「いってらっしゃいませ」`,'#9be15d',3.5);[523,659,784].forEach((q,i)=>setTimeout(()=>beep(q,.12,'sine',.05),i*90));return}}
   P.x=o.x;P.y=o.y}
 function hasTaxi(){return OWN.homes.includes('estate')}
@@ -2556,7 +2557,7 @@ function motorcadeTick(dt){const L=limoNow()||(ownBeast()?P.car:null),on=!!(L&&O
     else if(h.resp){const T2=P.car||P,ba=P.car?P.car.a:P.a,sd=h.k%2?1:-1;h.tx=T2.x-Math.cos(ba)*120-Math.sin(ba)*140*sd;h.ty=T2.y-Math.sin(ba)*120+Math.cos(ba)*140*sd;h.talt=Math.max(190,bldTop(h.x,h.y,50)+60,bldTop(h.x+h.vx*1.2,h.y+h.vy*1.2,50)+60)}
     else if(h.ph){const o=HS&&HS.o;if(!o||HS.ph==='leave'){h.leave=1}else{const sd=h.k%2?1:-1,ba=o.a,fly=o.alt>20,bk=fly?80:30;h.tx=o.x-Math.cos(ba)*bk-Math.sin(ba)*100*sd;h.ty=o.y-Math.sin(ba)*bk+Math.cos(ba)*100*sd;h.talt=Math.max(fly?o.alt+18:150,bldTop(h.x,h.y,50)+60,bldTop(h.x+h.vx*1.2,h.y+h.vy*1.2,50)+60)}}
     else if(!(e&&e.h===h&&e.ph!=='back')&&L){const side=h.k%2?1:-1,ba=L.a,bk2=40+(h.k>>1)*110;h.tx=L.x-Math.cos(ba)*bk2-Math.sin(ba)*80*side;h.ty=L.y-Math.sin(ba)*bk2+Math.cos(ba)*80*side;h.talt=Math.max(170,bldTop(h.x,h.y,50)+60,bldTop(h.x+h.vx*1.2,h.y+h.vy*1.2,50)+60)}
-    const dx=h.tx-h.x,dy=h.ty-h.y,d=hyp(dx,dy),sp=Math.min(560,d*1.6),wx=d>1?dx/d*sp:0,wy=d>1?dy/d*sp:0,k=Math.min(1,dt*2);const ax2=(wx-h.vx)*k,ay2=(wy-h.vy)*k;h.vx+=ax2;h.vy+=ay2;h.x+=h.vx*dt;h.y+=h.vy*dt;h.alt+=(h.talt-h.alt)*Math.min(1,dt*1.2);
+    const dx=h.tx-h.x,dy=h.ty-h.y,d=hyp(dx,dy),sp=Math.min(680,d*1.6),wx=d>1?dx/d*sp:0,wy=d>1?dy/d*sp:0,k=Math.min(1,dt*2);const ax2=(wx-h.vx)*k,ay2=(wy-h.vy)*k;h.vx+=ax2;h.vy+=ay2;h.x+=h.vx*dt;h.y+=h.vy*dt;h.alt+=(h.talt-h.alt)*Math.min(1,dt*1.2);
     const v=hyp(h.vx,h.vy),want=v>40?Math.atan2(h.vy,h.vx):(L?L.a:h.a);h.a+=wrapA(want-h.a)*Math.min(1,dt*2);const lat=(-ax2*Math.sin(h.a)+ay2*Math.cos(h.a))/Math.max(dt,1e-3);h.roll+=((clamp(lat/900,-.35,.35))-h.roll)*Math.min(1,dt*3);const pitch=clamp(v/1600,0,.25);
     h.rot+=dt*40;const u=h.g.userData;h.g.position.set(h.x,h.alt,h.y);h.g.rotation.set(h.roll,-h.a,-pitch);if(u.rotor){u.rotor.rotation.y=h.rot;u.tr.rotation.z=h.rot*1.5}airAnim(u,h.alt);if(!h.leave)heliGun(h,dt)}}
 // セキュリティの応援（リムジンに乗っているとき）
@@ -2653,20 +2654,33 @@ function buyGun(k){const w=WP[k];if(P.ins!=='gun'){closeGuns();return}if(money<w
 function buyTix(k,pr,priv){closeTix();if(P.ins!=='term')return;if(priv){TRIP.tkt={from:P.termAp||0,to:k,type:'crj',priv:1};toast(`VIP専用ゲートへご案内します。${AP[k].name}行きのプライベートジェットに搭乗します`,'#d4af37',3.5);beep(660,.08);beep(990,.1,'square',.04);setTimeout(()=>{if(TRIP.tkt&&TRIP.tkt.priv)startFlight()},1400);return}if(money<pr){toast(`お金が足りない（$${pr}）`,'#ff6b6b');return}money-=pr;save();TRIP.tkt={from:P.termAp||0,to:k};TRIP.bag=false;TRIP.sec=false;toast(`${AP[k].name}行きの航空券を買った（−$${pr}）。次は手荷物カウンターへ`,'#9be15d',4);beep(660,.08);beep(990,.1,'square',.04)}
 function startFlight(){const t=TRIP.tkt,A=AP[t.from],D=AP[t.to],type=t.type||ROUTE_T[t.to],rw=A.rw,a=Math.atan2(rw.y1-rw.y0,rw.x1-rw.x0);
   if(P.ins)leaveRoom(true);P.ride=null;const o=mkAir(type,rw.x0,rw.y0,a,'#f4f4f4');o.v=0;
-  FL={o,from:t.from,to:t.to,ph:'roll',t:0,view:'win'};P.flight=FL;P.air=o;P.x=o.x;P.y=o.y;camYaw=a;TRIP.tkt=null;TRIP.bag=false;TRIP.sec=false;
+  FL={o,from:t.from,to:t.to,ph:'spool',t:0,view:'win'};P.flight=FL;P.air=o;P.x=o.x;P.y=o.y;camYaw=a;TRIP.tkt=null;TRIP.bag=false;TRIP.sec=false;
   toast(t.priv?`${D.name}行きのプライベートジェットに搭乗した。客室乗務員「シャンパンをどうぞ」`:`${D.name}行き ${AT[type].n} に搭乗した。窓の外を見てみよう`,t.priv?'#d4af37':'#7bdff2',4);if(stn>=0){stn=R()*STN.length|0;radioToast()}beep(523,.1);beep(784,.14,'sine',.05)}
 function flightTgt(){const D=AP[FL.to].rw,a=Math.atan2(D.y1-D.y0,D.x1-D.x0);return{a,tx:D.x0,ty:D.y0,ax:D.x0-Math.cos(a)*2600,ay:D.y0-Math.sin(a)*2600}}
-function stepFlight(dt){const f=FL;if(!f)return;if(f.heli){stepHeliFlight(f,dt);return}const o=f.o,T=AT[o.type],g=flightTgt();f.t+=dt;
-  const turn=(want,rate)=>{const d=wrapA(want-o.a),st=clamp(d,-rate*dt,rate*dt);o.a+=st;o.roll+=(clamp(-d*1.2,-.45,.45)-o.roll)*Math.min(1,dt*1.5)};
-  if(f.ph==='roll'){o.v=Math.min(T.vr+40,o.v+T.acc*1.2*dt);o.pitch+=((o.v>T.vr-50?.13:0)-o.pitch)*Math.min(1,dt*3);if(o.v>=T.vr){o.alt+=60*dt;if(o.alt>20)f.ph='air'}}
-  else if(f.ph==='air'||f.ph==='final'){const fin=f.ph==='final',dT=hyp(g.tx-o.x,g.ty-o.y);o.v+=((fin?T.vr+50:Math.min(T.vmax,720))-o.v)*Math.min(1,dt*.6);
-    const want=Math.min(700,dT*(fin?.12:.14)),dz=want-o.alt;o.alt+=clamp(dz,-70*dt,110*dt);o.pitch+=(clamp(Math.atan2(clamp(dz,-70,110),o.v)*.9,-.15,.2)-o.pitch)*Math.min(1,dt*2);
-    if(o.alt>120||fin){if(!fin){turn(Math.atan2(g.ay-o.y,g.ax-o.x),.34);if(hyp(g.ax-o.x,g.ay-o.y)<500)f.ph='final'}else turn(Math.atan2(g.ty-o.y,g.tx-o.x),.5)}else o.roll*=.95;
-    {const tp=bldTop(o.x,o.y,24);if(tp>0&&o.alt<tp+20)o.alt=tp+20}
-    if(fin&&(dT<70||o.alt<3)){f.ph='land';toast('着陸！','#9be15d',1.5);noise(.25,.25)}}
-  else{o.alt=Math.max(0,o.alt-80*dt);o.v=Math.max(0,o.v-150*dt);o.a+=wrapA(g.a-o.a)*Math.min(1,dt*2);o.pitch*=.9;o.roll*=.9;const D=AP[f.to];if(D.hz)o.y+=(D.ry-o.y)*Math.min(1,dt*2);else o.x+=(D.rx-o.x)*Math.min(1,dt*2);if(o.v<25){arrive();return}}
+// 旅客機・プライベートジェットの本物らしい飛び方：エンジン始動 → 加速 → 機首上げ（ローテーション）→ 離陸・上昇（脚をしまう）→ 巡航 → 降下 → 機体を傾けて旋回し滑走路の延長線に乗る → 3°くらいの坂で進入 → 引き起こし（フレア）→ 接地（タイヤの煙）→ 前輪を下ろす → 逆噴射で減速
+function stepFlight(dt){const f=FL;if(!f)return;if(f.heli){stepHeliFlight(f,dt);return}const o=f.o,T=AT[o.type],g=flightTgt();f.t+=dt;o.vz=o.vz||0;o.roll=o.roll||0;o.pitch=o.pitch||0;
+  const CR=Math.min(760,T.vmax),VAPP=T.vr+55,ca=Math.cos(g.a),sa=Math.sin(g.a),rx=o.x-g.tx,ry=o.y-g.ty,along=rx*ca+ry*sa,cross=-rx*sa+ry*ca,dT=hyp(rx,ry);
+  const bank=(want,maxB)=>{const he=wrapA(want-o.a),rT=clamp(he*1.8,-maxB,maxB);o.roll+=clamp(rT-o.roll,-.32*dt,.32*dt);o.a+=380*Math.tan(o.roll)/Math.max(o.v,90)*dt};
+  const att=(aoa,k)=>{o.pitch+=(Math.atan2(o.vz,Math.max(o.v,60))+aoa-o.pitch)*Math.min(1,dt*k)};
+  const eng=(lv)=>{f.eT=(f.eT||0)-dt;if(f.eT<=0){f.eT=.18;noise(.2,lv)}};
+  if(f.ph==='spool'){o.v=0;eng(.02+Math.min(1,f.t/2.5)*.05);if(f.t>2.5){f.ph='roll';toast('離陸滑走をはじめます','#7bdff2',1.8)}}
+  else if(f.ph==='roll'){o.v+=T.acc*1.25*(1-o.v/(T.vmax*1.9))*dt;o.a+=wrapA(Math.atan2(AP[f.from].rw.y1-AP[f.from].rw.y0,AP[f.from].rw.x1-AP[f.from].rw.x0)-o.a)*Math.min(1,dt*2);eng(.07);
+    if(o.v>=T.vr){o.pitch=Math.min(.17,o.pitch+.11*dt);if(o.pitch>.11){f.ph='air';o.vz=18;toast('離陸！','#9be15d',1.5)}}}
+  else if(f.ph==='air'){const dA=hyp(g.ax-o.x,g.ay-o.y),near=dT<13000;o.v+=clamp((near?VAPP+40:CR)-o.v,-35*dt,T.acc*.45*dt);
+    const talt=Math.min(720,Math.max(dT*.1,90)),vzT=clamp((talt-o.alt)*.5,-60,Math.min(95,o.v*.2));o.vz+=(vzT-o.vz)*Math.min(1,dt*1.1);att(.05,2);
+    const ix=g.tx-ca*9000,iy=g.ty-sa*9000;if(!f.loc&&(hyp(ix-o.x,iy-o.y)<1600||(along<-6000&&Math.abs(cross)<500&&Math.abs(wrapA(g.a-o.a))<.5)))f.loc=1;if(f.loc&&along>-1500){f.loc=0;f.ga=(f.ga||0)+1;toast('ゴーアラウンド（着陸をやり直します）','#ffb070',2.5)}const loc=f.loc;bank(o.alt>60?(loc?g.a-Math.atan(cross/2000):Math.atan2(iy-o.y,ix-o.x)):o.a,o.alt>60?.44:0);
+    if(o.alt>150&&loc&&along<-1600&&Math.abs(cross)<250&&Math.abs(wrapA(g.a-o.a))<.3){f.ph='final';toast('滑走路の延長線に向かいます。着陸態勢に入ります','#7bdff2',2)}}
+  else if(f.ph==='final'){o.v+=clamp(VAPP-o.v,-30*dt,20*dt);bank(g.a-Math.atan(cross/1800),.35);const talt=Math.max(0,(250-along)*.1,Math.abs(cross)*.12),vzT=clamp(-o.v*.1+(talt-o.alt)*.8,o.alt<60?-28:-48,5);
+    if(along>-600&&(Math.abs(cross)>150||o.alt>90)){f.ph='air';f.loc=0;f.ga=(f.ga||0)+1;toast('ゴーアラウンド（着陸をやり直します）','#ffb070',2.5)}o.vz+=(vzT-o.vz)*Math.min(1,dt*1.6);att(.08,2.2);
+    if(o.alt<20&&along>-450&&Math.abs(cross)<120){f.ph='flare';toast('フレア（機首を上げて接地）','#7bdff2',1.4)}}
+  else if(f.ph==='flare'){o.v+=clamp(VAPP-15-o.v,-25*dt,0);bank(g.a-clamp(cross*.006,-.3,.3),.1);o.vz+=(-7-o.vz)*Math.min(1,dt*2.2);o.pitch+=(.13-o.pitch)*Math.min(1,dt*2);
+    if(o.alt<=.5){o.alt=0;o.vz=0;f.ph='land';f.lt=0;toast('接地！','#9be15d',1.5);noise(.3,.18);for(let i=0;i<12;i++){const sd=i%2?1:-1;puff('smoke',o.x-Math.cos(o.a)*T.L*.08-Math.sin(o.a)*sd*T.L*.08,2,o.y-Math.sin(o.a)*T.L*.08+Math.cos(o.a)*sd*T.L*.08,rr(-15,15),rr(8,20),rr(-15,15),rr(1,1.8),rr(12,20),0xe9ecef)}}}
+  else{f.lt=(f.lt||0)+dt;o.alt=0;o.vz=0;o.roll*=Math.exp(-4*dt);o.pitch+=((f.lt<1.2?.1:0)-o.pitch)*Math.min(1,dt*(f.lt<1.2?1:2.5));o.v=Math.max(0,o.v-(f.lt>.8?165:40)*dt);if(f.lt>.8&&o.v>60)eng(.06);
+    o.a+=wrapA(g.a-clamp(cross*.004,-.2,.2)-o.a)*Math.min(1,dt*2);if(o.v<25){arrive();return}}
+  if(f.ph==='air'||f.ph==='final'||f.ph==='flare'){o.alt=Math.max(0,o.alt+o.vz*dt);const tp=bldTop(o.x,o.y,24);if(tp>0&&o.alt<tp+20){o.alt=tp+20;o.vz=Math.max(o.vz,0)}}
+  if(f.ph==='air'&&o.alt>200){o.alt+=Math.sin(time*1.1+o.x*.003)*dt*2;o.roll+=Math.sin(time*1.9)*.002}
   o.vx=Math.cos(o.a)*o.v;o.vy=Math.sin(o.a)*o.v;o.x+=o.vx*dt;o.y+=o.vy*dt;o.rot+=dt*20;P.x=o.x;P.y=o.y}
-function skipFlight(){const f=FL;if(!f||f.ph==='land'||f.ph==='final')return;if(f.heli){if(f.ph==='down')return;const o=f.o,a=Math.atan2(f.ty-o.y,f.tx-o.x);o.x=f.tx-Math.cos(a)*480;o.y=f.ty-Math.sin(a)*480;o.a=a;o.alt=280;f.ph='down';toast('到着まで早送りした','#7bdff2',1.5);return}const g=flightTgt(),o=f.o,T=AT[o.type];o.x=g.ax-Math.cos(g.a)*400;o.y=g.ay-Math.sin(g.a)*400;o.a=g.a;o.alt=380;o.v=T.vr+60;o.roll=0;f.ph='final';toast('到着まで早送りした','#7bdff2',1.5)}
+function skipFlight(){const f=FL;if(!f||f.ph==='land'||f.ph==='final'||f.ph==='flare')return;if(f.heli){if(f.ph==='down')return;const o=f.o,a=Math.atan2(f.ty-o.y,f.tx-o.x);o.x=f.tx-Math.cos(a)*480;o.y=f.ty-Math.sin(a)*480;o.a=a;o.alt=280;o.vx=Math.cos(a)*180;o.vy=Math.sin(a)*180;o.rpm=1;f.ph='down';toast('到着まで早送りした','#7bdff2',1.5);return}if(f.ph!=='air')return;const g=flightTgt(),o=f.o,T=AT[o.type];o.x=g.ax;o.y=g.ay;o.a=g.a;o.alt=260;o.vz=-40;o.pitch=0;o.v=T.vr+55;o.roll=0;f.ph='final';toast('到着まで早送りした','#7bdff2',1.5)}
 function arrive(){const D=AP[FL.to];FL=null;P.flight=null;P.air=null;const d=D.door;P.x=d.x+(D.hz?0:40);P.y=d.y+(D.hz?40:0);P.a=PI/2;camYaw=PI/2;for(const[nx,ny,pen]of pushOut(P.x,P.y,8)){P.x+=nx*pen;P.y+=ny*pen}P.inv=1;doorT=1.5;
   toast(`${D.name}に到着！ 手荷物を受け取った`,'#9be15d',4);[523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.12,'sine',.05),i*90))}
 // 窓側の席から外を見る（機体の中にカメラを置き、まわりを窓枠の絵でおおう）
