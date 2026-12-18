@@ -1336,13 +1336,30 @@ function copsTick(dt){if(over){if(COPS.length||SPA.length){for(const q of COPS)i
 let spCalm=0,spCallT=-99;
 function spTick(dt){spT-=dt;if(spT>0)return;spT=.5;const own=isOwner(),onI=!P.ins&&islAt(P.x,P.y)===5&&!P.air&&!P.ride;spCalm=stars>0?0:spCalm+.5;
   for(const c of cars)if(c.type==='sp'&&c.ai&&c.ai.role==='sp'){const d=hyp(c.x-P.x,c.y-P.y);if(c.dead||!own||over||(c.ai.resp?(spCalm>8||P.air||(onI&&d>2000)):(!onI||d>2000))){c.esc=0;if(!c.dead)aiWander(c)}}
+  for(const h of MCD.helis)if(h.resp&&!h.leave&&(!own||over||spCalm>8||P.air||(!P.ins&&islAt(P.x,P.y)===5)))h.leave=1;
   if(!own||over)return;const mine=cars.filter(c=>c.ai&&c.ai.role==='sp'&&!c.dead);
   if(onI){if(mine.length>=2)return;let best=null,bd=1600;for(const c of cars){if(c.type!=='sp'||c.dead||c.burn||c===P.car||!c.ai||c.ai.kind!=='npc')continue;const d=hyp(c.x-P.x,c.y-P.y);if(d<bd){bd=d;best=c}}
     if(best){const used=new Set(cars.filter(q=>q.esc&&q.ai&&q.ai.kind==='escort').map(q=>q.ai.slot));let sl=3;while(used.has(sl))sl++;best.ai={kind:'escort',slot:sl,role:'sp',blk:0,ign:0};best.esc=1;if(time-spMsgT>25){spMsgT=time;toast('SP「オーナー、おそばで警護いたします」','#d4af37',3)}}return}
   if(stars>0&&!P.ins&&!P.air&&!P.ride&&mine.length<2){const L=P.car||P,h=P.car?P.car.a:P.a,used=new Set(cars.filter(q=>q.esc&&q.ai&&q.ai.kind==='escort').map(q=>q.ai.slot));
     for(let n=mine.length;n<2;n++){let x=L.x-Math.cos(h)*(380+n*90),y=L.y-Math.sin(h)*(380+n*90);const q=rnNearFast(x,y);if(q){const cc=nodeC(q[0],q[1]);x=cc[0];y=cc[1]}for(let k=0;k<5;k++){const r=pushOut(x,y,16);if(!r.length)break;for(const[nx,ny,pen]of r){x+=nx*pen;y+=ny*pen}}
       let sl=3;while(used.has(sl))sl++;used.add(sl);const c=mkCar('sp',x,y,h);c.ai={kind:'escort',slot:sl,role:'sp',resp:1,blk:0,ign:0};c.esc=1;cars.push(c)}
-    if(time-spCallT>30){spCallT=time;toast('SP本部「オーナーが警察に追われています。SPの車を2台向かわせます」','#d4af37',3.5);beep(880,.08,'square',.05);setTimeout(()=>beep(1100,.1,'square',.05),130)}}}
+    if(time-spCallT>30){spCallT=time;toast('SP本部「オーナーが警察に追われています。SPの車2台と、UH-60を2機向かわせます」','#d4af37',3.5);beep(880,.08,'square',.05);setTimeout(()=>beep(1100,.1,'square',.05),130)}}
+  if(stars>0&&!P.ins&&!P.air&&!P.ride&&MCD.helis.filter(h=>!h.leave).length<2)for(let k=MCD.helis.filter(h=>!h.leave).length;k<2;k++){const L2=P.car||P,a2=P.car?P.car.a:P.a,sd=k?1:-1,hh=mcHeli(L2.x-Math.cos(a2)*900-Math.sin(a2)*140*sd,L2.y-Math.sin(a2)*900+Math.cos(a2)*140*sd,k);hh.resp=1;hh.alt=320;hh.a=a2;MCD.helis.push(hh)}}
+
+/* ========== UH-60の機関銃（警察に追われているとき、パトカーと警官を撃つ） ========== */
+const TRC=[],TRG=new THREE.CylinderGeometry(1.8,1.8,1,5).translate(0,.5,0).rotateX(PI/2),TRM=new THREE.MeshBasicMaterial({color:0xffe066,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false});
+for(let i=0;i<40;i++){const m=new THREE.Mesh(TRG,TRM);m.visible=false;scene.add(m);TRC.push({m,l:0})}let trI=0,hgMsgT=-99;const TRV=new THREE.Vector3();
+function tracer(x0,y0,z0,x1,y1,z1){const q=TRC[trI];trI=(trI+1)%TRC.length;q.m.position.set(x0,y0,z0);TRV.set(x1,y1,z1);q.m.lookAt(TRV);q.m.scale.set(1,1,Math.hypot(x1-x0,y1-y0,z1-z0));q.m.visible=true;q.l=.1}
+function tracerTick(dt){for(const q of TRC)if(q.m.visible){q.l-=dt;if(q.l<=0)q.m.visible=false}}
+function heliGun(h,dt){if(!stars||over||!isOwner()){h.burst=0;return}h.gT=(h.gT||0)-dt;
+  if(!h.tgt||h.tgt.dead||h.tgt.burn>0||h.tgt.st==='down'||(h.tgt.type&&!chaseMe(h.tgt))||hyp(h.tgt.x-h.x,h.tgt.y-h.y)>760){h.tgt=null;let bd=760;
+    for(const c of cars){if(c.dead||c.burn>0||c.rw||!chaseMe(c))continue;const d=hyp(c.x-h.x,c.y-h.y);if(d<bd){bd=d;h.tgt=c}}for(const q of COPS){if(q.st!=='run'&&q.st!=='cuff')continue;const d=hyp(q.x-h.x,q.y-h.y);if(d<bd-60){bd=d;h.tgt=q}}}
+  const t=h.tgt;if(!t)return;if(h.gT>0)return;if(!h.burst)h.burst=8;h.burst--;h.gT=h.burst?.085:rr(1,1.6);
+  const car=!!t.type,ex=t.x+rr(-10,10),ey=t.y+rr(-10,10),y1=car?8:6,sx=h.x+Math.cos(h.a)*12,sz=h.y+Math.sin(h.a)*12,sy=h.alt-8;
+  tracer(sx,sy,sz,ex,y1,ey);puff('fire',sx,sy,sz,0,0,0,.05,7,0xffdc78);puff('fire',ex,y1,ey,rr(-30,30),rr(30,70),rr(-30,30),.25,5,0xffe696);
+  if(R()<.25)puff('smoke',ex,4,ey,0,15,0,.6,10,0x777777);if(hyp(h.x-P.x,h.y-P.y)<900&&!(h.burst%2)){noise(.03,.12);beep(90+R()*30,.03,'square',.03,0)}
+  if(R()<.8){if(car){t.hp-=9;if(t.hp<=0&&!t.burn){t.hp=0;t.burn=1.6;toast('UH-60がパトカーを撃破した！','#d4af37',2.5)}}else{t.hp-=14;if(t.hp<=0)copDown(t,false)}}
+  if(time-hgMsgT>10){hgMsgT=time;toast('セキュリティ「UH-60、機関銃で警察を攻撃します」','#ff6b6b',3)}}
 /* ========== お札の絵（紙幣工場・お金のプール・マネーシャワーで使う） ========== */
 const BILLC=cvs(256,112,c=>{const g=c.createLinearGradient(0,0,256,112);g.addColorStop(0,'#cfe8c9');g.addColorStop(1,'#8fc78a');c.fillStyle=g;c.fillRect(0,0,256,112);c.strokeStyle='#2b6b2b';c.lineWidth=6;c.strokeRect(5,5,246,102);c.lineWidth=2;c.strokeRect(13,13,230,86);
   c.fillStyle='#e9f5e6';c.beginPath();c.ellipse(128,56,30,38,0,0,PI*2);c.fill();c.strokeStyle='#2b6b2b';c.stroke();c.fillStyle='#2b6b2b';c.beginPath();c.arc(128,46,12,0,PI*2);c.fill();c.fillRect(110,62,36,22);
@@ -1533,7 +1550,7 @@ function useFurn(it){const d=FC[it.k],u=it.m?it.m.userData:{},Y=(it.in?0:groundH
     case 'tele':{const o2=FURN.find(q=>q!==it&&q.k==='tele'&&q.in===it.in);if(!o2){toast('テレポーターをもう1台置くと、そこへ移動できます','#66d9e8');return}for(let i=0;i<14;i++)puff('fire',P.x,10+i*3,P.y,rr(-30,30),rr(20,60),rr(-30,30),.6,6,0x66d9e8);P.x=o2.x+Math.cos(P.a)*34;P.y=o2.y+Math.sin(P.a)*34;if(P.car){}for(let i=0;i<14;i++)puff('fire',o2.x,10+i*3,o2.y,rr(-30,30),rr(20,60),rr(-30,30),.6,6,0x66d9e8);toast('シュン！ テレポートした','#66d9e8');beep(1500,.12,'sine',.05);beep(600,.15,'sine',.05)}break;
     case 'shine':for(let i=0;i<30;i++)puff('fire',it.x+rr(-15,15),Y+rr(20,60),it.y+rr(-15,15),rr(-20,20),rr(10,50),rr(-20,20),1,4,0xffd43b);toast('金の像がキラキラ光った','#ffd23f');break}}
 let fpT=0;
-function furnTick(dt){fplTick();billTick(dt);const pm=meshes.get(P);mintDivePose(pm);
+function furnTick(dt){fplTick();billTick(dt);tracerTick(dt);const pm=meshes.get(P);mintDivePose(pm);
   if(PB){PB.t+=dt;const T=PB.t,h=T<3.6?Math.abs(Math.sin(T*PI/1.2))*(60+T*10):0;if(pm){pm.position.y+=h;pm.rotation.z=Math.sin(T*3)*.2}if(T>=3.6)PB=null}
   if(JUKE){JUKE.t+=dt;const NOTES=[523,659,784,659,587,698,880,698,523,659,784,1047];if(JUKE.t>.26){JUKE.t=0;beep(NOTES[JUKE.n%NOTES.length],.2,'triangle',.035);JUKE.n++;if(JUKE.n>96)JUKE=null}}
   fpT+=dt;let tvOn=false;
@@ -2515,11 +2532,12 @@ function motorcadeTick(dt){const L=limoNow()||(ownBeast()?P.car:null),on=!!(L&&O
     if(e.ph==='back'&&e.t>1.1){mcClear();MCD.cd=2.5}}
   // ヘリの動き
   for(let i=MCD.helis.length-1;i>=0;i--){const h=MCD.helis[i];if(h.leave){h.talt=520;h.tx=h.x+Math.cos(h.a)*800;h.ty=h.y+Math.sin(h.a)*800;h.lt=(h.lt||0)+dt;if(h.lt>8){scene.remove(h.g);MCD.helis.splice(i,1);continue}}
+    else if(h.resp){const T2=P.car||P,ba=P.car?P.car.a:P.a,sd=h.k%2?1:-1;h.tx=T2.x-Math.cos(ba)*120-Math.sin(ba)*140*sd;h.ty=T2.y-Math.sin(ba)*120+Math.cos(ba)*140*sd;h.talt=Math.max(190,bldTop(h.x,h.y,50)+60,bldTop(h.x+h.vx*1.2,h.y+h.vy*1.2,50)+60)}
     else if(h.ph){const o=HS&&HS.o;if(!o||HS.ph==='leave'){h.leave=1}else{const sd=h.k%2?1:-1,ba=o.a,fly=o.alt>20,bk=fly?80:30;h.tx=o.x-Math.cos(ba)*bk-Math.sin(ba)*100*sd;h.ty=o.y-Math.sin(ba)*bk+Math.cos(ba)*100*sd;h.talt=Math.max(fly?o.alt+18:150,bldTop(h.x,h.y,50)+60,bldTop(h.x+h.vx*1.2,h.y+h.vy*1.2,50)+60)}}
     else if(!(e&&e.h===h&&e.ph!=='back')&&L){const side=h.k%2?1:-1,ba=L.a,bk2=40+(h.k>>1)*110;h.tx=L.x-Math.cos(ba)*bk2-Math.sin(ba)*80*side;h.ty=L.y-Math.sin(ba)*bk2+Math.cos(ba)*80*side;h.talt=Math.max(170,bldTop(h.x,h.y,50)+60,bldTop(h.x+h.vx*1.2,h.y+h.vy*1.2,50)+60)}
     const dx=h.tx-h.x,dy=h.ty-h.y,d=hyp(dx,dy),sp=Math.min(560,d*1.6),wx=d>1?dx/d*sp:0,wy=d>1?dy/d*sp:0,k=Math.min(1,dt*2);const ax2=(wx-h.vx)*k,ay2=(wy-h.vy)*k;h.vx+=ax2;h.vy+=ay2;h.x+=h.vx*dt;h.y+=h.vy*dt;h.alt+=(h.talt-h.alt)*Math.min(1,dt*1.2);
     const v=hyp(h.vx,h.vy),want=v>40?Math.atan2(h.vy,h.vx):(L?L.a:h.a);h.a+=wrapA(want-h.a)*Math.min(1,dt*2);const lat=(-ax2*Math.sin(h.a)+ay2*Math.cos(h.a))/Math.max(dt,1e-3);h.roll+=((clamp(lat/900,-.35,.35))-h.roll)*Math.min(1,dt*3);const pitch=clamp(v/1600,0,.25);
-    h.rot+=dt*40;const u=h.g.userData;h.g.position.set(h.x,h.alt,h.y);h.g.rotation.set(h.roll,-h.a,-pitch);if(u.rotor){u.rotor.rotation.y=h.rot;u.tr.rotation.z=h.rot*1.5}airAnim(u,h.alt)}}
+    h.rot+=dt*40;const u=h.g.userData;h.g.position.set(h.x,h.alt,h.y);h.g.rotation.set(h.roll,-h.a,-pitch);if(u.rotor){u.rotor.rotation.y=h.rot;u.tr.rotation.z=h.rot*1.5}airAnim(u,h.alt);if(!h.leave)heliGun(h,dt)}}
 // セキュリティの応援（リムジンに乗っているとき）
 function callBackup(){const L=limoNow()||(ownBeast()?P.car:null);if(!L||!inLimo()){toast('応援はリムジン（ビースト）に乗っているときに呼べます','#ff6b6b',2.5);return}if(!OWN.homes.includes('estate')){toast('セキュリティはエメラルド島の超豪邸のオーナーが呼べます','#ff6b6b',3);return}
   const bk=cars.filter(c=>c.ai&&c.ai.role==='bk'&&!c.dead).length;if(bk>=6){toast('セキュリティ本部「これ以上の応援は出せません（最大6台）」','#ffb070',3);return}if(time-(MCD.bkT||-99)<15){toast(`セキュリティ本部「応援は出動中です。あと${Math.ceil(15-(time-MCD.bkT))}秒お待ちください」`,'#ffb070',2.5);return}MCD.bkT=time;
