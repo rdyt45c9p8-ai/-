@@ -386,8 +386,8 @@ const ROOMS={
     npc:[[180,85,'#ffffff'],[560,80,'#212529']]},
   // 紙幣工場（エメラルド島）：紙のロール → 印刷機 → 乾燥 → 検査 → 裁断 → 計数 → 帯封 → ロボット → パレット、金庫・お金のプール・制御室
   // オーナーの船の中：クルーズ船とヨット
-  cruiseIn:{ox:-80000,w:1600,h:1000,name:'エメラルド・クイーンの船内',floor:'#1a1a1f',wall:'#f3efe6',wall2:'#e8e1d2',trim:'#d4af37',ent:[800,950],view:'sea',furn:[],
-    floors:[[450,430,700,570,'bmarble'],[0,0,520,430,'carpet'],[520,0,560,430,'darkwood'],[1080,0,520,430,'carpet'],[0,430,450,570,'marble'],[1150,430,450,570,'carpet']],
+  cruiseIn:{ox:-80000,w:2100,h:1000,name:'エメラルド・クイーンの船内',floor:'#1a1a1f',wall:'#f3efe6',wall2:'#e8e1d2',trim:'#d4af37',ent:[800,950],view:'sea',furn:[],
+    floors:[[1600,0,500,430,'bmarble'],[1600,430,500,270,'darkwood'],[1600,700,500,300,'marble'],[450,430,700,570,'bmarble'],[0,0,520,430,'carpet'],[520,0,560,430,'darkwood'],[1080,0,520,430,'carpet'],[0,430,450,570,'marble'],[1150,430,450,570,'carpet']],
     solid:[],deco:[[220,30,260,90,'#7a1020',1],[40,520,300,190,'#35c6ec',1],[30,510,320,210,'#d4af37',.4],[1300,190,240,180,'#2b2b40',.9]],
     items:[I('wall',0,430,450,12),I('wall',1150,430,450,12),I('wall',520,0,12,330),I('wall',1080,0,12,330),I('wall',450,442,12,210),I('wall',450,760,12,240),I('wall',1150,442,12,210),I('wall',1150,760,12,240),
       ...[180,240,300,360].flatMap(y=>[70,130,190,250,310,370,430].map(x=>I('seat',x,y,44,34,'n','#9b1c2c'))),I('neon',220,24,260,4,'n','#ffd43b',{ht:70}),I('lamp',20,20,12,12),I('lamp',480,20,12,12),
@@ -395,11 +395,18 @@ const ROOMS={
       I('bar',1100,40,40,240,'e','#3b2a1a'),...[90,140,190,240].map(y=>I('stool',1150,y,16,16)),I('table',1220,80,90,60,'n','#0b6e3a'),I('table',1380,80,90,60,'n','#0b6e3a'),I('neon',1090,16,500,4,'n','#ff2d95',{ht:80}),I('neon',1090,410,500,4,'n','#22d3ee',{ht:70}),I('chand',1420,280,60,60),
       I('fountainI',770,620,60,60),I('piano',560,520,110,86,'n'),I('chand',800,560,110,110),I('chand',620,840,70,70),I('chand',980,840,70,70),...[[520,470],[1060,470],[520,880],[1060,880]].map(([x,y])=>I('column',x,y,28,28)),I('plant',470,960,24,24),I('plant',1110,960,24,24),I('statue',980,520,30,30),I('rug',640,720,320,150,'n','#7a1020'),
       ...[560,620,680].map(y=>I('lounger',380,y,24,44,'w')),I('tub',60,780,120,90,'n'),I('plant',20,960,24,24),I('plant',420,980,24,24),I('bed',300,800,110,80,'n','#f8f9fa'),
-      I('bed',1380,470,190,170,'n','#0f5132'),I('nstand',1352,470,26,26),I('nstand',1572,470,26,26),I('lamp',1356,474,14,14),I('wardrobe',1180,460,160,44,'s','#8b5a3c'),I('tub',1440,820,140,100,'n'),I('sinkv',1180,940,60,40,'n'),I('sofa',1200,640,44,130,'e','#f8f9fa'),I('tv',1340,700,10,80,'w'),I('rug',1260,620,220,160,'n','#cdbfa8'),I('art',1596,560,4,60,'w','#ffd43b')],
+      I('bed',1380,470,190,170,'n','#0f5132'),I('nstand',1352,470,26,26),I('nstand',1572,470,26,26),I('lamp',1356,474,14,14),I('wardrobe',1180,460,160,44,'s','#8b5a3c'),I('tub',1440,820,140,100,'n'),I('sinkv',1180,940,60,40,'n'),I('sofa',1200,640,44,130,'e','#f8f9fa'),I('tv',1340,700,10,80,'w'),I('rug',1260,620,220,160,'n','#cdbfa8'),I('art',1596,560,4,60,'w','#ffd43b'),
+      I('wall',1600,0,12,160),I('wall',1600,260,12,500),I('wall',1600,860,12,140),I('wall',1612,430,190,12),I('wall',1902,430,198,12),I('wall',1612,700,190,12),I('wall',1902,700,198,12),
+      I('sofa',1660,210,150,44,'n','#0b3d5c'),I('sofa',1870,210,150,44,'n','#0b3d5c'),I('table',1760,280,110,50,'n','#d4af37',{ht:10}),I('bar',2040,140,40,240,'w','#3b2a1a'),...[170,230,290,350].map(y=>I('stool',2000,y,16,16)),I('chand',1760,330,70,70),I('chand',1960,330,70,70),I('plant',1620,380,24,24),I('plant',1620,180,24,24),I('neon',1612,420,480,4,'n','#22d3ee',{ht:60}),
+      I('shelf',1620,450,40,236,'e','#5c3d2e'),I('shelf',2050,450,40,236,'w','#5c3d2e'),I('fire',1680,446,90,24,'s'),I('rug',1720,520,320,150,'n','#7a1020'),I('sofa',1700,540,44,120,'e','#7a1020'),I('sofa',1980,540,44,120,'w','#7a1020'),I('lamp',1680,460,12,12),I('lamp',2020,460,12,12),I('chand',1850,580,60,60),
+      I('counter',1640,750,180,40,'n','#f8f9fa'),I('counter',1640,830,40,120,'e','#f8f9fa'),I('shelf',1904,712,40,140,'e','#3b2a1a'),I('shelf',2050,720,40,260,'w','#3b2a1a'),I('table',1930,880,90,60,'n','#5c3d2e'),I('chair',1950,850,20,20,'s','#8b5a3c'),I('chair',1950,946,20,20,'n','#8b5a3c'),I('statue',1840,760,30,30),I('vase',1620,970,20,20),I('chand',1760,900,60,60),I('art',2096,880,4,60,'w','#d4af37'),
+      I('statue',600,470,30,30),I('vase',470,700,20,20),I('vase',1110,700,20,20),I('planter',470,560,24,60),I('planter',1106,560,24,60),I('chand',620,700,70,70),I('chand',980,700,70,70),I('sconce',450,600,6,20),I('sconce',1150,600,6,20),I('art',452,820,4,60,'e','#7a1020'),I('art',1146,820,4,60,'w','#0f5132'),
+      I('chand',140,150,60,60),I('chand',400,150,60,60),I('sconce',4,250,6,20),I('sconce',516,250,6,20),I('vase',700,30,20,20),I('vase',900,30,20,20),I('statue',1300,380,30,30),I('plant',1110,380,24,24),I('vase',20,450,20,20),I('statue',1580,940,30,30),I('chand',1400,580,60,60)],
     spots:[{x:260,y:150,lab:'劇場：ショーを見る（体力+30）',sh:'ショー',fn:'shipShow'},{x:760,y:330,lab:'メインダイニング：フルコースのディナー',sh:'ディナー',fn:'shipDine'},{x:1300,y:150,lab:'カジノで遊ぶ',sh:'カジノ',fn:'shipCasino'},{x:1420,y:300,lab:'クラブで踊る',sh:'ダンス',fn:'shipDJ'},{x:1180,y:330,lab:'バーで一杯',sh:'バー',fn:'bar'},
-      {x:800,y:480,lab:'ブリッジ（操舵）：行き先を決める・自分で操舵する',sh:'ブリッジ',fn:'shipBridge'},{x:615,y:620,lab:'ピアノを弾く',sh:'ピアノ',fn:'piano'},{x:960,y:700,lab:'コンシェルジュ（執事）',sh:'執事',fn:'butler'},{x:680,y:900,lab:'ブティックで買い物',sh:'ブティック',fn:'shipShop'},
-      {x:200,y:740,lab:'屋内プールで泳ぐ',sh:'プール',fn:'pool'},{x:300,y:900,lab:'スパでマッサージ',sh:'スパ',fn:'shipSpa'},{x:1470,y:670,lab:'スイートのベッドで寝る（朝になる）',sh:'ベッド',fn:'sleep'},{x:1260,y:520,lab:'クローゼット（着がえ）',sh:'クローゼット',fn:'closet'},{x:1500,y:900,lab:'展望バスで海をながめる',sh:'展望バス',fn:'shipView'}],
-    npc:[[300,70,'#7a1020'],[640,170,'#ffffff'],[880,170,'#ffffff'],[1150,180,'#212529'],[1300,240,'#0b6e3a'],[960,660,'#212529'],[800,460,'#1c2a4a'],[360,880,'#f8f9fa'],[1240,800,'#212529']]},
+      {x:700,y:480,lab:'ブリッジ（操舵）：行き先を決める・自分で操舵する',sh:'ブリッジ',fn:'shipBridge'},{x:615,y:620,lab:'ピアノを弾く',sh:'ピアノ',fn:'piano'},{x:960,y:700,lab:'コンシェルジュ（執事）',sh:'執事',fn:'butler'},{x:680,y:900,lab:'ブティックで買い物',sh:'ブティック',fn:'shipShop'},
+      {x:200,y:740,lab:'屋内プールで泳ぐ',sh:'プール',fn:'pool'},{x:300,y:900,lab:'スパでマッサージ',sh:'スパ',fn:'shipSpa'},{x:1470,y:670,lab:'スイートのベッドで寝る（朝になる）',sh:'ベッド',fn:'sleep'},{x:1260,y:520,lab:'クローゼット（着がえ）',sh:'クローゼット',fn:'closet'},{x:1500,y:900,lab:'展望バスで海をながめる',sh:'展望バス',fn:'shipView'},
+      {x:1850,y:150,lab:'大水槽をながめる（イルカ・サメ・熱帯魚）',sh:'大水槽',fn:'shipAqua'},{x:1990,y:300,lab:'ラウンジのバーで一杯',sh:'バー',fn:'bar'},{x:1725,y:505,lab:'暖炉の前で本を読む',sh:'図書室',fn:'shipBook'},{x:1740,y:810,lab:'ジュエリーショップ',sh:'ジュエリー',fn:'shipJewel'},{x:1980,y:810,lab:'ワインセラー（ジュースもある）',sh:'ワインセラー',fn:'shipWine'},{x:640,y:760,lab:'シャンパンタワーで乾杯',sh:'シャンパンタワー',fn:'shipChamp'},{x:940,y:570,lab:'大階段で記念写真（写真モード）',sh:'記念写真',fn:'shipPhoto'}],
+    npc:[[300,70,'#7a1020'],[640,170,'#ffffff'],[880,170,'#ffffff'],[1150,180,'#212529'],[1300,240,'#0b6e3a'],[960,660,'#212529'],[800,460,'#1c2a4a'],[360,880,'#f8f9fa'],[1240,800,'#212529'],[1800,320,'#0b3d5c'],[2040,330,'#212529'],[1880,660,'#5c3d2e'],[1700,800,'#d4af37'],[2000,930,'#7a1020'],[720,780,'#f8f9fa'],[560,520,'#212529'],[1040,950,'#7a1020']]},
   yachtIn:{ox:-84000,w:1100,h:700,name:'ヨットの船内',floor:'#e9e3d6',wall:'#f8f5ee',wall2:'#ece4d4',trim:'#d4af37',ent:[550,660],view:'sea',furn:[],
     floors:[[0,0,1100,700,'darkwood'],[350,250,400,300,'carpet'],[0,0,330,330,'carpet'],[780,0,320,330,'carpet']],
     solid:[],deco:[],
@@ -996,7 +1003,7 @@ function update(dt){if(PHOTO)return;time+=dt;weather(dt);const pc=clock;clock=(c
   if(OWN.homes.includes('apt')){rentT+=dt;if(rentT>=300){rentT=0;if(money>=50){money-=50;save();toast('ボロアパートの家賃 −$50','#ffb070',2.5)}else{OWN.homes=OWN.homes.filter(h=>h!=='apt');save();toast('家賃が払えず、ボロアパートを追い出された…','#ff6b6b',4)}}}
   propT+=dt;if(propT>=60){propT=0;const inc=propInc();if(inc>0&&!over){money+=inc;if(OWN.props.includes('mint')){mintTotal+=5000000;try{localStorage.setItem('harbor-city-3d-mint',String(mintTotal))}catch(e){}}save();toast(`不動産の収入 +$${inc.toLocaleString()}`,'#9be15d',2.5);beep(988,.06,'sine',.04)}}
   missions(dt);if(pin&&!P.ins&&hyp(pin[0]-P.x,pin[1]-P.y)<60){pin=null;toast('目的地に着いた','#7bdff2')}
-  wanted(dt);copTick(dt);islandTick(dt);motorcadeTick(dt);atrTick(dt);funCarTick(dt);eventTick(dt);raceTick(dt);skyTick(dt);boatTick(dt);boatTick2(dt);myBoatTick();pboatTick(dt);casinoTick(dt);fishTick(dt);pizTick(dt);petTick(dt);achTick(dt);heliTick(dt);folTick(dt);lmTick(dt);vcTick(dt);if(time%3<dt)dailyTick();
+  wanted(dt);copTick(dt);islandTick(dt);motorcadeTick(dt);atrTick(dt);funCarTick(dt);eventTick(dt);raceTick(dt);skyTick(dt);boatTick(dt);boatTick2(dt);myBoatTick();pboatTick(dt);cruiseLuxTick(dt);casinoTick(dt);fishTick(dt);pizTick(dt);petTick(dt);achTick(dt);heliTick(dt);folTick(dt);lmTick(dt);vcTick(dt);if(time%3<dt)dailyTick();
   if(!stars&&P.hp<100&&!over){regen+=dt;if(regen>1){regen=0;P.hp=Math.min(100,P.hp+(perk('regen')?6:2))}}
   populate();radioTick();
   if(AC){const t=AC.currentTime,v=P.car?P.car:P.air,sp=v?hyp(v.vx,v.vy):0;engG.gain.setTargetAtTime(v&&!over?(P.air?.06:.045):0,t,.1);
@@ -1374,7 +1381,7 @@ function chunkTick(all){const cx=Math.floor(ax/CHW),cz=Math.floor(ay/CHW),R_=2;
 {for(const k in ROOMS){const r=ROOMS[k],o=r.ox,g=[],fl=part(BOX,mat(r.floor),r.w,2,r.h,o+r.w/2,-1,r.h/2,false);fl.receiveShadow=true;scene.add(fl);
     const base=part(BOX,mat('#20262e'),r.w+1600,1,r.h+1600,o+r.w/2,-3,r.h/2,false);scene.add(base);
     for(const[x,z,w,d,h]of[[o+r.w/2,-5,r.w+20,10,90],[o-5,r.h/2,10,r.h,90],[o+r.w+5,r.h/2,10,r.h,90],[o+r.w/2,r.h+5,r.w+20,10,14]].filter((q,i)=>!(r.view&&i===0)))g.push(boxGeo(w,h,d,x,h/2,z));addMerged(g,mat(r.wall),true,true);
-    if(r.view)roomView(r);roomFloors(r);roomItems(r);for(const f of r.deco||[])scene.add(part(BOX,mat(f[4]),f[2],f[5],f[3],o+f[0]+f[2]/2,f[5]/2,f[1]+f[3]/2,false));if(r.key==='estate')buildEstateRoom(r);if(r.key==='mint')setTimeout(()=>buildMintRoom(r),0);
+    if(r.view)roomView(r);roomFloors(r);roomItems(r);for(const f of r.deco||[])scene.add(part(BOX,mat(f[4]),f[2],f[5],f[3],o+f[0]+f[2]/2,f[5]/2,f[1]+f[3]/2,false));if(r.key==='estate')buildEstateRoom(r);if(r.key==='mint')setTimeout(()=>buildMintRoom(r),0);if(r.key==='cruiseIn')setTimeout(()=>buildCruiseLux(r),0);
     for(const f of r.furn){const m=part(BOX,mat(f[4]),f[2],f[5],f[3],o+f[0]+f[2]/2,f[5]/2,f[1]+f[3]/2);m.receiveShadow=true;scene.add(m);if(f[6]==='bars')for(let i=0;i<9;i++)scene.add(part(CYL,mat('#9aa0a6'),1.2,60,1.2,o+f[0]+8+i*14,30,f[1]+f[3]+6))}
     for(const s of r.spots){const ring=new THREE.Mesh(new THREE.RingGeometry(14,20,24).rotateX(-PI/2),new THREE.MeshBasicMaterial({color:0x7bdff2,transparent:true,opacity:.9}));ring.position.set(o+s.x,1.5,s.y);scene.add(ring);const t=textSprite(s.sh,'#14202b','#7bdff2',36);t.position.set(o+s.x,44,s.y);scene.add(t)}
     const ex=new THREE.Mesh(new THREE.RingGeometry(14,20,24).rotateX(-PI/2),new THREE.MeshBasicMaterial({color:0xffd23f}));ex.position.set(o+r.ent[0],1.5,r.h-12);scene.add(ex);const et=textSprite('出口','#14202b','#ffd23f',24);et.position.set(o+r.ent[0],34,r.h-12);scene.add(et);
@@ -1429,13 +1436,13 @@ for(let i=0;i<40;i++){const m=new THREE.Mesh(TRG,TRM);m.visible=false;scene.add(
 function tracer(x0,y0,z0,x1,y1,z1){const q=TRC[trI];trI=(trI+1)%TRC.length;q.m.position.set(x0,y0,z0);TRV.set(x1,y1,z1);q.m.lookAt(TRV);q.m.scale.set(1,1,Math.hypot(x1-x0,y1-y0,z1-z0));q.m.visible=true;q.l=.1}
 function tracerTick(dt){for(const q of TRC)if(q.m.visible){q.l-=dt;if(q.l<=0)q.m.visible=false}}
 function heliGun(h,dt){if(!stars||over||!perk('copRam')){h.burst=0;return}h.gT=(h.gT||0)-dt;
-  if(!h.tgt||h.tgt.dead||h.tgt.burn>0||h.tgt.st==='down'||(h.tgt.type&&!chaseMe(h.tgt))||hyp(h.tgt.x-h.x,h.tgt.y-h.y)>760){h.tgt=null;let bd=760;
-    for(const c of cars){if(c.dead||c.burn>0||c.rw||!chaseMe(c))continue;const d=hyp(c.x-h.x,c.y-h.y);if(d<bd){bd=d;h.tgt=c}}for(const q of COPS){if(q.st!=='run'&&q.st!=='cuff')continue;const d=hyp(q.x-h.x,q.y-h.y);if(d<bd-60){bd=d;h.tgt=q}}}
+  if(!h.tgt||h.tgt.dead||h.tgt.burn>0||h.tgt.st==='down'||(h.tgt.type&&!chaseMe(h.tgt)&&!h.tgt.pchase)||hyp(h.tgt.x-h.x,h.tgt.y-h.y)>760){h.tgt=null;let bd=760;
+    for(const c of cars){if(c.dead||c.burn>0||c.rw||!(chaseMe(c)||c.pchase))continue;const d=hyp(c.x-h.x,c.y-h.y);if(d<bd){bd=d;h.tgt=c}}for(const q of COPS){if(q.st!=='run'&&q.st!=='cuff')continue;const d=hyp(q.x-h.x,q.y-h.y);if(d<bd-60){bd=d;h.tgt=q}}}
   const t=h.tgt;if(!t)return;if(h.gT>0)return;if(!h.burst)h.burst=8;h.burst--;h.gT=h.burst?.085:rr(1,1.6);
   const car=!!t.type,ex=t.x+rr(-10,10),ey=t.y+rr(-10,10),y1=car?8:6,sx=h.x+Math.cos(h.a)*12,sz=h.y+Math.sin(h.a)*12,sy=h.alt-8;
   tracer(sx,sy,sz,ex,y1,ey);puff('fire',sx,sy,sz,0,0,0,.05,7,0xffdc78);puff('fire',ex,y1,ey,rr(-30,30),rr(30,70),rr(-30,30),.25,5,0xffe696);
   if(R()<.25)puff('smoke',ex,4,ey,0,15,0,.6,10,0x777777);if(hyp(h.x-P.x,h.y-P.y)<900&&!(h.burst%2)){noise(.03,.12);beep(90+R()*30,.03,'square',.03,0)}
-  if(R()<.8){if(car){t.hp-=9;if(t.hp<=0&&!t.burn){t.hp=0;t.burn=1.6;toast('UH-60がパトカーを撃破した！','#d4af37',2.5)}}else{t.hp-=14;if(t.hp<=0)copDown(t,false)}}
+  if(R()<.8){if(car){t.hp-=9;if(t.pchase&&R()<.5)puff('smoke',ex,2,ey,rr(-20,20),rr(30,60),rr(-20,20),.6,6,0xffffff);if(t.hp<=0&&!t.burn){t.hp=0;t.burn=1.6;toast(t.pchase?'UH-60が警察ボートを撃破した！':'UH-60がパトカーを撃破した！','#d4af37',2.5)}}else{t.hp-=14;if(t.hp<=0)copDown(t,false)}}
   if(time-hgMsgT>10){hgMsgT=time;toast('セキュリティ「UH-60、機関銃で警察を攻撃します」','#ff6b6b',3)}}
 
 /* ========== 空港：本物らしいターミナル・ボーディングブリッジ・駐機中の飛行機・滑走路の灯火・夜間の運用時間・ほかの飛行機 ========== */
@@ -1947,6 +1954,12 @@ function shipSpot(fn){const fx=(n,cols)=>{for(let i=0;i<n;i++)setTimeout(()=>{fo
   else if(fn==='shipSpa'){P.hp=100;P.arm=Math.max(P.arm||0,50);toast('💆 スパでアロママッサージ。体が軽い！（体力満タン）','#e599f7',3);beep(523,.2,'sine',.04)}
   else if(fn==='shipShop'){openShop('🛍 船のブティック',L=>{const g=adSec(L,'エメラルド・クイーン限定の品');for(const[n,pr,f]of[['船長の帽子（白）',5000,()=>{OWN.look.cap='#f8f9fa'}],['マリンボーダーの服',8000,()=>{OWN.look.sh='#1c3d7a'}],['金のセーラー服',50000,()=>{OWN.look.sh='#d4af37'}],['エメラルドの帽子',30000,()=>{OWN.look.cap='#0f5132'}],['記念の船の模型（お金+）',100000,()=>{money+=150000}]])adBtn(g,`${n}　$${pr.toLocaleString()}`,()=>{if(money<pr){toast('お金が足りません','#ff6b6b');return}money-=pr;f();save();toast(`${n}を買った！`,'#ffd43b',2.5);redrawShop()})})}
   else if(fn==='shipView'){const c=SHIPIN&&SHIPIN.c;toast(c&&c.auto?`窓の外に海が流れていく…「${c.auto.n}」へ航行中`:'窓の外は一面の海。波がきらきら光っている','#7bdff2',3.5)}
+  else if(fn==='shipAqua'){toast('🐬 大水槽：イルカとサメと熱帯魚が泳いでいる。えさをあげた！','#4dabf7',3.5);P.hp=Math.min(100,P.hp+10);for(let i=0;i<12;i++)puff('smoke',ROOMS.cruiseIn.ox+rr(1650,2050),rr(30,110),rr(25,50),0,30,0,1,2,0xd0ebff)}
+  else if(fn==='shipBook'){P.hp=Math.min(100,P.hp+25);toast('📖 暖炉の前で本を読んだ。ぱちぱち…落ちつく（体力+25）','#ffb070',3.5)}
+  else if(fn==='shipJewel'){openShop('💎 ジュエリーショップ',L=>{const g=adSec(L,'エメラルド・クイーン限定');for(const[n,pr,f]of[['エメラルドのティアラ',2000000,()=>{OWN.look.cap='#2bd47d'}],['ダイヤモンドの王冠',10000000,()=>{OWN.look.cap='#e7f5ff'}],['ルビーの帽子かざり',800000,()=>{OWN.look.cap='#c9184a'}],['金のジャケット',1500000,()=>{OWN.look.sh='#d4af37'}],['サファイアのスーツ',1200000,()=>{OWN.look.sh='#1c3d7a'}]])adBtn(g,`${n}　$${pr.toLocaleString()}`,()=>{if(money<pr){toast('お金が足りません','#ff6b6b');return}money-=pr;f();save();STAT.jewel=(STAT.jewel||0)+1;toast(`${n}を身につけた！ キラキラ✨`,'#ffd43b',3);billBurst(P.x,20,P.y,10,30,50);redrawShop()})})}
+  else if(fn==='shipWine'){openShop('🍷 ワインセラー',L=>{const g=adSec(L,'ソムリエのおすすめ');for(const[n,h]of[['赤ワイン「シャトー・エメラルド 1982」',15],['白ワイン「エメラルド・ブラン 1995」',15],['シャンパン「ハーバー・ゴールド」',20],['ぶどうジュース（特級）',20],['りんごジュース（特級）',20],['スパークリングレモネード',20]])adBtn(g,n,()=>{closeShop();P.hp=Math.min(100,P.hp+h);toast(`${n}… すばらしい香り（体力+${h}）`,'#c9184a',3)})})}
+  else if(fn==='shipChamp'){toast('🥂 シャンパンタワーで乾杯！ 船じゅうが拍手','#ffd43b',3.5);for(let i=0;i<20;i++)puff('fire',ROOMS.cruiseIn.ox+600+rr(-20,20),rr(30,70),760+rr(-20,20),rr(-30,30),rr(30,80),rr(-30,30),1,4,0xffd43b);[784,988,1175,1568].forEach((f,i)=>setTimeout(()=>beep(f,.12,'triangle',.05),i*120))}
+  else if(fn==='shipPhoto'){toast('📷 大階段で記念写真！ カメラを回してポーズ','#ffd43b',2.5);setTimeout(()=>photoOn(),300)}
   else if(fn==='shipMovie'){toast('🎬 シアタールームで映画「ハーバーシティ物語」を見た','#ffd43b',3.5);[392,523,659,523].forEach((f,i)=>setTimeout(()=>beep(f,.3,'sine',.04),i*400));setTimeout(()=>{P.hp=Math.min(100,P.hp+20)},1600)}}
 
 // ===== マイボート：船を買って、いつでも呼べる =====
@@ -1983,6 +1996,36 @@ function pboatTick(dt){const me=P.car,onB=!!(me&&CT[me.type].boat);const mine=ca
 function ringClear(x,y,r){for(let k=0;k<16;k++){const a=k/16*PI*2;if(waterBlocked(x+Math.cos(a)*r,y+Math.sin(a)*r,10))return false}return!waterBlocked(x,y,20)}
 // 動けなくなった船を、タグボートで近くの広い海まで引っぱる
 function towOpen(c){if(!WG)wgBuild();const{C,n,w}=WG,i0=Math.floor(c.x/C),j0=Math.floor(c.y/C);for(let r=1;r<20;r++)for(let a=-r;a<=r;a++)for(const[i,j]of[[i0+a,j0-r],[i0+a,j0+r],[i0-r,j0+a],[i0+r,j0+a]]){if(i<0||j<0||i>=n||j>=n||!w[j*n+i])continue;const x=i*C+C/2,y=j*C+C/2;if(c.l>100&&!ringClear(x,y,c.l/2+40))continue;c.x=x;c.y=y;c.vx=c.vy=c.av=0;if(c===P.car||(SHIPIN&&SHIPIN.c===c))toast('操舵士「浅瀬をさけるため、タグボートで広い海まで引いてもらいました」','#d4af37',3.5);return true}return false}
+
+// ===== クルーズ船の船内をもっと豪華に：大水槽・シャンパンタワー・大階段・エメラルドの宝石・図書室・宝石店・ワインセラー =====
+let CLUX=null;
+function buildCruiseLux(r){if(CLUX)return;const o=r.ox,G=new THREE.Group();scene.add(G);const A=(geo,m,sx,sy,sz,x,y,z)=>{const q=part(geo,m,sx,sy,sz,o+x,y,z,false);G.add(q);return q},gold=mat('#d4af37'),L={G,fish:[],t:0};
+  // 大水槽（アクアリウム・ラウンジの壁いっぱい）
+  A(BOX,mat('#1b2a3a'),470,10,46,1850,5,36);A(BOX,mat('#e9d8a6'),460,6,40,1850,12,36);const wat=new THREE.Mesh(BOX,new THREE.MeshStandardMaterial({color:0x2bb5d8,transparent:true,opacity:.35,roughness:.1}));wat.scale.set(460,110,40);wat.position.set(o+1850,70,36);G.add(wat);
+  A(BOX,gold,470,4,48,1850,127,36);for(const x of[1618,2082])A(BOX,gold,4,122,48,x,66,36);
+  for(let i=0;i<14;i++){const cc=new THREE.Mesh(new THREE.ConeGeometry(rr(4,8),rr(14,30),6),mat(['#ff6b6b','#ff922b','#f783ac','#cc5de8'][i%4]));cc.position.set(o+1640+i*31,24,rr(24,50));G.add(cc)}
+  for(let i=0;i<18;i++){const sw=part(CYL,mat('#2b8a3e'),.8,rr(20,50),.8,1630+i*25,30,rr(20,52),false);sw.position.x=o+1630+i*25;G.add(sw)}
+  const fc=['#ffd43b','#ff6b6b','#4dabf7','#ff922b','#e599f7','#69db7c'];for(let i=0;i<26;i++){const f=new THREE.Group();f.add(part(SPH,mat(fc[i%6]),3.2,2.2,1.4,0,0,0,false));const tl=new THREE.Mesh(new THREE.ConeGeometry(1.8,3,4),mat(fc[i%6]));tl.rotation.z=PI/2;tl.position.x=-3.6;f.add(tl);G.add(f);L.fish.push({g:f,x:rr(1630,2070),y:rr(25,110),z:rr(22,50),v:rr(14,30)*(R()<.5?-1:1),ph:R()*6})}
+  for(const[k,sz,col]of[[0,1,'#868e96'],[1,1.3,'#495057']]){const f=new THREE.Group();f.add(part(SPH,mat(col),14*sz,5*sz,4*sz,0,0,0,false));const fin=new THREE.Mesh(new THREE.ConeGeometry(3*sz,8*sz,4),mat(col));fin.position.y=5*sz;f.add(fin);const tl=new THREE.Mesh(new THREE.ConeGeometry(4*sz,8*sz,4),mat(col));tl.rotation.z=PI/2;tl.position.x=-16*sz;f.add(tl);G.add(f);L.fish.push({g:f,x:1700+k*250,y:60+k*20,z:36,v:k?-18:22,ph:k*2,big:1})}
+  // シャンパンタワー（金のテーブルの上にグラスのピラミッド）
+  A(CYL,gold,26,16,26,600,8,760);for(let lv=0;lv<5;lv++){const n=5-lv,rr2=n*4.5;for(let i=0;i<n*n;i++){const gx=(i%n-(n-1)/2)*8,gz=(Math.floor(i/n)-(n-1)/2)*8;const gl=new THREE.Mesh(new THREE.CylinderGeometry(3.4,1.4,6,8),new THREE.MeshStandardMaterial({color:0xfff3bf,transparent:true,opacity:.7,metalness:.3}));gl.position.set(o+600+gx,19+lv*6.4,760+gz);G.add(gl)}}A(CYL,mat('#0f5132'),2.4,12,2.4,600,55,760);A(CYL,gold,1.4,4,1.4,600,63,760);
+  // 大階段（赤いじゅうたんと金の手すり）
+  for(let k=0;k<10;k++){A(BOX,mat('#f3efe6'),160,4+k*4,10,940,(4+k*4)/2,530-k*9);A(BOX,mat('#9b1c2c'),70,1,10.2,940,4+k*4+.5,530-k*9)}A(BOX,mat('#f3efe6'),160,44,24,940,22,437);for(const x of[862,1018]){const pts=[];for(let k=0;k<=10;k++)pts.push([o+x,16+k*4.2,532-k*9]);tube(G,pts,1.2,gold);for(let k=0;k<=10;k+=2)A(CYL,gold,.8,14,.8,x,9+k*4.2,532-k*9)}
+  // 浮かぶエメラルド（ロビーの噴水の上でゆっくり回る）
+  const gem=new THREE.Mesh(new THREE.OctahedronGeometry(16,0),new THREE.MeshStandardMaterial({color:0x2bd47d,emissive:0x0f5132,metalness:.3,roughness:.1,transparent:true,opacity:.9}));gem.position.set(o+800,95,650);gem.scale.y=1.4;G.add(gem);L.gem=gem;A(CYL,gold,20,2,20,800,140,650);
+  // 金のフロアランプ
+  for(const[x,y]of[[470,450],[1130,450],[470,980],[1130,980],[1620,720],[2080,980]]){A(CYL,gold,1.4,40,1.4,x,20,y);const b=new THREE.Mesh(SPH,new THREE.MeshBasicMaterial({color:0xfff3bf}));b.scale.setScalar(4);b.position.set(o+x,42,y);G.add(b)}
+  // 図書室の地球儀・本
+  A(CYL,gold,1,16,1,1720,8,660);const gb=new THREE.Mesh(SPH,mat('#4dabf7'));gb.scale.setScalar(8);gb.position.set(o+1720,22,660);G.add(gb);L.globe=gb;
+  for(const x of[1640,2070])for(let s2=0;s2<4;s2++)for(let b=0;b<14;b++)A(BOX,mat(['#7a1020','#0f5132','#1c3d7a','#d4af37','#5c3d2e'][(b+s2)%5]),6,9,4.5,x,12+s2*14,460+b*16);
+  // 宝石店のショーケース（光る宝石）
+  for(let i=0;i<6;i++){const gm=new THREE.Mesh(new THREE.OctahedronGeometry(3,0),new THREE.MeshStandardMaterial({color:[0x2bd47d,0xff4d6d,0x4dabf7,0xffffff,0xffd43b,0xb197fc][i],emissive:[0x0f5132,0x5c0011,0x0b3d6b,0x666666,0x664d00,0x3b2a70][i],metalness:.4,roughness:.1}));gm.position.set(o+1660+i*28,26,770);G.add(gm);(L.gems=L.gems||[]).push(gm)}
+  const case_=new THREE.Mesh(BOX,new THREE.MeshStandardMaterial({color:0xddeeff,transparent:true,opacity:.25}));case_.scale.set(180,12,40);case_.position.set(o+1730,28,770);G.add(case_);
+  // ワインセラーのボトル
+  for(const[x,y0,n]of[[1924,716,8],[2070,724,15]])for(let s2=0;s2<4;s2++)for(let b=0;b<n;b++){const bt=part(CYL,mat(['#3b0d0d','#0f5132','#f1e3c8'][(b+s2)%3]),1.6,7,1.6,x,10+s2*13,y0+b*16,false);bt.rotation.z=PI/2;bt.position.x=o+x;G.add(bt)}
+  CLUX=L}
+function cruiseLuxTick(dt){if(!CLUX||P.ins!=='cruiseIn')return;const L=CLUX;L.t+=dt;for(const f of L.fish){f.x+=f.v*dt;if(f.x>2070||f.x<1635){f.v=-f.v}const o=ROOMS.cruiseIn.ox;f.g.position.set(o+f.x,f.y+Math.sin(L.t*1.5+f.ph)*(f.big?6:3),f.z+Math.sin(L.t*.8+f.ph)*3);f.g.rotation.y=f.v>0?0:PI}
+  if(L.gem)L.gem.rotation.y+=dt*.8;if(L.globe)L.globe.rotation.y+=dt*.5;for(const g of L.gems||[])g.rotation.y+=dt*2}
 let raceAsk=-9;
 function raceTick(dt){for(const R_ of RACE)if(R_.ring)R_.ring.material.opacity=.5+.4*Math.sin(time*4);
   if(!RC){if(P.car&&!P.ins&&state==='play'&&time-raceAsk>3)for(const R_ of RACE)if(!!R_.water===!!CT[P.car.type].boat&&hyp(P.car.x-R_.st[0],P.car.y-R_.st[1])<(R_.water?60:38)&&hyp(P.car.vx,P.car.vy)<80){raceAsk=time;openShop('🏁 '+R_.n,L=>{const g=adSec(L,`チェックポイント ${R_.cps.length}こ・約${(R_.len/1000).toFixed(1)}km　金メダル ${fmtT(R_.par)}${raceBest[R_.n]?'　自己ベスト '+fmtT(raceBest[R_.n]):''}`);adBtn(g,'スタート！（金メダルで $100,000、完走で $20,000）',()=>{closeShop();raceStart(R_)})});break}return}
