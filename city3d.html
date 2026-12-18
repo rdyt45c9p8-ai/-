@@ -940,7 +940,7 @@ function update(dt){time+=dt;weather(dt);const pc=clock;clock=(clock+dt*.1)%24;i
   if(OWN.homes.includes('apt')){rentT+=dt;if(rentT>=300){rentT=0;if(money>=50){money-=50;save();toast('ボロアパートの家賃 −$50','#ffb070',2.5)}else{OWN.homes=OWN.homes.filter(h=>h!=='apt');save();toast('家賃が払えず、ボロアパートを追い出された…','#ff6b6b',4)}}}
   propT+=dt;if(propT>=60){propT=0;const inc=propInc();if(inc>0&&!over){money+=inc;if(OWN.props.includes('mint')){mintTotal+=5000000;try{localStorage.setItem('harbor-city-3d-mint',String(mintTotal))}catch(e){}}save();toast(`不動産の収入 +$${inc.toLocaleString()}`,'#9be15d',2.5);beep(988,.06,'sine',.04)}}
   missions(dt);if(pin&&!P.ins&&hyp(pin[0]-P.x,pin[1]-P.y)<60){pin=null;toast('目的地に着いた','#7bdff2')}
-  wanted(dt);copTick(dt);islandTick(dt);motorcadeTick(dt);atrTick(dt);funCarTick(dt);eventTick(dt);raceTick(dt);skyTick(dt);boatTick(dt);casinoTick(dt);heliTick(dt);folTick(dt);lmTick(dt);vcTick(dt);if(time%3<dt)dailyTick();
+  wanted(dt);copTick(dt);islandTick(dt);motorcadeTick(dt);atrTick(dt);funCarTick(dt);eventTick(dt);raceTick(dt);skyTick(dt);boatTick(dt);casinoTick(dt);fishTick(dt);heliTick(dt);folTick(dt);lmTick(dt);vcTick(dt);if(time%3<dt)dailyTick();
   if(!stars&&P.hp<100&&!over){regen+=dt;if(regen>1){regen=0;P.hp=Math.min(100,P.hp+(perk('regen')?6:2))}}
   populate();radioTick();
   if(AC){const t=AC.currentTime,v=P.car?P.car:P.air,sp=v?hyp(v.vx,v.vy):0;engG.gain.setTargetAtTime(v&&!over?(P.air?.06:.045):0,t,.1);
@@ -1551,7 +1551,7 @@ function boatModel(c){const g=new THREE.Group(),u={},L=c.l,W=c.w,hl=L/2,js=c.typ
     const rd=new THREE.Group();rd.add(part(BOX,mat('#4dabf7'),5,8,6,-L*.02,13,-W*.22));rd.add(part(SPH,mat('#f1c27d'),2.6,2.6,2.6,-L*.02,19.5,-W*.22));g.add(rd);u.rider=rd;
     const fl=part(BOX,mat('#e03131'),.6,6,.6,-hl+2,12,0);g.add(fl);g.add(part(BOX,mat('#e03131'),.2,3,5,-hl+2,13.5,2.6))}
   g.userData=u;scene.add(g);return g}
-const BSPOT=[],DOCKS=[];
+const BSPOT=[],DOCKS=[],FISHP=[];
 function buildDocks(){const G=new THREE.Group();scene.add(G);const wood=mat('#8d6e4a');let n=0;
   ISL.forEach((I,k)=>{const r=LANDR[k];const cand=[[(r.x0+r.x1)/2,r.y1,0,1],[r.x1,(r.y0+r.y1)/2,1,0],[(r.x0+r.x1)/2,r.y0,0,-1],[r.x0,(r.y0+r.y1)/2,-1,0]];
     cand.forEach(([x,y,dx,dy],q)=>{if(q>1&&(r.x1-r.x0)<B*8)return;const bx=x+dx*48+(dy?-60:0),by=y+dy*48+(dx?-60:0);if(boatLand(bx,by,36)||boatLand(bx+(dy?120:0),by+(dx?120:0),36))return;
@@ -1559,7 +1559,7 @@ function buildDocks(){const G=new THREE.Group();scene.add(G);const wood=mat('#8d
       for(const o of[0,120]){const t=n%2?'jetski':'boat';BSPOT.push({x:bx+(dy?o:0),y:by+(dx?o:0),a:a+PI/2,t:o?(t==='boat'?'jetski':'boat'):t,c:null})}
       const px=x+dx*24+(dy?60:0),py=y+dy*24+(dx?60:0),pier=part(BOX,wood,dx?52:30,2,dy?52:30,px,1.5,py,false);G.add(pier);
       for(const s2 of[-1,1])G.add(part(CYL,wood,1.6,10,1.6,px+(dy?s2*14:dx*22),-2,py+(dx?s2*14:dy*22),false));
-      const sg=textSprite('🚤 マリーナ','#fff','#1971c2',30);sg.position.set(px,26,py);G.add(sg);DOCKS.push([x-dx*30,y-dy*30]);n++})});
+      const sg=textSprite('🚤 マリーナ','#fff','#1971c2',30);sg.position.set(px,26,py);G.add(sg);DOCKS.push([x-dx*30,y-dy*30]);{const fx=x-dx*22+(dy?-170:0),fy=y-dy*22+(dx?-170:0),wx=fx+dx*110,wy=fy+dy*110;if(isLand(fx,fy)&&!boatLand(wx,wy,10)){FISHP.push({x:fx,y:fy,wx,wy});const fr=new THREE.Mesh(new THREE.RingGeometry(18,23,28).rotateX(-PI/2),new THREE.MeshBasicMaterial({color:0x4dabf7,transparent:true,opacity:.8}));fr.position.set(fx,1.6,fy);G.add(fr);FRINGS.push(fr);const ft=textSprite('🎣 釣り','#fff','#1864ab',26);ft.position.set(fx,30,fy);G.add(ft)}}n++})});
   BOATRACE()}
 function BOATRACE(){const cands=ISL.map((I,k)=>({I,r:LANDR[k],k})).filter(o=>{const w=o.r.x1-o.r.x0,h=o.r.y1-o.r.y0;return w>B*3&&h>B*3&&w<B*16&&h<B*16});let made=0;const cols=['#15aabf','#ae3ec9'];
   for(const o of cands){if(made>=2)break;const r=o.r,M=220,x0=r.x0-M,x1=r.x1+M,y0=r.y0-M,y1=r.y1+M,pts=[];
@@ -1608,6 +1608,33 @@ function openCasino(){openShop('🎰 ロイヤル・ハーバー カジノ',L=>{
   adBtn(g3,'スタンド（これで勝負）',()=>{if(!BJ||BJ.done)return;fin()});show()})}
 function casinoTick(dt){if(!CASINO)return;if(!CASM)casBuild();if(CASM){CASM.ring.material.opacity=.5+.4*Math.sin(time*4);CASM.neon.forEach((m,i)=>m.color.setHSL((time*.2+i*.25)%1,1,.55));for(const c of CASM.chips||[])c.rotation.z=time*2}
   const inR=!P.car&&!P.ins&&hyp(P.x-CASINO.x,P.y-CASINO.y)<34;if(inR&&!casIn&&state==='play'&&$('shop').classList.contains('hide')&&time-casAsk>1){casAsk=time;openCasino()}casIn=inR}
+
+// ===== 釣り =====
+const FRINGS=[],FISHES=[['長ぐつ','👢',1,8,0],['アジ','🐟',50,30,0],['サバ','🐟',80,24,0],['イカ','🦑',150,14,0],['タイ','🐠',300,10,1],['フグ','🐡',500,7,1],['タコ','🐙',800,5,1],['マグロ','🐟',2000,3,2],['サメ','🦈',5000,1.6,2],['カジキ','🐟',8000,1.2,3],['宝箱','🧰',20000,.6,3],['金のコイ','✨',50000,.25,4]];
+let FISH=null,fishIn=false,fishBook={};try{fishBook=JSON.parse(localStorage.getItem('harbor-city-3d-fish')||'{}')||{}}catch(e){}
+function fishUI(){let d=$('fishUI');if(!d){d=document.createElement('div');d.id='fishUI';d.style.cssText='position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(10,25,45,.88);color:#fff;padding:10px 16px;border-radius:14px;font:800 18px sans-serif;z-index:25;text-align:center;min-width:260px;display:none';
+    d.innerHTML='<div id="fishT"></div><div id="fishBar" style="height:14px;background:#123;border-radius:7px;margin:8px 0;overflow:hidden"><div id="fishFill" style="height:100%;width:0;background:#4dabf7"></div></div><button class="ob" id="fishBtn" style="width:100%;font-size:20px">リールを巻く！（スペース）</button><button class="ob" id="fishQuit" style="width:100%;margin-top:6px;background:#495057;color:#fff">やめる</button>';document.body.appendChild(d);
+    $('fishBtn').onpointerdown=e=>{e.preventDefault();fishPress()};$('fishQuit').onclick=()=>fishEnd('釣りをやめた');addEventListener('keydown',e=>{if(FISH&&e.code==='Space'){e.preventDefault();fishPress()}})}
+  if(!FISH){d.style.display='none';return}d.style.display='block';const ph=FISH.ph;$('fishT').textContent=ph==='wait'?'🎣 魚がかかるのを待っている…':ph==='bite'?'❗ 引いてる！ 今だ、タップ！':'🎣 巻け！巻け！ '+FISH.f[1];$('fishBar').style.display=ph==='reel'?'block':'none';$('fishFill').style.width=(ph==='reel'?Math.min(100,FISH.prog*100):0)+'%';$('fishFill').style.background=FISH.prog>.7?'#40c057':'#4dabf7';$('fishBtn').textContent=ph==='wait'?'（まだ待って…）':ph==='bite'?'❗ 合わせる！':'リールを巻く！（スペース連打）'}
+function pickFish(){let t=0;for(const f of FISHES)t+=f[3];let r=R()*t;for(const f of FISHES){r-=f[3];if(r<=0)return f}return FISHES[1]}
+function fishStart(sp){if(FISH)return;FISH={sp,ph:'wait',t:0,bite:rr(2,6),prog:0,f:null,g:null};const g=new THREE.Group();scene.add(g);FISH.g=g;
+  const rod=part(CYL,mat('#5c3d2e'),.6,40,.6,0,0,0,false);g.add(rod);FISH.rod=rod;const bob=new THREE.Group();bob.add(part(SPH,mat('#e03131'),2.4,2,2.4,0,1,0,false));bob.add(part(SPH,mat('#fff'),2.4,1.4,2.4,0,-.6,0,false));g.add(bob);FISH.bob=bob;
+  const lg=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]);FISH.line=new THREE.Line(lg,new THREE.LineBasicMaterial({color:0xffffff}));g.add(FISH.line);beep(600,.08,'triangle',.04);toast('ポチャン！ 竿を投げた','#4dabf7',1.6);fishUI()}
+function fishPress(){if(!FISH)return;if(FISH.ph==='wait'){FISH.early=(FISH.early||0)+1;if(FISH.early>2){fishEnd('早すぎて魚が逃げた…');return}toast('まだ早い！','#adb5bd',.8);return}
+  if(FISH.ph==='bite'){FISH.f=pickFish();FISH.ph='reel';FISH.t=0;FISH.need=10+FISH.f[4]*6;beep(880,.08,'square',.05);fishUI();return}
+  if(FISH.ph==='reel'){FISH.prog+=1/FISH.need;beep(400+FISH.prog*500,.03,'square',.02);if(FISH.prog>=1)fishCatch();else fishUI()}}
+function fishCatch(){const f=FISH.f,sz=Math.round(rr(.7,1.4)*(f[4]+1)*30),v=Math.round(f[2]*(sz/((f[4]+1)*30)));fishBook[f[0]]=(fishBook[f[0]]||0)+1;try{localStorage.setItem('harbor-city-3d-fish',JSON.stringify(fishBook))}catch(e){}money+=v;save();
+  const kinds=Object.keys(fishBook).filter(k=>k[0]!=='_').length;toast(`${f[1]} ${f[0]}（${sz}cm）を釣った！ +$${v.toLocaleString()}　図かん ${kinds}/${FISHES.length}`,f[4]>=3?'#ffd43b':'#9be15d',4);if(f[4]>=3)billBurst(P.x,20,P.y,20,40,70);[523,659,784].forEach((q,i)=>setTimeout(()=>beep(q,.12,'square',.05),i*100));
+  if(kinds===FISHES.length&&!fishBook._all){fishBook._all=1;money+=500000;save();toast('🎉 図かんコンプリート！ +$500,000','#ffd43b',5)}const sp=FISH.sp;fishEnd(null);setTimeout(()=>{if(!FISH&&!P.car&&hyp(P.x-sp.x,P.y-sp.y)<40)fishStart(sp)},1500)}
+function fishEnd(msg){if(!FISH)return;scene.remove(FISH.g);FISH=null;fishUI();if(msg)toast(msg,'#adb5bd',2)}
+function fishTick(dt){for(const r of FRINGS)r.material.opacity=.45+.35*Math.sin(time*3);
+  const near=!P.car&&!P.ins&&!FISH?FISHP.find(q=>Math.abs(q.x-P.x)<26&&Math.abs(q.y-P.y)<26):null;if(near&&!fishIn&&state==='play'){openShop('🎣 釣り',L=>{const g=adSec(L,`釣った魚の種類 ${Object.keys(fishBook).filter(k=>k[0]!=='_').length}/${FISHES.length}（全部そろうと $500,000）`);adBtn(g,'竿を投げる！',()=>{closeShop();fishStart(near)});
+      const g2=adSec(L,'図かん');for(const f of FISHES){const n=fishBook[f[0]]||0;adBtn(g2,n?`${f[1]} ${f[0]} ×${n}`:'？？？',()=>{})}})}fishIn=!!near;
+  if(!FISH)return;const F=FISH,sp=F.sp;if(P.car||over||hyp(P.x-sp.x,P.y-sp.y)>45){fishEnd('釣りをやめた');return}F.t+=dt;
+  const a=Math.atan2(sp.wy-P.y,sp.wx-P.x),hx=P.x+Math.cos(a)*6,hy=P.y+Math.sin(a)*6,tx=P.x+Math.cos(a)*34,ty=P.y+Math.sin(a)*34;F.rod.position.set((hx+tx)/2,22,(hy+ty)/2);F.rod.lookAt(tx,36,ty);F.rod.rotateX(PI/2);
+  let by=Math.sin(time*3)*.5;if(F.ph==='wait'&&F.t>F.bite){F.ph='bite';F.t=0;beep(1200,.15,'square',.06);fishUI()}if(F.ph==='bite'){by=-2.5+Math.sin(time*25)*1.2;if(F.t>1.3){F.ph='wait';F.t=0;F.bite=rr(2,5);toast('逃げられた… もう一度待とう','#adb5bd',1.5);fishUI()}}
+  if(F.ph==='reel'){by=-1.5+Math.sin(time*18)*1.5;F.prog=Math.max(0,F.prog-dt*(.05+F.f[4]*.04));if(F.t>12){fishEnd('糸が切れた…');return}fishUI();if(R()<.3)puff('smoke',sp.wx+rr(-6,6),1,sp.wy+rr(-6,6),rr(-20,20),30,rr(-20,20),.5,3,0xffffff)}
+  const k=F.ph==='reel'?1-F.prog*.6:1,bx=tx+(sp.wx-tx)*k,bz=ty+(sp.wy-ty)*k;F.bob.position.set(bx,by,bz);const pa=F.line.geometry.attributes.position;pa.setXYZ(0,tx,37,ty);pa.setXYZ(1,bx,by+2,bz);pa.needsUpdate=true}
 let raceAsk=-9;
 function raceTick(dt){for(const R_ of RACE)if(R_.ring)R_.ring.material.opacity=.5+.4*Math.sin(time*4);
   if(!RC){if(P.car&&!P.ins&&state==='play'&&time-raceAsk>3)for(const R_ of RACE)if(!!R_.water===!!CT[P.car.type].boat&&hyp(P.car.x-R_.st[0],P.car.y-R_.st[1])<(R_.water?60:38)&&hyp(P.car.vx,P.car.vy)<80){raceAsk=time;openShop('🏁 '+R_.n,L=>{const g=adSec(L,`チェックポイント ${R_.cps.length}こ・約${(R_.len/1000).toFixed(1)}km　金メダル ${fmtT(R_.par)}${raceBest[R_.n]?'　自己ベスト '+fmtT(raceBest[R_.n]):''}`);adBtn(g,'スタート！（金メダルで $100,000、完走で $20,000）',()=>{closeShop();raceStart(R_)})});break}return}
