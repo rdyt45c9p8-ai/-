@@ -1587,7 +1587,7 @@ function stepBoat(c,dt){let[thr,steer]=c.ctl;const T=CT[c.type],drv=!!(c.ai||c==
   const ca=Math.cos(c.a),sn=Math.sin(c.a);let vf=c.vx*ca+c.vy*sn,vr=-c.vx*sn+c.vy*ca;const big=c.l>100,js=T.style==='ski'||T.style==='ski2';
   if(thr>0)vf+=c.acc*thr*Math.max(0,1-vf/c.max)*dt;else if(thr<0)vf+=(vf>20?-c.brk:(vf>-c.max*.3?-c.acc*.5:0))*(-thr)*dt;
   vf*=Math.exp(-(thr?.22:(big?.25:.6))*dt);vr*=Math.exp(-(js?2.4:T.style==='hover'?.9:big?2.6:1.8)*dt);
-  const sp=Math.abs(vf),tr=steer*T.turn*clamp(sp/(big?120:140),thr?.6:.2,1)*(vf<-5?-1:1);c.av+=(tr-c.av)*Math.min(1,dt*(js?6:big?1.2:3.5));c.a+=c.av*dt;
+  const sp=Math.abs(vf),tr=steer*T.turn*clamp(sp/(big?120:140),thr?.6:.2,1)*(vf<-5?-1:1);c.av+=(tr-c.av)*Math.min(1,dt*(js?6:big?1.2:3.5));{const a0=c.a;c.a+=c.av*dt;if(T.style!=='hover'&&c.l>40){const e=(a)=>{const ca2=Math.cos(a),sa2=Math.sin(a),h2=c.l/2;return waterBlocked(c.x+ca2*h2,c.y+sa2*h2,c.w*.2)||waterBlocked(c.x-ca2*h2,c.y-sa2*h2,c.w*.2)};if(e(c.a)&&!e(a0)){c.a=a0;c.av=0}}}
   const c2=Math.cos(c.a),s2=Math.sin(c.a);c.vx=c2*vf-s2*vr;c.vy=s2*vf+c2*vr;
   const nx=c.x+c.vx*dt,ny=c.y+c.vy*dt,hl=c.l/2,m=c.w/2,blk=(x,y)=>waterBlocked(x,y,m)||waterBlocked(x+c2*hl,y+s2*hl,m*.4)||waterBlocked(x-c2*hl,y-s2*hl,m*.4);
   if(T.style==='hover'){c.x=nx;c.y=ny;if(isLand(c.x,c.y))for(const[px,py,pen]of pushOut(c.x,c.y,m)){c.x+=px*pen;c.y+=py*pen;const vn=c.vx*px+c.vy*py;if(vn<0){c.vx-=px*vn*1.3;c.vy-=py*vn*1.3}}}
@@ -1891,7 +1891,7 @@ function dailyCheck(){const k=dayKey();if(!DAILY||DAILY.d!==k){let h=0;for(const
 let RENT=null,marIn=false,CRUISE=null,PORTS=null,WG=null;
 function boatFit(t,x,y,a){const T=CT[t],ca=Math.cos(a),sn=Math.sin(a),hl=T.l/2+6,m=T.w/2+6;return!waterBlocked(x,y,m)&&!waterBlocked(x+ca*hl,y+sn*hl,m*.6)&&!waterBlocked(x-ca*hl,y-sn*hl,m*.6)}
 function boatPut(t,x,y,a,col){if(RENT&&RENT!==P.car){const i=cars.indexOf(RENT);if(i>=0)cars.splice(i,1)}if(P.car)exitCar();if(P.ins)leaveRoom(true);const c=mkCar(t,x,y,a);if(col)c.col=col;c.ctl=[0,0,1];cars.push(c);RENT=c;enterCar(c);camYaw=a;chunkTick(true);return c}
-function boatSpawnNear(t,toast2,col,quiet){const T=CT[t],me=P.car||P;for(let r=T.l/2+80;r<6000;r+=120)for(let k=0;k<24;k++){const a=k/24*PI*2,x=me.x+Math.cos(a)*r,y=me.y+Math.sin(a)*r;for(const h of[a+PI/2,a])if(boatFit(t,x,y,h)&&(T.l<=100||!wgLand(x,y))){const c=boatPut(t,x,y,h,col);toast(toast2||`${CARN[t]}を出した（近くの海）`,'#7bdff2',3);return c}}if(!quiet)toast('近くに広い海が見つからない…','#ff6b6b');return null}
+function boatSpawnNear(t,toast2,col,quiet){const T=CT[t],me=P.car||P;for(let r=T.l/2+80;r<6000;r+=120)for(let k=0;k<24;k++){const a=k/24*PI*2,x=me.x+Math.cos(a)*r,y=me.y+Math.sin(a)*r;for(const h of[a+PI/2,a])if(boatFit(t,x,y,h)&&(T.l<=100||(!wgLand(x,y)&&ringClear(x,y,T.l/2+40)))){const c=boatPut(t,x,y,h,col);toast(toast2||`${CARN[t]}を出した（近くの海）`,'#7bdff2',3);return c}}if(!quiet)toast('近くに広い海が見つからない…','#ff6b6b');return null}
 function marinaMenu(d){openShop('🚤 マリーナの受付',L=>{
   const mine=OWN.boats||[];if(mine.length){const gm=adSec(L,'⚓ マイボートを出す（無料）');mine.forEach((b,i)=>{const bt=adBtn(gm,BT[b.t][0],()=>{closeShop();deployAt(d,b.t,b.col,`マイボート「${BT[b.t][0]}」を出した`)});bt.style.borderLeft='10px solid '+b.col})}
   const gb=adSec(L,'🛒 船を買う（自分のものになり、いつでも呼べる）');for(const k in BT){if(k==='cruise')continue;const pr=boatPrice(k),has=mine.some(b=>b.t===k);adBtn(gb,`${has?'✅ ':''}${BT[k][0]}　$${pr.toLocaleString()}`,()=>buyBoat(k,d))}
@@ -1930,7 +1930,7 @@ function cruiseGo(c,pt){const path=wgPath(c.x,c.y,pt.x,pt.y);if(!path){toast('�
 function autoCtl(c,dt){const A=c.auto;if(A.back>0){A.back-=dt;if(A.back<=0){const p2=wgPath(c.x,c.y,A.pt.x,A.pt.y);if(p2){A.path=p2;A.i=0}}return[-1,0]}let q=A.path[A.i];if(!q){c.auto=null;return[0,0]}const d=hyp(q[0]-c.x,q[1]-c.y),last=A.i===A.path.length-1;if(!last&&d<(c.l>100?320:120)){A.i++;q=A.path[A.i]}
   const df=wrapA(Math.atan2(q[1]-c.y,q[0]-c.x)-c.a),dd=hyp(A.path[A.path.length-1][0]-c.x,A.path[A.path.length-1][1]-c.y);let thr=Math.abs(df)>1.2?.25:1;if(last&&dd<1500)thr=Math.min(thr,dd/1500);
   if(last&&dd<260){c.auto=null;pin=null;c.vx*=.5;c.vy*=.5;if(c===P.car||(SHIPIN&&SHIPIN.c===c))toast(`操舵士「${A.n}に到着しました」　🛳ボタンから下船できます`,'#d4af37',4);return[-1,0]}
-  if(A.stuck>2){A.stuck=0;A.back=4;return[-1,0]}if(hyp(c.vx,c.vy)<8&&thr>0)A.slow=(A.slow||0)+dt;else A.slow=0;if(A.slow>6){A.slow=0;A.stuck=5}
+  if(A.stuck>2){A.stuck=0;A.tries=(A.tries||0)+1;if(A.tries>2){A.tries=0;towOpen(c);const p2=wgPath(c.x,c.y,A.pt.x,A.pt.y);if(p2){A.path=p2;A.i=0}return[0,0]}A.back=4;return[-1,0]}if(hyp(c.vx,c.vy)<8&&thr>0)A.slow=(A.slow||0)+dt;else A.slow=0;if(A.slow>6){A.slow=0;A.stuck=5}
   return[thr,clamp(df*2.2,-1,1)]}
 
 // ===== オーナーの船の中（クルーズ船・メガヨット・大型ヨット） =====
@@ -1978,6 +1978,11 @@ function pboatTick(dt){const me=P.car,onB=!!(me&&CT[me.type].boat);const mine=ca
     let near=false,bust=false;for(const c of mine){const d=hyp(c.x-me.x,c.y-me.y);if(d<900)near=true;if(d<c.w/2+me.w/2+40&&hyp(me.vx,me.vy)<45)bust=true;if(d<700&&time-(c.sir||0)>.9){c.sir=time;beep(d<300?880:700,.25,'sine',.02*(1-d/700))}}
     if(near)lostT=0;if(bust){bustT+=dt*3;if(bustT>2.2){bustT=0;gameOver('bust')}}}
   for(const c of cars)if(!c.pchase&&c.type==='policeb'&&c.siren&&!c.dead&&hyp(c.x-(me||P).x,c.y-(me||P).y)>2500){const i=cars.indexOf(c);if(i>=0)cars.splice(i,1)}}
+
+// 大きな船がその場でぐるっと回れる広さがあるか
+function ringClear(x,y,r){for(let k=0;k<16;k++){const a=k/16*PI*2;if(waterBlocked(x+Math.cos(a)*r,y+Math.sin(a)*r,10))return false}return!waterBlocked(x,y,20)}
+// 動けなくなった船を、タグボートで近くの広い海まで引っぱる
+function towOpen(c){if(!WG)wgBuild();const{C,n,w}=WG,i0=Math.floor(c.x/C),j0=Math.floor(c.y/C);for(let r=1;r<20;r++)for(let a=-r;a<=r;a++)for(const[i,j]of[[i0+a,j0-r],[i0+a,j0+r],[i0-r,j0+a],[i0+r,j0+a]]){if(i<0||j<0||i>=n||j>=n||!w[j*n+i])continue;const x=i*C+C/2,y=j*C+C/2;if(c.l>100&&!ringClear(x,y,c.l/2+40))continue;c.x=x;c.y=y;c.vx=c.vy=c.av=0;if(c===P.car||(SHIPIN&&SHIPIN.c===c))toast('操舵士「浅瀬をさけるため、タグボートで広い海まで引いてもらいました」','#d4af37',3.5);return true}return false}
 let raceAsk=-9;
 function raceTick(dt){for(const R_ of RACE)if(R_.ring)R_.ring.material.opacity=.5+.4*Math.sin(time*4);
   if(!RC){if(P.car&&!P.ins&&state==='play'&&time-raceAsk>3)for(const R_ of RACE)if(!!R_.water===!!CT[P.car.type].boat&&hyp(P.car.x-R_.st[0],P.car.y-R_.st[1])<(R_.water?60:38)&&hyp(P.car.vx,P.car.vy)<80){raceAsk=time;openShop('🏁 '+R_.n,L=>{const g=adSec(L,`チェックポイント ${R_.cps.length}こ・約${(R_.len/1000).toFixed(1)}km　金メダル ${fmtT(R_.par)}${raceBest[R_.n]?'　自己ベスト '+fmtT(raceBest[R_.n]):''}`);adBtn(g,'スタート！（金メダルで $100,000、完走で $20,000）',()=>{closeShop();raceStart(R_)})});break}return}
