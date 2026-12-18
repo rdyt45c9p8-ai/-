@@ -936,7 +936,7 @@ function update(dt){time+=dt;weather(dt);const pc=clock;clock=(clock+dt*.1)%24;i
   if(OWN.homes.includes('apt')){rentT+=dt;if(rentT>=300){rentT=0;if(money>=50){money-=50;save();toast('ボロアパートの家賃 −$50','#ffb070',2.5)}else{OWN.homes=OWN.homes.filter(h=>h!=='apt');save();toast('家賃が払えず、ボロアパートを追い出された…','#ff6b6b',4)}}}
   propT+=dt;if(propT>=60){propT=0;const inc=propInc();if(inc>0&&!over){money+=inc;if(OWN.props.includes('mint')){mintTotal+=5000000;try{localStorage.setItem('harbor-city-3d-mint',String(mintTotal))}catch(e){}}save();toast(`不動産の収入 +$${inc.toLocaleString()}`,'#9be15d',2.5);beep(988,.06,'sine',.04)}}
   missions(dt);if(pin&&!P.ins&&hyp(pin[0]-P.x,pin[1]-P.y)<60){pin=null;toast('目的地に着いた','#7bdff2')}
-  wanted(dt);copTick(dt);islandTick(dt);motorcadeTick(dt);atrTick(dt);funCarTick(dt);eventTick(dt);heliTick(dt);folTick(dt);lmTick(dt);vcTick(dt);if(time%3<dt)dailyTick();
+  wanted(dt);copTick(dt);islandTick(dt);motorcadeTick(dt);atrTick(dt);funCarTick(dt);eventTick(dt);raceTick(dt);heliTick(dt);folTick(dt);lmTick(dt);vcTick(dt);if(time%3<dt)dailyTick();
   if(!stars&&P.hp<100&&!over){regen+=dt;if(regen>1){regen=0;P.hp=Math.min(100,P.hp+(perk('regen')?6:2))}}
   populate();radioTick();
   if(AC){const t=AC.currentTime,v=P.car?P.car:P.air,sp=v?hyp(v.vx,v.vy):0;engG.gain.setTargetAtTime(v&&!over?(P.air?.06:.045):0,t,.1);
@@ -1501,6 +1501,33 @@ function eventTick(dt){if(over||state!=='play'){return}coinTick(dt);if(!EV){if(P
   else if(E.k==='balloon'){const g=E.g;if(E.ph==='fly'){const dx=E.tx-g.position.x,dy=E.ty-g.position.z,d=hyp(dx,dy);g.position.x+=dx/d*Math.min(d,160*dt);g.position.z+=dy/d*Math.min(d,160*dt);g.position.y+=Math.sin(time)*dt*5;if(d<10){E.ph='drop';const ch=new THREE.Group();ch.add(part(BOX,mat('#8b5a2b'),20,12,14,0,6,0));ch.add(part(BOX,mat('#ffd43b'),21,3,15,0,12,0));const pc=part(SPH,mat('#f8f9fa'),20,10,20,0,40,0);ch.add(pc);ch.position.set(E.tx,g.position.y-10,E.ty);scene.add(ch);EVM.push(ch);E.chest=ch;E.pc=pc;toast('宝箱が落ちてきた！','#ffd43b',2)}}
     else{g.position.x+=120*dt;g.position.y+=40*dt;const ch=E.chest;if(ch.position.y>0){ch.position.y=Math.max(0,ch.position.y-60*dt);if(ch.position.y===0)E.pc.visible=false}if(hyp(E.tx-P.x,E.ty-P.y)<(P.car?36:24)&&ch.position.y<20){money+=100000;save();toast('宝の気球の宝箱をゲット！ +$100,000','#ffd43b',4);billBurst(E.tx,20,E.ty,24,50,80);pin=null;evClear();return}}if(E.t<=0){if(pin&&pin[2]==='宝の気球')pin=null;evClear()}}
   else if(E.k==='fire'){E.n-=dt;if(E.n<=0){E.n=rr(.3,.8);const C=[0xff4d6d,0xffd23f,0x4dabf7,0x9be15d,0xd0bfff,0xffffff],x=P.x+rr(-500,500),y=P.y+rr(-500,500),h=rr(260,420),c=C[R()*C.length|0];for(let i=0;i<50;i++){const a=R()*PI*2,b=rr(-1,1),sp=rr(130,210);puff('fire',x,h,y,Math.cos(a)*sp*Math.sqrt(1-b*b),b*sp,Math.sin(a)*sp*Math.sqrt(1-b*b),rr(1,1.5),rr(5,8),c)}noise(.3,.2);beep(140,.25,'sawtooth',.04,60)}if(E.t<=0)evClear()}}
+
+/* ========== 楽しい要素3：タイムアタックレース ========== */
+const RACES=[['ハーバー市街サーキット',4,8,6,22,'#e03131'],['ネオシティ・ナイトラン',64,6,72,22,'#7048e8'],['砂漠のハイウェイ',62,48,77,60,'#f59f00'],['スカイシティ・グランプリ',112,12,140,36,'#1c7ed6'],['田舎道ラリー',30,24,46,40,'#2f9e44']];
+const RACE=[];let RC=null,raceBest={};try{raceBest=JSON.parse(localStorage.getItem('harbor-city-3d-race')||'{}')||{}}catch(e){}
+function buildRaces(){const G=new THREE.Group();scene.add(G);RACES.forEach(([n,i0,j0,i1,j1,col],k)=>{const a=rnNearFast(i0*B,j0*B),b=rnNearFast(i1*B,j1*B);const path=a&&b&&rnPath(a,b);if(!path||path.length<6)return;
+    const pts=path.map(([q,m])=>nodeC(q,m));let len=0;for(let i=1;i<pts.length;i++)len+=hyp(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);const cps=[];for(let i=2;i<pts.length;i+=2)cps.push(pts[i]);if(cps[cps.length-1]!==pts[pts.length-1])cps.push(pts[pts.length-1]);
+    const st=pts[0],R_={n,col,st,cps,len,par:len/360,k};RACE.push(R_);
+    const pole=part(CYL,mat('#dee2e6'),1.2,60,1.2,st[0]+30,30,st[1]+30);G.add(pole);const fc=cvs(64,48,c=>{for(let x=0;x<8;x++)for(let y=0;y<6;y++){c.fillStyle=(x+y)%2?'#111':'#fff';c.fillRect(x*8,y*8,8,8)}});const fl=new THREE.Mesh(new THREE.PlaneGeometry(26,18),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(fc),side:THREE.DoubleSide}));fl.position.set(st[0]+43,52,st[1]+30);G.add(fl);
+    const ring=new THREE.Mesh(new THREE.RingGeometry(34,40,32).rotateX(-PI/2),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.85}));ring.position.set(st[0],1.4,st[1]);G.add(ring);R_.ring=ring;const t=textSprite('🏁 '+n,'#fff',col,40);t.position.set(st[0],70,st[1]);G.add(t)})}
+setTimeout(buildRaces,0);
+function gateMesh(col,fin){const g=new THREE.Group();for(const s of[-1,1])g.add(part(BOX,mat(fin?'#111':col),3,46,3,0,23,s*38));let top;if(fin){const fc=cvs(128,16,c=>{for(let x=0;x<16;x++)for(let y=0;y<2;y++){c.fillStyle=(x+y)%2?'#111':'#fff';c.fillRect(x*8,y*8,8,8)}});top=new THREE.Mesh(new THREE.BoxGeometry(3,8,80),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(fc)}))}else top=part(BOX,gmb(col),3,6,80,0,0,0);top.position.y=46;g.add(top);return g}
+function raceStart(R_){if(!P.car||RC)return;const c=P.car;c.x=R_.st[0];c.y=R_.st[1];c.vx=c.vy=c.av=0;const f=R_.cps[0];c.a=Math.atan2(f[1]-c.y,f[0]-c.x);RC={R:R_,i:0,t:-3.2,g:[],ui:null,last:0};
+  R_.cps.forEach((q,i)=>{const nx=R_.cps[i+1]||q,pv=i?R_.cps[i-1]:R_.st,a=Math.atan2((nx[1]-pv[1])||1e-3,(nx[0]-pv[0])||1e-3),m=gateMesh(R_.col,i===R_.cps.length-1);m.position.set(q[0],0,q[1]);m.rotation.y=-a;scene.add(m);RC.g.push(m)});raceUI();toast(`レース「${R_.n}」 チェックポイント ${R_.cps.length}こ。3…2…1…`,R_.col,3)}
+function raceEnd(ok){if(!RC)return;for(const m of RC.g)scene.remove(m);const R_=RC.R,t=RC.t;RC=null;pin=null;raceUI();if(!ok)return;
+  const best=raceBest[R_.n],gold=t<=R_.par,newB=!best||t<best;if(newB){raceBest[R_.n]=+t.toFixed(2);try{localStorage.setItem('harbor-city-3d-race',JSON.stringify(raceBest))}catch(e){}}
+  const pay=gold?100000:20000;money+=pay;save();toast(`ゴール！ ${fmtT(t)}${newB?'（自己ベスト！）':''}${gold?'　金メダル':''}　+$${pay.toLocaleString()}`,gold?'#ffd43b':'#9be15d',5);billBurst(P.x,30,P.y,20,50,80);[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.15,'square',.05),i*120))}
+const fmtT=t=>{const m=Math.floor(t/60),s2=t-m*60;return m+':'+(s2<10?'0':'')+s2.toFixed(1)};
+function raceUI(){let d=$('raceUI');if(!d){d=document.createElement('div');d.id='raceUI';d.style.cssText='position:fixed;left:50%;top:calc(58px + env(safe-area-inset-top));transform:translateX(-50%);background:rgba(10,15,25,.8);color:#fff;padding:6px 16px;border-radius:12px;font:800 20px sans-serif;z-index:20;pointer-events:none;display:none;text-align:center';document.body.appendChild(d)}
+  if(!RC){d.style.display='none';return}d.style.display='block';const R_=RC.R,cd=RC.t<0?Math.ceil(-RC.t):0;d.innerHTML=cd?`<span style="font-size:44px;color:${R_.col}">${cd}</span>`:`🏁 ${R_.n}　${fmtT(Math.max(0,RC.t))}　CP ${RC.i}/${R_.cps.length}<br><span style="font-size:14px;color:#ffd43b">金メダル ${fmtT(R_.par)}${raceBest[R_.n]?'　ベスト '+fmtT(raceBest[R_.n]):''}</span>`}
+let raceAsk=-9;
+function raceTick(dt){for(const R_ of RACE)if(R_.ring)R_.ring.material.opacity=.5+.4*Math.sin(time*4);
+  if(!RC){if(P.car&&!P.ins&&state==='play'&&time-raceAsk>3)for(const R_ of RACE)if(hyp(P.car.x-R_.st[0],P.car.y-R_.st[1])<38&&hyp(P.car.vx,P.car.vy)<80){raceAsk=time;openShop('🏁 '+R_.n,L=>{const g=adSec(L,`チェックポイント ${R_.cps.length}こ・約${(R_.len/1000).toFixed(1)}km　金メダル ${fmtT(R_.par)}${raceBest[R_.n]?'　自己ベスト '+fmtT(raceBest[R_.n]):''}`);adBtn(g,'スタート！（金メダルで $100,000、完走で $20,000）',()=>{closeShop();raceStart(R_)})});break}return}
+  if(!P.car||P.ins||over){toast('レースをやめた','#adb5bd');raceEnd(false);return}const c=P.car;RC.t+=dt;
+  if(RC.t<0){c.vx=c.vy=0;const s3=Math.ceil(-RC.t);if(s3!==RC.last){RC.last=s3;beep(440,.12,'square',.05)}}else if(RC.last!==0){RC.last=0;beep(880,.3,'square',.06);toast('GO！','#9be15d',1.2)}
+  const q=RC.R.cps[RC.i];RC.g.forEach((m,i)=>{m.visible=i>=RC.i&&i<RC.i+3;m.scale.setScalar(i===RC.i?1+.06*Math.sin(time*6):1)});pin=[q[0],q[1],'チェックポイント'];
+  if(RC.t>=0&&hyp(c.x-q[0],c.y-q[1])<44){RC.i++;beep(1175,.08,'square',.05);if(RC.i>=RC.R.cps.length){raceEnd(true);return}}
+  if(RC.t>RC.R.par*3){toast('時間切れ…','#ff6b6b',2.5);raceEnd(false);return}raceUI()}
 /* ========== お札の絵（紙幣工場・お金のプール・マネーシャワーで使う） ========== */
 const BILLC=cvs(256,112,c=>{const g=c.createLinearGradient(0,0,256,112);g.addColorStop(0,'#cfe8c9');g.addColorStop(1,'#8fc78a');c.fillStyle=g;c.fillRect(0,0,256,112);c.strokeStyle='#2b6b2b';c.lineWidth=6;c.strokeRect(5,5,246,102);c.lineWidth=2;c.strokeRect(13,13,230,86);
   c.fillStyle='#e9f5e6';c.beginPath();c.ellipse(128,56,30,38,0,0,PI*2);c.fill();c.strokeStyle='#2b6b2b';c.stroke();c.fillStyle='#2b6b2b';c.beginPath();c.arc(128,46,12,0,PI*2);c.fill();c.fillRect(110,62,36,22);
@@ -3093,9 +3120,9 @@ function drawHud(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,SW,SH);if
 // 大きな地図：ドラッグで移動、ホイール・ピンチ・＋−で拡大縮小、施設のアイコンをタップで目的地ピン
 const MV={x:0,y:0,z:.02},mapPtr=new Map();let mapDrag=null,mapPinch=null,POIS=null;
 const POIK={hosp:['＋','#d62828','病院'],police:['警','#1f4e8c','警察署'],store:['コ','#c9a227','コンビニ'],gun:['銃','#8b2c2c','ガンショップ'],gar:['修','#d08a3c','修理・改造'],
-  dealer:['車','#2b6cb0','カーディーラー'],rest:['食','#c0392b','レストラン'],whs:['倉','#d9480f','倉庫型スーパー'],nord:['具','#1c5aa8','家具の大型店'],mall:['モ','#ae3ec9','ショッピングモール'],mint:['札','#2b8a3e','紙幣工場'],realty:['不','#8a6a48','不動産屋'],apt:['家','#2f9e44','ボロアパート'],condo:['家','#2f9e44','高級マンション'],villa:['家','#2f9e44','大豪邸'],estate:['家','#2f9e44','超豪邸'],lm:['★','#e8590c','観光名所'],cloth:['服','#d16ba5','服屋'],bank:['銀','#2e86ab','銀行'],term:['空','#0b7285','空港']};
+  dealer:['車','#2b6cb0','カーディーラー'],rest:['食','#c0392b','レストラン'],whs:['倉','#d9480f','倉庫型スーパー'],nord:['具','#1c5aa8','家具の大型店'],mall:['モ','#ae3ec9','ショッピングモール'],mint:['札','#2b8a3e','紙幣工場'],race:['旗','#e03131','レース'],realty:['不','#8a6a48','不動産屋'],apt:['家','#2f9e44','ボロアパート'],condo:['家','#2f9e44','高級マンション'],villa:['家','#2f9e44','大豪邸'],estate:['家','#2f9e44','超豪邸'],lm:['★','#e8590c','観光名所'],cloth:['服','#d16ba5','服屋'],bank:['銀','#2e86ab','銀行'],term:['空','#0b7285','空港']};
 function getPOIS(){if(POIS)return POIS;POIS=[];for(const d of DOORS)if(POIK[d.to])POIS.push({k:d.to,x:d.x,y:d.y,n:d.to==='term'?AP[d.ap||0].name:POIK[d.to][2]});
-  for(const b of blocks)if(b.pad)POIS.push({k:'gar',x:b.pad.x+b.pad.w/2,y:b.pad.y+b.pad.h/2,n:POIK.gar[2]});for(const L of LM)POIS.push({k:'lm',x:L.x,y:L.y+IN/2+10,n:L.n});return POIS}
+  for(const b of blocks)if(b.pad)POIS.push({k:'gar',x:b.pad.x+b.pad.w/2,y:b.pad.y+b.pad.h/2,n:POIK.gar[2]});for(const L of LM)POIS.push({k:'lm',x:L.x,y:L.y+IN/2+10,n:L.n});for(const R_ of RACE)POIS.push({k:'race',x:R_.st[0],y:R_.st[1],n:'レース：'+R_.n});return POIS}
 const mapFitZ=()=>Math.min(SW,SH)*.9/W,mapMaxZ=()=>Math.min(SW,SH)/1400;
 const s2w=(sx,sy)=>[MV.x+(sx-SW/2)/MV.z,MV.y+(sy-SH/2)/MV.z],w2s=(x,y)=>[SW/2+(x-MV.x)*MV.z,SH/2+(y-MV.y)*MV.z];
 function mapClamp(){MV.z=clamp(MV.z,mapFitZ(),mapMaxZ());MV.x=clamp(MV.x,-200,W+200);MV.y=clamp(MV.y,-200,W+200)}
