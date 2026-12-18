@@ -996,7 +996,7 @@ function update(dt){if(PHOTO)return;time+=dt;weather(dt);const pc=clock;clock=(c
   if(OWN.homes.includes('apt')){rentT+=dt;if(rentT>=300){rentT=0;if(money>=50){money-=50;save();toast('ボロアパートの家賃 −$50','#ffb070',2.5)}else{OWN.homes=OWN.homes.filter(h=>h!=='apt');save();toast('家賃が払えず、ボロアパートを追い出された…','#ff6b6b',4)}}}
   propT+=dt;if(propT>=60){propT=0;const inc=propInc();if(inc>0&&!over){money+=inc;if(OWN.props.includes('mint')){mintTotal+=5000000;try{localStorage.setItem('harbor-city-3d-mint',String(mintTotal))}catch(e){}}save();toast(`不動産の収入 +$${inc.toLocaleString()}`,'#9be15d',2.5);beep(988,.06,'sine',.04)}}
   missions(dt);if(pin&&!P.ins&&hyp(pin[0]-P.x,pin[1]-P.y)<60){pin=null;toast('目的地に着いた','#7bdff2')}
-  wanted(dt);copTick(dt);islandTick(dt);motorcadeTick(dt);atrTick(dt);funCarTick(dt);eventTick(dt);raceTick(dt);skyTick(dt);boatTick(dt);boatTick2(dt);myBoatTick();casinoTick(dt);fishTick(dt);pizTick(dt);petTick(dt);achTick(dt);heliTick(dt);folTick(dt);lmTick(dt);vcTick(dt);if(time%3<dt)dailyTick();
+  wanted(dt);copTick(dt);islandTick(dt);motorcadeTick(dt);atrTick(dt);funCarTick(dt);eventTick(dt);raceTick(dt);skyTick(dt);boatTick(dt);boatTick2(dt);myBoatTick();pboatTick(dt);casinoTick(dt);fishTick(dt);pizTick(dt);petTick(dt);achTick(dt);heliTick(dt);folTick(dt);lmTick(dt);vcTick(dt);if(time%3<dt)dailyTick();
   if(!stars&&P.hp<100&&!over){regen+=dt;if(regen>1){regen=0;P.hp=Math.min(100,P.hp+(perk('regen')?6:2))}}
   populate();radioTick();
   if(AC){const t=AC.currentTime,v=P.car?P.car:P.air,sp=v?hyp(v.vx,v.vy):0;engG.gain.setTargetAtTime(v&&!over?(P.air?.06:.045):0,t,.1);
@@ -1013,7 +1013,7 @@ function wanted(dt){copsTick(dt);if(over)return;const want=[0,1,2,3,5,7][stars],
   bustT=bust?bustT+dt:Math.max(0,bustT-dt*2);if(bustT>2.2){bustT=0;gameOver('bust')}}
 let relT=0;function relocate(){relT=0;for(const c of cash)if(hyp(c.x-ax,c.y-ay)>3800)placeCash(c);for(const g of guns)if(hyp(g.x-ax,g.y-ay)>3800)placeGun(g);for(const j of[...jobs])if(hyp(j.x-ax,j.y-ay)>6000){const k=j.kind;dropJob(j);placeJob(k)}}
 function populate(){relT+=1/60;if(relT>5&&!P.ins)relocate();if(follower())return;const CS=centers(),solo=CS.length===1;
-  cars=cars.filter(c=>{if(c===P.car||c.bounty||c.taxi||c.esc||c.keep)return true;const d=nearAny(c.x,c.y);if(c.ai&&c.ai.kind==='chase')return d<2200;return!(d>(c.dead?900:1500)&&!inView(c.x,c.y))});
+  cars=cars.filter(c=>{if(c===P.car||c.bounty||c.taxi||c.esc||c.keep||c.pchase)return true;const d=nearAny(c.x,c.y);if(c.ai&&c.ai.kind==='chase')return d<2200;return!(d>(c.dead?900:1500)&&!inView(c.x,c.y))});
   peds=peds.filter(p=>nearAny(p.x,p.y)<1300||inView(p.x,p.y));
   for(const[cx,cy]of CS){let npc=0,pk=0,pd=0;for(const c of cars){if(Math.abs(c.x-cx)>1400||Math.abs(c.y-cy)>1400)continue;if(c.ai&&c.ai.kind==='npc')npc++;if(c.parked&&!c.ai&&c!==P.car)pk++}
     for(const p of peds)if(Math.abs(p.x-cx)<1300&&Math.abs(p.y-cy)<1300)pd++;
@@ -1583,7 +1583,7 @@ function raceUI(){let d=$('raceUI');if(!d){d=document.createElement('div');d.id=
 
 // ===== ジェットスキー・スピードボート =====
 const boatLand=(x,y,m)=>{for(const r of LANDR)if(!r.br&&x>=r.x0-m&&x<=r.x1+m&&y>=r.y0-m&&y<=r.y1+m)return true;return false};
-function stepBoat(c,dt){let[thr,steer]=c.ctl;const T=CT[c.type],drv=!!(c.ai||c===P.car||c.auto)&&!c.dead&&!(c.burn>0);if(c.auto&&!c.dead){const q=autoCtl(c,dt);thr=q[0];steer=q[1]}else if(!drv){thr=0;steer=0}
+function stepBoat(c,dt){let[thr,steer]=c.ctl;const T=CT[c.type],drv=!!(c.ai||c===P.car||c.auto||c.pchase)&&!c.dead&&!(c.burn>0);if(c.pchase&&!c.dead){const q=pbCtl(c,dt);thr=q[0];steer=q[1]}else if(c.auto&&!c.dead){const q=autoCtl(c,dt);thr=q[0];steer=q[1]}else if(!drv){thr=0;steer=0}
   const ca=Math.cos(c.a),sn=Math.sin(c.a);let vf=c.vx*ca+c.vy*sn,vr=-c.vx*sn+c.vy*ca;const big=c.l>100,js=T.style==='ski'||T.style==='ski2';
   if(thr>0)vf+=c.acc*thr*Math.max(0,1-vf/c.max)*dt;else if(thr<0)vf+=(vf>20?-c.brk:(vf>-c.max*.3?-c.acc*.5:0))*(-thr)*dt;
   vf*=Math.exp(-(thr?.22:(big?.25:.6))*dt);vr*=Math.exp(-(js?2.4:T.style==='hover'?.9:big?2.6:1.8)*dt);
@@ -1908,6 +1908,7 @@ function getPorts(){if(PORTS)return PORTS;PORTS=[];const seen=new Set();for(cons
 function cruiseMenu(){const c=P.car||(SHIPIN&&SHIPIN.c);if(!c||!shipRoomOf(c))return;openShop('🛳 '+CARN[c.type],L=>{const g0=adSec(L,'🚪 船内');adBtn(g0,P.ins?'甲板（操舵席）にもどる':'船内に入る（自由に歩ける）',()=>{closeShop();if(P.ins)leaveRoom();else shipEnter()});const g=adSec(L,c.auto?`操舵士が「${c.auto.n}」へ向かっています`:'操舵（だれが船を動かす？）');
   adBtn(g,(c.auto?'':'✅ ')+'自分で操舵する',()=>{c.auto=null;closeShop();if(P.ins)leaveRoom();toast('自分で操舵します。前後で速さ、左右で舵（大きいのでゆっくり曲がる）','#7bdff2',3.5)});
   const g2=adSec(L,'⚓ 操舵士にまかせる（行き先を選ぶ）');for(const pt of getPorts())adBtn(g2,(c.auto&&c.auto.n===pt.n?'▶ ':'')+pt.n+'　'+Math.round(hyp(pt.x-c.x,pt.y-c.y)/100)/10+'km',()=>{closeShop();cruiseGo(c,pt)});
+  if(c.type==='cruise'){const gh=adSec(L,'🚁 ヘリポート');if(HS&&HS.ship===c&&HS.ph==='wait')adBtn(gh,'専属ヘリに乗る（行き先を選ぶ）',()=>{closeShop();openHeliMenu()});else if(HS&&HS.ship===c)adBtn(gh,'専属ヘリが着陸に向かっています…',()=>{});else adBtn(gh,'専属ヘリをヘリポートに呼ぶ',()=>{closeShop();callHeliShip(c)})}
   const g3=adSec(L,'🍾 船内のサービス');
   adBtn(g3,'🏊 デッキのプールで泳ぐ（体力+40）',()=>{P.hp=Math.min(100,P.hp+40);toast('海を見ながらプールでひと泳ぎ。気持ちいい！','#4dd0e1',3)});
   adBtn(g3,'🍽 船上ディナー（体力満タン）',()=>{P.hp=100;toast('シェフのフルコース。シャンパンで乾杯！','#ffd43b',3)});
@@ -1959,6 +1960,24 @@ function myBoatMenu(){const mine=OWN.boats||[];if(!mine.length){toast('マイボ
   const g3=adSec(L,'売る（買った値段の半分）');mine.forEach((b,i)=>adBtn(g3,BT[b.t][0]+'　+$'+Math.round(boatPrice(b.t)/2).toLocaleString(),()=>{if(P.car&&P.car.mine&&P.car.type===b.t){toast('乗っている船は売れません','#ff6b6b');return}money+=Math.round(boatPrice(b.t)/2);mine.splice(i,1);save();toast(BT[b.t][0]+'を売った','#9be15d',2.5);redrawShop()}))})}
 function myBoatTick(){const v=state==='play'&&(OWN.boats||[]).length&&!P.flight?'':'none',b=$('bMyBoat');if(b&&b.style.display!==v)b.style.display=v}
 setTimeout(()=>{const b=$('bMyBoat');if(b)b.onclick=()=>myBoatMenu()},0);
+
+// ===== クルーズ船のヘリポート =====
+function cruisePad(c){const G=hullGeos(c.l,c.w,26,9,.2,.22,false),lx=c.l/2*.64,ca=Math.cos(c.a),sa=Math.sin(c.a);return[c.x+ca*lx,c.y+sa*lx,sheerAt(G,lx)[0]+1.6]}
+function callHeliShip(c){if(!hasTaxi())return;if(HS&&HS.ph!=='leave'){toast('専属ヘリはもう飛んでいます','#ffb070',2);return}if(c.auto){c.auto=null;pin=null}const pd=cruisePad(c),a0=R()*PI*2,o=mkAir('b412',pd[0]-Math.cos(a0)*1400,pd[1]-Math.sin(a0)*1400,a0,'#0f5132');o.alt=320;HS={o,ph:'come',lx:pd[0],ly:pd[1],pa:pd[2],t:0,ship:c};
+  toast('操舵士「ヘリの着陸のため、船を止めます」　専属ヘリがヘリポートに向かっています','#d4af37',4);beep(660,.08,'sine',.05)}
+// ===== 警察ボート：手配中に船に乗っていると、海でも追ってくる =====
+let PBT=0,pbAway=0,pbSaid=0;
+function pbCtl(c,dt){const me=P.car;if(!me||!CT[me.type].boat||over)return[-.3,0];const tx=me.x+me.vx*.6,ty=me.y+me.vy*.6,d=hyp(tx-c.x,ty-c.y);let want=Math.atan2(ty-c.y,tx-c.x);
+  const sp=hyp(c.vx,c.vy),la=c.l/2+30+sp*1.1,ok=a=>!waterBlocked(c.x+Math.cos(a)*la,c.y+Math.sin(a)*la,c.w/2)&&!waterBlocked(c.x+Math.cos(a)*la*.5,c.y+Math.sin(a)*la*.5,c.w/2);
+  if(!ok(want))for(const o of[.5,-.5,1,-1,1.6,-1.6,2.2,-2.2]){if(ok(want+o)){want+=o;break}}
+  if(c.back>0){c.back-=dt;return[-1,0]}if(sp<15)c.stk=(c.stk||0)+dt;else c.stk=0;if(c.stk>3){c.stk=0;c.back=2}
+  const df=wrapA(want-c.a);let thr=Math.abs(df)>1.5?.3:1;if(d<120){const mv=hyp(me.vx,me.vy);thr=sp>mv+40?-.3:.8}return[thr,clamp(df*2.4,-1,1)]}
+function pboatTick(dt){const me=P.car,onB=!!(me&&CT[me.type].boat);const mine=cars.filter(c=>c.pchase&&!c.dead);
+  if(!stars||over||!onB){pbAway+=dt;if(!stars||pbAway>12||over){for(const c of mine){c.pchase=0;c.siren=0;c.ctl=[0,0,1]}}}else pbAway=0;
+  if(stars&&onB&&!over){PBT-=dt;const want=Math.min(3,stars);if(PBT<=0&&mine.length<want){PBT=5;const T=CT.policeb;for(let k=0;k<30;k++){const a=Math.atan2(-me.vy||-.01,-me.vx||-.01)+rr(-1.2,1.2),r=rr(900,1500),x=me.x+Math.cos(a)*r,y=me.y+Math.sin(a)*r,h=Math.atan2(me.y-y,me.x-x);if(boatFit('policeb',x,y,h)){const c=mkCar('policeb',x,y,h);c.pchase=1;c.siren=1;c.col='#f8f9fa';cars.push(c);if(time-pbSaid>20){pbSaid=time;toast('🚨 警察ボートが追ってきた！ 海でも逃げきれ','#ff6b6b',3.5)}break}}}
+    let near=false,bust=false;for(const c of mine){const d=hyp(c.x-me.x,c.y-me.y);if(d<900)near=true;if(d<c.w/2+me.w/2+40&&hyp(me.vx,me.vy)<45)bust=true;if(d<700&&time-(c.sir||0)>.9){c.sir=time;beep(d<300?880:700,.25,'sine',.02*(1-d/700))}}
+    if(near)lostT=0;if(bust){bustT+=dt*3;if(bustT>2.2){bustT=0;gameOver('bust')}}}
+  for(const c of cars)if(!c.pchase&&c.type==='policeb'&&c.siren&&!c.dead&&hyp(c.x-(me||P).x,c.y-(me||P).y)>2500){const i=cars.indexOf(c);if(i>=0)cars.splice(i,1)}}
 let raceAsk=-9;
 function raceTick(dt){for(const R_ of RACE)if(R_.ring)R_.ring.material.opacity=.5+.4*Math.sin(time*4);
   if(!RC){if(P.car&&!P.ins&&state==='play'&&time-raceAsk>3)for(const R_ of RACE)if(!!R_.water===!!CT[P.car.type].boat&&hyp(P.car.x-R_.st[0],P.car.y-R_.st[1])<(R_.water?60:38)&&hyp(P.car.vx,P.car.vy)<80){raceAsk=time;openShop('🏁 '+R_.n,L=>{const g=adSec(L,`チェックポイント ${R_.cps.length}こ・約${(R_.len/1000).toFixed(1)}km　金メダル ${fmtT(R_.par)}${raceBest[R_.n]?'　自己ベスト '+fmtT(raceBest[R_.n]):''}`);adBtn(g,'スタート！（金メダルで $100,000、完走で $20,000）',()=>{closeShop();raceStart(R_)})});break}return}
@@ -3082,19 +3101,23 @@ function heliFly(o,tx,ty,talt,vmax,dt,land){o.rpm=o.rpm??1;o.rpm+=clamp((o.rpmT?
   return dist}
 function heliTo(o,tx,ty,talt,vmax,dt){const d=hyp(tx-o.x,ty-o.y),want=Math.atan2(ty-o.y,tx-o.x);if(talt>0||d>110){const la=Math.max(120,o.v*1.4),tp=Math.max(bldTop(o.x,o.y,64),bldTop(o.x+Math.cos(o.a)*la*.5,o.y+Math.sin(o.a)*la*.5,64),bldTop(o.x+Math.cos(o.a)*la,o.y+Math.sin(o.a)*la,64));if(tp>0){talt=Math.max(talt,tp+50);if(o.alt<tp+25)vmax=Math.min(vmax,60)}}if(d>20){const da=wrapA(want-o.a);o.a+=clamp(da,-1.4*dt,1.4*dt);o.roll+=(clamp(-da*.8,-.35,.35)-o.roll)*Math.min(1,dt*2)}else o.roll*=.9;const v=Math.min(vmax,d*1.1);o.v+=(v-o.v)*Math.min(1,dt*1.5);o.pitch+=(clamp(o.v/1800,0,.2)-o.pitch)*Math.min(1,dt*2);o.alt+=clamp(talt-o.alt,-70*dt,90*dt);o.vx=Math.cos(o.a)*o.v;o.vy=Math.sin(o.a)*o.v;o.x+=o.vx*dt;o.y+=o.vy*dt;o.rot+=dt*32;return d}
 function heliTick(dt){const h=HS;if(!h||P.flight&&P.flight.heli)return;const o=h.o;h.t+=dt;
-  if(h.ph==='come'){o.rpmT=1;const dd=hyp(h.lx-o.x,h.ly-o.y),close=dd<8&&o.v<12;const d=heliFly(o,h.lx,h.ly,close?0:clamp(dd*.38,22,260),620,dt);if(close&&o.alt<.6){o.alt=0;o.vx=o.vy=o.v=0;o.pitch=o.roll=0;o.rpmT=.72;h.ph='wait';toast('専属ヘリが着陸しました。近づいて「乗る」（E）','#d4af37',3.5)}}
-  else if(h.ph==='wait'){o.rpm+=clamp((o.rpmT??.72)-o.rpm,-.35*dt,.35*dt);o.rot+=dt*34*o.rpm;o.pitch*=.9;o.roll*=.9;o.thT=(o.thT||0)-dt;if(o.thT<=0){o.thT=.12/o.rpm;const d=hyp(o.x-P.x,o.y-P.y);if(d<500)beep(52+o.rpm*18,.05,'sine',.025*(1-d/500),0)}if(hyp(P.x-o.x,P.y-o.y)<110&&!P.car&&!P.ins&&!h.asked){h.asked=1;openHeliMenu()}if(hyp(P.x-o.x,P.y-o.y)>300)h.asked=0}
+  if(h.ship){if(h.ship.dead||!cars.includes(h.ship)){h.ship=null;h.ph='leave';h.t=0}else{const pd=cruisePad(h.ship);h.lx=pd[0];h.ly=pd[1];h.pa=pd[2];const sv=h.ship;if(h.ph==='come'||h.ph==='wait'){sv.vx*=Math.exp(-1.5*dt);sv.vy*=Math.exp(-1.5*dt)}if(h.ph==='wait'){o.x=pd[0];o.y=pd[1];o.alt=pd[2];o.a=sv.a}}}
+  if(h.ph==='come'){o.rpmT=1;const pa=h.pa||0,dd=hyp(h.lx-o.x,h.ly-o.y),close=dd<8&&o.v<12;const d=heliFly(o,h.lx,h.ly,close?pa:clamp(dd*.38,pa+22,260),620,dt);if(h.ship&&close&&o.alt<pa+.8){o.alt=pa;o.vx=o.vy=o.v=0;o.pitch=o.roll=0;o.rpmT=.72;h.ph='wait';toast('専属ヘリが「エメラルド・クイーン」のヘリポートに着陸しました。🛳メニューか近くで「ヘリに乗る」','#d4af37',4)}else if(!h.ship&&close&&o.alt<.6){o.alt=0;o.vx=o.vy=o.v=0;o.pitch=o.roll=0;o.rpmT=.72;h.ph='wait';toast('専属ヘリが着陸しました。近づいて「乗る」（E）','#d4af37',3.5)}}
+  else if(h.ph==='wait'){o.rpm+=clamp((o.rpmT??.72)-o.rpm,-.35*dt,.35*dt);o.rot+=dt*34*o.rpm;o.pitch*=.9;o.roll*=.9;o.thT=(o.thT||0)-dt;if(o.thT<=0){o.thT=.12/o.rpm;const d=hyp(o.x-P.x,o.y-P.y);if(d<500)beep(52+o.rpm*18,.05,'sine',.025*(1-d/500),0)}if(hyp(P.x-o.x,P.y-o.y)<110&&!P.car&&!P.ins&&!h.asked&&!h.ship){h.asked=1;openHeliMenu()}if(hyp(P.x-o.x,P.y-o.y)>300)h.asked=0}
   else if(h.ph==='leave'){o.rpmT=1;if(!h.lv)h.lv=[o.x+Math.cos(o.a)*2600,o.y+Math.sin(o.a)*2600];heliFly(o,h.lv[0],h.lv[1],h.t<2.5?40:360,420,dt);if(h.t>9){const g=meshes.get(o);if(g){scene.remove(g);meshes.delete(o)}HS=null}}}
 function openHeliMenu(){if(!HS||HS.ph!=='wait')return;openShop('専属ヘリ：行き先（島へも飛べます）',L=>{const go=(x,y,n)=>{closeShop();startHeli(x,y,n)};
   let g=adSec(L,'自分の家');for(const d of DOORS)if(HOMEN[d.to]&&OWN.homes.includes(d.to))adBtn(g,HOMEN[d.to],()=>go(d.x,d.y+60,HOMEN[d.to]));
+  if(CRUISE&&CRUISE.c&&!CRUISE.c.dead&&cars.includes(CRUISE.c)&&HS&&!HS.ship){g=adSec(L,'🛳 クルーズ船');adBtn(g,'エメラルド・クイーンのヘリポートに着陸',()=>{closeShop();startHeli(CRUISE.c.x,CRUISE.c.y,'エメラルド・クイーン',CRUISE.c)})}
   if(pin){g=adSec(L,'地図のピン');adBtn(g,'ピンを立てた場所',()=>go(pin[0],pin[1],pin[2]||'ピンの場所'))}
   g=adSec(L,'空港');AP.forEach((a,k)=>{const d=DOORS.find(d=>d.to==='term'&&d.ap===k);if(d)adBtn(g,a.sh,()=>go(d.x,d.y+60,a.name))});
   g=adSec(L,'街と島');for(const[n,i,j]of PLACES)adBtn(g,n,()=>go(i*B,j*B,n));g=adSec(L,'観光名所');for(const q of LM)adBtn(g,q.n,()=>go(q.x,q.y+IN/2+40,q.n));
   g=adSec(L,'お店');for(const k of['rest','mall','whs','nord','dealer','realty','cloth','gun','bank','hosp','police']){const d=DOORS.find(d=>d.to===k);if(d)adBtn(g,(POIK[k]||[0,0,k])[2],()=>go(d.x,d.y+60,(POIK[k]||[0,0,k])[2]))}})}
-function startHeli(x,y,n){if(!HS||HS.ph!=='wait')return;if(hyp(P.x-HS.o.x,P.y-HS.o.y)>160){toast('ヘリのそばで選んでください','#ff6b6b');return}for(let k=0;k<10;k++){const r=pushOut(x,y,42);if(!r.length)break;for(const[nx,ny,pen]of r){x+=nx*pen;y+=ny*pen}}
-  const o=HS.o;HS.ph='fly';o.rpmT=1;FL={o,heli:1,ph:'go',tx:x,ty:y,name:n,view:'out',t:0};P.flight=FL;P.air=o;P.x=o.x;P.y=o.y;camYaw=o.a;toast(`専属ヘリに乗った。パイロット「${n}へまいります」`,'#d4af37',3.5);beep(523,.1);beep(784,.14,'sine',.05)}
-function stepHeliFlight(f,dt){const o=f.o;f.t+=dt;const d=hyp(f.tx-o.x,f.ty-o.y);
-  const close=d<8&&o.v<12;heliFly(o,f.tx,f.ty,f.t<1.4?0:close?0:clamp(d*.38,22,280),620,dt);
+function startHeli(x,y,n,ship){if(!HS||HS.ph!=='wait')return;const onShip=HS.ship&&(P.car===HS.ship||(SHIPIN&&SHIPIN.c===HS.ship));if(!onShip&&hyp(P.x-HS.o.x,P.y-HS.o.y)>160){toast('ヘリのそばで選んでください','#ff6b6b');return}
+  if(onShip){const sv=HS.ship;if(P.ins)leaveRoom(true);if(P.car)exitCar();sv.keep=1;sv.auto=null;HS.ship=null;P.x=HS.o.x;P.y=HS.o.y}if(ship){x=ship.x;y=ship.y}for(let k=0;k<10;k++){const r=pushOut(x,y,42);if(!r.length)break;for(const[nx,ny,pen]of r){x+=nx*pen;y+=ny*pen}}
+  const o=HS.o;HS.ph='fly';o.rpmT=1;FL={o,heli:1,ph:'go',tx:x,ty:y,name:n,view:'out',t:0,ship:ship||null};P.flight=FL;P.air=o;P.x=o.x;P.y=o.y;camYaw=o.a;toast(`専属ヘリに乗った。パイロット「${n}へまいります」`,'#d4af37',3.5);beep(523,.1);beep(784,.14,'sine',.05)}
+function stepHeliFlight(f,dt){const o=f.o;f.t+=dt;let pa=0;if(f.ship){if(f.ship.dead||!cars.includes(f.ship))f.ship=null;else{const pd=cruisePad(f.ship);f.tx=pd[0];f.ty=pd[1];pa=pd[2];f.ship.auto=null;f.ship.vx*=Math.exp(-1.5*dt);f.ship.vy*=Math.exp(-1.5*dt)}}const d=hyp(f.tx-o.x,f.ty-o.y);
+  const close=d<8&&o.v<12;heliFly(o,f.tx,f.ty,f.t<1.4?Math.max(o.alt,0):close?pa:clamp(d*.38,pa+22,280),620,dt);
+  if(f.ship&&close&&o.alt<pa+.8&&f.t>3){const sv=f.ship;o.vx=o.vy=0;o.alt=pa;o.v=0;FL=null;P.flight=null;P.air=null;P.x=sv.x;P.y=sv.y;enterCar(sv);sv.keep=0;camYaw=sv.a;HS.ph='leave';HS.t=0;toast('「エメラルド・クイーン」のヘリポートに着陸。おかえりなさいませ、オーナー様','#d4af37',4);[523,659,784,1047].forEach((q,i)=>setTimeout(()=>beep(q,.12,'sine',.05),i*90));return}
   {if(close&&o.alt<.6&&f.t>3){o.vx=o.vy=0;o.pitch=o.roll=0;o.alt=0;o.v=0;FL=null;P.flight=null;P.air=null;let x=o.x+Math.cos(o.a+PI/2)*45,y=o.y+Math.sin(o.a+PI/2)*45;for(const[nx,ny,pen]of pushOut(x,y,8)){x+=nx*pen;y+=ny*pen}P.x=x;P.y=y;P.inv=1;camYaw=o.a;HS.ph='leave';HS.t=0;toast(`${f.name}に到着しました。パイロット「いってらっしゃいませ」`,'#9be15d',3.5);[523,659,784].forEach((q,i)=>setTimeout(()=>beep(q,.12,'sine',.05),i*90));return}}
   P.x=o.x;P.y=o.y}
 function hasTaxi(){return OWN.homes.includes('estate')}
