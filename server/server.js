@@ -53,7 +53,7 @@ function frame(text) {
 function ctrl(op, payload = Buffer.alloc(0)) { return Buffer.concat([Buffer.from([0x80 | op, payload.length]), payload]); }
 
 // 受け取った情報は決まった項目・型・長さだけ残す
-const STR = { n: 24, m: 2, t: 12, c: 7, i: 12, cm: 60 }, NUMS = ['x', 'y', 'a', 'h', 's', 'e', 'et', 'rd', 'ct', 'pz', 'vc'];
+const STR = { n: 24, m: 2, t: 12, c: 7, i: 12, cm: 60, w: 8 }, NUMS = ['x', 'y', 'a', 'h', 's', 'e', 'et', 'rd', 'ct', 'pz', 'vc'];
 function clean(p) {
   if (!p || typeof p !== 'object' || Array.isArray(p)) return null;
   const o = {};
