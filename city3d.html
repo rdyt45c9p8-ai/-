@@ -895,7 +895,7 @@ function doSpot(s){const fn=s.fn;
   else if(fn==='butler')openButler();else if(fn==='chef')openButler('chef');
   else if(fn.startsWith('mint'))mintSpot(fn);else if(fn.startsWith('ship'))shipSpot(fn);
   else if(fn==='piano'){toast('♪ ピアノを弾いた','#ffd23f',2.5);[523,659,784,1047,784,659].forEach((f,i)=>setTimeout(()=>beep(f,.22,'triangle',.05),i*180))}
-  else if(fn==='bar'){P.hp=Math.min(100,P.hp+10);toast('バーでノンアルコールのカクテルを一杯（体力+10）','#9be15d',3);beep(700,.06,'sine',.04)}
+  else if(fn==='bar'){eatAnim('ノンアルコールのカクテル','cocktail',10,true,{say:'バーテンダー「ノンアルコールのカクテルです」'})}
   else if(fn==='view'){toast('ネオシティの夜景がきらめいている','#a9c1ff',3)}
   else if(fn==='closet')openCloth(true);else if(fn==='mygar')openMyGar();
   else if(fn==='pool'){P.hp=Math.min(100,P.hp+20);toast('プールでひと泳ぎ。海がきれいだ（体力+20）','#7bdff2',3);beep(880,.06,'sine',.04)}
@@ -1003,7 +1003,7 @@ function update(dt){if(PHOTO)return;time+=dt;weather(dt);const pc=clock;clock=(c
   if(OWN.homes.includes('apt')){rentT+=dt;if(rentT>=300){rentT=0;if(money>=50){money-=50;save();toast('ボロアパートの家賃 −$50','#ffb070',2.5)}else{OWN.homes=OWN.homes.filter(h=>h!=='apt');save();toast('家賃が払えず、ボロアパートを追い出された…','#ff6b6b',4)}}}
   propT+=dt;if(propT>=60){propT=0;const inc=propInc();if(inc>0&&!over){money+=inc;if(OWN.props.includes('mint')){mintTotal+=5000000;try{localStorage.setItem('harbor-city-3d-mint',String(mintTotal))}catch(e){}}save();toast(`不動産の収入 +$${inc.toLocaleString()}`,'#9be15d',2.5);beep(988,.06,'sine',.04)}}
   missions(dt);if(pin&&!P.ins&&hyp(pin[0]-P.x,pin[1]-P.y)<60){pin=null;toast('目的地に着いた','#7bdff2')}
-  wanted(dt);copTick(dt);islandTick(dt);motorcadeTick(dt);atrTick(dt);funCarTick(dt);eventTick(dt);raceTick(dt);skyTick(dt);boatTick(dt);boatTick2(dt);myBoatTick();pboatTick(dt);cruiseLuxTick(dt);casinoTick(dt);fishTick(dt);pizTick(dt);petTick(dt);achTick(dt);heliTick(dt);folTick(dt);lmTick(dt);vcTick(dt);if(time%3<dt)dailyTick();
+  wanted(dt);copTick(dt);islandTick(dt);motorcadeTick(dt);atrTick(dt);funCarTick(dt);eventTick(dt);raceTick(dt);skyTick(dt);boatTick(dt);boatTick2(dt);myBoatTick();pboatTick(dt);cruiseLuxTick(dt);veatTick(dt);casinoTick(dt);fishTick(dt);pizTick(dt);petTick(dt);achTick(dt);heliTick(dt);folTick(dt);lmTick(dt);vcTick(dt);if(time%3<dt)dailyTick();
   if(!stars&&P.hp<100&&!over){regen+=dt;if(regen>1){regen=0;P.hp=Math.min(100,P.hp+(perk('regen')?6:2))}}
   populate();radioTick();
   if(AC){const t=AC.currentTime,v=P.car?P.car:P.air,sp=v?hyp(v.vx,v.vy):0;engG.gain.setTargetAtTime(v&&!over?(P.air?.06:.045):0,t,.1);
@@ -1705,14 +1705,14 @@ const BSPOT=[],DOCKS=[],FISHP=[];
 const SBB=SHORE.map(q=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const[x,y]of q.land){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}return[x0,y0,x1,y1]});
 function inPoly(pts,x,y){let c=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const xi=pts[i][0],yi=pts[i][1],xj=pts[j][0],yj=pts[j][1];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c}
 function sandAt(x,y){for(let k=0;k<SHORE.length;k++){const b=SBB[k];if(x<b[0]||x>b[2]||y<b[1]||y>b[3])continue;if(inPoly(SHORE[k].land,x,y))return true}return false}
-const waterBlocked=(x,y,m)=>boatLand(x,y,m)||sandAt(x,y)||(m>0&&(sandAt(x+m,y)||sandAt(x-m,y)||sandAt(x,y+m)||sandAt(x,y-m)));
+const waterBlocked=(x,y,m)=>x<200+m||y<200+m||x>W-200-m||y>W-200-m||boatLand(x,y,m)||sandAt(x,y)||(m>0&&(sandAt(x+m,y)||sandAt(x-m,y)||sandAt(x,y+m)||sandAt(x,y-m)));
 function waterline(x,y,dx,dy,ex,ey,side){for(let o=0;o<700;o+=10){const px=x+dx*o,py=y+dy*o;if(!sandAt(px,py)&&!sandAt(px+ex*side,py+ey*side)&&!sandAt(px-ex*side,py-ey*side)&&!boatLand(px,py,10))return o}return-1}
 function pierAt(G,wood,x,y,dx,dy,ex,ey,len,w){const o0=-30,cx=x+dx*(o0+len)/2,cy=y+dy*(o0+len)/2,L=len-o0;G.add(part(BOX,wood,dx?L:w,2,dy?L:w,cx,1.6,cy,false));
   for(let o=o0+20;o<len;o+=40)for(const s2 of[-1,1])G.add(part(CYL,wood,1.6,12,1.6,x+dx*o+ex*s2*(w/2-2),-3,y+dy*o+ey*s2*(w/2-2),false));
   const xs=[x+dx*o0,x+dx*len],ys=[y+dy*o0,y+dy*len];LANDR.push({x0:Math.min(...xs)-(dx?0:w/2),x1:Math.max(...xs)+(dx?0:w/2),y0:Math.min(...ys)-(dy?0:w/2),y1:Math.max(...ys)+(dy?0:w/2),br:1,pier:1})}
 function buildDocks(){const G=new THREE.Group();scene.add(G);const wood=mat('#8d6e4a');let n=0;
   ISL.forEach((I,k)=>{const r=LANDR[k];const cand=[[(r.x0+r.x1)/2,r.y1,0,1],[r.x1,(r.y0+r.y1)/2,1,0],[(r.x0+r.x1)/2,r.y0,0,-1],[r.x0,(r.y0+r.y1)/2,-1,0]];
-    cand.forEach(([x,y,dx,dy],q)=>{if(q>1&&(r.x1-r.x0)<B*8)return;const ex=dy?1:0,ey=dx?1:0,wl=waterline(x,y,dx,dy,ex,ey,90);if(wl<0||wl>600)return;const pe=wl+110;
+    cand.forEach(([x,y,dx,dy],q)=>{if(q>1&&(r.x1-r.x0)<B*8)return;const ex=dy?1:0,ey=dx?1:0,wl=waterline(x,y,dx,dy,ex,ey,90);if(wl<0||wl>600)return;const pe=wl+110,fx=x+dx*(pe+400),fy=y+dy*(pe+400);if(fx<400||fy<400||fx>W-400||fy>W-400)return;
       if(waterBlocked(x+dx*(pe+60),y+dy*(pe+60),40))return;
       pierAt(G,wood,x,y,dx,dy,ex,ey,pe,30);const a=Math.atan2(dy,dx);
       for(const sd of[-1,1]){const t=DOCKT[(n*2+(sd>0?1:0)+k)%DOCKT.length],T=CT[t],off=15+T.w/2+8,bx=x+dx*(pe-T.l/2-6)+ex*sd*off,by=y+dy*(pe-T.l/2-6)+ey*sd*off;if(boatFit(t,bx,by,a))BSPOT.push({x:bx,y:by,a,t,c:null})}
@@ -1918,7 +1918,7 @@ function cruiseMenu(){const c=P.car||(SHIPIN&&SHIPIN.c);if(!c||!shipRoomOf(c))re
   if(c.type==='cruise'){const gh=adSec(L,'🚁 ヘリポート');if(HS&&HS.ship===c&&HS.ph==='wait')adBtn(gh,'専属ヘリに乗る（行き先を選ぶ）',()=>{closeShop();openHeliMenu()});else if(HS&&HS.ship===c)adBtn(gh,'専属ヘリが着陸に向かっています…',()=>{});else adBtn(gh,'専属ヘリをヘリポートに呼ぶ',()=>{closeShop();callHeliShip(c)})}
   const g3=adSec(L,'🍾 船内のサービス');
   adBtn(g3,'🏊 デッキのプールで泳ぐ（体力+40）',()=>{P.hp=Math.min(100,P.hp+40);toast('海を見ながらプールでひと泳ぎ。気持ちいい！','#4dd0e1',3)});
-  adBtn(g3,'🍽 船上ディナー（体力満タン）',()=>{P.hp=100;toast('シェフのフルコース。シャンパンで乾杯！','#ffd43b',3)});
+  adBtn(g3,'🍽 船上ディナー（体力満タン）',()=>{closeShop();eatAnim('シェフのフルコース','course',100,false,{say:'シェフ「本日のフルコースでございます」'})});
   adBtn(g3,'🎰 船のカジノ',()=>{closeShop();setTimeout(openCasino,50)});
   adBtn(g3,'🎆 花火を打ち上げる',()=>{closeShop();for(let i=0;i<10;i++)setTimeout(()=>{const a=R()*PI*2;burstFw(c.x+Math.cos(a)*rr(100,300),rr(250,450),c.y+Math.sin(a)*rr(100,300))},i*350);toast('夜空に花火！','#ff8cc6',2.5)});
   adBtn(g3,'💆 スパでマッサージ',()=>{P.hp=100;P.arm=Math.max(P.arm||0,50);toast('スパで全身マッサージ。体が軽い！','#e599f7',3)});
@@ -1926,14 +1926,14 @@ function cruiseMenu(){const c=P.car||(SHIPIN&&SHIPIN.c);if(!c||!shipRoomOf(c))re
 function burstFw(x,y,z){const col=[0xff6b6b,0xffd43b,0x69db7c,0x4dabf7,0xda77f2][R()*5|0];for(let i=0;i<26;i++){const a=R()*PI*2,b=rr(-1,1);puff('fire',x,y,z,Math.cos(a)*120*Math.sqrt(1-b*b),b*120,Math.sin(a)*120*Math.sqrt(1-b*b),1.4,6,col)}beep(rr(180,260),.25,'sawtooth',.03)}
 function cruiseLeave(){const c=P.car;if(!c||c.type!=='cruise')return;c.keep=0;let best=null,bd=1e18;for(const d of DOCKS){const dd=hyp(d[0]-c.x,d[1]-c.y);if(dd<bd){bd=dd;best=d}}exitCar();if(best){P.x=best[0];P.y=best[1];ax=P.x;ay=P.y}const i=cars.indexOf(c);if(i>=0)cars.splice(i,1);CRUISE=null;chunkTick(true);toast(bd<2500?'テンダーボートで港におりました。またのご乗船を':'テンダーボートで一番近いマリーナまで送ってもらった','#7bdff2',3.5)}
 // ---- 操舵士：海の上の道を探す ----
-function wgLand(x,y){for(let k=0;k<LANDR.length;k++){const r=LANDR[k];if(r.br)continue;const m=k===0?470:310;if(x>=r.x0-m&&x<=r.x1+m&&y>=r.y0-m&&y<=r.y1+m)return true}return false}
+function wgLand(x,y){return waterBlocked(x,y,120)}
 function wgBuild(){const C=200,n=Math.ceil(W/C);WG={C,n,w:new Uint8Array(n*n)};for(let j=0;j<n;j++)for(let i=0;i<n;i++)WG.w[j*n+i]=wgLand(i*C+C/2,j*C+C/2)?0:1}
-function wgPath(x0,y0,x1,y1){if(!WG)wgBuild();const{C,n,w}=WG,cell=(x,y)=>[clamp(Math.floor(x/C),0,n-1),clamp(Math.floor(y/C),0,n-1)],near=(x,y)=>{let[i,j]=cell(x,y);if(w[j*n+i])return j*n+i;for(let r=1;r<6;r++)for(let a=-r;a<=r;a++)for(const[ii,jj]of[[i+a,j-r],[i+a,j+r],[i-r,j+a],[i+r,j+a]])if(ii>=0&&jj>=0&&ii<n&&jj<n&&w[jj*n+ii])return jj*n+ii;return-1};
+function wgPath(x0,y0,x1,y1){if(!WG)wgBuild();const{C,n,w}=WG,cell=(x,y)=>[clamp(Math.floor(x/C),0,n-1),clamp(Math.floor(y/C),0,n-1)],near=(x,y)=>{let[i,j]=cell(x,y);if(w[j*n+i])return j*n+i;for(let r=1;r<16;r++)for(let a=-r;a<=r;a++)for(const[ii,jj]of[[i+a,j-r],[i+a,j+r],[i-r,j+a],[i+r,j+a]])if(ii>=0&&jj>=0&&ii<n&&jj<n&&w[jj*n+ii])return jj*n+ii;return-1};
   const s0=near(x0,y0),g0=near(x1,y1);if(s0<0||g0<0)return null;const prev=new Int32Array(n*n).fill(-1),q=new Int32Array(n*n);let h=0,t=0;q[t++]=s0;prev[s0]=s0;
   while(h<t){const v=q[h++];if(v===g0)break;const vi=v%n,vj=(v/n)|0;for(const[di,dj]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const ii=vi+di,jj=vj+dj;if(ii<0||jj<0||ii>=n||jj>=n)continue;const u=jj*n+ii;if(prev[u]>=0||!w[u])continue;if(di&&dj&&(!w[vj*n+ii]||!w[jj*n+vi]))continue;prev[u]=v;q[t++]=u}}
   if(prev[g0]<0)return null;const pts=[];for(let v=g0;;v=prev[v]){pts.push([(v%n)*C+C/2,((v/n)|0)*C+C/2]);if(v===s0)break}pts.reverse();pts.push([x1,y1]);
   const clear=(a,b)=>{const d=hyp(b[0]-a[0],b[1]-a[1]),k=Math.ceil(d/80);for(let i=1;i<k;i++){const x=a[0]+(b[0]-a[0])*i/k,y=a[1]+(b[1]-a[1])*i/k;if(wgLand(x,y))return false}return true};const out=[[x0,y0]];let i=0;while(i<pts.length-1){let j=pts.length-1;while(j>i+1&&!clear(out[out.length-1],pts[j]))j--;out.push(pts[j]);i=j}return out.slice(1)}
-function cruiseGo(c,pt){const path=wgPath(c.x,c.y,pt.x,pt.y);if(!path){toast('そこへは海の道がつながっていない…','#ff6b6b',3);return}c.auto={n:pt.n,path,i:0,stuck:0,pt};pin=[pt.x,pt.y,pt.n];toast(`操舵士「かしこまりました。${pt.n}へ向かいます」　約${Math.round(path.reduce((a,q,i)=>a+hyp(q[0]-(i?path[i-1][0]:c.x),q[1]-(i?path[i-1][1]:c.y)),0)/100)/10}km`,'#d4af37',4)}
+function cruiseGo(c,pt){let path=wgPath(c.x,c.y,pt.x,pt.y);if(!path){const sp=reachSpot(c,pt);if(sp){c.x=sp[0];c.y=sp[1];c.vx=c.vy=c.av=0;toast('操舵士「ここは入り江で外に出られないので、タグボートで外の海まで引いてもらいます」','#d4af37',4);path=wgPath(c.x,c.y,pt.x,pt.y)}}if(!path){toast('そこへは海の道がつながっていない…','#ff6b6b',3);return}c.auto={n:pt.n,path,i:0,stuck:0,pt};pin=[pt.x,pt.y,pt.n];toast(`操舵士「かしこまりました。${pt.n}へ向かいます」　約${Math.round(path.reduce((a,q,i)=>a+hyp(q[0]-(i?path[i-1][0]:c.x),q[1]-(i?path[i-1][1]:c.y)),0)/100)/10}km`,'#d4af37',4)}
 function autoCtl(c,dt){const A=c.auto;if(A.back>0){A.back-=dt;if(A.back<=0){const p2=wgPath(c.x,c.y,A.pt.x,A.pt.y);if(p2){A.path=p2;A.i=0}}return[-1,0]}let q=A.path[A.i];if(!q){c.auto=null;return[0,0]}const d=hyp(q[0]-c.x,q[1]-c.y),last=A.i===A.path.length-1;if(!last&&d<(c.l>100?320:120)){A.i++;q=A.path[A.i]}
   const df=wrapA(Math.atan2(q[1]-c.y,q[0]-c.x)-c.a),dd=hyp(A.path[A.path.length-1][0]-c.x,A.path[A.path.length-1][1]-c.y);let thr=Math.abs(df)>1.2?.25:1;if(last&&dd<1500)thr=Math.min(thr,dd/1500);
   if(last&&dd<260){c.auto=null;pin=null;c.vx*=.5;c.vy*=.5;if(c===P.car||(SHIPIN&&SHIPIN.c===c))toast(`操舵士「${A.n}に到着しました」　🛳ボタンから下船できます`,'#d4af37',4);return[-1,0]}
@@ -1947,7 +1947,7 @@ function shipEnter(){const c=P.car,rk=shipRoomOf(c);if(!rk){toast('船内に入�
   SHIPIN={c,rk};c.keep=1;exitCar();enterRoom({to:rk,x:c.x,y:c.y});setTimeout(()=>{if(P.ins===rk)toast(c.auto?`船は「${c.auto.n}」へ航行中。船内を自由に歩けます`:'船内を自由に歩けます。入口にもどると甲板に出ます','#d4af37',3.5)},900)}
 function shipSpot(fn){const fx=(n,cols)=>{for(let i=0;i<n;i++)setTimeout(()=>{for(let k=0;k<6;k++)puff('fire',P.x+rr(-60,60),rr(30,70),P.y+rr(-60,60),rr(-40,40),rr(20,60),rr(-40,40),1.2,5,cols[R()*cols.length|0])},i*250)};
   if(fn==='shipShow'){toast('🎭 劇場のショーが始まった！ 歌とダンスとマジック','#ffd43b',3.5);[523,659,784,1047,988,784,880,1047].forEach((f,i)=>setTimeout(()=>beep(f,.25,'triangle',.05),i*260));fx(8,[0xff6b6b,0xffd43b,0x4dabf7,0xda77f2]);setTimeout(()=>{P.hp=Math.min(100,P.hp+30);toast('拍手かっさい！ 楽しかった（体力+30）','#9be15d',3)},2300)}
-  else if(fn==='shipDine'){openShop('🍽 メインダイニング',L=>{const g=adSec(L,'シェフのおすすめ（オーナーは無料）');for(const[n,h]of[['キャビアと前菜の盛り合わせ',30],['伊勢えびのグリル',50],['和牛ステーキ',70],['トリュフのリゾット',50],['デザートのアイスと花火',30],['シャンパンで乾杯',20]])adBtn(g,n,()=>{closeShop();P.hp=Math.min(100,P.hp+h);toast(`${n}… 最高においしい！（体力+${h}）`,'#ffd43b',3);beep(784,.1,'sine',.05);setTimeout(()=>beep(1047,.15,'sine',.05),120)})})}
+  else if(fn==='shipDine'){openShop('🍽 メインダイニング',L=>{const g=adSec(L,'シェフのおすすめ（オーナーは無料）');for(const[n,h]of[['キャビアと前菜の盛り合わせ',30],['伊勢えびのグリル',50],['和牛ステーキ',70],['トリュフのリゾット',50],['デザートのアイスと花火',30],['シャンパンで乾杯',20]])adBtn(g,n,()=>{closeShop();eatAnim(n,foodKind(n),h,isDrinkN(n),{say:`ウェイター「${n}でございます」`})})})}
   else if(fn==='shipCasino'){openCasino()}
   else if(fn==='shipDJ'){toast('🪩 DJの曲でダンス！ 船のクラブが盛り上がる','#ff8cc6',3.5);for(let i=0;i<16;i++)setTimeout(()=>beep(i%4===0?90:i%2?660:440,.08,i%4===0?'square':'triangle',.05),i*180);fx(10,[0xff2d95,0x22d3ee,0xa3e635,0xffd43b]);STAT.dance=(STAT.dance||0)+1}
   else if(fn==='shipBridge'){cruiseMenu()}
@@ -1957,8 +1957,8 @@ function shipSpot(fn){const fx=(n,cols)=>{for(let i=0;i<n;i++)setTimeout(()=>{fo
   else if(fn==='shipAqua'){toast('🐬 大水槽：イルカとサメと熱帯魚が泳いでいる。えさをあげた！','#4dabf7',3.5);P.hp=Math.min(100,P.hp+10);for(let i=0;i<12;i++)puff('smoke',ROOMS.cruiseIn.ox+rr(1650,2050),rr(30,110),rr(25,50),0,30,0,1,2,0xd0ebff)}
   else if(fn==='shipBook'){P.hp=Math.min(100,P.hp+25);toast('📖 暖炉の前で本を読んだ。ぱちぱち…落ちつく（体力+25）','#ffb070',3.5)}
   else if(fn==='shipJewel'){openShop('💎 ジュエリーショップ',L=>{const g=adSec(L,'エメラルド・クイーン限定');for(const[n,pr,f]of[['エメラルドのティアラ',2000000,()=>{OWN.look.cap='#2bd47d'}],['ダイヤモンドの王冠',10000000,()=>{OWN.look.cap='#e7f5ff'}],['ルビーの帽子かざり',800000,()=>{OWN.look.cap='#c9184a'}],['金のジャケット',1500000,()=>{OWN.look.sh='#d4af37'}],['サファイアのスーツ',1200000,()=>{OWN.look.sh='#1c3d7a'}]])adBtn(g,`${n}　$${pr.toLocaleString()}`,()=>{if(money<pr){toast('お金が足りません','#ff6b6b');return}money-=pr;f();save();STAT.jewel=(STAT.jewel||0)+1;toast(`${n}を身につけた！ キラキラ✨`,'#ffd43b',3);billBurst(P.x,20,P.y,10,30,50);redrawShop()})})}
-  else if(fn==='shipWine'){openShop('🍷 ワインセラー',L=>{const g=adSec(L,'ソムリエのおすすめ');for(const[n,h]of[['赤ワイン「シャトー・エメラルド 1982」',15],['白ワイン「エメラルド・ブラン 1995」',15],['シャンパン「ハーバー・ゴールド」',20],['ぶどうジュース（特級）',20],['りんごジュース（特級）',20],['スパークリングレモネード',20]])adBtn(g,n,()=>{closeShop();P.hp=Math.min(100,P.hp+h);toast(`${n}… すばらしい香り（体力+${h}）`,'#c9184a',3)})})}
-  else if(fn==='shipChamp'){toast('🥂 シャンパンタワーで乾杯！ 船じゅうが拍手','#ffd43b',3.5);for(let i=0;i<20;i++)puff('fire',ROOMS.cruiseIn.ox+600+rr(-20,20),rr(30,70),760+rr(-20,20),rr(-30,30),rr(30,80),rr(-30,30),1,4,0xffd43b);[784,988,1175,1568].forEach((f,i)=>setTimeout(()=>beep(f,.12,'triangle',.05),i*120))}
+  else if(fn==='shipWine'){openShop('🍷 ワインセラー',L=>{const g=adSec(L,'ソムリエのおすすめ');for(const[n,h]of[['赤ワイン「シャトー・エメラルド 1982」',15],['白ワイン「エメラルド・ブラン 1995」',15],['シャンパン「ハーバー・ゴールド」',20],['ぶどうジュース（特級）',20],['りんごジュース（特級）',20],['スパークリングレモネード',20]])adBtn(g,n,()=>{closeShop();eatAnim(n,foodKind(n),h,true,{say:`ソムリエ「${n}でございます」`})})})}
+  else if(fn==='shipChamp'){toast('🥂 シャンパンタワーで乾杯！ 船じゅうが拍手','#ffd43b',3.5);for(let i=0;i<20;i++)puff('fire',ROOMS.cruiseIn.ox+600+rr(-20,20),rr(30,70),760+rr(-20,20),rr(-30,30),rr(30,80),rr(-30,30),1,4,0xffd43b);[784,988,1175,1568].forEach((f,i)=>setTimeout(()=>beep(f,.12,'triangle',.05),i*120));setTimeout(()=>eatAnim('シャンパンタワーのシャンパン','champ',15,true,{say:'ウェイター「乾杯！」'}),900)}
   else if(fn==='shipPhoto'){toast('📷 大階段で記念写真！ カメラを回してポーズ','#ffd43b',2.5);setTimeout(()=>photoOn(),300)}
   else if(fn==='shipMovie'){toast('🎬 シアタールームで映画「ハーバーシティ物語」を見た','#ffd43b',3.5);[392,523,659,523].forEach((f,i)=>setTimeout(()=>beep(f,.3,'sine',.04),i*400));setTimeout(()=>{P.hp=Math.min(100,P.hp+20)},1600)}}
 
@@ -2026,6 +2026,24 @@ function buildCruiseLux(r){if(CLUX)return;const o=r.ox,G=new THREE.Group();scene
   CLUX=L}
 function cruiseLuxTick(dt){if(!CLUX||P.ins!=='cruiseIn')return;const L=CLUX;L.t+=dt;for(const f of L.fish){f.x+=f.v*dt;if(f.x>2070||f.x<1635){f.v=-f.v}const o=ROOMS.cruiseIn.ox;f.g.position.set(o+f.x,f.y+Math.sin(L.t*1.5+f.ph)*(f.big?6:3),f.z+Math.sin(L.t*.8+f.ph)*3);f.g.rotation.y=f.v>0?0:PI}
   if(L.gem)L.gem.rotation.y+=dt*.8;if(L.globe)L.globe.rotation.y+=dt*.5;for(const g of L.gems||[])g.rotation.y+=dt*2}
+
+// ===== 食べ物・飲み物：どこでも食べる（飲む）アニメーション =====
+const isDrinkN=n=>/ワイン|シャンパン|カクテル|ウイスキー|ジュース|レモネード|水|コーヒー|紅茶|ドリンク|乾杯|ソーダ|ミルク/.test(n);
+function foodKind(n){return /赤ワイン/.test(n)?'wineR':/白ワイン|ロゼ/.test(n)?'wineW':/シャンパン|乾杯/.test(n)?'champ':/カクテル/.test(n)?'cocktail':/ウイスキー/.test(n)?'whisky':/ぶどう/.test(n)?'juice#7048e8':/りんご/.test(n)?'juice#ffd43b':/オレンジ/.test(n)?'juice#ff922b':/レモネード|水|ソーダ/.test(n)?'juice#d0ebff':/ジュース|ドリンク/.test(n)?'juice#4dabf7':/紅茶|マカロン/.test(n)?'macaron':/ステーキ|和牛|フルコース|ディナー/.test(n)?'steakS':/寿司|すし/.test(n)?'sushi':/ロブスター|伊勢えび/.test(n)?'lobster':/キャビア|前菜/.test(n)?'caviar':/リゾット|パスタ/.test(n)?'risotto':/パフェ|アイス/.test(n)?'ice':/お菓子/.test(n)?'chips':guessFood(n)}
+let VEAT=null;
+function eatAnim(n,kind,hp,drink,o={}){kind=kind||foodKind(n);if(drink===undefined)drink=isDrinkN(n);if(EAT||VEAT){toast('食べ終わってから次をどうぞ','#fff');return}
+  if(!P.car&&!P.air&&!P.ride&&!P.flight&&!over){startEat({n,kind,hp,drink,say:o.say,alc:o.alc});return}
+  const it=foodModel(kind);it.scale.setScalar(2.2);scene.add(it);VEAT={it,n,hp,drink,alc:o.alc,t:0,b:0,bites:3,fx:[]};toast(o.say||`${n}どうぞ`,'#ffffff',1.5)}
+function veatTick(dt){for(let i=FTX2.length-1;i>=0;i--){const f2=FTX2[i];f2.t+=dt;f2.sp.position.y+=dt*9;f2.sp.material.opacity=Math.max(0,1-f2.t/f2.life);if(f2.t>f2.life){scene.remove(f2.sp);FTX2.splice(i,1)}}const e=VEAT;if(!e)return;e.t+=dt;const d=new THREE.Vector3();camera.getWorldDirection(d);const up=camera.up,p=camera.position;const raise=e.t<.5?e.t/.5:1,f=e.t>.6?((e.t-.6)%1.1)/1.1:0,lift=Math.sin(Math.min(1,f*1.6)*PI)*.6;
+  e.it.position.set(p.x+d.x*14,p.y+d.y*14-5+raise*1.5+lift*2,p.z+d.z*14);e.it.rotation.y=Math.atan2(-d.x,-d.z);e.it.rotation.z=e.drink?-lift*.8:0;
+  if(e.t>.6&&f>.42&&e.lb!==Math.floor((e.t-.6)/1.1)){e.lb=Math.floor((e.t-.6)/1.1);e.b++;const q=e.it.position;floatTxt(e.drink?'ごくごく':'もぐもぐ',q.x,q.y+4,q.z,'#fff3bf');for(let i=0;i<5;i++)puff('fire',q.x,q.y+1,q.z,rr(-6,6),rr(3,10),rr(-6,6),.4,.5,e.drink?0x74c0fc:0xe9c46a);beep(e.drink?330:240,.07,'sine',.04);e.it.scale.setScalar(2.2*Math.max(.2,1-e.b/e.bites))}
+  if(e.b>=e.bites&&f>.8){scene.remove(e.it);P.hp=Math.min(100,P.hp+e.hp);if(e.alc&&typeof LIMO!=='undefined'&&LIMO)LIMO.tipsy=Math.min(40,(LIMO.tipsy||0)+12);save();toast(`${e.n}を${e.drink?'飲んだ':'食べた'}！ おいしい！（体力+${e.hp}）`,'#9be15d',2.8);[659,784,1047].forEach((q,i)=>setTimeout(()=>beep(q,.1,'sine',.05),i*90));VEAT=null}
+}
+
+// 行き先につながる海のうち、船にいちばん近くて船が回れる場所
+function reachSpot(c,pt){if(!WG)wgBuild();const{C,n,w}=WG,cl=(x)=>clamp(Math.floor(x/C),0,n-1);let g0=cl(pt.y)*n+cl(pt.x);if(!w[g0]){let best=-1,bd=1e18;for(let j=0;j<n;j++)for(let i=0;i<n;i++)if(w[j*n+i]){const d=hyp(i*C+C/2-pt.x,j*C+C/2-pt.y);if(d<bd){bd=d;best=j*n+i}}g0=best}if(g0<0)return null;
+  const seen=new Uint8Array(n*n),q=new Int32Array(n*n);let h=0,t=0;q[t++]=g0;seen[g0]=1;while(h<t){const v=q[h++],vi=v%n,vj=(v/n)|0;for(const[di,dj]of[[1,0],[-1,0],[0,1],[0,-1]]){const ii=vi+di,jj=vj+dj;if(ii<0||jj<0||ii>=n||jj>=n)continue;const u=jj*n+ii;if(seen[u]||!w[u])continue;seen[u]=1;q[t++]=u}}
+  const cand=[];for(let k=0;k<t;k++){const v=q[k],x=(v%n)*C+C/2,y=((v/n)|0)*C+C/2;cand.push([hyp(x-c.x,y-c.y),x,y])}cand.sort((a,b)=>a[0]-b[0]);for(const[,x,y]of cand.slice(0,400))if(c.l<=100||ringClear(x,y,c.l/2+40))return[x,y];return cand.length?[cand[0][1],cand[0][2]]:null}
 let raceAsk=-9;
 function raceTick(dt){for(const R_ of RACE)if(R_.ring)R_.ring.material.opacity=.5+.4*Math.sin(time*4);
   if(!RC){if(P.car&&!P.ins&&state==='play'&&time-raceAsk>3)for(const R_ of RACE)if(!!R_.water===!!CT[P.car.type].boat&&hyp(P.car.x-R_.st[0],P.car.y-R_.st[1])<(R_.water?60:38)&&hyp(P.car.vx,P.car.vy)<80){raceAsk=time;openShop('🏁 '+R_.n,L=>{const g=adSec(L,`チェックポイント ${R_.cps.length}こ・約${(R_.len/1000).toFixed(1)}km　金メダル ${fmtT(R_.par)}${raceBest[R_.n]?'　自己ベスト '+fmtT(raceBest[R_.n]):''}`);adBtn(g,'スタート！（金メダルで $100,000、完走で $20,000）',()=>{closeShop();raceStart(R_)})});break}return}
@@ -2238,7 +2256,7 @@ function useFurn(it){const d=FC[it.k],u=it.m?it.m.userData:{},Y=(it.in?0:groundH
     case 'juke':if(JUKE&&JUKE.it===it){JUKE=null;toast('音楽を止めた')}else{JUKE={it,t:0,n:0};toast('ジュークボックス ♪ 音楽スタート','#ff6bd6')}break;
     case 'disco':u.party=u.party?0:30;if(u.beams)u.beams.visible=!!u.party;toast(u.party?'パーティータイム！ ミラーボールが回る':'パーティーおしまい','#ff6bd6');break;
     case 'tramp':PB={t:0,it};toast('ぴょーん！','#9be15d');break;
-    case 'vend':P.hp=Math.min(100,P.hp+25);beep(200,.08,'square',.05);setTimeout(()=>beep(120,.1,'square',.05),160);toast('ガコン！ ジュースを飲んだ（体力+25）','#9be15d');break;
+    case 'vend':beep(200,.08,'square',.05);setTimeout(()=>beep(120,.1,'square',.05),160);eatAnim('自販機のジュース','juice#4dabf7',25,true,{say:'ガコン！ ジュースが出てきた'});break;
     case 'slot':if(u.spin)return;if(!pay(10000))return;save();u.spin=1.6;if(u.lever)u.lever.rotation.z=-.9;toast('スロットを回した（$10,000）','#d0bfff');break;
     case 'bbq':u.cook=3.5;if(u.meat)u.meat.forEach(q=>q.visible=true);toast('ジュージュー… 肉を焼いています','#ffb070');break;
     case 'launch':{const x0=P.x,y0=P.y;P.x=it.x;P.y=it.y;perkFireworks();P.x=x0;P.y=y0}break;
@@ -2260,7 +2278,7 @@ function furnTick(dt){fplTick();billTick(dt);tracerTick(dt);const pm=meshes.get(
     if(u.spin>0){u.spin-=dt;if(((time*14)|0)!==((time*14-dt*14)|0)){SLOTR=SLOTR.map(()=>(R()*SLOTS.length)|0);drawSlot()}if(u.lever)u.lever.rotation.z*=.9;if(u.spin<=0){u.spin=0;const r=R();SLOTR=r<.02?[0,0,0]:r<.1?(()=>{const s2=1+((R()*4)|0);return[s2,s2,s2]})():r<.4?(()=>{const a=(R()*5)|0;return[a,a,(a+1+((R()*4)|0))%5]})():[0,1,2].map(()=>(R()*5)|0);
       if(SLOTR[0]===SLOTR[1]&&SLOTR[1]===SLOTR[2]&&r>=.1)SLOTR[2]=(SLOTR[2]+1)%5;drawSlot();const w3=SLOTR[0]===SLOTR[1]&&SLOTR[1]===SLOTR[2],w2=SLOTR[0]===SLOTR[1]||SLOTR[1]===SLOTR[2];const win=w3?(SLOTR[0]===0?1000000:100000):w2?20000:0;
       if(win){money+=win;save();billBurst(it.x,Y+50,it.y,win>=100000?40:10,40,70);toast(win>=1000000?'777！ 大当たり +$1,000,000':`当たり！ +$${win.toLocaleString()}`,'#ffd23f',3.5);[784,988,1175,1568].forEach((f,i)=>setTimeout(()=>beep(f,.12,'square',.04),i*110))}else toast('はずれ…','#adb5bd')}}
-    if(u.cook>0){u.cook-=dt;if(R()<dt*20)puff('smoke',it.x+rr(-6,6),Y+42,it.y,0,25,0,1.4,8,0x9a9a9a);if(u.cook<=0){u.meat.forEach(q=>q.visible=false);P.hp=Math.min(100,P.hp+40);toast('ステーキが焼けた！ いただきます（体力+40）','#9be15d',3)}}
+    if(u.cook>0){u.cook-=dt;if(R()<dt*20)puff('smoke',it.x+rr(-6,6),Y+42,it.y,0,25,0,1.4,8,0x9a9a9a);if(u.cook<=0){u.meat.forEach(q=>q.visible=false);eatAnim('焼きたてステーキ','steakS',40,false,{say:'ステーキが焼けた！ いただきます'})}}
     if(u.lid){const op=u.open>0;if(op)u.open-=dt;u.lid.rotation.x+=((op?-1.9:0)-u.lid.rotation.x)*Math.min(1,dt*5);if(!op&&u.gold)u.gold.visible=false}}
   if(fpT>.05)fpT=0;if(tvOn&&P.ins!=='estate'){movT+=dt;if((movT*20|0)!==((movT-dt)*20|0))drawMovie(movT)}
   const fb=$('bFurn');if(fb){const v=state==='play'&&isOwner()&&!P.car&&!P.air&&!P.ride&&!over&&(P.ins==='estate'||onEmer());const sv=v?'':'none';if(fb.style.display!==sv)fb.style.display=sv;if(v){const it=FPL?null:nearFurn(),t=FPL?'置く':it?'家具：'+FC[it.k].n:'家具';if(fb.textContent!==t)fb.textContent=t}else if(FPL)cancelPlace()}}
@@ -2950,6 +2968,19 @@ function foodModel(k){const g=new THREE.Group();
   else if(k==='hotdog'){const q=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,3.4,10),FM('#c2410c'));q.rotation.z=PI/2;g.add(q);boxM(3,.8,1.2,'#f4c27a',0,-.4,0,g);boxM(2.8,.15,.4,'#ffd43b',0,.45,0,g)}
   else if(k==='pizza'){const q=new THREE.Mesh(new THREE.CylinderGeometry(2,2,.3,3,1,false,0,PI/2),FM('#ffd43b'));g.add(q);sphM(.3,'#c92a2a',.5,.2,.6,1,.4,1,g);sphM(.3,'#c92a2a',1,.2,.3,1,.4,1,g)}
   else if(k==='ramen'){cylM(1.4,1.1,1.2,'#c92a2a',0,0,0,g);cylM(1.3,1.3,.15,'#f2c14e',0,.6,0,g)}
+  else if(k==='wineR'||k==='wineW'||k==='champ'){const gl=new THREE.MeshStandardMaterial({color:0xe9f5ff,transparent:true,opacity:.45,roughness:.05});const st=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,1.6,6),gl);st.position.y=-.9;g.add(st);const ba=new THREE.Mesh(new THREE.CylinderGeometry(.6,.6,.1,10),gl);ba.position.y=-1.7;g.add(ba);
+    if(k==='champ'){const b=new THREE.Mesh(new THREE.CylinderGeometry(.42,.2,1.8,10),gl);b.position.y=.8;g.add(b);cylM(.36,.18,1.4,'#f2d16b',0,.7,0,g)}else{const b=new THREE.Mesh(new THREE.SphereGeometry(.75,12,8,0,PI*2,PI*.25,PI*.75),gl);b.position.y=.6;g.add(b);sphM(.62,k==='wineR'?'#7a1020':'#f1e3a0',0,.35,0,1,.7,1,g)}}
+  else if(k==='cocktail'){const gl=new THREE.MeshStandardMaterial({color:0xe9f5ff,transparent:true,opacity:.45});const c=new THREE.Mesh(new THREE.ConeGeometry(.9,1.1,12),gl);c.rotation.x=PI;c.position.y=.8;g.add(c);const cc=new THREE.Mesh(new THREE.ConeGeometry(.75,.9,12),FM('#ff8cc6'));cc.rotation.x=PI;cc.position.y=.85;g.add(cc);cylM(.1,.1,1.4,'#e9f5ff',0,-.4,0,g);sphM(.22,'#e03131',.5,1.4,0,1,1,1,g)}
+  else if(k==='whisky'){const gl=new THREE.MeshStandardMaterial({color:0xe9f5ff,transparent:true,opacity:.4});const b=new THREE.Mesh(new THREE.CylinderGeometry(.8,.7,1.4,10),gl);g.add(b);cylM(.7,.62,.8,'#c27a2c',0,-.25,0,g);boxM(.5,.5,.5,'#e7f5ff',.15,.2,.1,g)}
+  else if(k.startsWith('juice')){const col=k.slice(5)||'#ff922b',gl=new THREE.MeshStandardMaterial({color:0xe9f5ff,transparent:true,opacity:.4});const b=new THREE.Mesh(new THREE.CylinderGeometry(.75,.6,2.2,10),gl);g.add(b);cylM(.68,.56,1.7,col,0,-.2,0,g);cylM(.08,.08,2.6,'#ffffff',.3,.6,0,g)}
+  else if(k==='tea'){cylM(.9,.7,1.1,'#ffffff',0,0,0,g);cylM(.82,.82,.1,'#a0522d',0,.5,0,g);cylM(1.4,1.4,.15,'#ffffff',0,-.6,0,g);sphM(.4,'#f783ac',1.2,-.4,0,1,.6,1,g);sphM(.4,'#69db7c',-1.1,-.4,.3,1,.6,1,g)}
+  else if(['steakS','sushi','lobster','caviar','risotto','course'].includes(k)){cylM(2,1.8,.25,'#ffffff',0,-.4,0,g);cylM(1.6,1.6,.05,'#d4af37',0,-.25,0,g);
+    if(k==='steakS'||k==='course'){boxM(2,.6,1.3,'#6b2e1a',0,0,0,g);sphM(.35,'#2b8a3e',1.1,0,.6,1,.6,1,g);boxM(.5,.4,.5,'#f08c00',-1.1,0,.5,g)}
+    else if(k==='sushi'){for(let i=0;i<4;i++){boxM(.9,.4,.5,'#ffffff',-1.2+i*.8,0,0,g);boxM(.95,.18,.55,['#ff6b6b','#ff922b','#fff3bf','#e03131'][i],-1.2+i*.8,.28,0,g)}}
+    else if(k==='lobster'){sphM(1,'#e03131',0,.1,0,1.6,.5,.7,g);sphM(.35,'#c92a2a',1.5,.1,.5,1,.6,1,g);sphM(.35,'#c92a2a',1.5,.1,-.5,1,.6,1,g)}
+    else if(k==='caviar'){cylM(.7,.6,.6,'#adb5bd',0,0,0,g);sphM(.6,'#111111',0,.35,0,1,.4,1,g);boxM(1.2,.2,.6,'#f1e3c8',1.2,-.05,0,g)}
+    else{sphM(1.1,'#f1e3a0',0,0,0,1.3,.45,1,g);sphM(.3,'#343a40',.3,.3,.2,1,.6,1,g);sphM(.25,'#2b8a3e',-.3,.3,-.2,1,.6,1,g)}}
+  else if(k==='macaron'){for(let i=0;i<3;i++){cylM(.6,.6,.5,['#f783ac','#69db7c','#ffd43b'][i],-.8+i*.8,0,0,g);cylM(.55,.55,.2,'#ffffff',-.8+i*.8,.05,0,g)}}
   else{sphM(.9,'#b5651d',0,0,0,1,.9,1,g)}
   return g}
 function dishModel(k){const g=new THREE.Group(),food=new THREE.Group();g.add(food);const W='#ffffff';
@@ -2969,7 +3000,7 @@ function startEat(o){if(P.car||P.air||P.ride)return;EAT=Object.assign({ph:o.rest
   if(o.cash&&r){const it=foodModel(o.kind);it.scale.setScalar(2.4);it.position.set(r.ox+250,22,43);scene.add(it);EAT.item=it;beep(1200,.05,'square',.04);toast(`店員「いらっしゃいませ。${o.n}ですね」`,'#ffffff',2)}
   else if(o.rest&&r){const sp=o.seat,tx=r.ox+sp.x,y0=sp.y-90;EAT.sx=tx;EAT.sy=y0+79;EAT.tx=tx;EAT.dy=y0+42;EAT.wtx=tx+72;EAT.wty=y0+38;P.x=EAT.sx;P.y=EAT.sy;P.a=-PI/2;camYaw=-PI/2;
     const w=personModel('#212529','#e0ac69','#3b2a1a');w.scale.setScalar(.95);w.position.set(r.ox+360,0,80);scene.add(w);EAT.waiter=w;EAT.wx=r.ox+360;EAT.wy=80;const tray=new THREE.Group();boxM(14,.6,10,'#adb5bd',0,0,0,tray);tray.position.set(6,15,0);w.add(tray);const d=dishModel(o.kind);d.scale.setScalar(.8);d.position.y=.4;tray.add(d);EAT.dish=d;EAT.tray=tray;toast(`店員「${o.n}ですね。少々お待ちください」`,'#ffffff',2.5)}
-  else{const it=foodModel(o.kind);EAT.item=it;scene.add(it);EAT.ph='take';toast(`${o.n}どうぞ！`,'#ffffff',1.5)}}
+  else{const it=foodModel(o.kind);EAT.item=it;it.position.set(P.x+Math.cos(P.a)*14,16,P.y+Math.sin(P.a)*14);scene.add(it);EAT.ph='take';toast(o.say||`${o.n}どうぞ！`,'#ffffff',1.5)}}
 function eatPose(){const e=EAT,g=meshes.get(P);if(!g)return;const u=g.userData;if(e.rest&&e.ph!=='done2'){u.legs[0].rotation.z=u.legs[1].rotation.z=PI/2;g.position.y+=6.9;g.rotation.y=PI/2}
   let arm=.15;if(e.ph==='take')arm=Math.min(1,e.t/.5)*.7;else if(e.ph==='eat'){const f=(e.t%1.1)/1.1;arm=.7+Math.sin(Math.min(1,f*1.6)*PI)*1.55}else if(e.ph==='done')arm=.4;else if(e.rest&&(e.ph==='serve'||e.ph==='wait'||e.ph==='sit'))arm=.35;
   u.arms[1].rotation.z=arm;u.arms[0].rotation.z=e.ph==='eat'&&e.rest?.5:u.arms[0].rotation.z;
@@ -2994,7 +3025,7 @@ const BIGFOOD={whs:[['ホットドッグとドリンクのセット',2,30],['ピ
   mall:[['ラーメン',8,40],['回転ずし',12,50],['たこ焼き',5,25],['クレープ',5,20],['タピオカドリンク',5,15]],super:[['お弁当',6,35],['おにぎり2個',3,20],['フルーツの詰め合わせ',8,25],['パン',2,12]]};
 function openBigFood(m){const L0=BIGFOOD[m]||[];openShop({whs:'フードコート',nord:'レストラン',mall:'フードコート',super:'スーパー'}[m]||'食べ物',L=>{const g=adSec(L,'メニュー（体力が回復）');for(const[n,pr,hp]of L0){const p2=OWN.member&&m==='whs'?Math.max(1,Math.round(pr/2)):pr;adBtn(g,`${n}　$${p2}（体力+${hp}）`,()=>{if(EAT){toast('食べ終わってから注文してね','#fff');return}if(!pay(p2))return;save();closeShop();startEat({n,hp,kind:guessFood(n),drink:/ドリンク|タピオカ|ジュース/.test(n)})})}})}
 function openWhsBuy(){openShop('まとめ買い（倉庫型スーパー）',L=>{let g=adSec(L,OWN.member?'会員カード：持っています（フードコートが半額）':'会員になるとフードコートが半額');if(!OWN.member)adBtn(g,'会員になる（$60）',()=>{if(!pay(60))return;OWN.member=1;save();toast('会員カードを作った！','#9be15d',2.5);openWhsBuy()});
-  g=adSec(L,'まとめ買い');const IT=[['救急箱（体力満タン）',80,()=>{P.hp=100}],['防弾ベスト（新品）',350,()=>{P.arm=100}],['花火セット（その場で打ち上げ）',200,()=>perkFireworks()],['大袋のお菓子（体力+20）',15,()=>{P.hp=Math.min(100,P.hp+20)}],['ペットボトルの水 24本（体力+15）',10,()=>{P.hp=Math.min(100,P.hp+15)}],['キャンプ用品セット',300,()=>{OWN.camp=(OWN.camp||0)+1}]];
+  g=adSec(L,'まとめ買い');const IT=[['救急箱（体力満タン）',80,()=>{P.hp=100}],['防弾ベスト（新品）',350,()=>{P.arm=100}],['花火セット（その場で打ち上げ）',200,()=>perkFireworks()],['大袋のお菓子（体力+20）',15,()=>{setTimeout(()=>eatAnim('大袋のお菓子','chips',20,false),300)}],['ペットボトルの水 24本（体力+15）',10,()=>{setTimeout(()=>eatAnim('ペットボトルの水','bottle',15,true),300)}],['キャンプ用品セット',300,()=>{OWN.camp=(OWN.camp||0)+1}]];
   for(const[n,pr,fn2]of IT)adBtn(g,`${n}　$${pr}`,()=>{if(!pay(pr))return;fn2();save();closeShop();toast(`${n}を買った！`,'#ffd23f',2.5);beep(660,.08);beep(990,.1,'square',.04)})})}
 const NFURN=[['ソファ「ヨーナス」',499],['ベッド「ソルベルグ」',699],['照明「リューメン」',49],['観葉植物',19],['本棚「ビブリオ」',129],['ダイニングセット',399],['クッション3個',15],['北欧ラグ',89]];
 function openNordBuy(){openShop(`家具を買う（自宅に配送・今まで ${(OWN.nfurn||[]).length}点）`,L=>{const g=adSec(L,'北欧家具');for(const[n,pr]of NFURN)adBtn(g,`${(OWN.nfurn||[]).includes(n)?'✔ ':''}${n}　$${pr}`,()=>{if(!pay(pr))return;OWN.nfurn=(OWN.nfurn||[]).concat(n);save();closeShop();toast(`${n}を買った。ご自宅に配送しました（家具 ${OWN.nfurn.length}点）`,'#ffd23f',3);beep(660,.08);beep(990,.1,'square',.04)})})}
@@ -3211,7 +3242,7 @@ const ESC_T={lead:'humvee',suv:'police',swat:'swat',hum:'humvee'},ESC_SLOT={suv:
 const MCD={helis:[],ev:null,cd:0,on:false};
 // ===== 豪邸の執事とシェフ =====
 const MEALS=[['シェフ特製ステーキ',30],['お寿司の盛り合わせ',30],['トリュフのパスタ',25],['ロブスターのグリル',30],['フルーツパフェ',20],['マカロンと紅茶',15]];
-function serve(who,n,hp,alc){toast(`${who}「かしこまりました。${n}をご用意いたします」`,'#d4af37',2.2);beep(523,.08,'sine',.04);setTimeout(()=>{P.hp=Math.min(100,P.hp+hp);if(alc)LIMO.tipsy=Math.min(40,LIMO.tipsy+12);toast(`${n}をいただいた。おいしい！ 体力+${hp}${alc?'（ほろ酔い）':''}`,'#9be15d',2.8);beep(659,.08,'sine',.04);beep(784,.1,'sine',.04)},1500)}
+function serve(who,n,hp,alc){toast(`${who}「かしこまりました。${n}をご用意いたします」`,'#d4af37',2.2);beep(523,.08,'sine',.04);setTimeout(()=>eatAnim(n,foodKind(n),hp,isDrinkN(n),{alc,say:`${who}「${n}でございます」`}),1200)}
 function openButler(chef){openShop(chef?'シェフ':'執事',L=>{let g;
   if(!chef){g=adSec(L,'お世話');
     adBtn(g,'お風呂の用意（体力満タン）',()=>{closeShop();toast('執事「お風呂の用意ができております」','#d4af37',2.2);setTimeout(()=>{P.hp=100;toast('大理石のお風呂でゆっくりした（体力満タン）','#7bdff2',3)},1400)});
