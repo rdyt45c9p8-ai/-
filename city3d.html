@@ -955,7 +955,7 @@ function scare(x,y,r){for(const p of peds)if(p.st!=='down'&&hyp(p.x-x,p.y-y)<r){
 function knock(p,vx,vy){p.st='down';p.tm=4;p.vx=vx;p.vy=vy}
 function lockTarget(rng){let best=null,bd=rng||430;const ck=t=>{const dx=t.x-P.x,dy=t.y-P.y,d=hyp(dx,dy);if(d>bd||d<4)return;if(Math.abs(wrapA(Math.atan2(dy,dx)-P.a))<.5){bd=d;best=t}};for(const p of peds)if(p.st!=='down')ck(p);for(const c of cars)if(!c.dead&&(c.ai||c.rwAi))ck(c);return best}
 function fire(){if(fireT>0||P.car||P.air||P.ins||over)return;const w=WP[wpn];if(ammo[wpn]<=0){wpn='fist';toast('弾切れ！','#ff6b6b');return}
-  ammo[wpn]--;fireT=w.rate;vmKick=1;const tg=lockTarget(w.rng),a0=tg?Math.atan2(tg.y-P.y,tg.x-P.x):P.a;P.a=a0;const a=a0+rr(-w.spr,w.spr)*(w.pel>1?.3:1);
+  if(!pon('infAmmo'))ammo[wpn]--;fireT=w.rate;vmKick=1;const tg=lockTarget(w.rng),a0=tg?Math.atan2(tg.y-P.y,tg.x-P.x):P.a;P.a=a0;const a=a0+rr(-w.spr,w.spr)*(w.pel>1?.3:1);
   const bs=w.spd||1100;for(let q=0;q<w.pel;q++){const aq=w.pel>1?a0+rr(-w.spr,w.spr):a;buls.push({x:P.x+Math.cos(aq)*12,y:P.y+Math.sin(aq)*12,vx:Math.cos(aq)*bs*rr(.92,1.05),vy:Math.sin(aq)*bs*rr(.92,1.05),l:(w.life||.45)*(w.pel>1?rr(.8,1.1):1),dmg:w.dmg,own:'p'})}puff('fire',P.x+Math.cos(a)*14,13,P.y+Math.sin(a)*14,0,0,0,.06,w.cat==='sg'||w.cat==='sr'?11:6,0xffdc78);sendEv({k:'shot',x:Math.round(P.x),y:Math.round(P.y),a:Math.round(a*1000)/1000,w:wpn});if(w.cat==='sr'||w.cat==='sg')shake=Math.max(shake,.12);
   noise(.07,.3);beep(w.snd,w.cat==='sr'||w.cat==='sg'?.14:.06,'square',w.cat==='sr'||w.cat==='sg'||w.cat==='lmg'?.08:.05,60);scare(P.x,P.y,320);if(time-shotT>2&&policeNear(500)){shotT=time;addWanted(1)}if(ammo[wpn]<=0){wpn='fist';toast('弾切れ！','#ff6b6b')}}
 function updBullets(dt){for(const b of buls){for(let s=0;s<3&&b.l>0;s++){b.x+=b.vx*dt/3;b.y+=b.vy*dt/3;
@@ -990,7 +990,7 @@ function boom(x,z,y,byP){noise(.9,.7);beep(90,.6,'sawtooth',.12,30);
     for(const p of peds){const d=hyp(p.x-x,p.y-y);if(d<120&&p.st!=='down')knock(p,(p.x-x)/(d||1)*200,(p.y-y)/(d||1)*200)}
     if(!P.car&&!P.air&&!P.ins&&hyp(P.x-x,P.y-y)<100)hurt(40*(1-hyp(P.x-x,P.y-y)/100)+10)}
   if(byP&&time-crimeT>1){crimeT=time;addWanted(1)}if(hyp(x-ax,y-ay)<700)shake=.5}
-function carBoom(c){c.burn=0;c.dead=true;c.vx*=.2;c.vy*=.2;const inP=P.car===c;boom(c.x,0,c.y,c.byP);if(inP){exitCar();hurt(45)}}
+function carBoom(c){if(c===P.car&&pon('carShield')){c.burn=0;c.hp=Math.max(c.hp,c.hpMax*.5);toast('こわれない車：爆発をふせいだ','#d4af37',1.5);return}c.burn=0;c.dead=true;c.vx*=.2;c.vy*=.2;const inP=P.car===c;boom(c.x,0,c.y,c.byP);if(inP){exitCar();hurt(45)}}
 function hurt(n){if(perk('thick'))n*=.5;if(facHas('agtrain'))n*=.7;if(P.inv>0||over)return;if(P.arm>0){const a=Math.min(P.arm,n*.7);P.arm-=a;n-=a}P.hp-=n;P.inv=.6;if(P.hp<=0){P.hp=0;gameOver('dead')}}
 function gameOver(k){over={k,t:3};const lose=(k==='dead'?perk('noLoss'):perk('noFine'))?0:k==='dead'?Math.min(money,Math.max(100,Math.round(money*.1))):Math.min(money,Math.max(200,Math.round(money*.15)));money-=lose;over.lose=lose;save();
   if(mis&&mis.kind==='cop')copEnd();P.duty=false;if(mis){const k=mis.kind;if(mis.car)mis.car.bounty=0;mis=null;placeJob(k)}if(P.car){P.car.ctl=[0,0,1];P.car=null}P.air=null;if(P.ins)leaveRoom(true);P.ride=null;P.flight=null;FL=null;for(const k in ammo)ammo[k]=0;wpn='fist';rob=null;P.arm=0;if(P.loot){toast(`盗んだ $${P.loot} は没収された…`,'#ff6b6b',3.5);P.loot=0};beep(220,.5,'sawtooth',.1,80)}
@@ -1099,7 +1099,7 @@ function update(dt){if(PHOTO)return;time+=dt;weather(dt);const pc=clock;clock=(c
   else{let mx=0,my=0,run=false;
     if(jOn){const fx=Math.cos(camYaw),fy=Math.sin(camYaw),f=-joy.y,s2=joy.x;mx=fx*f-fy*s2;my=fy*f+fx*s2;run=jm>.96}
     else{if(time-lookT>.2)camYaw+=kx*2.4*dt;mx=Math.cos(camYaw)*ky;my=Math.sin(camYaw)*ky;if(kx&&!ky)P.a=P.a+wrapA(camYaw-P.a)*Math.min(1,dt*10);run=!!keys.shift}
-    const m=hyp(mx,my);if(m>1){mx/=m;my/=m}const sp=run?240:160;P.x+=mx*sp*dt+P.kx*dt;P.y+=my*sp*dt+P.ky*dt;P.kx*=Math.exp(-5*dt);P.ky*=Math.exp(-5*dt);
+    const m=hyp(mx,my);if(m>1){mx/=m;my/=m}const sp=(run?240:160)*(pon('superRun')?1.6:1);P.x+=mx*sp*dt+P.kx*dt;P.y+=my*sp*dt+P.ky*dt;P.kx*=Math.exp(-5*dt);P.ky*=Math.exp(-5*dt);
     if(m>.1){P.a=P.a+wrapA(Math.atan2(my,mx)-P.a)*Math.min(1,dt*12);P.ph+=dt*m*(run?16:11)}for(const[nx,ny,pen]of pushOut(P.x,P.y,8)){P.x+=nx*pen;P.y+=ny*pen}
     if(wpn!=='fist'&&hb&&!P.ins)fire()}
   ax=P.ins?P.out.x:P.air?P.air.x:P.x;ay=P.ins?P.out.y:P.air?P.air.y:P.y;
@@ -1125,7 +1125,7 @@ function update(dt){if(PHOTO)return;time+=dt;weather(dt);const pc=clock;clock=(c
     else{let bd=88;for(const c of cars){if(c.dead||c.burn>0)continue;const d=hyp(c.x-P.x,c.y-P.y);if(d<bd){bd=d;P.near=c}}for(const o of airs){if(o.dead||(o.used&&o.used!==myNid()))continue;const d=hyp(o.x-P.x,o.y-P.y);if(d<AT[o.type].near&&d<bd+20){bd=d;P.near=o}}
       if(WS())for(const q of pv.values()){if(q.m!=='c'||!q.nid)continue;const d=hyp(q.x-P.x,q.y-P.y);if(d<75&&d-30<bd&&riders(q.nid)<(q.t==='bike'?1:3)){bd=d-30;P.near={ride:q,x:q.x,y:q.y,type:q.t}}}
       if(!doorT)for(const d of DOORS)if(hyp(d.x-P.x,d.y-P.y)<20){enterRoom(d);break}}}
-  if(!P.ins&&!over){for(const c of cash)if(hyp(c.x-P.x,c.y-P.y)<(P.car?30:20)&&!P.air){money+=c.v;save();toast('+'+fmt(c.v),'#9be15d',1.2);beep(988,.07,'square',.05);setTimeout(()=>beep(1319,.1,'square',.05),60);placeCash(c)}
+  if(!P.ins&&!over){for(const c of cash)if(hyp(c.x-P.x,c.y-P.y)<(pon('magnet')?260:(P.car?30:20))&&!P.air){money+=c.v;save();toast('+'+fmt(c.v),'#9be15d',1.2);beep(988,.07,'square',.05);setTimeout(()=>beep(1319,.1,'square',.05),60);placeCash(c)}
     for(const g of guns)if(!P.car&&!P.air&&hyp(g.x-P.x,g.y-P.y)<22){ammo[g.k]+=WP[g.k].pick;wpn=g.k;toast(`${WP[g.k].n}を拾った（弾 +${WP[g.k].pick}）`,'#ffd23f');beep(440,.06);placeGun(g)}}
   {let on=false;if(P.car)for(const b of blocks)if(b.pad&&P.car.x>b.pad.x&&P.car.x<b.pad.x+b.pad.w&&P.car.y>b.pad.y&&P.car.y<b.pad.y+b.pad.h){on=true;break}
     if(on&&!P.onPad)openGarage();P.onPad=on}
@@ -1133,7 +1133,7 @@ function update(dt){if(PHOTO)return;time+=dt;weather(dt);const pc=clock;clock=(c
   if(OWN.homes.includes('apt')){rentT+=dt;if(rentT>=300){rentT=0;if(money>=50){money-=50;save();toast('ボロアパートの家賃 −$50','#ffb070',2.5)}else{OWN.homes=OWN.homes.filter(h=>h!=='apt');save();toast('家賃が払えず、ボロアパートを追い出された…','#ff6b6b',4)}}}
   propT+=dt;if(propT>=60){propT=0;const inc=propInc();if(inc>0&&!over){money+=inc;if(OWN.props.includes('mint')){mintTotal+=5000000;try{localStorage.setItem('harbor-city-3d-mint',String(mintTotal))}catch(e){}}save();toast(`不動産の収入 +$${inc.toLocaleString()}`,'#9be15d',2.5);beep(988,.06,'sine',.04)}}
   missions(dt);if(pin&&!P.ins&&hyp(pin[0]-P.x,pin[1]-P.y)<60){pin=null;toast('目的地に着いた','#7bdff2')}
-  wanted(dt);copTick(dt);islandTick(dt);motorcadeTick(dt);atrTick(dt);funCarTick(dt);eventTick(dt);raceTick(dt);skyTick(dt);boatTick(dt);boatTick2(dt);myBoatTick();pboatTick(dt);cruiseLuxTick(dt);veatTick(dt);missileTick(dt);bowlTick(dt);aquaTick(dt);selfHeliTick(dt);baseTick(dt);wreckTick(dt);monoTick(dt);jobTick(dt);coTick(dt);lairTick(dt);admTick(dt);facTick(dt);armyTick(dt);admLifeTick(dt);airDefTick(dt);casinoTick(dt);fishTick(dt);pizTick(dt);petTick(dt);achTick(dt);heliTick(dt);folTick(dt);lmTick(dt);vcTick(dt);if(time%3<dt)dailyTick();
+  wanted(dt);copTick(dt);islandTick(dt);motorcadeTick(dt);atrTick(dt);funCarTick(dt);eventTick(dt);raceTick(dt);skyTick(dt);boatTick(dt);boatTick2(dt);myBoatTick();pboatTick(dt);cruiseLuxTick(dt);veatTick(dt);missileTick(dt);bowlTick(dt);aquaTick(dt);selfHeliTick(dt);baseTick(dt);wreckTick(dt);monoTick(dt);jobTick(dt);coTick(dt);lairTick(dt);admTick(dt);facTick(dt);perkTick2(dt);armyTick(dt);admLifeTick(dt);airDefTick(dt);casinoTick(dt);fishTick(dt);pizTick(dt);petTick(dt);achTick(dt);heliTick(dt);folTick(dt);lmTick(dt);vcTick(dt);if(time%3<dt)dailyTick();
   if(!stars&&P.hp<100&&!over){regen+=dt;if(regen>1){regen=0;P.hp=Math.min(100,P.hp+(perk('regen')?6:2))}}
   populate();radioTick();
   if(AC){const t=AC.currentTime,v=P.car?P.car:P.air,sp=v?hyp(v.vx,v.vy):0;engG.gain.setTargetAtTime(v&&!over?(P.air?.06:.045):0,t,.1);
@@ -1968,7 +1968,7 @@ function pizUI(){let d=$('pizUI');if(!d){d=document.createElement('div');d.id='p
 function pizTick(dt){if(!PIZST){if(DOORS.length)pizBuild();return}if(PIZM){PIZM.ri.material.opacity=.5+.35*Math.sin(time*4)}
   const me=P.car||P,inR=!PIZ&&!P.ins&&!P.air&&hyp(me.x-PIZST.x,me.y-PIZST.y)<40;if(inR&&!pizIn&&state==='play'&&$('shop').classList.contains('hide'))openShop('🍕 ピザ配達のバイト',L=>{const g=adSec(L,'スクーターでピザを5けん届けるバイト。時間内に届けると $300＋チップ、5けん全部で $3,000 のボーナス');adBtn(g,'バイトを始める！',()=>{closeShop();pizStart()})});pizIn=inR;
   if(!PIZ)return;if(over){pizEnd('バイト失敗…');return}PIZ.t-=dt;const[x,y]=PIZ.dest;PIZM.mg.visible=true;PIZM.mg.position.set(x,4,y);PIZM.mk.rotation.y=time*2;PIZM.mk.position.y=6+Math.sin(time*3)*3;
-  if(hyp(me.x-x,me.y-y)<55){const tip=Math.round(PIZ.t*25),pay=300+tip;money+=pay;PIZ.tot+=pay;PIZ.n++;save();beep(988,.1,'square',.05);toast(`ピザを届けた！ 「ありがとう！」 +$${pay.toLocaleString()}（チップ $${tip}）`,'#ffd43b',2.5);STAT.pizza=(STAT.pizza||0)+1;
+  if(hyp(me.x-x,me.y-y)<55){const tip=Math.round(PIZ.t*25),pay=(300+tip)*(perk('doubleJob')?2:1);money+=pay;PIZ.tot+=pay;PIZ.n++;save();beep(988,.1,'square',.05);toast(`ピザを届けた！ 「ありがとう！」 +$${pay.toLocaleString()}（チップ $${tip}）`,'#ffd43b',2.5);STAT.pizza=(STAT.pizza||0)+1;
     if(PIZ.n>=5){money+=3000;save();const t=PIZ.tot+3000;pizEnd(`🍕 バイト完了！ ボーナス +$3,000　合計 $${t.toLocaleString()}`,'#9be15d');billBurst(P.x,20,P.y,20,40,70);return}if(!pizNext()){pizEnd('配達先がなくなった');return}}
   else if(PIZ.t<=0){pizEnd('時間切れ… ピザが冷めてしまった','#ff6b6b');return}pizUI()}
 
@@ -2392,7 +2392,7 @@ function jobUI(){let d=$('jobUI');if(!d){d=document.createElement('div');d.id='j
   if(!JB){d.style.display='none';return}const J=JOBD[JB.k],r=Math.max(0,JB.t);d.style.background=J.bg;d.style.display='block';
   const step=JB.k==='taxi'?(JB.ph==='go'?'お客さんを迎えに行く':'行き先へ送る'):JB.k==='amb'?(JB.ph==='go'?'けが人のところへ':'病院へ運ぶ'):(JB.prog>0?'放水中… '+Math.round(JB.prog/5*100)+'%':'火事の現場へ（着いたら止まる）');
   d.innerHTML=`${J.ic} ${JB.n+1}/${J.max}　${step}　のこり <span style="color:${r<10?'#ff6b6b':'#ffd43b'}">${fmtT(r)}</span><br><span style="font-size:14px">かせいだお金 $${JB.tot.toLocaleString()}　（E で車をおりるとバイト終了）</span>`}
-function jobPay(base,msg){const J=JOBD[JB.k],tip=Math.round(Math.max(0,JB.t)*30),pay=base+tip;money+=pay;JB.tot+=pay;JB.n++;OWN.jobs=OWN.jobs||{};OWN.jobs[JB.k]=(OWN.jobs[JB.k]||0)+1;save();beep(988,.1,'square',.05);toast(`${msg} +$${pay.toLocaleString()}（ボーナス $${tip.toLocaleString()}）`,'#ffd43b',2.6);
+function jobPay(base,msg){const J=JOBD[JB.k],tip=Math.round(Math.max(0,JB.t)*30),pay=(base+tip)*(perk('doubleJob')?2:1);money+=pay;JB.tot+=pay;JB.n++;OWN.jobs=OWN.jobs||{};OWN.jobs[JB.k]=(OWN.jobs[JB.k]||0)+1;save();beep(988,.1,'square',.05);toast(`${msg} +$${pay.toLocaleString()}（ボーナス $${tip.toLocaleString()}）`,'#ffd43b',2.6);
   if(JB.n>=J.max){const bon={taxi:5000,amb:8000,fire:12000}[JB.k];money+=bon;save();const t=JB.tot+bon;jobEnd(`${J.ic} バイト完了！ ボーナス +$${bon.toLocaleString()}　合計 $${t.toLocaleString()}`,'#9be15d');billBurst(P.x,20,P.y,20,40,70);return false}return true}
 function jobMenu(k){const J=JOBD[k],done=(OWN.jobs&&OWN.jobs[k])||0;openShop(J.ic+' '+J.n+'のバイト',L=>{const g=adSec(L,J.desc+(done?`　（これまで ${done.toLocaleString()} 回）`:''));adBtn(g,'バイトを始める！',()=>{closeShop();jobStart(k)})})}
 function jobTick(dt){if(!JFX||Object.keys(JST).length<3){jobBuild();if(!JFX)return}for(const k in JST)JST[k].ri.material.opacity=.5+.35*Math.sin(time*4);
@@ -2414,9 +2414,9 @@ function jobTick(dt){if(!JFX||Object.keys(JST).length<3){jobBuild();if(!JFX)retu
 // ===== 自分の会社 =====
 const COS=[['cafe','☕','カフェ',500000,8000],['ramen','🍜','ラーメンチェーン',2000000,30000],['taxico','🚕','タクシー会社',5000000,75000],['hotelco','🏨','ホテルチェーン',20000000,300000],['it','💻','IT企業',80000000,1200000],['film','🎬','映画スタジオ',300000000,4500000]];
 let coT=0;
-const coUp=(b,lv)=>Math.round(b[3]*.6*lv),coInc=(b,lv)=>Math.round(b[4]*lv*(1+(lv-1)*.15)*(isOwner()?1.2:1));
+const coUp=(b,lv)=>Math.round(b[3]*.6*lv),coInc=(b,lv)=>Math.round(b[4]*lv*(1+(lv-1)*.15)*(perk('coBoost')?1.5:1));
 function coTotal(){let t=0;for(const b of COS){const lv=(OWN.co||{})[b[0]]|0;if(lv)t+=coInc(b,lv)}return t}
-function coMenu(){OWN.co=OWN.co||{};openShop('🏢 自分の会社',L=>{const tot=coTotal();adSec(L,`毎分の売上 合計 $${tot.toLocaleString()}　／ これまでの売上 $${Math.round(OWN.coTot||0).toLocaleString()}${isOwner()?'　（エメラルド島オーナーで売上+20%）':''}`);
+function coMenu(){OWN.co=OWN.co||{};openShop('🏢 自分の会社',L=>{const tot=coTotal();adSec(L,`毎分の売上 合計 $${tot.toLocaleString()}　／ これまでの売上 $${Math.round(OWN.coTot||0).toLocaleString()}${perk('coBoost')?'　（オーナー特典で売上1.5倍）':''}`);
   for(const b of COS){const lv=OWN.co[b[0]]|0,g=adSec(L,`${b[1]} ${b[2]}　${lv?`レベル ${lv}/10　毎分 $${coInc(b,lv).toLocaleString()}`:`未設立　設立すると毎分 $${coInc(b,1).toLocaleString()}`}`);
     if(!lv)adBtn(g,`会社を作る（$${b[3].toLocaleString()}）`,()=>{if(money<b[3]){toast('お金が足りない','#ff6b6b');return}money-=b[3];OWN.co[b[0]]=1;save();beep(784,.12,'square',.05);toast(`${b[1]} ${b[2]}を設立した！ 社長になった！`,'#9be15d',2.6);coMenu()});
     else if(lv<10){const cst=coUp(b,lv);adBtn(g,`レベルアップ（$${cst.toLocaleString()}）→ 毎分 $${coInc(b,lv+1).toLocaleString()}`,()=>{if(money<cst){toast('お金が足りない','#ff6b6b');return}money-=cst;OWN.co[b[0]]=lv+1;save();beep(988,.1,'square',.05);toast(`${b[2]}がレベル ${lv+1} になった！`,'#ffd43b',2);coMenu()})}
@@ -2726,6 +2726,13 @@ function leaveRoomMenu(){if(!$('shop').classList.contains('hide'))closeShop()}
   CSY.db=db;CSY.ref=ref;CSY.ok=1;if(rich(local)&&lts>cts)CSY.dirty=1;setTimeout(()=>toast('☁ セーブはクラウドにも保存されます（ほかの端末でも続きができる）','#7bdff2',3.5),2500)}catch(e){}})();
 async function cloudPush(){if(!CSY.ok||!CSY.dirty||CSY.busy)return;CSY.busy=1;CSY.dirty=0;try{const j=localStorage.getItem('harbor-city-save');if(j)await CSY.ref.set({json:j,ts:Date.now(),v:1})}catch(e){if(e&&(e.code==='invalid_argument'||e.code==='revoked'||e.code==='not_granted'))CSY.ok=0;else CSY.dirty=1}CSY.busy=0}
 setInterval(cloudPush,15000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')cloudPush()});
+
+// ===== 追加のオーナー特典 =====
+function perkGo(k){if(P.car||P.air||P.ride||P.flight){toast('乗り物を降りてから使えます','#ff6b6b');return}let x,y;if(k==='casino'&&CASINO){x=CASINO.x;y=CASINO.y+60}else{const d=DOORS.find(d=>d.to===k);if(!d){toast('場所が見つからない','#ff6b6b');return}x=d.x;y=d.y+60}if(P.ins)leaveRoom(true);for(let i=0;i<6;i++){const r=pushOut(x,y,10);if(!r.length)break;for(const[nx,ny,pen]of r){x+=nx*pen;y+=ny*pen}}P.x=x;P.y=y;ax=x;ay=y;chunkTick(true);toast('ワープした','#d4af37',2);beep(880,.1,'sine',.05)}
+function perkAir(t,col){if(P.car||P.air||P.ride||P.flight||P.ins){toast('外を歩いているときに使えます','#ff6b6b');return}let x=P.x+Math.cos(P.a)*90,y=P.y+Math.sin(P.a)*90;for(let i=0;i<8;i++){const r=pushOut(x,y,30);if(!r.length)break;for(const[nx,ny,pen]of r){x+=nx*pen;y+=ny*pen}}const o=mkAir(t,x,y,P.a,col);airs.push(o);toast(`${AT[t].n}を出した（近づいてEで乗る）`,'#d4af37',2.5)}
+let perkT2=0,intT=0;function perkTick2(dt){if(!isOwner())return;if(pon('nitroInf'))NITRO.v=1;if(pon('alwaysSun')){rainT=0;wT=Math.max(wT,30)}if(pon('alwaysDay'))clock=12;
+  perkT2-=dt;if(perkT2<=0){perkT2=.08;if(pon('aura')&&!P.ins&&!P.car&&!P.air)puff('smoke',P.x+rr(-14,14),rr(4,34),P.y+rr(-14,14),0,rr(8,24),0,.7,2.6,0xffd43b);if(pon('goldTrail')&&P.car&&hyp(P.car.vx,P.car.vy)>60){const c=P.car;puff('smoke',c.x-Math.cos(c.a)*c.l*.5,4,c.y-Math.sin(c.a)*c.l*.5,0,rr(2,8),0,1.4,5,0xffd43b)}}
+  if(perk('interest')){intT+=dt;if(intT>=60){intT-=60;const v=Math.min(1e7,Math.floor(money*.001));if(v>0){money+=v;save();toast(`🏦 銀行の利息 +$${v.toLocaleString()}`,'#9be15d',2)}}}}
 let raceAsk=-9;
 function raceTick(dt){for(const R_ of RACE)if(R_.ring)R_.ring.material.opacity=.5+.4*Math.sin(time*4);
   if(!RC){if(P.car&&!P.ins&&state==='play'&&time-raceAsk>3)for(const R_ of RACE)if(!!R_.water===!!CT[P.car.type].boat&&(!R_.own||isOwner())&&hyp(P.car.x-R_.st[0],P.car.y-R_.st[1])<(R_.water?60:38)&&hyp(P.car.vx,P.car.vy)<80){raceAsk=time;openShop('🏁 '+R_.n,L=>{const g=adSec(L,`チェックポイント ${R_.cps.length}こ・約${(R_.len/1000).toFixed(1)}km　金メダル ${fmtT(R_.par)}${raceBest[R_.n]?'　自己ベスト '+fmtT(raceBest[R_.n]):''}`);adBtn(g,'スタート！（金メダルで $100,000、完走で $20,000）',()=>{closeShop();raceStart(R_)})});break}return}
@@ -3809,14 +3816,41 @@ const PERKS=[
  ['豪邸と島','estate','映画館・大水槽・プール','豪邸の楽しみ',null],
  ['豪邸と島','fanfare','おかえりのファンファーレ','豪邸に入ると音楽が鳴る',null],
  ['豪邸と島','vipShop','VIPのおもてなし','お店で「いらっしゃいませ、オーナー様」',null],
+ ['＋ 便利','fullHeal','全回復','体力・防弾ベスト・乗っている車を満タンに',()=>{P.hp=100;P.arm=100;if(P.car&&!P.car.dead)P.car.hp=P.car.hpMax;toast('全回復した','#9be15d',2)}],
+ ['＋ 便利','butlerAny','どこでも執事','その場で飲み物・食事・お世話',()=>openButler()],
+ ['＋ 便利','chefAny','どこでもシェフ','その場でシェフの料理',()=>openButler('chef')],
+ ['＋ 便利','warpMint','紙幣工場へワープ','エメラルド紙幣工場の入口へ',()=>perkGo('mint')],
+ ['＋ 便利','warpCasino','カジノへワープ','カジノの入口へ',()=>perkGo('casino')],
+ ['＋ 便利','warpCity','ハーバーシティへワープ','ホテルの前へ',()=>perkGo('hotel')],
+ ['＋ 便利','bribe','警察署長に電話','手配度を半分に下げる（何回でも）',()=>{if(!stars){toast('署長「今は手配されていませんよ」','#fff',2);return}stars=Math.floor(stars/2);WHEAT=0;lostT=0;toast('署長「了解しました」手配度が半分になった','#d4af37',2.5)}],
+ ['＋ お金','goldRain','お金の雨','$1,000,000が降ってくる（10分に1回）',()=>{const now=Date.now();if(now-(OWN.grT||0)<600000){toast(`あと ${Math.ceil((600000-(now-(OWN.grT||0)))/60000)} 分で使える`,'#ffb070',2);return}OWN.grT=now;money+=1e6;save();for(let k=0;k<5;k++)setTimeout(()=>billBurst(P.x,80,P.y,30,60,90),k*250);toast('💸 お金の雨！ +$1,000,000','#9be15d',3)}],
+ ['＋ お金','doubleJob','バイトの報酬2倍','タクシー・救急・消防・ピザのバイトのお金が2倍',null],
+ ['＋ お金','coBoost','会社の売上1.5倍','自分の会社の毎分の売上が1.5倍',null],
+ ['＋ お金','interest','銀行の利息','毎分、持っているお金の0.1%（最大$10,000,000）が入る',null],
+ ['＋ お金','magnet','お金マグネット','落ちているお金を遠くから自動で拾う（オン・オフ）',()=>perkToggle('magnet')],
+ ['＋ 乗り物','yachtNow','メガヨットを呼ぶ','近くの海にメガヨットを出して乗る',()=>{closeShop();boatSpawnNear('mega','メガヨットが来た！')}],
+ ['＋ 乗り物','jetNow','F-22を目の前に','歩いているとき、目の前に戦闘機を出す',()=>perkAir('f22','#8a9099')],
+ ['＋ 乗り物','heliNow','ヘリを目の前に','歩いているとき、目の前にエメラルド色のヘリを出す',()=>perkAir('b412','#0f5132')],
+ ['＋ 乗り物','carFix','車をピカピカに','乗っている車を新品に（修理）',()=>{if(!P.car){toast('車に乗っているときに使えます','#ff6b6b');return}P.car.hp=P.car.hpMax;P.car.burn=0;toast('車が新品みたいにピカピカになった','#9be15d',2)}],
+ ['＋ 乗り物','carColor','車の色を変える','乗っている車をランダムな色に',()=>{if(!P.car){toast('車に乗っているときに使えます','#ff6b6b');return}P.car.col=['#d4af37','#0ca678','#e03131','#1c7ed6','#7048e8','#f8f9fa','#111111','#ff922b'][Math.floor(R()*8)];P.car.repaint=1;toast('車の色を変えた','#d4af37',2)}],
+ ['＋ 乗り物','nitroInf','ニトロ無限','ニトロがへらない（オン・オフ）',()=>perkToggle('nitroInf')],
+ ['＋ 乗り物','carShield','こわれない車','乗っている車が爆発しない（オン・オフ）',()=>perkToggle('carShield')],
+ ['＋ 体と戦い','superRun','スーパーダッシュ','走る速さが1.6倍（オン・オフ）',()=>perkToggle('superRun')],
+ ['＋ 体と戦い','infAmmo','弾が無限','銃の弾がへらない（オン・オフ）',()=>perkToggle('infAmmo')],
+ ['＋ 見た目と天気','alwaysSun','いつも晴れ','雨が降らない（オン・オフ）',()=>perkToggle('alwaysSun')],
+ ['＋ 見た目と天気','alwaysDay','いつも昼','時間が昼のまま（オン・オフ）',()=>perkToggle('alwaysDay')],
+ ['＋ 見た目と天気','aura','金色のオーラ','体のまわりがキラキラ光る（オン・オフ）',()=>perkToggle('aura')],
+ ['＋ 見た目と天気','goldTrail','金色の光の帯','車で走ると金色の光が残る（オン・オフ）',()=>perkToggle('goldTrail')],
+ ['＋ 見た目と天気','party','パーティー','花火と紙ふぶきと音楽',()=>{perkFireworks();perkConfetti();[523,659,784,1047,784,1047,1319].forEach((f,i)=>setTimeout(()=>beep(f,.18,'triangle',.06),i*150))}],
  ['ひみつ','esub','プライベート潜水艦','エメラルド色の速い潜水艦。宝を見つけやすく、賞金2倍',()=>callESub()],
  ['ひみつ','lair','島の秘密基地','山の中の基地へ行く（金庫・武器庫・格納庫）',()=>lairWarp()],
  ['ひみつ','circuit','エメラルド・サーキット','島の専用レースコースで走る',()=>circuitGo()]];
-const PSW=new Set(['motorcade','uh60','clearRoad','copRam','islPolice','islSafe','fastLose','cap3','noFine','noLoss','regen','thick','income','disc','daily','freeHeal','turbo','tough','autofix','title','fanfare','vipShop','vipGate']);
+const PSW=new Set(['doubleJob','coBoost','interest','motorcade','uh60','clearRoad','copRam','islPolice','islSafe','fastLose','cap3','noFine','noLoss','regen','thick','income','disc','daily','freeHeal','turbo','tough','autofix','title','fanfare','vipShop','vipGate']);
 function perkOff(id){OWN.poff=OWN.poff||{};OWN.poff[id]=!OWN.poff[id];save();const q=PERKS.find(q=>q[1]===id);toast(`${q?q[2]:id}：${OWN.poff[id]?'オフ':'オン'}`,'#d4af37',2);redrawShop()}
 function openPerks(){if(!isOwner()){toast('特典はエメラルド島の超豪邸のオーナーだけです','#ff6b6b',3);return}openShop(`オーナー特典（${PERKS.length}個）`,L=>{const g0=adSec(L,'【オン】【オフ】のボタンを押すと切りかわります');escMenuSec(L);adBtn(g0,'自動の特典をぜんぶオフ',()=>{OWN.poff=OWN.poff||{};for(const id of PSW)OWN.poff[id]=true;OWN.pon={};save();toast('自動の特典をぜんぶオフにした','#d4af37',2);redrawShop()});adBtn(g0,'自動の特典をぜんぶオン',()=>{OWN.poff={};save();toast('自動の特典をぜんぶオンにした','#d4af37',2);redrawShop()});
-  let cat='',g;for(const[c,id,n,d,fn]of PERKS){if(c!==cat){cat=c;g=adSec(L,c)}const tg=['guards','neon','pet'].includes(id),sw=PSW.has(id);const on=tg?!!(OWN.pon||{})[id]:!((OWN.poff||{})[id]);const b=adBtn(g,`${tg||sw?(on?'【オン】':'【オフ】'):fn?'▶ ':'✔ '}${n}`,()=>{if(tg){fn();redrawShop();return}if(sw){perkOff(id);return}if(fn){closeShop();fn()}else toast(`${n}：${d}（いつでも使えます）`,'#d4af37',3)});if((tg||sw)&&!on)b.style.opacity='.55';b.title=d}})}
-function perkToggle(id){OWN.pon=OWN.pon||{};OWN.pon[id]=!OWN.pon[id];save();if(id==='neon'&&P.car)P.car.repaint=1;toast(`${id==='guards'?'ボディーガード':id==='pet'?'ゴールデンレトリバー':'アンダーネオン'}：${OWN.pon[id]?'オン':'オフ'}`,'#d4af37',2)}
+  let cat='',g;for(const[c,id,n,d,fn]of PERKS){if(c!==cat){cat=c;g=adSec(L,c)}const tg=PON_IDS.has(id),sw=PSW.has(id);const on=tg?!!(OWN.pon||{})[id]:!((OWN.poff||{})[id]);const b=adBtn(g,`${tg||sw?(on?'【オン】':'【オフ】'):fn?'▶ ':'✔ '}${n}`,()=>{if(tg){fn();redrawShop();return}if(sw){perkOff(id);return}if(fn){closeShop();fn()}else toast(`${n}：${d}（いつでも使えます）`,'#d4af37',3)});if((tg||sw)&&!on)b.style.opacity='.55';b.title=d}})}
+const PON_IDS=new Set(['guards','neon','pet','magnet','nitroInf','carShield','superRun','infAmmo','alwaysSun','alwaysDay','aura','goldTrail']);
+function perkToggle(id){OWN.pon=OWN.pon||{};OWN.pon[id]=!OWN.pon[id];save();if(id==='neon'&&P.car)P.car.repaint=1;const q=PERKS.find(x=>x[1]===id);toast(`${q?q[2]:id}：${OWN.pon[id]?'オン':'オフ'}`,'#d4af37',2)}
 const pon=id=>isOwner()&&!!(OWN.pon||{})[id];
 function perkWarp(k){if(P.car||P.air||P.ride||P.flight){toast('乗り物を降りてから使えます','#ff6b6b');return}if(P.ins)leaveRoom(true);let x,y;if(k==='home'){const d=DOORS.find(d=>d.to==='estate');x=d.x;y=d.y+60}else{const d=AP[EST_AP].door;x=d.x;y=d.y+50}for(let i=0;i<6;i++){const r=pushOut(x,y,10);if(!r.length)break;for(const[nx,ny,pen]of r){x+=nx*pen;y+=ny*pen}}P.x=x;P.y=y;ax=x;ay=y;chunkTick(true);toast(k==='home'?'豪邸の玄関に帰ってきた':'エメラルド島のプライベート空港に来た','#d4af37',2.5);beep(880,.1,'sine',.05)}
 function perkLawyer(){if(!stars){toast('弁護士「今は手配されていません」','#fff',2);return}if(time-(OWN.lawT||-999)<180&&OWN.lawT<=time){toast(`弁護士「あと${Math.ceil(180-(time-OWN.lawT))}秒お待ちください」`,'#ffb070',2);return}OWN.lawT=time;stars=0;lostT=0;for(const c of cars)if(!c.rw&&chaseMe(c))aiWander(c);toast('弁護士「話はつけました。手配は取り消されました」','#d4af37',3)}
