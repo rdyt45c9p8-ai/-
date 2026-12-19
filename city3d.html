@@ -581,7 +581,40 @@ const ROOMS={
       {x:1240,y:800,lab:'ガレージ：マイカーを出す',sh:'ガレージ',fn:'mygar'},
       {x:760,y:786,lab:'執事に頼む（飲み物・食事・お世話）',sh:'執事',fn:'butler'},{x:620,y:746,lab:'執事に頼む（飲み物・食事・お世話）',sh:'執事',fn:'butler'},{x:612,y:330,lab:'プールの執事に頼む（飲み物）',sh:'執事',fn:'butler'},{x:1100,y:412,lab:'シェフに料理を頼む',sh:'シェフ',fn:'chef'}],
     npc:[[620,780,'#2c3550'],[1100,440,'#ffffff'],[760,820,'#2c3550'],[580,330,'#2c3550']]}};
-ROOMS.adm=Object.assign({},ROOMS.estate,{key:'adm',ox:-120000,name:'アドミン島の超豪邸',trim:'#ff4d4d'});
+ROOMS.adm=(()=>{const W2=3400,H2=2400,it=[],wl=(x,y,w,h)=>it.push(I('wall',x,y,w,h)),hw=(y,x0,x1,gaps)=>{let x=x0;for(const[g,gw]of gaps){if(g-gw/2>x)wl(x,y,g-gw/2-x,14);x=g+gw/2}if(x<x1)wl(x,y,x1-x,14)},vw=(x,y0,y1,gaps)=>{let y=y0;for(const[g,gw]of gaps){if(g-gw/2>y)wl(x,y,14,g-gw/2-y);y=g+gw/2}if(y<y1)wl(x,y,14,y1-y)};
+  hw(800,0,W2,[[450,180],[1300,180],[2100,180],[2950,180]]);hw(1500,0,W2,[[600,200],[1700,320],[2800,200]]);vw(900,0,800,[]);vw(1700,0,800,[]);vw(2500,0,800,[]);vw(1000,800,1500,[[1150,160]]);vw(2400,800,1500,[[1150,160]]);vw(1200,1500,H2,[[1980,180]]);vw(2200,1500,H2,[[1980,180]]);
+  // 主寝室
+  it.push(I('bed',300,120,220,260,'n','#f8f0e3'),I('nstand',250,140,40,40),I('nstand',530,140,40,40),I('lamp',255,145,12,12),I('lamp',535,145,12,12),I('wardrobe',40,40,160,50,'s','#3b2f25'),I('rug',230,420,360,240,'n','#7a1010'),I('tub',700,60,150,80,'n'),I('sinkv',720,260,80,34),I('toilet',840,260,34,34),I('tv',320,760,260,10,'n'),I('sofa',330,600,200,50,'s','#1d1d22'),I('chand',400,300,60,60),I('art',60,300,10,120,'e'),I('plant',40,740,24,24));
+  // 管理者の執務室・図書室
+  it.push(...[0,1,2].map(k=>I('tv',940+k*250,20,220,10,'s')),I('desk',1180,180,240,70,'s','#2b1d14'),I('seat',1280,280,44,40,'n','#7a1010'),...[0,1,2,3].map(k=>I('shelf',920,120+k*150,30,130,'e','#5a3d2b')),...[0,1,2,3].map(k=>I('shelf',1650,120+k*150,30,130,'w','#5a3d2b')),I('fire',1200,760,160,30,'n'),I('sofa',1150,560,260,50,'n','#3b2f25'),I('rug',1100,420,400,240,'n','#1c2a4a'),I('chand',1300,400,60,60));
+  // ジムとスパ
+  it.push(...[0,1,2,3].map(k=>I('box',1760+k*80,60,50,110,'n','#343a40')),...[0,1].map(k=>I('box',1760+k*160,260,110,50,'n','#495057')),I('tub',2150,120,240,160,'n'),I('lounger',2180,420,40,90,'s'),I('lounger',2260,420,40,90,'s'),I('lounger',2340,420,40,90,'s'),I('plant',1730,740,24,24),I('plant',2460,740,24,24),I('fridge',2440,40,40,40));
+  // 金庫とギャラリー
+  it.push(...[0,1,2,3,4].map(k=>I('box',2560+k*80,60,60,60,'n','#d4af37')),...[0,1,2].map(k=>I('box',2600+k*120,170,90,40,'n','#ffd43b')),...[0,1,2,3].map(k=>I('art',3380,100+k*170,10,120,'w')),...[0,1,2].map(k=>I('art',2700+k*200,780,120,10,'n')),I('statue',2900,420,60,60),I('statue',3150,420,60,60),I('column',2560,700,30,30),I('column',3340,700,30,30));
+  // 室内プールとバー
+  it.push(I('lounger',120,1380,40,90,'n'),I('lounger',220,1380,40,90,'n'),I('lounger',320,1380,40,90,'n'),I('bar',820,880,150,50,'s'),...[0,1,2].map(k=>I('stool',830+k*50,950,20,20)),I('plant',40,840,24,24),I('plant',940,1440,24,24),I('planter',600,1400,60,40));
+  // 大ダイニング
+  it.push(...dining(1250,1080,900,120,'#2b1d14',12),I('piano',2170,860,180,110,'n'),I('chand',1450,1140,70,70),I('chand',1700,1140,70,70),I('chand',1950,1140,70,70),I('counter',1030,860,200,40,'n','#3b2f25'),I('vase',1040,1440,24,24),I('vase',2360,1440,24,24));
+  // 水槽ラウンジ
+  it.push(I('sofa',2600,1250,300,50,'n','#1c2a4a'),I('sofa',2950,1250,300,50,'n','#1c2a4a'),I('table',2700,1150,160,60,'n','#d4af37'),I('table',3050,1150,160,60,'n','#d4af37'),I('plant',2440,1440,24,24),I('plant',3360,1440,24,24),I('sconce',2450,1000,10,30));
+  // 映画館
+  it.push(I('tv',80,1530,1040,14,'s'),...[0,1,2,3].flatMap(r=>[0,1,2,3,4,5,6,7].map(c=>I('seat',140+c*120,1800+r*130,60,46,'s','#7a1010'))),I('counter',100,2300,240,40,'n','#3b2f25'));
+  // 大広間（玄関ホール）
+  it.push(I('fountainI',1620,1820,160,160),I('rug',1630,2000,140,380,'n','#7a1010'),...[0,1,2,3].map(k=>I('column',1300+(k%2)*780,1600+(k>>1)*500,40,40)),I('statue',1260,1900,60,60),I('statue',2100,1900,60,60),I('chand',1650,1650,90,90),I('chand',1650,2150,90,90),I('planter',1260,2300,60,40),I('planter',2100,2300,60,40),I('neon',1220,1515,960,4,'n','#ff4d4d',{ht:60}));
+  // ガレージ
+  [['#d62828',2300],['#111111',2480],['#f2c230',2660],['#c9ccd1',2840],['#0ca678',3020],['#7048e8',3200]].forEach(([c,x])=>it.push(I('car',x,1620,90,190,'n',c)));it.push(I('box',2260,2300,200,60,'n','#495057'),I('neon',2220,1515,1160,4,'n','#4dabf7',{ht:60}));
+  return{ox:-120000,w:W2,h:H2,name:'アドミン島の超豪邸',floor:'#121214',wall:'#141417',wall2:'#f1f3f5',trim:'#d4af37',ent:[1700,2340],furn:[],
+    floors:[[0,0,W2,H2,'bmarble'],[0,0,900,800,'wood'],[900,0,800,800,'darkwood'],[1700,0,800,800,'tile'],[2500,0,900,800,'marble'],[0,800,1000,700,'tile'],[1000,800,1400,700,'marble'],[2400,800,1000,700,'carpet'],[0,1500,1200,900,'carpet'],[2200,1500,1200,900,'concrete']],
+    solid:[[100,930,700,330]],deco:[[100,930,700,330,'#35c6ec',1],[90,920,720,350,'#d4af37',.5],[2440,818,920,40,'#1c7ed6',1],[2440,812,920,52,'#35c6ec',.6]],items:it,
+    spots:[{x:450,y:500,lab:'主寝室のベッドで眠る（朝になる・体力満タン）',sh:'寝室',fn:'sleep'},{x:120,y:130,lab:'ウォークインクローゼット（着がえ）',sh:'クローゼット',fn:'closet'},
+      {x:1300,y:330,lab:'管理者の執務室（アドミン島のメニュー）',sh:'執務室',fn:'exAdmCmd'},{x:1050,y:700,lab:'図書室で本を読む（体力回復）',sh:'図書室',fn:'exAdmRead'},
+      {x:1950,y:420,lab:'ジムでトレーニング（プロテイン）',sh:'ジム',fn:'exProtein'},{x:2270,y:330,lab:'スパのジャグジーに入る（体力満タン）',sh:'スパ',fn:'exAdmSpa'},
+      {x:2750,y:300,lab:'大金庫（金の延べ棒 $1,000,000,000・10分に1回）',sh:'大金庫',fn:'exAdmVault'},{x:3050,y:600,lab:'美術ギャラリーを見る',sh:'ギャラリー',fn:'exAdmGallery'},
+      {x:500,y:1330,lab:'室内プールで泳ぐ（体力+20）',sh:'プール',fn:'pool'},{x:890,y:1010,lab:'バーで一杯（ドリンク）',sh:'バー',fn:'exDrink'},
+      {x:1700,y:950,lab:'執事に頼む（飲み物・食事・お世話）',sh:'執事',fn:'butler'},{x:1300,y:1300,lab:'シェフに料理を頼む',sh:'シェフ',fn:'chef'},{x:2120,y:1020,lab:'グランドピアノを弾く',sh:'ピアノ',fn:'piano'},
+      {x:2900,y:1050,lab:'大水槽をながめる（えさをあげる）',sh:'水槽',fn:'exAdmFish'},{x:600,y:2200,lab:'ホームシアターで映画を見る',sh:'映画',fn:'exAdmMovie'},
+      {x:1700,y:2120,lab:'執事に頼む（飲み物・食事・お世話）',sh:'執事',fn:'butler'},{x:2800,y:2100,lab:'ガレージ：マイカーを出す',sh:'ガレージ',fn:'mygar'},{x:3250,y:2300,lab:'屋上ヘリポート：輸送ヘリ CH-53 を呼ぶ',sh:'ヘリポート',fn:'exAdmHeli'}],
+    npc:[[1640,2240,'#2c3550'],[1760,2240,'#2c3550'],[1700,1000,'#2c3550'],[1350,1380,'#ffffff'],[870,1060,'#2c3550'],[2300,1260,'#2c3550'],[3000,350,'#212529'],[3300,350,'#212529'],[2700,2300,'#212529'],[500,700,'#2c3550']]}})();
 {const FR=(ox,name,floor,wall,trim,items,spots,npc)=>({ox,w:1200,h:800,name,floor,wall,wall2:wall,trim,ent:[600,760],furn:[],floors:[[0,0,1200,800,'concrete']],solid:[],deco:[[0,560,1200,6,trim,.6]],items:[I('neon',20,16,1160,4,'n',trim,{ht:90}),I('plant',20,20,26,26),I('plant',1154,20,26,26),...items],spots,npc});
   ROOMS.f_hfia=FR(-125000,'ハーバーシティ連邦情報局（HFIA）本部','#1b1f27','#232a36','#4dabf7',[...[0,1,2,3,4].map(k=>I('tv',80+k*220,20,180,10,'s')),...[0,1,2,3].map(k=>I('table',120+k*260,200,160,60,'n','#343a40')),...[0,1,2,3].map(k=>I('seat',180+k*260,280,40,34,'n','#212529')),I('table',450,400,300,120,'n','#1c7ed6')],
     [{x:600,y:560,lab:'作戦会議（手配を全部消す・5分に1回）',sh:'作戦会議',fn:'exFBrief'},{x:200,y:560,lab:'機密金庫（$500,000,000・10分に1回）',sh:'金庫',fn:'exFVault'},{x:1000,y:560,lab:'エージェント装備（全部の武器・防弾ベスト）',sh:'装備',fn:'exFGear'},{x:1000,y:700,lab:'本部のエレベーター（地下本部へ）',sh:'エレベーター',fn:'exFElev'}],
@@ -2160,7 +2193,7 @@ function missileTick(dt){for(let i=MSL.length-1;i>=0;i--){const m=MSL[i],t=m.tgt
       for(const q of COPS)if(q.st!=='down'&&hyp(q.x-m.x,q.y-m.z)<50)copDown(q,false)}}}
 
 // ===== 新しい建物の中の遊び =====
-function exSpot(fn,s){if(fn.startsWith('exLair')){lairSpot(fn);return}if(fn.startsWith('exF')){facSpot(fn);return}if(fn.startsWith('exAf')){afSpot(fn);return}
+function exSpot(fn,s){if(fn.startsWith('exAdm')){admRoomSpot(fn);return}if(fn.startsWith('exLair')){lairSpot(fn);return}if(fn.startsWith('exF')){facSpot(fn);return}if(fn.startsWith('exAf')){afSpot(fn);return}
   if(fn==='exStay'){if(stars>0){toast('警察に追われていて泊まれない…','#ff6b6b');return}if(!pay(500))return;P.hp=100;clock=7;rainT=0;save();toast('スイートに泊まった。ふかふかのベッドでぐっすり（朝・体力満タン）','#9be15d',3.5);[523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.15,'sine',.05),i*120))}
   else if(fn==='exBuffet'){openShop('🍳 朝食ビュッフェ',L=>{const g=adSec(L,'好きなものをどうぞ（$20）');for(const n of['パンケーキ','オムレツ','フルーツパフェ','オレンジジュース','ホットコーヒー'])adBtn(g,n,()=>{if(!pay(20))return;closeShop();eatAnim(n,n==='オムレツ'?'onigiri':n==='ホットコーヒー'?'cup':undefined,25)})})}
   else if(fn==='exDrink'){eatAnim('ドリンクバーのジュース','juice#e03131',15,true)}
@@ -2671,6 +2704,17 @@ function admPlan(c,x,y){const G=admGraph(),ca=Math.cos(c.a||0),sa=Math.sin(c.a||
     W.push({x:q[0]-Math.sin(dir)*o,y:q[1]+Math.cos(dir)*o,v:i>=pts.length-1?0:turn>.9?70:turn>.45?130:turn>.2?200:sp})}
   const L=W[W.length-1],dl=hyp(x-L.x,y-L.y);if(dl>40&&dl<500&&!lineBlocked(L.x,L.y,x,y)){L.v=90;W.push({x,y,v:0})}W.adm=1;
   let len=hyp(W[0].x-c.x,W[0].y-c.y);for(let i=1;i<W.length;i++)len+=hyp(W[i].x-W[i-1].x,W[i].y-W[i-1].y);return{W,len,nodes:[]}}
+
+function admRoomSpot(fn){const now=Date.now();
+  if(fn==='exAdmCmd'){leaveRoomMenu();admMenu()}
+  else if(fn==='exAdmRead'){P.hp=Math.min(100,P.hp+30);toast('📚 暖炉の前で本を読んだ（体力+30）','#9be15d',2.5)}
+  else if(fn==='exAdmSpa'){P.hp=100;toast('🛁 ジャグジーでゆったり（体力満タン）','#7bdff2',2.5)}
+  else if(fn==='exAdmVault'){if(now-(OWN.admVT||0)<600000){toast(`大金庫はまだ空っぽ（あと ${Math.ceil((600000-(now-(OWN.admVT||0)))/60000)} 分）`,'#ffb070',2.5);return}OWN.admVT=now;money+=1e9;save();billBurst(P.x,40,P.y,30,60,90);[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.12,'triangle',.05),i*110));toast('🪙 大金庫から金の延べ棒 +$1,000,000,000','#ffd43b',3.5)}
+  else if(fn==='exAdmGallery'){toast(['🖼 名画「港の夜明け」','🖼 名画「エメラルドの海」','🖼 名画「黄金の街」','🗿 彫刻「管理者」'][Math.floor(R()*4)]+' をながめた','#d4af37',2.5)}
+  else if(fn==='exAdmFish'){P.hp=Math.min(100,P.hp+10);toast('🐠 大水槽の魚にえさをあげた（体力+10）','#4dabf7',2.5)}
+  else if(fn==='exAdmMovie'){clock=(clock+2)%24;P.hp=Math.min(100,P.hp+20);toast('🎬 ホームシアターで映画を見た（2時間たった・体力+20）','#ffd43b',3)}
+  else if(fn==='exAdmHeli'){leaveRoom(true);setTimeout(()=>callHeli(),100)}}
+function leaveRoomMenu(){if(!$('shop').classList.contains('hide'))closeShop()}
 let raceAsk=-9;
 function raceTick(dt){for(const R_ of RACE)if(R_.ring)R_.ring.material.opacity=.5+.4*Math.sin(time*4);
   if(!RC){if(P.car&&!P.ins&&state==='play'&&time-raceAsk>3)for(const R_ of RACE)if(!!R_.water===!!CT[P.car.type].boat&&(!R_.own||isOwner())&&hyp(P.car.x-R_.st[0],P.car.y-R_.st[1])<(R_.water?60:38)&&hyp(P.car.vx,P.car.vy)<80){raceAsk=time;openShop('🏁 '+R_.n,L=>{const g=adSec(L,`チェックポイント ${R_.cps.length}こ・約${(R_.len/1000).toFixed(1)}km　金メダル ${fmtT(R_.par)}${raceBest[R_.n]?'　自己ベスト '+fmtT(raceBest[R_.n]):''}`);adBtn(g,'スタート！（金メダルで $100,000、完走で $20,000）',()=>{closeShop();raceStart(R_)})});break}return}
