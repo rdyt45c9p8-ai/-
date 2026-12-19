@@ -828,7 +828,8 @@ try{const s=JSON.parse(localStorage.getItem('harbor-city-save')||'null');if(s){
 const EMO=['こんにちは！','いっしょに走ろう','レースしよう！','ついてきて','ありがとう','またね'];
 const toast=(t,c='#fff',d=2.6)=>{toasts.push({t,c,d,max:d});if(toasts.length>4)toasts.shift()};
 const fmt=n=>'$'+Math.round(n).toLocaleString('ja-JP');
-function save(){try{const s=JSON.parse(localStorage.getItem('harbor-city-save')||'{}')||{};s.money=money;s.cars=OWN.cars;s.props=OWN.props;s.homes=OWN.homes;s.arrests=OWN.arrests||0;s.look=OWN.look;s.pon=OWN.pon||{};s.poff=OWN.poff||{};s.boats=OWN.boats||[];s.jets=OWN.jets||[];s.found=OWN.found||[];s.jetpack=!!OWN.jetpack;s.co=OWN.co||{};s.afac=!!OWN.afac;s.fac=OWN.fac||{};s.facV=2;s.agent=!!OWN.agent;s.afTot=OWN.afTot||0;s.pesc=OWN.pesc!==false;s.escOff=!!OWN.escOff;s.heliOff=!!OWN.heliOff;s.coTot=OWN.coTot||0;s.jobs=OWN.jobs||{};localStorage.setItem('harbor-city-save',JSON.stringify(s))}catch(e){}}
+function save(){try{const s=JSON.parse(localStorage.getItem('harbor-city-save')||'{}')||{};s.money=money;s.cars=OWN.cars;s.props=OWN.props;s.homes=OWN.homes;s.arrests=OWN.arrests||0;s.look=OWN.look;s.pon=OWN.pon||{};s.poff=OWN.poff||{};s.boats=OWN.boats||[];s.jets=OWN.jets||[];s.found=OWN.found||[];s.jetpack=!!OWN.jetpack;s.co=OWN.co||{};s.afac=!!OWN.afac;s.fac=OWN.fac||{};s.facV=2;s.agent=!!OWN.agent;s.afTot=OWN.afTot||0;s.pesc=OWN.pesc!==false;s.escOff=!!OWN.escOff;s.heliOff=!!OWN.heliOff;s.coTot=OWN.coTot||0;s.jobs=OWN.jobs||{};s.ts=Date.now();localStorage.setItem('harbor-city-save',JSON.stringify(s));CSY.dirty=1}catch(e){}}
+var CSY={db:null,ref:null,dirty:0,busy:0,ok:0};
 
 /* ---------- 音 ---------- */
 let AC=null,master,engO,engG,sirO,sirG,muted=false,nbuf=null,rG=null,rNext=0,rStep=0,rainG=null;
@@ -2715,6 +2716,16 @@ function admRoomSpot(fn){const now=Date.now();
   else if(fn==='exAdmMovie'){clock=(clock+2)%24;P.hp=Math.min(100,P.hp+20);toast('🎬 ホームシアターで映画を見た（2時間たった・体力+20）','#ffd43b',3)}
   else if(fn==='exAdmHeli'){leaveRoom(true);setTimeout(()=>callHeli(),100)}}
 function leaveRoomMenu(){if(!$('shop').classList.contains('hide'))closeShop()}
+
+// ===== クラウドセーブ：お金・家・車などを自分のアカウントに保存（ブラウザのデータが消えても、別の端末でも続きができる）=====
+(async()=>{try{const cl=window.claude;if(!cl||!cl.use)return;const[db,user]=await Promise.all([cl.use('db'),cl.use('user')]);if(!db||!user)return;const uid=await user.id();if(!uid)return;
+  const ref=db.doc('data/users/'+uid+'/save');const snap=await ref.get();let local=null;try{local=JSON.parse(localStorage.getItem('harbor-city-save')||'null')}catch(e){}
+  const cloud=snap&&snap.exists?snap.data():null;let cs=null;try{cs=cloud&&typeof cloud.json==='string'?JSON.parse(cloud.json):null}catch(e){}
+  const lts=(local&&local.ts)||0,cts=(cs&&cs.ts)||0,rich=o=>!!o&&((o.money||0)>0||(o.cars&&o.cars.length)||(o.homes&&o.homes.length));
+  if(cs&&(cts>lts||(!rich(local)&&rich(cs)))){let done=null;try{done=sessionStorage.getItem('hc-cloud-loaded')}catch(e){}if(done!==String(cts)){try{sessionStorage.setItem('hc-cloud-loaded',String(cts))}catch(e){}localStorage.setItem('harbor-city-save',cloud.json);toast('☁ クラウドのセーブを読みこみます…','#7bdff2',2);setTimeout(()=>location.reload(),900);return}}
+  CSY.db=db;CSY.ref=ref;CSY.ok=1;if(rich(local)&&lts>cts)CSY.dirty=1;setTimeout(()=>toast('☁ セーブはクラウドにも保存されます（ほかの端末でも続きができる）','#7bdff2',3.5),2500)}catch(e){}})();
+async function cloudPush(){if(!CSY.ok||!CSY.dirty||CSY.busy)return;CSY.busy=1;CSY.dirty=0;try{const j=localStorage.getItem('harbor-city-save');if(j)await CSY.ref.set({json:j,ts:Date.now(),v:1})}catch(e){if(e&&(e.code==='invalid_argument'||e.code==='revoked'||e.code==='not_granted'))CSY.ok=0;else CSY.dirty=1}CSY.busy=0}
+setInterval(cloudPush,15000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')cloudPush()});
 let raceAsk=-9;
 function raceTick(dt){for(const R_ of RACE)if(R_.ring)R_.ring.material.opacity=.5+.4*Math.sin(time*4);
   if(!RC){if(P.car&&!P.ins&&state==='play'&&time-raceAsk>3)for(const R_ of RACE)if(!!R_.water===!!CT[P.car.type].boat&&(!R_.own||isOwner())&&hyp(P.car.x-R_.st[0],P.car.y-R_.st[1])<(R_.water?60:38)&&hyp(P.car.vx,P.car.vy)<80){raceAsk=time;openShop('🏁 '+R_.n,L=>{const g=adSec(L,`チェックポイント ${R_.cps.length}こ・約${(R_.len/1000).toFixed(1)}km　金メダル ${fmtT(R_.par)}${raceBest[R_.n]?'　自己ベスト '+fmtT(raceBest[R_.n]):''}`);adBtn(g,'スタート！（金メダルで $100,000、完走で $20,000）',()=>{closeShop();raceStart(R_)})});break}return}
@@ -4221,10 +4232,10 @@ function giveMoney(n){money+=n;save();cmdOk(`$${n.toLocaleString()} もらった
 function clearWanted(){stars=0;bustT=0;lostT=0;for(const c of cars)if(!c.rw&&chaseMe(c))aiWander(c);cmdOk('手配度を0にした')}
 function giveGuns(){for(const k in WP)ammo[k]+=WP[k].pick;if(wpn==='fist')wpn='m4a1';cmdOk('50種類の銃と弾をぜんぶもらった')}
 function setTime(h,n){clock=h;cmdOk(n+'にした')}
-const CMDS={w10:()=>admWanted(10),wup:()=>admWanted(Math.min(10,stars+1)),money:()=>giveMoney(10000),bigmoney:()=>giveMoney(100000),rich:()=>giveMoney(1000000),oku:()=>giveMoney(100000000),'おく':()=>giveMoney(100000000),
+const CMDS={oku50:()=>giveMoney(5000000000),'50おく':()=>giveMoney(5000000000),w10:()=>admWanted(10),wup:()=>admWanted(Math.min(10,stars+1)),money:()=>giveMoney(10000),bigmoney:()=>giveMoney(100000),rich:()=>giveMoney(1000000),oku:()=>giveMoney(100000000),'おく':()=>giveMoney(100000000),
   heal:()=>{P.hp=100;if(P.car&&!P.car.dead)P.car.hp=P.car.hpMax;cmdOk('体力を回復した')},clean:clearWanted,guns:giveGuns,
   day:()=>setTime(12,'昼'),night:()=>setTime(22,'夜'),admin:()=>{setAdmBtn(true);openAdmin()},
-  help:()=>toast('コマンド：money・bigmoney・rich・oku（1億）・heal・clean・w10（手配度10）・wup（手配度+1）・guns・day・night・admin','#7bdff2',6)};
+  help:()=>toast('コマンド：money・bigmoney・rich・oku（1億）・oku50（50億）・heal・clean・w10（手配度10）・wup（手配度+1）・guns・day・night・admin','#7bdff2',6)};
 for(const[a,b]of[['okane','money'],['おかね','money'],['nowanted','clean'],['かいふく','heal'],['じゅう','guns'],['かんり','admin'],['kanri','admin'],['へるぷ','help']])CMDS[a]=CMDS[b];
 // 管理者パネル
 const CARN={...Object.fromEntries(NEWCARS.map(q=>[q[0],q[1]])),crown:'トヨタ クラウン',benz:'メルセデス・ベンツ Sクラス',lexus:'レクサス LX',gtr:'日産 GT-R',vette:'シボレー コルベット',sedan:'セダン',sport:'スポーツカー',super:'スーパーカー',truck:'トラック',bus:'バス',van:'バン',taxi:'タクシー',police:'パトカー',sp:'SPの車',bike:'バイク'};for(const k in BT)CARN[k]=BT[k][0];
@@ -4236,7 +4247,7 @@ function openAdmin(){if(state!=='play')return;for(const k in keys)keys[k]=false;
   let g=adSec(L,'車の色');for(const c of ADCOL){const b=adBtn(g,c?'':'おまかせ',()=>{adCol=c;for(const x of b.parentNode.children)x.classList.toggle('sel',x===b)},'sw');if(c)b.style.background=c;b.setAttribute('aria-label',c?'色 '+c:'色はおまかせ');if(c===adCol)b.classList.add('sel')}
   g=adSec(L,'車を出す（目の前に出して乗る）');for(const k in CT)if(!CT[k].boat)adBtn(g,CARN[k]||k,()=>adCar(k));g=adSec(L,'船を出す（近くの海に出して乗る）');for(const k in BT)adBtn(g,BT[k][0],()=>{closeAdmin();boatSpawnNear(k)});
   g=adSec(L,'飛行機・ヘリを出す');for(const k in AT)adBtn(g,AT[k].n,()=>adAir(k));
-  g=adSec(L,'お金');for(const n of[10000,100000,1000000])adBtn(g,'+$'+n.toLocaleString(),()=>giveMoney(n));{const b=adBtn(g,'+$100,000,000（1億）',()=>giveMoney(100000000));b.style.gridColumn='1/-1'}
+  g=adSec(L,'お金');for(const n of[10000,100000,1000000])adBtn(g,'+$'+n.toLocaleString(),()=>giveMoney(n));{const b=adBtn(g,'+$100,000,000（1億）',()=>giveMoney(100000000));b.style.gridColumn='1/-1'}{const b=adBtn(g,'+$5,000,000,000（50億）',()=>giveMoney(5000000000));b.style.gridColumn='1/-1'}
   g=adSec(L,'プレイヤー');adBtn(g,'体力を回復',CMDS.heal);adBtn(g,'手配度を0',clearWanted);adBtn(g,'手配度+1',()=>admWanted(Math.min(10,stars+1)));adBtn(g,'手配度-1',()=>admWanted(Math.max(0,stars-1)));adBtn(g,'手配度を10に',()=>admWanted(10));adBtn(g,'銃をぜんぶ',giveGuns);
   g=adSec(L,'時間と天気');for(const[n,h]of[['朝',7],['昼',12],['夕方',18],['夜',22]])adBtn(g,n,()=>setTime(h,n));adBtn(g,'晴れ',()=>{rainT=0;wT=999;cmdOk('晴れにした')});adBtn(g,'雨',()=>{rainT=1;wT=999;cmdOk('雨にした')});
   g=adSec(L,'管理ボタン');adBtn(g,'上の「管理」ボタンを隠す',()=>{setAdmBtn(false);closeAdmin();toast('管理ボタンを隠した（もう一度 admin と打つと出る）','#cfd8dc',3)});
