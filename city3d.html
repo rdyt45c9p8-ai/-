@@ -779,14 +779,14 @@ try{const s=JSON.parse(localStorage.getItem('harbor-city-save')||'null');if(s){
   if(Array.isArray(s.props))OWN.props=s.props.filter(k=>typeof k==='string').slice(0,30);
   if(s.arrests>0)OWN.arrests=s.arrests|0;
   if(Array.isArray(s.homes))OWN.homes=s.homes.filter(k=>['apt','condo','villa','estate'].includes(k));
-  if(Array.isArray(s.found))OWN.found=s.found.filter(k=>typeof k==='number').slice(0,20);if(Array.isArray(s.jets))OWN.jets=s.jets.filter(k=>k==='f22'||k==='f35').slice(0,10);if(s.jetpack)OWN.jetpack=true;if(s.co&&typeof s.co==='object'){OWN.co={};for(const k in s.co){const v=s.co[k]|0;if(v>0)OWN.co[k]=Math.min(10,v)}}OWN.coTot=Math.max(0,+s.coTot||0);OWN.afac=!!s.afac;OWN.agent=!!s.agent;if(s.facV===2&&s.fac&&typeof s.fac==='object'){OWN.fac={};const seen=new Set();for(const k in s.fac)if(typeof s.fac[k]==='string'&&!seen.has(s.fac[k])){seen.add(s.fac[k]);OWN.fac[k]=s.fac[k]}}OWN.afTot=Math.max(0,+s.afTot||0);OWN.pesc=s.pesc!==false;if(s.jobs&&typeof s.jobs==='object'){OWN.jobs={};for(const k of['taxi','amb','fire'])OWN.jobs[k]=Math.max(0,s.jobs[k]|0)}
+  if(Array.isArray(s.found))OWN.found=s.found.filter(k=>typeof k==='number').slice(0,20);if(Array.isArray(s.jets))OWN.jets=s.jets.filter(k=>k==='f22'||k==='f35').slice(0,10);if(s.jetpack)OWN.jetpack=true;if(s.co&&typeof s.co==='object'){OWN.co={};for(const k in s.co){const v=s.co[k]|0;if(v>0)OWN.co[k]=Math.min(10,v)}}OWN.coTot=Math.max(0,+s.coTot||0);OWN.afac=!!s.afac;OWN.agent=!!s.agent;if(s.facV===2&&s.fac&&typeof s.fac==='object'){OWN.fac={};const seen=new Set();for(const k in s.fac)if(typeof s.fac[k]==='string'&&!seen.has(s.fac[k])){seen.add(s.fac[k]);OWN.fac[k]=s.fac[k]}}OWN.afTot=Math.max(0,+s.afTot||0);OWN.pesc=s.pesc!==false;OWN.escOff=!!s.escOff;OWN.heliOff=!!s.heliOff;if(s.jobs&&typeof s.jobs==='object'){OWN.jobs={};for(const k of['taxi','amb','fire'])OWN.jobs[k]=Math.max(0,s.jobs[k]|0)}
   if(Array.isArray(s.boats))OWN.boats=s.boats.filter(b=>b&&typeof b.t==='string'&&BT[b.t]&&b.t!=='cruise').slice(0,30).map(b=>({t:b.t,col:isCol(b.col)?b.col:CT[b.t].cols[0]}));
   if(s.look){if(isCol(s.look.sh))OWN.look.sh=s.look.sh;if(isCol(s.look.cap))OWN.look.cap=s.look.cap}
   for(const k of['pon','poff'])if(s[k]&&typeof s[k]==='object'){OWN[k]={};for(const id in s[k])if(/^[a-zA-Z0-9]{1,20}$/.test(id))OWN[k][id]=!!s[k][id]}}}catch(e){}
 const EMO=['こんにちは！','いっしょに走ろう','レースしよう！','ついてきて','ありがとう','またね'];
 const toast=(t,c='#fff',d=2.6)=>{toasts.push({t,c,d,max:d});if(toasts.length>4)toasts.shift()};
 const fmt=n=>'$'+Math.round(n).toLocaleString('ja-JP');
-function save(){try{const s=JSON.parse(localStorage.getItem('harbor-city-save')||'{}')||{};s.money=money;s.cars=OWN.cars;s.props=OWN.props;s.homes=OWN.homes;s.arrests=OWN.arrests||0;s.look=OWN.look;s.pon=OWN.pon||{};s.poff=OWN.poff||{};s.boats=OWN.boats||[];s.jets=OWN.jets||[];s.found=OWN.found||[];s.jetpack=!!OWN.jetpack;s.co=OWN.co||{};s.afac=!!OWN.afac;s.fac=OWN.fac||{};s.facV=2;s.agent=!!OWN.agent;s.afTot=OWN.afTot||0;s.pesc=OWN.pesc!==false;s.coTot=OWN.coTot||0;s.jobs=OWN.jobs||{};localStorage.setItem('harbor-city-save',JSON.stringify(s))}catch(e){}}
+function save(){try{const s=JSON.parse(localStorage.getItem('harbor-city-save')||'{}')||{};s.money=money;s.cars=OWN.cars;s.props=OWN.props;s.homes=OWN.homes;s.arrests=OWN.arrests||0;s.look=OWN.look;s.pon=OWN.pon||{};s.poff=OWN.poff||{};s.boats=OWN.boats||[];s.jets=OWN.jets||[];s.found=OWN.found||[];s.jetpack=!!OWN.jetpack;s.co=OWN.co||{};s.afac=!!OWN.afac;s.fac=OWN.fac||{};s.facV=2;s.agent=!!OWN.agent;s.afTot=OWN.afTot||0;s.pesc=OWN.pesc!==false;s.escOff=!!OWN.escOff;s.heliOff=!!OWN.heliOff;s.coTot=OWN.coTot||0;s.jobs=OWN.jobs||{};localStorage.setItem('harbor-city-save',JSON.stringify(s))}catch(e){}}
 
 /* ---------- 音 ---------- */
 let AC=null,master,engO,engG,sirO,sirG,muted=false,nbuf=null,rG=null,rNext=0,rStep=0,rainG=null;
@@ -1505,7 +1505,7 @@ function copsTick(dt){if(over){if(COPS.length||SPA.length){for(const q of COPS)i
   spTick(dt)}
 // SPの車：オーナーがエメラルド島にいると近くの2台がそばで警護。本土で警察に追われると、SPの車が2台かけつけて守る
 let spCalm=0,spCallT=-99;
-function spTick(dt){spT-=dt;if(spT>0)return;spT=.5;const onI=!P.ins&&islAt(P.x,P.y)===5&&!P.air&&!P.ride,own=(isOwner()&&(onI?perk('islPolice'):perk('copRam')))||(!onI&&facHas('sftrain'));spCalm=stars>0?0:spCalm+.5;
+function spTick(dt){spT-=dt;if(spT>0)return;spT=.5;const onI=!P.ins&&islAt(P.x,P.y)===5&&!P.air&&!P.ride,own=escOn()&&((isOwner()&&(onI?perk('islPolice'):perk('copRam')))||(!onI&&facHas('sftrain')));spCalm=stars>0?0:spCalm+.5;
   for(const c of cars)if((c.type==='sp'||c.type==='sfv')&&c.ai&&c.ai.role==='sp'){const d=hyp(c.x-P.x,c.y-P.y);if(c.dead||!own||over||(c.ai.resp?(spCalm>8||P.air||(onI&&d>2000)):(!onI||d>2000))){c.esc=0;if(!c.dead)aiWander(c)}}
   for(const h of MCD.helis)if(h.resp&&!h.leave&&(!own||over||spCalm>8||P.air||(!P.ins&&islAt(P.x,P.y)===5)))h.leave=1;
   if(!own||over)return;const mine=cars.filter(c=>c.ai&&c.ai.role==='sp'&&!c.dead);
@@ -1515,7 +1515,7 @@ function spTick(dt){spT-=dt;if(spT>0)return;spT=.5;const onI=!P.ins&&islAt(P.x,P
     for(let n=mine.length;n<2;n++){let x=L.x-Math.cos(h)*(380+n*90),y=L.y-Math.sin(h)*(380+n*90);const q=rnNearFast(x,y);if(q){const cc=nodeC(q[0],q[1]);x=cc[0];y=cc[1]}for(let k=0;k<5;k++){const r=pushOut(x,y,16);if(!r.length)break;for(const[nx,ny,pen]of r){x+=nx*pen;y+=ny*pen}}
       let sl=3;while(used.has(sl))sl++;used.add(sl);const c=mkCar(isOwner()?'sp':'sfv',x,y,h);c.ai={kind:'escort',slot:sl,role:'sp',resp:1,blk:0,ign:0};c.esc=1;cars.push(c)}
     if(time-spCallT>30){spCallT=time;toast(isOwner()?'SP本部「オーナーが警察に追われています。SPの車2台と、MH-60を2機向かわせます」':'特殊部隊「追われているのを確認。装甲車2台で救援に向かいます」','#d4af37',3.5);beep(880,.08,'square',.05);setTimeout(()=>beep(1100,.1,'square',.05),130)}}
-  if(stars>0&&perk('copRam')&&!P.ins&&!P.air&&!P.ride&&MCD.helis.filter(h=>!h.leave).length<2)for(let k=MCD.helis.filter(h=>!h.leave).length;k<2;k++){const L2=P.car||P,a2=P.car?P.car.a:P.a,sd=k?1:-1,hh=mcHeli(L2.x-Math.cos(a2)*900-Math.sin(a2)*140*sd,L2.y-Math.sin(a2)*900+Math.cos(a2)*140*sd,k);hh.resp=1;hh.alt=320;hh.a=a2;MCD.helis.push(hh)}}
+  if(stars>0&&heliOn()&&perk('copRam')&&!P.ins&&!P.air&&!P.ride&&MCD.helis.filter(h=>!h.leave).length<2)for(let k=MCD.helis.filter(h=>!h.leave).length;k<2;k++){const L2=P.car||P,a2=P.car?P.car.a:P.a,sd=k?1:-1,hh=mcHeli(L2.x-Math.cos(a2)*900-Math.sin(a2)*140*sd,L2.y-Math.sin(a2)*900+Math.cos(a2)*140*sd,k);hh.resp=1;hh.alt=320;hh.a=a2;MCD.helis.push(hh)}}
 
 /* ========== MH-60の機関銃（警察に追われているとき、パトカーと警官を撃つ） ========== */
 const TRC=[],TRG=new THREE.CylinderGeometry(1.8,1.8,1,5).translate(0,.5,0).rotateX(PI/2),TRM=new THREE.MeshBasicMaterial({color:0xffe066,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false});
@@ -2455,11 +2455,11 @@ function afSpot(fn){if(fn==='exAfTour')toast('工場長「黄金の紙に刷っ�
   else if(fn==='exAfVault'){billBurst(P.x,40,P.y,30,50,80);toast(`金庫：これまでに刷ったお金 $${Math.round(OWN.afTot||0).toLocaleString()}`,'#ffd43b',4)}
   else if(fn==='exAfRain'){for(let k=0;k<4;k++)setTimeout(()=>billBurst(P.x,60,P.y,30,60,90),k*300);[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.12,'triangle',.05),i*110));toast('💸 お金のシャワー！','#9be15d',2.5)}
   else if(fn==='exAfRest'){P.hp=100;toast('ふかふかのソファで休んだ（体力満タン）','#9be15d',2.5)}}
-function admMenu(){openShop('🛡 アドミン島（管理者専用）',L=>{let g=adSec(L,'ワープ');for(const[n,w]of[['島の空港','air'],['超豪邸','home'],['統合基地','base'],['空母の甲板','carr'],['黄金造幣工場',OWN.afac?'fac':'site']])adBtn(g,n,()=>{closeShop();admWarp(w)});
+function admMenu(){openShop('🛡 アドミン島（管理者専用）',L=>{escMenuSec(L);let g=adSec(L,'ワープ');for(const[n,w]of[['島の空港','air'],['超豪邸','home'],['統合基地','base'],['空母の甲板','carr'],['黄金造幣工場',OWN.afac?'fac':'site']])adBtn(g,n,()=>{closeShop();admWarp(w)});
   g=adSec(L,'🏗 施設を建てる（アドミン島とほかの島）');adBtn(g,'建設メニューを開く',()=>{closeShop();facMenu()});
   g=adSec(L,'専用の乗り物と護衛（AH-6・AH-1が4機つく）');adBtn(g,'専用タクシー（ビースト＋特殊警備隊の車列）',()=>{closeShop();callTaxi('beast')});adBtn(g,'輸送ヘリ CH-53 を呼ぶ',()=>{closeShop();callHeli()});
   adBtn(g,'原子力潜水艦を出す',()=>{closeShop();boatSpawnNear('asub','🛡 アドミン原子力潜水艦が来た。スペースで浮上、Shiftで潜る')});adBtn(g,'巡視船を出す',()=>{closeShop();boatSpawnNear('patrol','🛡 巡視船が来た')});
-  adBtn(g,(OWN.pesc!==false?'✅ ':'')+'船に乗ると巡視船2隻が護衛する（オン・オフ）',()=>{OWN.pesc=OWN.pesc===false;save();closeShop();toast(OWN.pesc?'巡視船の護衛：オン':'巡視船の護衛：オフ','#7bdff2')});
+
   g=adSec(L,OWN.afac?`黄金造幣工場：稼働中（毎分 $1,000,000,000）　これまで $${Math.round(OWN.afTot||0).toLocaleString()}`:'黄金造幣工場：まだ建っていない（島の建設予定地で建てる）');if(!OWN.afac)adBtn(g,'建設予定地へ行く',()=>{closeShop();admWarp('site')})})}
 function admWarp(w){if(!ADM)return;if(P.ins)leaveRoom(true);if(P.car)exitCar();if(P.air&&!P.flight){P.air=null}let x,y;
   if(w==='air'){const a=AP[ADM_AP];x=a.door?a.door.x:(a.x0+a.x1)/2;y=a.door?a.door.y+40:a.y0+200}else if(w==='home'){[x,y]=ADM.home}else if(w==='base'){x=ADM.base.x0+400;y=ADM.base.y0+1500}else if(w==='site'||w==='fac'){x=ADM.fac[0];y=ADM.fac[1]+(w==='fac'?660:760)}
@@ -2590,6 +2590,12 @@ function armyTick(dt){const want=over?0:stars>=10?3:stars>=9?2:stars>=8?1:0;whil
     h.g.position.set(h.x,h.alt,h.y);h.g.rotation.set(0,-h.a,0);if(h.g.userData.rot)h.g.userData.rot.rotation.y+=dt*40;
     if(h.leave){h.lt=(h.lt||0)+dt;if(h.lt>6){scene.remove(h.g);ARMH.splice(i,1)}continue}
     h.fT-=dt;const pd=hyp(T2.x-h.x,T2.y-h.y);if(h.fT<=0&&pd<700&&!P.ins&&stealthT<=0){h.fT=1.1;for(let q=0;q<3;q++){const a2=Math.atan2(T2.y-h.y,T2.x-h.x)+rr(-.08,.08);buls.push({x:h.x+Math.cos(a2)*30,y:h.y+Math.sin(a2)*30,vx:Math.cos(a2)*1200,vy:Math.sin(a2)*1200,l:.7,dmg:6,own:'c'})}beep(150,.05,'square',.04)}}}
+
+function escOn(){return OWN.escOff!==true}
+function heliOn(){return OWN.heliOff!==true}
+function escToggle(){OWN.escOff=escOn();save();if(!escOn())for(const c of cars)if(c.esc&&!c.dead&&!c.taxi&&c!==P.car){c.esc=0;aiWander(c)}toast(escOn()?'🚓 警護の車：オン':'🚓 警護の車：オフ（護衛の車は帰っていきます）','#7bdff2',2.5)}
+function heliToggle(){OWN.heliOff=heliOn();save();if(!heliOn())for(const h of MCD.helis)if(!h.ph)h.leave=1;toast(heliOn()?'🚁 護衛のヘリ：オン':'🚁 護衛のヘリ：オフ（ヘリは帰っていきます）','#7bdff2',2.5)}
+function escMenuSec(L){const g=adSec(L,'警護（オン・オフ）');adBtn(g,(escOn()?'✅ ':'⬜ ')+'警護の車（車列・SP・特殊部隊）',()=>{escToggle();redrawShop()});adBtn(g,(heliOn()?'✅ ':'⬜ ')+'護衛のヘリ（MH-60・AH-6・AH-1）',()=>{heliToggle();redrawShop()});adBtn(g,(OWN.pesc!==false?'✅ ':'⬜ ')+'巡視船の護衛（船に乗ったとき）',()=>{OWN.pesc=OWN.pesc===false;save();redrawShop()})}
 let raceAsk=-9;
 function raceTick(dt){for(const R_ of RACE)if(R_.ring)R_.ring.material.opacity=.5+.4*Math.sin(time*4);
   if(!RC){if(P.car&&!P.ins&&state==='play'&&time-raceAsk>3)for(const R_ of RACE)if(!!R_.water===!!CT[P.car.type].boat&&(!R_.own||isOwner())&&hyp(P.car.x-R_.st[0],P.car.y-R_.st[1])<(R_.water?60:38)&&hyp(P.car.vx,P.car.vy)<80){raceAsk=time;openShop('🏁 '+R_.n,L=>{const g=adSec(L,`チェックポイント ${R_.cps.length}こ・約${(R_.len/1000).toFixed(1)}km　金メダル ${fmtT(R_.par)}${raceBest[R_.n]?'　自己ベスト '+fmtT(raceBest[R_.n]):''}`);adBtn(g,'スタート！（金メダルで $100,000、完走で $20,000）',()=>{closeShop();raceStart(R_)})});break}return}
@@ -3462,7 +3468,7 @@ function islandTick(dt){const onI=islAt(P.x,P.y)===5,own=OWN.homes.includes('est
   if(!taxiOn)for(const c of cars)if(c.ai&&c.ai.kind==='lead'){c.ai=null;c.esc=0;c.parked=1}
   if(stars>0&&P.islIn&&perk('islSafe')){stars=0;lostT=0;for(const c of cars)if(!c.rw&&chaseMe(c))aiWander(c);toast('セキュリティ「ご安心ください。警察はこの島には入れません」','#d4af37',3.5)}
   if(!perk('motorcade'))for(const c of cars)if(c.ai&&c.ai.kind==='escort'&&c.ai.role!=='sp'&&!c.ai.resp&&!taxiOn){c.ai=null;c.esc=0;c.parked=1}
-  escT-=dt;if(escT<=0&&(perk('motorcade')||(isAdmin()&&taxiOn))){const have=new Set(cars.filter(c=>c.ai&&(c.ai.kind==='escort'||c.ai.kind==='lead')&&!c.dead).map(c=>c.ai.role));for(const r of(taxiOn?['lead','suv','swat','hum']:['suv','swat','hum']))if(!have.has(r)){escT=1.5;spawnEscort(r);break}}}
+  escT-=dt;if(escT<=0&&escOn()&&(perk('motorcade')||(isAdmin()&&taxiOn))){const have=new Set(cars.filter(c=>c.ai&&(c.ai.kind==='escort'||c.ai.kind==='lead')&&!c.dead).map(c=>c.ai.role));for(const r of(taxiOn?['lead','suv','swat','hum']:['suv','swat','hum']))if(!have.has(r)){escT=1.5;spawnEscort(r);break}}}
 // 道をたどる道順（交差点のつながりをたどって探す）
 // 道の近くの交差点（できれば、そこからまっすぐ行ける所）
 function rnNear(x,y,comp){const k0=Math.round((x-60)/B),m0=Math.round((y-60)/B);let best=null,bd=Infinity;
@@ -3678,7 +3684,7 @@ const PERKS=[
  ['ひみつ','circuit','エメラルド・サーキット','島の専用レースコースで走る',()=>circuitGo()]];
 const PSW=new Set(['motorcade','uh60','clearRoad','copRam','islPolice','islSafe','fastLose','cap3','noFine','noLoss','regen','thick','income','disc','daily','freeHeal','turbo','tough','autofix','title','fanfare','vipShop','vipGate']);
 function perkOff(id){OWN.poff=OWN.poff||{};OWN.poff[id]=!OWN.poff[id];save();const q=PERKS.find(q=>q[1]===id);toast(`${q?q[2]:id}：${OWN.poff[id]?'オフ':'オン'}`,'#d4af37',2);redrawShop()}
-function openPerks(){if(!isOwner()){toast('特典はエメラルド島の超豪邸のオーナーだけです','#ff6b6b',3);return}openShop(`オーナー特典（${PERKS.length}個）`,L=>{const g0=adSec(L,'【オン】【オフ】のボタンを押すと切りかわります');adBtn(g0,'自動の特典をぜんぶオフ',()=>{OWN.poff=OWN.poff||{};for(const id of PSW)OWN.poff[id]=true;OWN.pon={};save();toast('自動の特典をぜんぶオフにした','#d4af37',2);redrawShop()});adBtn(g0,'自動の特典をぜんぶオン',()=>{OWN.poff={};save();toast('自動の特典をぜんぶオンにした','#d4af37',2);redrawShop()});
+function openPerks(){if(!isOwner()){toast('特典はエメラルド島の超豪邸のオーナーだけです','#ff6b6b',3);return}openShop(`オーナー特典（${PERKS.length}個）`,L=>{const g0=adSec(L,'【オン】【オフ】のボタンを押すと切りかわります');escMenuSec(L);adBtn(g0,'自動の特典をぜんぶオフ',()=>{OWN.poff=OWN.poff||{};for(const id of PSW)OWN.poff[id]=true;OWN.pon={};save();toast('自動の特典をぜんぶオフにした','#d4af37',2);redrawShop()});adBtn(g0,'自動の特典をぜんぶオン',()=>{OWN.poff={};save();toast('自動の特典をぜんぶオンにした','#d4af37',2);redrawShop()});
   let cat='',g;for(const[c,id,n,d,fn]of PERKS){if(c!==cat){cat=c;g=adSec(L,c)}const tg=['guards','neon','pet'].includes(id),sw=PSW.has(id);const on=tg?!!(OWN.pon||{})[id]:!((OWN.poff||{})[id]);const b=adBtn(g,`${tg||sw?(on?'【オン】':'【オフ】'):fn?'▶ ':'✔ '}${n}`,()=>{if(tg){fn();redrawShop();return}if(sw){perkOff(id);return}if(fn){closeShop();fn()}else toast(`${n}：${d}（いつでも使えます）`,'#d4af37',3)});if((tg||sw)&&!on)b.style.opacity='.55';b.title=d}})}
 function perkToggle(id){OWN.pon=OWN.pon||{};OWN.pon[id]=!OWN.pon[id];save();if(id==='neon'&&P.car)P.car.repaint=1;toast(`${id==='guards'?'ボディーガード':id==='pet'?'ゴールデンレトリバー':'アンダーネオン'}：${OWN.pon[id]?'オン':'オフ'}`,'#d4af37',2)}
 const pon=id=>isOwner()&&!!(OWN.pon||{})[id];
@@ -3705,7 +3711,7 @@ function dailyTick(){if(!perk('daily')||state!=='play')return;const t0=new Date(
 // ===== 専属ヘリ（オーナーだけ） =====
 let HS=null;
 function callHeli(){if(!hasTaxi())return;if(P.car||P.air||P.ride||P.ins||P.flight){toast('外を歩いているときに呼べる','#ff6b6b');return}if(HS&&HS.ph!=='leave'){toast('専属ヘリはもう向かっています','#ffb070',2);return}
-  let lx=P.x+70,ly=P.y;for(let k=0;k<8;k++){const r=pushOut(lx,ly,40);if(!r.length)break;for(const[nx,ny,pen]of r){lx+=nx*pen;ly+=ny*pen}}const a0=R()*PI*2,ad=isAdmin(),o=mkAir(ad?'ch53':'b412',lx-Math.cos(a0)*1400,ly-Math.sin(a0)*1400,a0,ad?'#4b5320':'#0f5132');o.alt=320;HS={o,ph:'come',lx,ly,t:0};for(let k=0;k<(ad?4:2);k++){const sd=k%2?1:-1,h=mcHeli(o.x-Math.cos(a0)*(160+(k>>1)*130)-Math.sin(a0)*95*sd,o.y-Math.sin(a0)*(160+(k>>1)*130)+Math.cos(a0)*95*sd,k,ad?(k%2?'ah1':'ah6'):undefined);h.ph=1;h.alt=340;h.a=a0;MCD.helis.push(h)}toast(ad?'管理者専用の輸送ヘリ CH-53 がお迎えに。AH-6とAH-1の4機が護衛します':'専属ヘリがお迎えに向かっています（エメラルド島の緑と金）。黒いMH-60が2機、まわりを護衛します',ad?'#ff6b6b':'#d4af37',4);beep(660,.08,'sine',.05)}
+  let lx=P.x+70,ly=P.y;for(let k=0;k<8;k++){const r=pushOut(lx,ly,40);if(!r.length)break;for(const[nx,ny,pen]of r){lx+=nx*pen;ly+=ny*pen}}const a0=R()*PI*2,ad=isAdmin(),o=mkAir(ad?'ch53':'b412',lx-Math.cos(a0)*1400,ly-Math.sin(a0)*1400,a0,ad?'#4b5320':'#0f5132');o.alt=320;HS={o,ph:'come',lx,ly,t:0};for(let k=0;k<(heliOn()?(ad?4:2):0);k++){const sd=k%2?1:-1,h=mcHeli(o.x-Math.cos(a0)*(160+(k>>1)*130)-Math.sin(a0)*95*sd,o.y-Math.sin(a0)*(160+(k>>1)*130)+Math.cos(a0)*95*sd,k,ad?(k%2?'ah1':'ah6'):undefined);h.ph=1;h.alt=340;h.a=a0;MCD.helis.push(h)}toast(ad?'管理者専用の輸送ヘリ CH-53 がお迎えに。AH-6とAH-1の4機が護衛します':'専属ヘリがお迎えに向かっています（エメラルド島の緑と金）。黒いMH-60が2機、まわりを護衛します',ad?'#ff6b6b':'#d4af37',4);beep(660,.08,'sine',.05)}
 
 // 専属ヘリの本物らしい飛び方：ローターの回転が上がる → 浮いてホバリング → その場で向きを変える → 機首を下げて加速 → 旋回では機体を傾ける → 機首を上げて減速（フレア）→ ホバリング → ゆっくり着地
 function heliFly(o,tx,ty,talt,vmax,dt,land){o.rpm=o.rpm??1;o.rpm+=clamp((o.rpmT??1)-o.rpm,-.35*dt,.35*dt);o.rot+=dt*34*o.rpm;o.yr=o.yr||0;o.vz=o.vz||0;
@@ -3851,7 +3857,8 @@ function mcHeli(x,y,k,ty){const g=heliR(ty||'uh60',ty==='ah6'?'#15171a':ty==='ah
 function soldierM(){return personModel('#1b1f24','#c68e5a','#222','#2b3324')}
 function mcClear(){const e=MCD.ev;if(!e)return;for(const q of e.sol)scene.remove(q.g);for(const r of e.ropes)scene.remove(r);MCD.ev=null}
 function motorcadeTick(dt){const L=limoNow()||(ownBeast()?P.car:null),on=!!(L&&(OWN.homes.includes('estate')||isAdmin())&&!over);
-  if(on&&!MCD.on){MCD.on=true;if(isAdmin()){for(let k=0;k<4;k++)MCD.helis.push(mcHeli(L.x-Math.cos(L.a)*700+(k%2?90:-90),L.y-Math.sin(L.a)*(700+(k>>1)*120),k,k%2?'ah1':'ah6'));toast('特殊警備隊「AH-6とAH-1、4機で上空から護衛します」','#ff6b6b',3)}else if(perk('uh60')){for(let k=0;k<2;k++)MCD.helis.push(mcHeli(L.x-Math.cos(L.a)*700+(k?90:-90),L.y-Math.sin(L.a)*700,k));toast('セキュリティ「上空にMH-60を2機つけます」','#d4af37',3)}}
+  if(!heliOn())for(const h of MCD.helis)if(!h.leave&&!h.ph)h.leave=1;
+  if(on&&!MCD.on){MCD.on=true;if(!heliOn()){}else if(isAdmin()){for(let k=0;k<4;k++)MCD.helis.push(mcHeli(L.x-Math.cos(L.a)*700+(k%2?90:-90),L.y-Math.sin(L.a)*(700+(k>>1)*120),k,k%2?'ah1':'ah6'));toast('特殊警備隊「AH-6とAH-1、4機で上空から護衛します」','#ff6b6b',3)}else if(perk('uh60')){for(let k=0;k<2;k++)MCD.helis.push(mcHeli(L.x-Math.cos(L.a)*700+(k?90:-90),L.y-Math.sin(L.a)*700,k));toast('セキュリティ「上空にMH-60を2機つけます」','#d4af37',3)}}
   if(!on&&MCD.on){MCD.on=false;mcClear();for(const h of MCD.helis)h.leave=1}
   for(const h of MCD.helis)if(!h.leave&&!h.adm&&(h.resp?!perk('copRam'):!perk('uh60')))h.leave=1;
   MCD.cd-=dt;
@@ -3888,7 +3895,7 @@ function callBackup(){const L=limoNow()||(ownBeast()?P.car:null);if(!L||!inLimo(
     const c=mkCar(t,x,y,h);c.col=t==='police'?LIVC.emer:t==='swat'?'#1c1f26':'#3b3d2e';c.ai={kind:'escort',slot,role:'bk',blk:0,ign:0};c.esc=1;cars.push(c)}
   if(MCD.helis.filter(q=>!q.leave).length<4){const k=MCD.helis.length;MCD.helis.push(mcHeli(L.x-Math.cos(h)*900,L.y-Math.sin(h)*900,k))}
   setTimeout(()=>toast(`応援が到着しました（護衛 ${cars.filter(q=>q.esc&&!q.dead).length}台・ヘリ ${MCD.helis.filter(q=>!q.leave).length}機）`,'#9be15d',3),6000)}
-function spawnEscort(role){if(typeof role==='number')role=['suv','swat','hum'][role%3];const lim=limoNow(),tg=lim||P.car||P,h=tg.a??P.a,back=role==='lead'?-170:220+ESC_SLOT[role]*80;let x=tg.x-Math.cos(h)*back+Math.sin(h)*30*((ESC_SLOT[role]??0)-1),y=tg.y-Math.sin(h)*back-Math.cos(h)*30*((ESC_SLOT[role]??0)-1);
+function spawnEscort(role){if(!escOn())return null;if(typeof role==='number')role=['suv','swat','hum'][role%3];const lim=limoNow(),tg=lim||P.car||P,h=tg.a??P.a,back=role==='lead'?-170:220+ESC_SLOT[role]*80;let x=tg.x-Math.cos(h)*back+Math.sin(h)*30*((ESC_SLOT[role]??0)-1),y=tg.y-Math.sin(h)*back-Math.cos(h)*30*((ESC_SLOT[role]??0)-1);
   if(role==='lead'&&lim&&lim.ai&&lim.ai.W){const q=pathAhead(lim,lim.l/2+110);if(q){x=q[0];y=q[1]}}
   for(let k=0;k<5;k++){const r=pushOut(x,y,16);if(!r.length)break;for(const[nx,ny,pen]of r){x+=nx*pen;y+=ny*pen}}
   const c=mkCar(isAdmin()?'sfv':ESC_T[role],x,y,h);if(role==='suv')c.col=LIVC.emer;else if(role==='swat')c.col='#1c1f26';else c.col='#3b3d2e';c.ai={kind:role==='lead'?'lead':'escort',slot:ESC_SLOT[role]??0,role,blk:0,ign:0};c.esc=role==='lead'?'lead':1;cars.push(c);return c}
