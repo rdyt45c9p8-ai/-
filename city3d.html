@@ -2424,9 +2424,9 @@ function admBuild(){if(ADMI<0)return;const G=new THREE.Group();scene.add(G);ADM=
     const t=['ah1','ah6','ch53','ah1','ah6','ch53'][k],o=mkAir(t,px,py,0,t==='ch53'?'#4b5320':t==='ah1'?'#3b4a2a':'#15171a');airs.push(o)}
   for(let k=0;k<4;k++){const hx=x0+700+k*900,hy=y1-520;xcol(hx,hy,240,240,120);const hg=new THREE.Mesh(new THREE.CylinderGeometry(120,120,240,20,1,false,0,PI),mat('#59604f'));hg.rotation.z=PI/2;hg.rotation.y=PI/2;hg.position.set(hx,0,hy);G.add(hg);G.add(part(BOX,mat('#2b2d31'),240,3,4,hx,1.5,hy+120,false));
     const o=mkAir(k%2?'f35':'f22',hx,hy+220,-PI/2,k%2?'#6b7178':'#8a9099');airs.push(o)}
-  G.add(part(BOX,mat('#e9ecef'),260,120,180,x1-360,60,y0+1150));xcol(x1-360,y0+1150,260,180,170);const hq=textSprite('司令部','#fff','#343a40',34);hq.position.set(x1-360,150,y0+1150);G.add(hq);
+  realBld(G,x1-360,y0+1150,260,180,120,'office',{canopy:'#7a1010'});xcol(x1-360,y0+1150,260,180,170);const hq=textSprite('司令部','#fff','#343a40',34);hq.position.set(x1-360,150,y0+1150);G.add(hq);
   const rad=new THREE.Group();rad.position.set(x1-360,126,y0+1150);rad.add(part(BOX,mat('#dee2e6'),70,40,6,0,26,0));rad.add(part(CYL,mat('#adb5bd'),4,24,4,0,8,0));G.add(rad);ADM.rad=rad;
-  for(let k=0;k<4;k++){G.add(part(BOX,mat('#6b705c'),300,50,120,x0+500+k*420,25,y0+1150));xcol(x0+500+k*420,y0+1150,300,120,50)}
+  for(let k=0;k<4;k++){realBld(G,x0+500+k*420,y0+1150,300,120,50,'military');xcol(x0+500+k*420,y0+1150,300,120,50)}
   [['sfv','#111418'],['sfv','#111418'],['sfv','#111418'],['sfv','#111418'],['humvee','#4b5320'],['humvee','#4b5320'],['swat','#15171a'],['swat','#15171a']].forEach(([t,c],k)=>{const q=mkCar(t,x0+500+k*110,y0+1450,-PI/2);q.col=c;q.keep=1;cars.push(q)});
   for(let x=x0;x<=x1;x+=80)for(const y of[y0+6,y1-6])G.add(part(CYL,mat('#868e96'),1.2,30,1.2,x,15,y,false));for(let y=y0;y<=y1;y+=80)for(const x of[x0+6,x1-6])G.add(part(CYL,mat('#868e96'),1.2,30,1.2,x,15,y,false));
   for(let k=0;k<10;k++){const sd=personModel('#2b2f33','#c68e5a','#111','#2b3324');sd.position.set(x0+300+k*380,0,y0+1650);G.add(sd)}
@@ -2445,7 +2445,7 @@ function admBuild(){if(ADMI<0)return;const G=new THREE.Group();scene.add(G);ADM=
     const cs=textSprite('空母「アドミラル」','#fff','#1c2a4a',40);cs.position.set(cx,h+190,cy);scene.add(cs);
     for(let k=0;k<4;k++){const o=mkAir(k<2?'f35':'ah1',cx-40+(k%2)*80,cy+300+k*140,-PI/2,k<2?'#6b7178':'#3b4a2a');o.alt=h;airs.push(o)}ADM.car=C}
   for(const[t,x,y]of[['patrol',158.6*B,96.5*B],['patrol',158.6*B,112*B],['asub',158.6*B,114.5*B]]){const q=boatPark(t,x,y,PI/2);q.adm=1}}
-function afBuildExt(){if(!ADM||ADM.facB)return;const[fx,fy]=ADM.fac,G=new THREE.Group();scene.add(G);ADM.facB=G;G.add(part(BOX,mat('#f1e3c8'),1500,110,1100,fx,55,fy));xcol(fx,fy,1500,1100,120);G.add(part(BOX,mat('#ffd43b'),1500,8,1100,fx,114,fy));G.add(part(BOX,mat('#d4af37'),1510,14,1110,fx,8,fy));for(let k=0;k<8;k++)G.add(part(BOX,new THREE.MeshStandardMaterial({color:0x223344,metalness:.6,roughness:.2}),120,40,4,fx-630+k*180,70,fy+551));for(let k=0;k<4;k++){G.add(part(CYL,mat('#868e96'),40,220,40,fx-500+k*330,160,fy-300));G.add(part(CYL,mat('#ffd43b'),44,10,44,fx-500+k*330,270,fy-300))}
+function afBuildExt(){if(!ADM||ADM.facB)return;const[fx,fy]=ADM.fac,G=new THREE.Group();scene.add(G);ADM.facB=G;realBld(G,fx,fy,1500,1100,110,'gold',{roof:'#d4af37',trim:'#d4af37',canopy:'#d4af37'});xcol(fx,fy,1500,1100,120);for(let k=0;k<6;k++){const sw=new THREE.Mesh(new THREE.BoxGeometry(1480,30,60),mat('#c9b27a'));sw.position.set(fx,128,fy-450+k*180);sw.rotation.x=-.5;G.add(sw)}for(let k=0;k<4;k++){G.add(part(CYL,mat('#868e96'),40,220,40,fx-500+k*330,160,fy-300));G.add(part(CYL,mat('#ffd43b'),44,10,44,fx-500+k*330,270,fy-300))}
   const sg=textSprite('💰 アドミン黄金造幣工場（毎分 $1,000,000,000）','#fff','#8a6d00',44);sg.position.set(fx,200,fy+560);G.add(sg);if(ADM.facSign)ADM.facSign.visible=false;
   const dx=fx,dy=fy+600;const ring=admRing(dx,dy,0xffd43b,10,15);DOORS.push({to:'afac',x:dx,y:dy,ring});
   // 中の動くしかけ：ベルトコンベアを流れる札束と回るプレス機
@@ -2478,6 +2478,27 @@ function admTick(dt){if(!ADM){if(ADMI>=0&&DOORS.length)admBuild();return}const a
       if(!waterBlocked(nx,ny,q.w*.5)){q.x=nx;q.y=ny}const ta=d>30?Math.atan2(dy,dx):c.a;q.a+=wrapA(ta-q.a)*Math.min(1,dt*2);q.vx=q.vy=0;q.ctl=[0,0,0];q.siren=stars>0?1:0}}}
 setTimeout(()=>{const b=$('bAdmI');if(b)b.onclick=()=>admMenu()},0);
 
+
+// ===== 本物らしい建物：窓のある外壁・屋上の手すりと室外機・入口のひさしとガラスのドア =====
+const RBT={},RBS={office:['#d9dde2','#22384d','#8fb8da'],glass:['#3a4f63','#162433','#6f9fc4'],concrete:['#bdb7ab','#33383f','#7f98ae'],military:['#6b705c','#262a25','#56624f'],white:['#f1f3f5','#22384d','#9cc2e2'],gold:['#e9d8ad','#3b3024','#f3d27a'],dark:['#2b2f36','#121820','#4dabf7']};
+function rbTex(kind){if(RBT[kind])return RBT[kind];const S=RBS[kind]||RBS.office,c=document.createElement('canvas');c.width=128;c.height=128;const g=c.getContext('2d');g.fillStyle=S[0];g.fillRect(0,0,128,128);
+  for(let r=0;r<2;r++)for(let q=0;q<2;q++){const x=9+q*64,y=12+r*64;g.fillStyle='rgba(0,0,0,.28)';g.fillRect(x-2,y-2,50,46);const gr=g.createLinearGradient(x,y,x+46,y+42);gr.addColorStop(0,S[2]);gr.addColorStop(1,S[1]);g.fillStyle=gr;g.fillRect(x,y,46,42);g.fillStyle='rgba(255,255,255,.22)';g.fillRect(x,y,46,7);g.fillStyle=S[0];g.fillRect(x+22,y,2,42);g.fillRect(x,y+28,46,2)}
+  g.fillStyle='rgba(0,0,0,.16)';g.fillRect(0,59,128,4);g.fillRect(0,123,128,4);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;RBT[kind]=t;return t}
+function rbBox(w,h,d,kind,roof){const g=new THREE.BoxGeometry(w,h,d),uv=g.attributes.uv,fs=[[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];for(let f=0;f<6;f++){const[a,b]=fs[f];for(let k=0;k<4;k++){const i=f*4+k;uv.setXY(i,uv.getX(i)*Math.max(1,Math.round(a/40)),uv.getY(i)*Math.max(1,Math.round(b/32)))}}uv.needsUpdate=true;
+  const sd=new THREE.MeshLambertMaterial({map:rbTex(kind)}),rf=mat(roof||'#6c727a'),m=new THREE.Mesh(g,[sd,sd,rf,rf,sd,sd]);m.castShadow=true;m.receiveShadow=true;return m}
+function realBld(G,cx,cz,w,d,h,kind,o={}){const S=RBS[kind]||RBS.office,trim=o.trim||'#868e96';
+  G.add(part(BOX,mat('#8a8f96'),w+8,3,d+8,cx,1.5,cz,false));const b=rbBox(w,h,d,kind,o.roof);b.position.set(cx,h/2+3,cz);G.add(b);const top=h+3;
+  for(const[x,z,ww,dd]of[[cx,cz-d/2,w+2,2],[cx,cz+d/2,w+2,2],[cx-w/2,cz,2,d],[cx+w/2,cz,2,d]])G.add(part(BOX,mat(trim),ww,5,dd,x,top+2.5,z,false));
+  if(h>40)for(let y=35;y<h;y+=64)G.add(part(BOX,mat(trim),w+1.5,1.6,d+1.5,cx,y,cz,false));
+  if(!o.noRoof){const n=Math.max(2,Math.round(w*d/9000));for(let q=0;q<Math.min(n,6);q++){const ax=cx-w*.35+((q*37)%10)/10*w*.7,az=cz-d*.3+((q*53)%10)/10*d*.6;G.add(part(BOX,mat('#adb5bd'),14,8,10,ax,top+4,az,false));G.add(part(CYL,mat('#868e96'),4,1,4,ax,top+8.5,az,false))}
+    G.add(part(BOX,mat(S[0]),24,14,20,cx+w*.3,top+7,cz-d*.3,false));if(h>60)G.add(part(CYL,mat('#ced4da'),1,40,1,cx-w*.3,top+20,cz+d*.25,false))}
+  if(o.door!==false){const fz=cz+d/2,dw=Math.min(60,w*.4);G.add(part(BOX,new THREE.MeshStandardMaterial({color:0x1d3346,metalness:.5,roughness:.15}),dw,18,1.5,cx,12,fz+.8,false));G.add(part(BOX,mat('#ced4da'),1.2,18,1.8,cx,12,fz+1,false));
+    G.add(part(BOX,mat(o.canopy||'#495057'),dw+24,2.5,26,cx,24,fz+13,false));for(const sx of[-1,1])G.add(part(CYL,mat('#ced4da'),1.2,22,1.2,cx+sx*(dw/2+8),12,fz+24,false));G.add(part(BOX,mat('#adb5bd'),dw+30,1.5,30,cx,1,fz+14,false));
+    for(const sx of[-1,1]){G.add(part(CYL,mat('#495057'),.8,26,.8,cx+sx*(dw/2+40),13,fz+40,false));G.add(part(SPH,mat('#fff3bf','#ffe066'),4,4,4,cx+sx*(dw/2+40),27,fz+40,false))}
+    if(o.plant!==false)for(const sx of[-1,1]){G.add(part(BOX,mat('#6c757d'),12,6,12,cx+sx*(dw/2+18),3,fz+10,false));G.add(part(SPH,mat('#2b8a3e'),9,9,9,cx+sx*(dw/2+18),11,fz+10,false))}}
+  return b}
+
+function admWanted(n){if(n<=0){clearWanted();return}stars=n;WHEAT=0;lostT=0;toast('手配度 ★'+n+(n>=10?'　非常事態宣言！ 警察50台と軍隊が追ってくる！':n>=8?'　攻撃ヘリが出動！':n>=6?'　軍隊が出動！':''),n>5?'#ff4d4d':'#ffd23f',3);beep(880,.1);beep(660,.15,'square',.05)}
 // ===== 施設の建設（アドミン島とほかの島）=====
 var WHEAT=0;
 const FACS={hfia:{n:'ハーバーシティ連邦情報局（HFIA）本部',c:2e9,inc:2e8,room:'f_hfia',adm:1,d:'秘密組織の本部。作戦会議で手配を消す・機密金庫・装備。ほかの情報局の施設が建てられるようになる',col:'#1b1f27',h:260,ic:'🕵'},
@@ -2502,20 +2523,31 @@ function facInit(){if(PLOTS.length)return;OWN.fac=OWN.fac||{};let n=1;for(const 
     if(!pk)continue;admClr(pk[0],pk[1],2,2);PLOTS.push({id:'I'+k,isl:nm,x:(pk[0]+1)*B,y:(pk[1]+1)*B,s:700})}
   for(const pl of PLOTS){const sg=textSprite('🏗 建設予定地（'+pl.isl+'）','#fff','#7a5a00',30);sg.position.set(pl.x,60,pl.y);scene.add(sg);pl.sign=sg;pl.ring=admRing(pl.x,pl.y+pl.s/2-80,0xffd43b,24,30);if(OWN.fac[pl.id]&&FACS[OWN.fac[pl.id]])facExt(pl,OWN.fac[pl.id])}}
 function facExt(pl,k){const F=FACS[k],G=new THREE.Group();G.position.set(pl.x,0,pl.y);scene.add(G);pl.G=G;pl.cols=[];const C=(x,y,w,d,h)=>xcol(pl.x+x,pl.y+y,w,d,h,pl.cols);if(pl.sign)pl.sign.visible=false;const S=pl.s,w=S*.55,d=S*.4,h=F.h;
-  G.add(part(BOX,mat('#ced4da'),S*.9,2,S*.9,0,1,0,false));
-  const glass=new THREE.MeshStandardMaterial({color:0x223344,metalness:.6,roughness:.2});
-  if(k==='hfia'){C(0,-S*.1,w*.64,d*.64,h);C(0,S*.05,w,d*.9,40);G.add(part(BOX,mat('#1b1f27'),w*.6,h,d*.6,0,h/2,-S*.1));G.add(part(BOX,glass,w*.62,h*.9,d*.5,0,h*.47,-S*.1));G.add(part(BOX,mat('#4dabf7'),w*.64,6,d*.64,0,h+3,-S*.1));G.add(part(BOX,mat('#343a40'),w,40,d*.9,0,20,S*.05));G.add(part(CYL,mat('#3d4148'),70,1,70,S*.32,h+6,-S*.1));
-    for(let q=0;q<3;q++)G.add(part(CYL,mat('#adb5bd'),2,60,2,-w*.25+q*w*.25,h+30,-S*.1))}
-  else if(k==='range'){C(0,-S*.15,w,d,h);G.add(part(BOX,mat('#5c5f66'),w,h,d,0,h/2,-S*.15));for(let q=0;q<6;q++){G.add(part(BOX,mat('#e03131'),18,30,3,-w/2+40+q*(w-80)/5,15,S*.25));G.add(part(CYL,mat('#f8f9fa'),10,3.2,10,-w/2+40+q*(w-80)/5,20,S*.25+2))}}
-  else if(k==='bunker'){C(0,0,w*.6,w*.6,w*.12);const dm=new THREE.Mesh(new THREE.SphereGeometry(w*.35,20,10,0,PI*2,0,PI/2),mat('#6b705c'));dm.scale.y=.35;G.add(dm);G.add(part(BOX,mat('#495057'),60,40,10,0,20,w*.33));G.add(part(BOX,mat('#ff4d4d'),64,4,12,0,42,w*.33));G.add(part(CYL,mat('#adb5bd'),2,90,2,w*.2,45,0))}
-  else if(k==='radar'){C(0,0,120,120,h+60);G.add(part(BOX,mat('#dee2e6'),120,h,120,0,h/2,0));const r=new THREE.Group();r.position.set(0,h+30,0);r.add(part(BOX,mat('#f8f9fa'),150,70,8,0,20,0));r.add(part(CYL,mat('#adb5bd'),5,30,5,0,0,0));G.add(r);pl.spin=r}
-  else if(k==='airb'){G.add(part(BOX,mat('#5c5f66'),S*.85,1.5,90,0,1.6,S*.2,false));for(let q=0;q<2;q++){const hg=new THREE.Mesh(new THREE.CylinderGeometry(100,100,200,18,1,false,0,PI),mat('#59604f'));hg.rotation.z=PI/2;hg.rotation.y=PI/2;hg.position.set(-S*.2+q*S*.4,0,-S*.15);G.add(hg);C(-S*.2+q*S*.4,-S*.15,200,200,100)}
+  G.add(part(BOX,mat('#ced4da'),S*.9,2,S*.9,0,1,0,false));for(const sx of[-1,1])G.add(part(BOX,mat('#2b8a3e'),S*.9,1,40,0,2.2,sx*S*.43,false));
+  G.add(part(BOX,mat('#495057'),70,1,S*.45,0,2.3,S*.22,false));for(let q=0;q<6;q++)G.add(part(BOX,mat('#f8f9fa'),2,1.2,20,0,2.4,S*.05+q*45,false));
+  const lamp=(x,z)=>{G.add(part(CYL,mat('#495057'),1,40,1,x,20,z,false));G.add(part(BOX,mat('#fff3bf','#ffe066'),10,2,4,x+4,40,z,false))};for(const sx of[-1,1])for(let q=0;q<3;q++)lamp(sx*60,S*.1+q*110);
+  const tree=(x,z)=>{G.add(part(CYL,mat('#6b4f3a'),3,14,3,x,7,z,false));G.add(part(SPH,mat('#2f9e44'),16,16,16,x,22,z,false))};for(let q=0;q<5;q++){tree(-S*.4,-S*.35+q*S*.17);tree(S*.4,-S*.35+q*S*.17)}
+  if(k==='hfia'){C(0,-S*.1,w*.64,d*.64,h);C(0,S*.05,w,d*.9,40);realBld(G,0,-S*.1,w*.6,d*.6,h,'dark',{trim:'#4dabf7',door:false});realBld(G,0,S*.05,w,d*.9,40,'concrete',{canopy:'#1c7ed6'});G.add(part(BOX,mat('#4dabf7','#1c7ed6'),w*.62,3,d*.62,0,h+6,-S*.1,false));
+    G.add(part(CYL,mat('#3d4148'),70,1,70,w*.2,h+8,-S*.1,false));for(let q=0;q<3;q++)G.add(part(CYL,mat('#adb5bd'),2,60,2,-w*.2+q*w*.1,h+34,-S*.1,false));const em=textSprite('HFIA','#fff','#1c2a4a',40);em.position.set(0,h*.75,-S*.1+d*.3+4);G.add(em)}
+  else if(k==='range'){C(0,-S*.15,w,d,h);realBld(G,0,-S*.15,w,d,h,'concrete',{canopy:'#e8590c'});for(let q=0;q<6;q++){const tx=-w/2+40+q*(w-80)/5;G.add(part(BOX,mat('#8a5a3c'),3,30,3,tx,15,S*.3,false));const tg=part(CYL,mat('#f8f9fa'),12,2,12,tx,30,S*.3+2,false);tg.rotation.x=PI/2;G.add(tg);const tr=part(CYL,mat('#e03131'),7,2.2,7,tx,30,S*.3+2.2,false);tr.rotation.x=PI/2;G.add(tr)}G.add(part(BOX,mat('#a8d08d'),w,2,S*.25,0,2,S*.2,false))}
+  else if(k==='bunker'){C(0,0,w*.6,w*.6,w*.12);const dm=new THREE.Mesh(new THREE.SphereGeometry(w*.35,24,10,0,PI*2,0,PI/2),mat('#6b705c'));dm.scale.y=.35;G.add(dm);const gr=new THREE.Mesh(new THREE.SphereGeometry(w*.352,24,10,0,PI*2,0,PI/2),new THREE.MeshLambertMaterial({color:0x5c6a45,wireframe:true}));gr.scale.y=.351;G.add(gr);
+    G.add(part(BOX,mat('#495057'),80,46,24,0,23,w*.33));G.add(part(BOX,mat('#868e96'),60,36,2,0,20,w*.33+12.5,false));for(let q=0;q<4;q++)G.add(part(BOX,mat('#ffd43b'),62,3,2.2,0,6+q*9,w*.33+13,false));G.add(part(BOX,mat('#ff4d4d','#ff4d4d'),64,3,12,0,48,w*.33));for(const sx of[-1,1])G.add(part(BOX,mat('#5c5f66'),30,12,40,sx*60,6,w*.33+10));G.add(part(CYL,mat('#adb5bd'),2,90,2,w*.2,45,0))}
+  else if(k==='radar'){C(0,0,120,120,h+60);realBld(G,0,0,120,120,h,'white',{noRoof:true});const r=new THREE.Group();r.position.set(0,h+30,0);const dish=new THREE.Mesh(new THREE.SphereGeometry(60,20,10,0,PI*2,0,PI*.35),mat('#f8f9fa'));dish.rotation.x=-PI/2.6;r.add(dish);r.add(part(CYL,mat('#adb5bd'),5,30,5,0,0,0));G.add(r);pl.spin=r}
+  else if(k==='airb'){G.add(part(BOX,mat('#5c5f66'),S*.85,1.5,90,0,1.6,S*.2,false));for(let q=0;q<12;q++)G.add(part(BOX,mat('#f8f9fa'),30,1.7,3,-S*.4+q*S*.07,1.7,S*.2,false));for(let q=0;q<2;q++){const hg=new THREE.Mesh(new THREE.CylinderGeometry(100,100,200,18,1,false,0,PI),mat('#59604f'));hg.rotation.z=PI/2;hg.rotation.y=PI/2;hg.position.set(-S*.2+q*S*.4,0,-S*.15);G.add(hg);C(-S*.2+q*S*.4,-S*.15,200,200,100)}
+    C(S*.3,S*.32,40,40,90);G.add(part(BOX,mat('#e9ecef'),40,70,40,S*.3,35,S*.32));G.add(part(BOX,new THREE.MeshStandardMaterial({color:0x223344,metalness:.6,roughness:.2}),50,14,50,S*.3,77,S*.32));
     for(let q=0;q<3;q++){const o=mkAir(['f22','f35','ah1'][q],pl.x-S*.3+q*S*.3,pl.y+S*.05,0,['#8a9099','#6b7178','#3b4a2a'][q]);airs.push(o);(pl.objs=pl.objs||[]).push(o)}}
-  else if(k==='navy'){for(let q=0;q<3;q++){G.add(part(BOX,mat('#e8590c'),8,120,8,-S*.3+q*S*.3,60,S*.2));G.add(part(BOX,mat('#e8590c'),120,8,8,-S*.3+q*S*.3+40,120,S*.2))}C(0,-S*.1,w,d,h);G.add(part(BOX,mat('#495057'),w,h,d,0,h/2,-S*.1))}
-  else if(k==='resort'){C(0,-S*.1,w*.52,d*.52,h);C(0,S*.15,w,d*.6,30);G.add(part(BOX,mat('#f8f9fa'),w*.5,h,d*.5,0,h/2,-S*.1));G.add(part(BOX,mat('#ffd43b'),w*.52,8,d*.52,0,h+4,-S*.1));G.add(part(BOX,glass,w*.51,h*.9,d*.3,0,h*.46,-S*.1));G.add(part(BOX,mat('#e03131'),w,30,d*.6,0,15,S*.15));G.add(part(BOX,new THREE.MeshBasicMaterial({color:0x35c6ec}),w*.6,2,120,0,2,S*.38,false))}
-  else if(k==='power'){C(0,0,w,d,60);C(0,-d*.6,w*.8,100,h);G.add(part(BOX,mat('#adb5bd'),w,60,d,0,30,0));for(let q=0;q<2;q++){G.add(part(CYL,mat('#ced4da'),50,h,50,-w*.25+q*w*.5,h/2,-d*.6))}}
-  else{C(0,-S*.1,w,d,h);G.add(part(BOX,mat(F.col),w,h,d,0,h/2,-S*.1));G.add(part(BOX,glass,w*1.01,h*.25,d*1.01,0,h*.6,-S*.1));if(k==='hosp')G.add(part(BOX,mat('#e03131'),60,60,4,0,h*.6,-S*.1+d/2+3));if(k==='sftrain')for(let q=0;q<4;q++)G.add(part(BOX,mat('#6b705c'),10,80,10,-w/2+q*w/3,40,S*.3));if(k==='sechq')[0,1,2].forEach(q=>{const c=mkCar('sfv',pl.x-120+q*120,pl.y+S*.3,0);c.keep=1;cars.push(c);(pl.objs=pl.objs||[]).push(c)})}
-  const sg=textSprite(F.ic+' '+F.n,'#fff','#343a40',36);sg.position.set(0,Math.max(h,60)+60,-S*.1);G.add(sg);
+  else if(k==='navy'){for(let q=0;q<3;q++){const x=-S*.3+q*S*.3;G.add(part(BOX,mat('#e8590c'),8,120,8,x,60,S*.2));G.add(part(BOX,mat('#e8590c'),130,8,8,x+40,120,S*.2));G.add(part(CYL,mat('#212529'),.6,60,.6,x+90,90,S*.2,false));G.add(part(BOX,mat('#d9480f'),30,14,30,x,128,S*.2))}
+    C(0,-S*.1,w,d,h);realBld(G,0,-S*.1,w,d,h,'concrete');for(let q=0;q<10;q++)G.add(part(BOX,mat(['#1c7ed6','#e03131','#f08c00','#2f9e44'][q%4]),40,16,16,-S*.35+q*30,8,S*.32,false))}
+  else if(k==='resort'){C(0,-S*.1,w*.52,d*.52,h);C(0,S*.15,w,d*.6,30);realBld(G,0,-S*.1,w*.5,d*.5,h,'gold',{door:false,trim:'#d4af37'});realBld(G,0,S*.15,w,d*.6,30,'white',{canopy:'#e03131'});G.add(part(BOX,new THREE.MeshBasicMaterial({color:0x35c6ec}),w*.6,2,120,0,2,S*.38,false));
+    const nm=textSprite('🎰 CASINO RESORT','#ffd43b','#7a1010',40);nm.position.set(0,50,S*.15+d*.3+4);G.add(nm);for(let q=0;q<6;q++)G.add(part(CYL,mat('#f8f9fa'),3,2,3,-w*.25+q*w*.1,4,S*.38,false))}
+  else if(k==='power'){C(0,0,w,d,60);C(0,-d*.6,w*.8,100,h);realBld(G,0,0,w,d,60,'concrete',{canopy:'#f08c00'});for(let q=0;q<2;q++){const ct=new THREE.Mesh(new THREE.CylinderGeometry(42,55,h,20,1,true),mat('#ced4da'));ct.position.set(-w*.25+q*w*.5,h/2,-d*.6);G.add(ct);G.add(part(SPH,mat('#f1f3f5'),40,20,40,-w*.25+q*w*.5,h+12,-d*.6,false))}
+    for(let q=0;q<4;q++)G.add(part(BOX,mat('#868e96'),4,70,4,w*.45,35,-d*.4+q*d*.3))}
+  else{C(0,-S*.1,w,d,h);const kind=k==='agtrain'||k==='lab'||k==='hosp'?'white':k==='sftrain'||k==='outpost'?'military':'office';realBld(G,0,-S*.1,w,d,h,kind,{canopy:k==='hosp'?'#e03131':k==='lab'?'#20c997':k==='sechq'?'#1c7ed6':'#495057'});
+    if(k==='hosp'){const cr=textSprite('✚ 専用病院','#fff','#e03131',40);cr.position.set(0,h*.7,-S*.1+d/2+4);G.add(cr);G.add(part(CYL,mat('#3d4148'),50,1,50,w*.3,h+4,-S*.1,false))}
+    if(k==='sftrain'){for(let q=0;q<4;q++)G.add(part(BOX,mat('#6b705c'),10,80,10,-w/2+q*w/3,40,S*.3));G.add(part(BOX,mat('#8a5a3c'),w,4,4,0,70,S*.3,false));for(let q=0;q<5;q++)G.add(part(BOX,mat('#8a5a3c'),20,12,20,-w*.4+q*w*.2,6,S*.38,false))}
+    if(k==='sechq')[0,1,2].forEach(q=>{const c=mkCar('sfv',pl.x-120+q*120,pl.y+S*.3,0);c.keep=1;cars.push(c);(pl.objs=pl.objs||[]).push(c)});
+    if(k==='outpost'){for(const sx of[-1,1])G.add(part(BOX,mat('#8a5a3c'),20,60,20,sx*w*.6,30,-S*.1))}}
+  const sg=textSprite(F.ic+' '+F.n,'#fff','#343a40',36);sg.position.set(0,Math.max(h,60)+70,-S*.1);G.add(sg);
   if(F.room){let fr=-1e9;for(const o of pl.cols)if(Math.abs(o.x+o.w/2-pl.x)<o.w/2+20)fr=Math.max(fr,o.y+o.h);const dx=pl.x,dy=Math.max(pl.y+S*.12,fr+40);const ring=admRing(dx,dy,0x4dabf7,10,15);DOORS.push({to:F.room,x:dx,y:dy,ring});pl.door=1}
   if(pl.ring)pl.ring.visible=false}
 function facBuild(pl,k){const F=FACS[k];if(!F)return;if(facHas(k)){toast('「'+F.n+'」はもう建ててある（同じ施設は1つだけ）','#ff6b6b',3);return}if(OWN.fac[pl.id])return;if(F.adm&&!pl.adm){toast('情報局の本部はアドミン島にしか建てられない','#ff6b6b',3);return}if(F.req&&!facHas(F.req)){toast('先に「'+FACS[F.req].n+'」を建てよう','#ff6b6b',3);return}if(money<F.c){toast('お金が足りない（$'+F.c.toLocaleString()+'）','#ff6b6b',3);return}
@@ -4061,10 +4093,10 @@ function giveMoney(n){money+=n;save();cmdOk(`$${n.toLocaleString()} もらった
 function clearWanted(){stars=0;bustT=0;lostT=0;for(const c of cars)if(!c.rw&&chaseMe(c))aiWander(c);cmdOk('手配度を0にした')}
 function giveGuns(){for(const k in WP)ammo[k]+=WP[k].pick;if(wpn==='fist')wpn='m4a1';cmdOk('50種類の銃と弾をぜんぶもらった')}
 function setTime(h,n){clock=h;cmdOk(n+'にした')}
-const CMDS={money:()=>giveMoney(10000),bigmoney:()=>giveMoney(100000),rich:()=>giveMoney(1000000),oku:()=>giveMoney(100000000),'おく':()=>giveMoney(100000000),
+const CMDS={w10:()=>admWanted(10),wup:()=>admWanted(Math.min(10,stars+1)),money:()=>giveMoney(10000),bigmoney:()=>giveMoney(100000),rich:()=>giveMoney(1000000),oku:()=>giveMoney(100000000),'おく':()=>giveMoney(100000000),
   heal:()=>{P.hp=100;if(P.car&&!P.car.dead)P.car.hp=P.car.hpMax;cmdOk('体力を回復した')},clean:clearWanted,guns:giveGuns,
   day:()=>setTime(12,'昼'),night:()=>setTime(22,'夜'),admin:()=>{setAdmBtn(true);openAdmin()},
-  help:()=>toast('コマンド：money・bigmoney・rich・oku（1億）・heal・clean・guns・day・night・admin','#7bdff2',6)};
+  help:()=>toast('コマンド：money・bigmoney・rich・oku（1億）・heal・clean・w10（手配度10）・wup（手配度+1）・guns・day・night・admin','#7bdff2',6)};
 for(const[a,b]of[['okane','money'],['おかね','money'],['nowanted','clean'],['かいふく','heal'],['じゅう','guns'],['かんり','admin'],['kanri','admin'],['へるぷ','help']])CMDS[a]=CMDS[b];
 // 管理者パネル
 const CARN={...Object.fromEntries(NEWCARS.map(q=>[q[0],q[1]])),crown:'トヨタ クラウン',benz:'メルセデス・ベンツ Sクラス',lexus:'レクサス LX',gtr:'日産 GT-R',vette:'シボレー コルベット',sedan:'セダン',sport:'スポーツカー',super:'スーパーカー',truck:'トラック',bus:'バス',van:'バン',taxi:'タクシー',police:'パトカー',sp:'SPの車',bike:'バイク'};for(const k in BT)CARN[k]=BT[k][0];
@@ -4077,7 +4109,7 @@ function openAdmin(){if(state!=='play')return;for(const k in keys)keys[k]=false;
   g=adSec(L,'車を出す（目の前に出して乗る）');for(const k in CT)if(!CT[k].boat)adBtn(g,CARN[k]||k,()=>adCar(k));g=adSec(L,'船を出す（近くの海に出して乗る）');for(const k in BT)adBtn(g,BT[k][0],()=>{closeAdmin();boatSpawnNear(k)});
   g=adSec(L,'飛行機・ヘリを出す');for(const k in AT)adBtn(g,AT[k].n,()=>adAir(k));
   g=adSec(L,'お金');for(const n of[10000,100000,1000000])adBtn(g,'+$'+n.toLocaleString(),()=>giveMoney(n));{const b=adBtn(g,'+$100,000,000（1億）',()=>giveMoney(100000000));b.style.gridColumn='1/-1'}
-  g=adSec(L,'プレイヤー');adBtn(g,'体力を回復',CMDS.heal);adBtn(g,'手配度を0',clearWanted);adBtn(g,'手配度+1',()=>addWanted(1));adBtn(g,'銃をぜんぶ',giveGuns);
+  g=adSec(L,'プレイヤー');adBtn(g,'体力を回復',CMDS.heal);adBtn(g,'手配度を0',clearWanted);adBtn(g,'手配度+1',()=>admWanted(Math.min(10,stars+1)));adBtn(g,'手配度-1',()=>admWanted(Math.max(0,stars-1)));adBtn(g,'手配度を10に',()=>admWanted(10));adBtn(g,'銃をぜんぶ',giveGuns);
   g=adSec(L,'時間と天気');for(const[n,h]of[['朝',7],['昼',12],['夕方',18],['夜',22]])adBtn(g,n,()=>setTime(h,n));adBtn(g,'晴れ',()=>{rainT=0;wT=999;cmdOk('晴れにした')});adBtn(g,'雨',()=>{rainT=1;wT=999;cmdOk('雨にした')});
   g=adSec(L,'管理ボタン');adBtn(g,'上の「管理」ボタンを隠す',()=>{setAdmBtn(false);closeAdmin();toast('管理ボタンを隠した（もう一度 admin と打つと出る）','#cfd8dc',3)});
   g=adSec(L,'ワープ');for(const[n,i,j]of PLACES)adBtn(g,n,()=>adWarp(i*B,j*B,n));
