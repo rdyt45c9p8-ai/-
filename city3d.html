@@ -571,6 +571,23 @@ const ROOMS={
       {x:1240,y:800,lab:'ガレージ：マイカーを出す',sh:'ガレージ',fn:'mygar'},
       {x:760,y:786,lab:'執事に頼む（飲み物・食事・お世話）',sh:'執事',fn:'butler'},{x:620,y:746,lab:'執事に頼む（飲み物・食事・お世話）',sh:'執事',fn:'butler'},{x:612,y:330,lab:'プールの執事に頼む（飲み物）',sh:'執事',fn:'butler'},{x:1100,y:412,lab:'シェフに料理を頼む',sh:'シェフ',fn:'chef'}],
     npc:[[620,780,'#2c3550'],[1100,440,'#ffffff'],[760,820,'#2c3550'],[580,330,'#2c3550']]}};
+ROOMS.adm=Object.assign({},ROOMS.estate,{key:'adm',ox:-120000,name:'アドミン島の超豪邸',trim:'#ff4d4d'});
+{const FR=(ox,name,floor,wall,trim,items,spots,npc)=>({ox,w:1200,h:800,name,floor,wall,wall2:wall,trim,ent:[600,760],furn:[],floors:[[0,0,1200,800,'concrete']],solid:[],deco:[[0,560,1200,6,trim,.6]],items:[I('neon',20,16,1160,4,'n',trim,{ht:90}),I('plant',20,20,26,26),I('plant',1154,20,26,26),...items],spots,npc});
+  ROOMS.f_hfia=FR(-125000,'ハーバーシティ連邦情報局（HFIA）本部','#1b1f27','#232a36','#4dabf7',[...[0,1,2,3,4].map(k=>I('tv',80+k*220,20,180,10,'s')),...[0,1,2,3].map(k=>I('table',120+k*260,200,160,60,'n','#343a40')),...[0,1,2,3].map(k=>I('seat',180+k*260,280,40,34,'n','#212529')),I('table',450,400,300,120,'n','#1c7ed6')],
+    [{x:600,y:560,lab:'作戦会議（手配を全部消す・5分に1回）',sh:'作戦会議',fn:'exFBrief'},{x:200,y:560,lab:'機密金庫（$500,000,000・10分に1回）',sh:'金庫',fn:'exFVault'},{x:1000,y:560,lab:'エージェント装備（全部の武器・防弾ベスト）',sh:'装備',fn:'exFGear'},{x:1000,y:700,lab:'本部のエレベーター（地下本部へ）',sh:'エレベーター',fn:'exFElev'}],
+    [[200,330,'#212529'],[460,330,'#212529'],[720,330,'#f8f9fa'],[980,330,'#212529'],[600,480,'#212529']]);
+  ROOMS.f_agt=FR(-128000,'HFIA 職員の訓練施設','#2b2f36','#e9ecef','#2b8a3e',[...[0,1,2,3].map(k=>I('box',100+k*120,80,70,110,'n','#343a40')),...[0,1,2].map(k=>I('table',700+k*150,120,100,50,'n','#495057')),...[0,1,2].map(k=>I('seat',720+k*150,200,40,34,'n','#212529'))],
+    [{x:250,y:400,lab:'体力トレーニング（体力満タン）',sh:'トレーニング',fn:'exFFit'},{x:850,y:400,lab:'暗号と語学の授業（$20,000,000）',sh:'授業',fn:'exFClass'},{x:600,y:620,lab:'卒業式（エージェントに認定される）',sh:'卒業式',fn:'exFGrad'}],[[300,300,'#2b8a3e'],[600,300,'#2b8a3e'],[900,300,'#f8f9fa']]);
+  ROOMS.f_range=FR(-131000,'HFIA 射撃訓練場','#3b3b3b','#5c5f66','#ff922b',[...[0,1,2,3,4,5].map(k=>I('box',120+k*170,40,40,60,'n','#e03131')),...[0,1,2,3,4,5].map(k=>I('counter',90+k*170,300,110,20,'n','#495057'))],
+    [{x:600,y:430,lab:'射撃訓練（的を撃つ・点数で賞金）',sh:'射撃',fn:'exFShoot'},{x:1000,y:600,lab:'弾をもらう（全部の武器を満タン）',sh:'弾',fn:'exFAmmo'}],[[250,360,'#ff922b'],[950,360,'#212529']]);
+  ROOMS.f_bunker=FR(-134000,'HFIA 地下本部（バンカー）','#26282b','#3d4148','#ff4d4d',[...[0,1,2,3].map(k=>I('tv',140+k*240,20,200,10,'s')),I('table',420,250,360,160,'n','#2b3a2b'),...[0,1,2,3,4].map(k=>I('box',80+k*70,620,40,120,'n','#343a40'))],
+    [{x:600,y:470,lab:'戦略司令室：緊急ロックダウン（手配を全部消す・2分に1回）',sh:'司令室',fn:'exFLock'},{x:1000,y:620,lab:'核シェルター（体力満タン・防弾ベスト）',sh:'シェルター',fn:'exFShelter'},{x:250,y:470,lab:'地上へのエレベーター（情報局本部へ）',sh:'エレベーター',fn:'exFUp'}],[[300,420,'#3b4a2a'],[900,420,'#3b4a2a'],[600,180,'#212529']]);
+  ROOMS.f_sf=FR(-137000,'特殊部隊の訓練所','#3a3d33','#59604f','#fab005',[...[0,1,2,3].map(k=>I('box',120+k*260,120,140,40,'n','#6b705c')),...[0,1,2].map(k=>I('box',200+k*300,320,40,140,'n','#495057'))],
+    [{x:300,y:560,lab:'突入訓練（ドアを破って突入）',sh:'突入',fn:'exFRaid'},{x:900,y:560,lab:'ロープ降下訓練',sh:'降下',fn:'exFRope'},{x:600,y:680,lab:'特殊部隊を呼ぶ（いま追われていたら救援に来る）',sh:'出動',fn:'exFSfCall'}],[[300,460,'#3b4a2a'],[600,460,'#3b4a2a'],[900,460,'#3b4a2a']]);
+  ROOMS.f_sec=FR(-140000,'セキュリティ基地本部','#1c2430','#2e3a4d','#4dabf7',[...[0,1,2,3,4].map(k=>I('tv',80+k*220,20,180,10,'s')),...[0,1,2,3].map(k=>I('seat',180+k*260,180,40,34,'s','#212529'))],
+    [{x:350,y:500,lab:'応援を呼ぶ（車3台とヘリ）',sh:'応援',fn:'exFBackup'},{x:850,y:500,lab:'監視カメラで追手を見る（手配を2つ下げる）',sh:'監視',fn:'exFCam'}],[[250,260,'#212529'],[700,260,'#212529']]);
+  ROOMS.f_lab=FR(-143000,'HFIA 秘密研究所','#e9ecef','#f8f9fa','#20c997',[...[0,1,2,3].map(k=>I('table',120+k*260,120,180,60,'n','#ced4da')),...[0,1,2].map(k=>I('box',250+k*300,330,60,60,'n','#20c997'))],
+    [{x:300,y:560,lab:'新型ジェットパックを受け取る',sh:'ジェットパック',fn:'exFJet'},{x:900,y:560,lab:'ステルススーツの実験（30秒、警察に見つからない）',sh:'ステルス',fn:'exFStealth'}],[[300,250,'#f8f9fa'],[700,250,'#f8f9fa']])}
 for(const k in ROOMS){const r=ROOMS[k];r.key=k;r.oy=0;r.rects=[{x:r.ox-20,y:-20,w:r.w+40,h:20},{x:r.ox-20,y:r.h,w:r.w+40,h:20},{x:r.ox-20,y:0,w:20,h:r.h},{x:r.ox+r.w,y:0,w:20,h:r.h}];
   for(const f of r.furn)r.rects.push({x:r.ox+f[0],y:f[1],w:f[2],h:f[3]});for(const f of r.solid||[])r.rects.push({x:r.ox+f[0],y:f[1],w:f[2],h:f[3]});for(const it of r.items||[])if(FSOLID.has(it.t)&&it.w&&it.h)r.rects.push({x:r.ox+it.x,y:it.y,w:it.w,h:it.h});for(const n of r.npc)r.rects.push({x:r.ox+n[0]-7,y:n[1]-7,w:14,h:14})}
 const roomAt=x=>{for(const k in ROOMS){const r=ROOMS[k];if(x>r.ox-100&&x<r.ox+r.w+100)return r}return null};
@@ -761,14 +778,14 @@ try{const s=JSON.parse(localStorage.getItem('harbor-city-save')||'null');if(s){
   if(Array.isArray(s.props))OWN.props=s.props.filter(k=>typeof k==='string').slice(0,30);
   if(s.arrests>0)OWN.arrests=s.arrests|0;
   if(Array.isArray(s.homes))OWN.homes=s.homes.filter(k=>['apt','condo','villa','estate'].includes(k));
-  if(Array.isArray(s.found))OWN.found=s.found.filter(k=>typeof k==='number').slice(0,20);if(Array.isArray(s.jets))OWN.jets=s.jets.filter(k=>k==='f22'||k==='f35').slice(0,10);if(s.jetpack)OWN.jetpack=true;if(s.co&&typeof s.co==='object'){OWN.co={};for(const k in s.co){const v=s.co[k]|0;if(v>0)OWN.co[k]=Math.min(10,v)}}OWN.coTot=Math.max(0,+s.coTot||0);OWN.afac=!!s.afac;OWN.afTot=Math.max(0,+s.afTot||0);OWN.pesc=s.pesc!==false;if(s.jobs&&typeof s.jobs==='object'){OWN.jobs={};for(const k of['taxi','amb','fire'])OWN.jobs[k]=Math.max(0,s.jobs[k]|0)}
+  if(Array.isArray(s.found))OWN.found=s.found.filter(k=>typeof k==='number').slice(0,20);if(Array.isArray(s.jets))OWN.jets=s.jets.filter(k=>k==='f22'||k==='f35').slice(0,10);if(s.jetpack)OWN.jetpack=true;if(s.co&&typeof s.co==='object'){OWN.co={};for(const k in s.co){const v=s.co[k]|0;if(v>0)OWN.co[k]=Math.min(10,v)}}OWN.coTot=Math.max(0,+s.coTot||0);OWN.afac=!!s.afac;OWN.agent=!!s.agent;if(s.fac&&typeof s.fac==='object'){OWN.fac={};for(const k in s.fac)if(typeof s.fac[k]==='string')OWN.fac[k]=s.fac[k]}OWN.afTot=Math.max(0,+s.afTot||0);OWN.pesc=s.pesc!==false;if(s.jobs&&typeof s.jobs==='object'){OWN.jobs={};for(const k of['taxi','amb','fire'])OWN.jobs[k]=Math.max(0,s.jobs[k]|0)}
   if(Array.isArray(s.boats))OWN.boats=s.boats.filter(b=>b&&typeof b.t==='string'&&BT[b.t]&&b.t!=='cruise').slice(0,30).map(b=>({t:b.t,col:isCol(b.col)?b.col:CT[b.t].cols[0]}));
   if(s.look){if(isCol(s.look.sh))OWN.look.sh=s.look.sh;if(isCol(s.look.cap))OWN.look.cap=s.look.cap}
   for(const k of['pon','poff'])if(s[k]&&typeof s[k]==='object'){OWN[k]={};for(const id in s[k])if(/^[a-zA-Z0-9]{1,20}$/.test(id))OWN[k][id]=!!s[k][id]}}}catch(e){}
 const EMO=['こんにちは！','いっしょに走ろう','レースしよう！','ついてきて','ありがとう','またね'];
 const toast=(t,c='#fff',d=2.6)=>{toasts.push({t,c,d,max:d});if(toasts.length>4)toasts.shift()};
 const fmt=n=>'$'+Math.round(n).toLocaleString('ja-JP');
-function save(){try{const s=JSON.parse(localStorage.getItem('harbor-city-save')||'{}')||{};s.money=money;s.cars=OWN.cars;s.props=OWN.props;s.homes=OWN.homes;s.arrests=OWN.arrests||0;s.look=OWN.look;s.pon=OWN.pon||{};s.poff=OWN.poff||{};s.boats=OWN.boats||[];s.jets=OWN.jets||[];s.found=OWN.found||[];s.jetpack=!!OWN.jetpack;s.co=OWN.co||{};s.afac=!!OWN.afac;s.afTot=OWN.afTot||0;s.pesc=OWN.pesc!==false;s.coTot=OWN.coTot||0;s.jobs=OWN.jobs||{};localStorage.setItem('harbor-city-save',JSON.stringify(s))}catch(e){}}
+function save(){try{const s=JSON.parse(localStorage.getItem('harbor-city-save')||'{}')||{};s.money=money;s.cars=OWN.cars;s.props=OWN.props;s.homes=OWN.homes;s.arrests=OWN.arrests||0;s.look=OWN.look;s.pon=OWN.pon||{};s.poff=OWN.poff||{};s.boats=OWN.boats||[];s.jets=OWN.jets||[];s.found=OWN.found||[];s.jetpack=!!OWN.jetpack;s.co=OWN.co||{};s.afac=!!OWN.afac;s.fac=OWN.fac||{};s.agent=!!OWN.agent;s.afTot=OWN.afTot||0;s.pesc=OWN.pesc!==false;s.coTot=OWN.coTot||0;s.jobs=OWN.jobs||{};localStorage.setItem('harbor-city-save',JSON.stringify(s))}catch(e){}}
 
 /* ---------- 音 ---------- */
 let AC=null,master,engO,engG,sirO,sirG,muted=false,nbuf=null,rG=null,rNext=0,rStep=0,rainG=null;
@@ -869,7 +886,7 @@ function aiCar(c,dt){const ai=c.ai;if(c.dead||c.burn>0||c.halt){c.ctl=[0,0,1];re
 function spawnCar(type,minD,maxD,force,parked,ctr){const[cx0,cy0]=ctr||[ax,ay],pk=Math.round((cx0-60)/B),pm=Math.round((cy0-60)/B);
   for(let n=0;n<14;n++){const k=clamp(pk+(R()*9|0)-4,0,N),m=clamp(pm+(R()*9|0)-4,0,N),d=R()*4|0,nk=k+DIRS[d][0],nm=m+DIRS[d][1];if(!validNode(k,m)||!validNode(nk,nm))continue;
     const[x,y]=lanePt(k,m,d,rr(90,310)),dd=hyp(x-cx0,y-cy0);if(dd<minD||dd>maxD||(!force&&inView(x,y))||nearAny(x,y)<minD*.8)continue;if(cars.some(c=>Math.abs(c.x-x)<70&&Math.abs(c.y-y)<70))continue;
-    const c=mkCar(type!=='police'&&islAt(x,y)===5?'sp':type,x,y,d*PI/2);if(type==='police')c.col=LIVC[livAt(x,y)];if(parked){c.x+=DIRS[d][1]*24;c.y-=DIRS[d][0]*24;c.parked=1;cars.push(c);return c}
+    if(islAt(x,y)===ISL.length-1)continue;const c=mkCar(type!=='police'&&islAt(x,y)===5?'sp':type,x,y,d*PI/2);if(type==='police')c.col=LIVC[livAt(x,y)];if(parked){c.x+=DIRS[d][1]*24;c.y-=DIRS[d][0]*24;c.parked=1;cars.push(c);return c}
     c.vx=Math.cos(c.a)*110;c.vy=Math.sin(c.a)*110;c.ai={kind:'npc',d,k:nk,m:nm,ph:0,t:lanePt(nk,nm,d,-55),spd:rr(type==='bike'?170:140,type==='bike'?260:type==='bus'?170:230),blk:0,ign:0};cars.push(c);return c}return null}
 // パトカー：都会は市警、田舎・郊外・ジャングルはシェリフ、ネオシティは未来風、サンゴ島はアイランド警察
 const LIVC={pd:'#111214',neo:'#f4f6f8',mia:'#f4f6f9',sheriff:'#e9e2cf',port:'#1c2a44',island:'#f7fbff',miyabi:'#141415',pearl:'#f4f4f5',emer:'#0f5132'},
@@ -889,7 +906,7 @@ function placeGun(g){for(let n=0;n<20;n++){const[x,y]=randWalkNear(ax,ay,2600);i
 
 /* ---------- 行動 ---------- */
 function policeNear(r){return cars.some(c=>c.type==='police'&&(c.ai||c.rw)&&!c.dead&&hyp(c.x-ax,c.y-ay)<r)}
-function addWanted(n){if(perk('cap3')){if(stars>=3){lostT=0;return}n=Math.min(n,3-stars)}if(stars>=5){lostT=0;return}const s=stars;stars=Math.min(5,stars+n);lostT=0;if(stars>s){toast('手配度 '+'★'.repeat(stars)+(s===0?'　'+LIVN[livAt(ax,ay)]+'が追ってくる！':''),'#ffd23f');beep(880,.1);beep(660,.15,'square',.05)}}
+function addWanted(n){if(perk('cap3')){if(stars>=3){lostT=0;return}n=Math.min(n,3-stars)}if(stars>=5){lostT=0;if(stars>=10)return;WHEAT+=n;const need=6*(stars-3);if(WHEAT>=need){WHEAT=0;stars++;const m={6:'軍隊が出動した！ ハンヴィーとSWATが来る',7:'軍の部隊が増えた！',8:'攻撃ヘリが出動した！',9:'軍の総力で追ってくる！',10:'非常事態宣言！ 警察50台と軍隊が追ってくる！'}[stars];toast('手配度 ★'+stars+'　'+m,'#ff4d4d',4);beep(440,.3,'sawtooth',.07);setTimeout(()=>beep(330,.4,'sawtooth',.07),300)}return}const s=stars;stars=Math.min(5,stars+n);lostT=0;if(stars>s){toast('手配度 '+'★'.repeat(stars)+(s===0?'　'+LIVN[livAt(ax,ay)]+'が追ってくる！':''),'#ffd23f');beep(880,.1);beep(660,.15,'square',.05)}}
 function scare(x,y,r){for(const p of peds)if(p.st!=='down'&&hyp(p.x-x,p.y-y)<r){p.st='flee';p.tm=rr(2,4);const d=hyp(p.x-x,p.y-y)||1;p.vx=(p.x-x)/d*rr(100,140);p.vy=(p.y-y)/d*rr(100,140)}}
 function knock(p,vx,vy){p.st='down';p.tm=4;p.vx=vx;p.vy=vy}
 function lockTarget(rng){let best=null,bd=rng||430;const ck=t=>{const dx=t.x-P.x,dy=t.y-P.y,d=hyp(dx,dy);if(d>bd||d<4)return;if(Math.abs(wrapA(Math.atan2(dy,dx)-P.a))<.5){bd=d;best=t}};for(const p of peds)if(p.st!=='down')ck(p);for(const c of cars)if(!c.dead&&(c.ai||c.rwAi))ck(c);return best}
@@ -930,14 +947,14 @@ function boom(x,z,y,byP){noise(.9,.7);beep(90,.6,'sawtooth',.12,30);
     if(!P.car&&!P.air&&!P.ins&&hyp(P.x-x,P.y-y)<100)hurt(40*(1-hyp(P.x-x,P.y-y)/100)+10)}
   if(byP&&time-crimeT>1){crimeT=time;addWanted(1)}if(hyp(x-ax,y-ay)<700)shake=.5}
 function carBoom(c){c.burn=0;c.dead=true;c.vx*=.2;c.vy*=.2;const inP=P.car===c;boom(c.x,0,c.y,c.byP);if(inP){exitCar();hurt(45)}}
-function hurt(n){if(perk('thick'))n*=.5;if(P.inv>0||over)return;if(P.arm>0){const a=Math.min(P.arm,n*.7);P.arm-=a;n-=a}P.hp-=n;P.inv=.6;if(P.hp<=0){P.hp=0;gameOver('dead')}}
+function hurt(n){if(perk('thick'))n*=.5;if(facHas('agtrain'))n*=.7;if(P.inv>0||over)return;if(P.arm>0){const a=Math.min(P.arm,n*.7);P.arm-=a;n-=a}P.hp-=n;P.inv=.6;if(P.hp<=0){P.hp=0;gameOver('dead')}}
 function gameOver(k){over={k,t:3};const lose=(k==='dead'?perk('noLoss'):perk('noFine'))?0:k==='dead'?Math.min(money,Math.max(100,Math.round(money*.1))):Math.min(money,Math.max(200,Math.round(money*.15)));money-=lose;over.lose=lose;save();
   if(mis&&mis.kind==='cop')copEnd();P.duty=false;if(mis){const k=mis.kind;if(mis.car)mis.car.bounty=0;mis=null;placeJob(k)}if(P.car){P.car.ctl=[0,0,1];P.car=null}P.air=null;if(P.ins)leaveRoom(true);P.ride=null;P.flight=null;FL=null;for(const k in ammo)ammo[k]=0;wpn='fist';rob=null;P.arm=0;if(P.loot){toast(`盗んだ $${P.loot} は没収された…`,'#ff6b6b',3.5);P.loot=0};beep(220,.5,'sawtooth',.1,80)}
 function homePt(){let best=null,bd=1e12;for(const d of DOORS)if(HOMEN[d.to]&&OWN.homes.includes(d.to)){const q=hyp(d.x-P.x,d.y-P.y);if(q<bd){bd=q;best=[d.x,d.y]}}return best}
 function respawn(){const hp_=over.k==='dead'?homePt():null,pt=hp_||(over.k==='dead'?hospPt:polPt);if(hp_)setTimeout(()=>toast('自分の家で目がさめた','#9be15d',3),50);P.x=pt[0];P.y=pt[1]+30;P.hp=100;P.car=null;P.air=null;stars=0;bustT=0;over=null;P.inv=1.5;for(const c of cars)if(!c.rw&&chaseMe(c))aiWander(c);if(!follower())cars=cars.filter(c=>hyp(c.x-P.x,c.y-P.y)<900||c.ai)}
 
 /* ---------- 建物に入る ---------- */
-function enterRoom(d){if((d.to==='adm'||d.to==='afac')&&!isAdmin()){if(time-lockT>2.5){lockT=time;toast('🔒 管理者だけが入れます','#ff6b6b',3)}return}if(d.to==='lair'&&!isOwner()){if(time-lockT>2.5){lockT=time;toast('🔒 顔認証エラー：エメラルド島のオーナーだけが入れます','#ff6b6b',3)}return}if(d.to==='mint'&&!OWN.props.includes('mint')){if(time-lockT>1.5){lockT=time;openMintBuy()}return}if(HOMEN[d.to]&&!OWN.homes.includes(d.to)){if(time-lockT>2.5){lockT=time;toast(`ここは「${HOMEN[d.to]}」。不動産屋で${d.to==='apt'?'借りる':'買う'}と入れます`,'#ffb070',3)}return}const r=ROOMS[d.to];P.ins=r.key;if(d.to==='term')P.termAp=d.ap||0;P.out={x:d.x,y:d.y+30};P.x=r.ox+r.ent[0];P.y=r.ent[1];P.a=-PI/2;camYaw=-PI/2;doorT=1;beep(660,.08,'sine',.05);toast((d.to==='term'?AP[d.ap||0].name:r.name)+'に入った','#ffd23f',1.8);if(d.to==='lair'){setTimeout(()=>{if(P.ins==='lair')toast('🔐 顔認証OK。「ようこそ、ボス。基地は異常なしです」','#20c997',3.5)},700)}if(d.to==='mint'){setTimeout(()=>{if(P.ins==='mint')toast('工場長「いらっしゃいませ、オーナー様！ 今日も紙幣を刷っています」','#9be15d',3.5)},900)}if(d.to==='estate'){setTimeout(()=>{if(P.ins==='estate')toast('執事「おかえりなさいませ、ご主人様。何なりとお申し付けください」','#d4af37',3.5)},900);if(perk('fanfare'))[523,659,784,1047,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.2,'triangle',.06),i*160))}
+function enterRoom(d){if(d.to.startsWith('f_')&&!isAdmin()){if(time-lockT>2.5){lockT=time;toast('🔒 管理者だけが入れます','#ff6b6b',3)}return}if((d.to==='adm'||d.to==='afac')&&!isAdmin()){if(time-lockT>2.5){lockT=time;toast('🔒 管理者だけが入れます','#ff6b6b',3)}return}if(d.to==='lair'&&!isOwner()){if(time-lockT>2.5){lockT=time;toast('🔒 顔認証エラー：エメラルド島のオーナーだけが入れます','#ff6b6b',3)}return}if(d.to==='mint'&&!OWN.props.includes('mint')){if(time-lockT>1.5){lockT=time;openMintBuy()}return}if(HOMEN[d.to]&&!OWN.homes.includes(d.to)){if(time-lockT>2.5){lockT=time;toast(`ここは「${HOMEN[d.to]}」。不動産屋で${d.to==='apt'?'借りる':'買う'}と入れます`,'#ffb070',3)}return}const r=ROOMS[d.to];P.ins=r.key;if(d.to==='term')P.termAp=d.ap||0;P.out={x:d.x,y:d.y+30};P.x=r.ox+r.ent[0];P.y=r.ent[1];P.a=-PI/2;camYaw=-PI/2;doorT=1;beep(660,.08,'sine',.05);toast((d.to==='term'?AP[d.ap||0].name:r.name)+'に入った','#ffd23f',1.8);if(d.to==='lair'){setTimeout(()=>{if(P.ins==='lair')toast('🔐 顔認証OK。「ようこそ、ボス。基地は異常なしです」','#20c997',3.5)},700)}if(d.to==='mint'){setTimeout(()=>{if(P.ins==='mint')toast('工場長「いらっしゃいませ、オーナー様！ 今日も紙幣を刷っています」','#9be15d',3.5)},900)}if(d.to==='estate'){setTimeout(()=>{if(P.ins==='estate')toast('執事「おかえりなさいませ、ご主人様。何なりとお申し付けください」','#d4af37',3.5)},900);if(perk('fanfare'))[523,659,784,1047,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.2,'triangle',.06),i*160))}
   else if(perk('vipShop')&&['dealer','realty','cloth','gun','bank','hosp','police','store','term','whs','nord','mall'].includes(d.to))setTimeout(()=>toast('店員「いらっしゃいませ、オーナー様。いつもありがとうございます」','#d4af37',3),700);
   if(r.key==='police'&&stars>0){toast('警官「手配中のやつだ！捕まえろ！」','#ff6b6b',3)}}
 function leaveRoom(silent){const shipBack=SHIPIN&&P.ins===SHIPIN.rk?SHIPIN:null;if(P.taxiOut){P.taxiOut=0;setTimeout(()=>{if(!P.ins&&!P.car&&!P.ride)callTaxi('beast')},600)}const o=P.out||{x:hospPt[0],y:hospPt[1]+30};if(P.ins==='term')TRIP.sec=false;closeTix();closeGuns();closeShop();P.watch=null;P.ins=null;P.x=o.x;P.y=o.y;P.a=PI/2;camYaw=PI/2;doorT=1;if(!silent)beep(523,.08,'sine',.05);
@@ -1072,18 +1089,18 @@ function update(dt){if(PHOTO)return;time+=dt;weather(dt);const pc=clock;clock=(c
   if(OWN.homes.includes('apt')){rentT+=dt;if(rentT>=300){rentT=0;if(money>=50){money-=50;save();toast('ボロアパートの家賃 −$50','#ffb070',2.5)}else{OWN.homes=OWN.homes.filter(h=>h!=='apt');save();toast('家賃が払えず、ボロアパートを追い出された…','#ff6b6b',4)}}}
   propT+=dt;if(propT>=60){propT=0;const inc=propInc();if(inc>0&&!over){money+=inc;if(OWN.props.includes('mint')){mintTotal+=5000000;try{localStorage.setItem('harbor-city-3d-mint',String(mintTotal))}catch(e){}}save();toast(`不動産の収入 +$${inc.toLocaleString()}`,'#9be15d',2.5);beep(988,.06,'sine',.04)}}
   missions(dt);if(pin&&!P.ins&&hyp(pin[0]-P.x,pin[1]-P.y)<60){pin=null;toast('目的地に着いた','#7bdff2')}
-  wanted(dt);copTick(dt);islandTick(dt);motorcadeTick(dt);atrTick(dt);funCarTick(dt);eventTick(dt);raceTick(dt);skyTick(dt);boatTick(dt);boatTick2(dt);myBoatTick();pboatTick(dt);cruiseLuxTick(dt);veatTick(dt);missileTick(dt);bowlTick(dt);aquaTick(dt);selfHeliTick(dt);baseTick(dt);wreckTick(dt);monoTick(dt);jobTick(dt);coTick(dt);lairTick(dt);admTick(dt);casinoTick(dt);fishTick(dt);pizTick(dt);petTick(dt);achTick(dt);heliTick(dt);folTick(dt);lmTick(dt);vcTick(dt);if(time%3<dt)dailyTick();
+  wanted(dt);copTick(dt);islandTick(dt);motorcadeTick(dt);atrTick(dt);funCarTick(dt);eventTick(dt);raceTick(dt);skyTick(dt);boatTick(dt);boatTick2(dt);myBoatTick();pboatTick(dt);cruiseLuxTick(dt);veatTick(dt);missileTick(dt);bowlTick(dt);aquaTick(dt);selfHeliTick(dt);baseTick(dt);wreckTick(dt);monoTick(dt);jobTick(dt);coTick(dt);lairTick(dt);admTick(dt);facTick(dt);armyTick(dt);casinoTick(dt);fishTick(dt);pizTick(dt);petTick(dt);achTick(dt);heliTick(dt);folTick(dt);lmTick(dt);vcTick(dt);if(time%3<dt)dailyTick();
   if(!stars&&P.hp<100&&!over){regen+=dt;if(regen>1){regen=0;P.hp=Math.min(100,P.hp+(perk('regen')?6:2))}}
   populate();radioTick();
   if(AC){const t=AC.currentTime,v=P.car?P.car:P.air,sp=v?hyp(v.vx,v.vy):0;engG.gain.setTargetAtTime(v&&!over?(P.air?.06:.045):0,t,.1);
     if(P.car)engO.frequency.setTargetAtTime((36+(P.car.rpm||.3)*118+(P.car.ctl[0]>0?8:0))*(P.car.type==='bike'?1.5:1),t,.04);if(P.air)engO.frequency.setTargetAtTime(P.air.kind==='heli'?28+Math.sin(time*40)*2:AT[P.air.type].jet?38+sp*.07:60+sp*.15,t,.05);
     let nd=1e9;if(stars)for(const c of cars)if(c.ai&&c.ai.kind==='chase')nd=Math.min(nd,hyp(c.x-ax,c.y-ay));sirG.gain.setTargetAtTime(nd<800&&!P.ins?.035*(1-nd/800):0,t,.1);sirO.frequency.setTargetAtTime(Math.sin(time*5)>0?880:640,t,.03)}}
-function wanted(dt){copsTick(dt);if(over)return;const want=[0,1,2,3,5,7][stars],F=follower();let n=0,seen=false;hostCops(dt);
-  for(const c of cars){if(c.dead||c.type!=='police')continue;const d=hyp(c.x-ax,c.y-ay);if(isSec(c)){if(chaseMe(c))aiWander(c);continue}if(!F&&c.ai&&stars&&c.ai.kind==='npc'&&d<900)c.ai={kind:'chase',nav:null,tg:myNid()};if(!chaseMe(c))continue;n++;if(d<520&&!P.ins&&!(P.air&&P.air.alt>120))seen=true;
+function wanted(dt){copsTick(dt);if(over)return;WHEAT=stars>=5?Math.max(0,WHEAT-dt*.2):0;const want=[0,1,2,3,5,7,10,14,20,30,50][stars],F=follower();let n=0,seen=false;hostCops(dt);
+  for(const c of cars){if(c.dead||(c.type!=='police'&&!c.mil))continue;const d=hyp(c.x-ax,c.y-ay);if(isSec(c)){if(chaseMe(c))aiWander(c);continue}if(!F&&c.ai&&stars&&c.ai.kind==='npc'&&d<900)c.ai={kind:'chase',nav:null,tg:myNid()};if(!chaseMe(c))continue;n++;if(d<520&&!P.ins&&!(P.air&&P.air.alt>120))seen=true;
     if(!F&&!c.halt&&!c.burn&&!c.rw&&!P.ins&&!P.air&&d<240&&hyp(c.vx,c.vy)<150&&time>(c.outCD||0)&&COPS.length<8&&(!P.car||hyp(P.car.vx,P.car.vy)<80))copsDeploy(c,stars>=2?2:1);
     if(stars>=3&&d<380&&d>40&&!c.burn&&!c.halt&&!P.ins&&!P.air){c.gunT=(c.gunT??rr(.5,1.2))-dt;if(c.gunT<=0){c.gunT=rr(.8,1.4)/(stars>=4?1.6:1);const a=Math.atan2(ay-c.y,ax-c.x)+rr(-.13,.13);buls.push({x:c.x+Math.cos(a)*30,y:c.y+Math.sin(a)*30,vx:Math.cos(a)*1100,vy:Math.sin(a)*1100,l:.45,dmg:5,own:'c'});if(d<600)noise(.06,.18)}}}
-  if(copter&&hyp(copter.x-ax,copter.y-ay)<700&&!P.ins)seen=true;
-  spawnT-=dt;if(!F&&stars&&n<want&&spawnT<=0){const c=spawnCar('police',650,1050,false);if(c&&isSec(c)){const i=cars.indexOf(c);if(i>=0)cars.splice(i,1);spawnT=.3}else if(c){c.ai={kind:'chase',nav:null,tg:myNid()};spawnT=1.4}else spawnT=.3}
+  if(copter&&hyp(copter.x-ax,copter.y-ay)<700&&!P.ins&&!facHas('radar'))seen=true;if(isAdmin()&&islAt(P.x,P.y)===ISL.length-1)seen=false;
+  spawnT-=dt;if(!F&&stars&&n<want&&spawnT<=0){const mt=stars>=6&&R()<(stars>=9?.5:.35)?(R()<.6?'humvee':'swat'):'police',c=spawnCar(mt,650,1050,false);if(c&&isSec(c)){const i=cars.indexOf(c);if(i>=0)cars.splice(i,1);spawnT=.3}else if(c){c.ai={kind:'chase',nav:null,tg:myNid()};if(mt!=='police'){c.mil=1;c.col=mt==='humvee'?'#4b5320':'#1c1f26';c.hp=c.hpMax=c.hp*1.6}spawnT=stars>=8?.25:stars>=6?.6:1.4}else spawnT=.3}
   if(stars){if(seen||rob)lostT=0;else{lostT+=dt;if(lostT>(6+stars*1.5)*(perk('fastLose')?.5:1)){lostT=0;stars--;if(!stars){toast('警察をまいた！','#9be15d');for(const c of cars)if(!c.rw&&chaseMe(c))aiWander(c)}}}}
   let bust=false;if(stars&&!P.air){if(P.ins==='police')bust=true;else if(!P.ins){const ic=P.car||(P.ride&&P.ride.car);for(const c of cars){if(!chaseMe(c))continue;const d=hyp(c.x-P.x,c.y-P.y),cs=hyp(c.vx,c.vy);if(ic?(d<70&&hyp(ic.vx,ic.vy)<40):(d<48&&cs<160))bust=true}for(const q of COPS){if(q.st!=='run'&&q.st!=='cuff')continue;const d=hyp(q.x-(ic?ic.x:P.x),q.y-(ic?ic.y:P.y));if(ic?(d<ic.w/2+20&&hyp(ic.vx,ic.vy)<40):d<18){bust=true;q.st='cuff'}}}}
   bustT=bust?bustT+dt:Math.max(0,bustT-dt*2);if(bustT>2.2){bustT=0;gameOver('bust')}}
@@ -1446,7 +1463,6 @@ function chunkTick(all){const cx=Math.floor(ax/CHW),cz=Math.floor(ay/CHW),R_=2;
     const s=textSprite(d.to==='term'?AP[d.ap||0].sh+' 入口':shopL[d.to],'#14202b','#ffd23f',d.to==='store'||d.to==='gun'?46:52);s.position.set(d.x,40,d.y);scene.add(s)}}
 // 橋の街灯
 {const LP=[],g=new THREE.Group();for(const b of BRIDGES)if(b.h){for(let x=b.k0*B+RD+100;x<b.k1*B-60;x+=220)LP.push([x,b.m*B-10],[x,b.m*B+RD+10])}else for(let y=b.m0*B+RD+100;y<b.m1*B-60;y+=220)LP.push([b.k*B-10,y],[b.k*B+RD+10,y]);lampsInto(g,LP);scene.add(g)}
-ROOMS.adm=Object.assign({},ROOMS.estate,{key:'adm',ox:-120000,name:'アドミン島の超豪邸',trim:'#ff4d4d'});
 // 建物の中
 {for(const k in ROOMS){const r=ROOMS[k],o=r.ox,g=[],fl=part(BOX,mat(r.floor),r.w,2,r.h,o+r.w/2,-1,r.h/2,false);fl.receiveShadow=true;scene.add(fl);
     const base=part(BOX,mat('#20262e'),r.w+1600,1,r.h+1600,o+r.w/2,-3,r.h/2,false);scene.add(base);
@@ -1488,16 +1504,16 @@ function copsTick(dt){if(over){if(COPS.length||SPA.length){for(const q of COPS)i
   spTick(dt)}
 // SPの車：オーナーがエメラルド島にいると近くの2台がそばで警護。本土で警察に追われると、SPの車が2台かけつけて守る
 let spCalm=0,spCallT=-99;
-function spTick(dt){spT-=dt;if(spT>0)return;spT=.5;const onI=!P.ins&&islAt(P.x,P.y)===5&&!P.air&&!P.ride,own=isOwner()&&(onI?perk('islPolice'):perk('copRam'));spCalm=stars>0?0:spCalm+.5;
-  for(const c of cars)if(c.type==='sp'&&c.ai&&c.ai.role==='sp'){const d=hyp(c.x-P.x,c.y-P.y);if(c.dead||!own||over||(c.ai.resp?(spCalm>8||P.air||(onI&&d>2000)):(!onI||d>2000))){c.esc=0;if(!c.dead)aiWander(c)}}
+function spTick(dt){spT-=dt;if(spT>0)return;spT=.5;const onI=!P.ins&&islAt(P.x,P.y)===5&&!P.air&&!P.ride,own=(isOwner()&&(onI?perk('islPolice'):perk('copRam')))||(!onI&&facHas('sftrain'));spCalm=stars>0?0:spCalm+.5;
+  for(const c of cars)if((c.type==='sp'||c.type==='sfv')&&c.ai&&c.ai.role==='sp'){const d=hyp(c.x-P.x,c.y-P.y);if(c.dead||!own||over||(c.ai.resp?(spCalm>8||P.air||(onI&&d>2000)):(!onI||d>2000))){c.esc=0;if(!c.dead)aiWander(c)}}
   for(const h of MCD.helis)if(h.resp&&!h.leave&&(!own||over||spCalm>8||P.air||(!P.ins&&islAt(P.x,P.y)===5)))h.leave=1;
   if(!own||over)return;const mine=cars.filter(c=>c.ai&&c.ai.role==='sp'&&!c.dead);
   if(onI){if(mine.length>=2)return;let best=null,bd=1600;for(const c of cars){if(c.type!=='sp'||c.dead||c.burn||c===P.car||!c.ai||c.ai.kind!=='npc')continue;const d=hyp(c.x-P.x,c.y-P.y);if(d<bd){bd=d;best=c}}
     if(best){const used=new Set(cars.filter(q=>q.esc&&q.ai&&q.ai.kind==='escort').map(q=>q.ai.slot));let sl=3;while(used.has(sl))sl++;best.ai={kind:'escort',slot:sl,role:'sp',blk:0,ign:0};best.esc=1;if(time-spMsgT>25){spMsgT=time;toast('SP「オーナー、おそばで警護いたします」','#d4af37',3)}}return}
   if(stars>0&&!P.ins&&!P.air&&!P.ride&&mine.length<2){const L=P.car||P,h=P.car?P.car.a:P.a,used=new Set(cars.filter(q=>q.esc&&q.ai&&q.ai.kind==='escort').map(q=>q.ai.slot));
     for(let n=mine.length;n<2;n++){let x=L.x-Math.cos(h)*(380+n*90),y=L.y-Math.sin(h)*(380+n*90);const q=rnNearFast(x,y);if(q){const cc=nodeC(q[0],q[1]);x=cc[0];y=cc[1]}for(let k=0;k<5;k++){const r=pushOut(x,y,16);if(!r.length)break;for(const[nx,ny,pen]of r){x+=nx*pen;y+=ny*pen}}
-      let sl=3;while(used.has(sl))sl++;used.add(sl);const c=mkCar('sp',x,y,h);c.ai={kind:'escort',slot:sl,role:'sp',resp:1,blk:0,ign:0};c.esc=1;cars.push(c)}
-    if(time-spCallT>30){spCallT=time;toast('SP本部「オーナーが警察に追われています。SPの車2台と、MH-60を2機向かわせます」','#d4af37',3.5);beep(880,.08,'square',.05);setTimeout(()=>beep(1100,.1,'square',.05),130)}}
+      let sl=3;while(used.has(sl))sl++;used.add(sl);const c=mkCar(isOwner()?'sp':'sfv',x,y,h);c.ai={kind:'escort',slot:sl,role:'sp',resp:1,blk:0,ign:0};c.esc=1;cars.push(c)}
+    if(time-spCallT>30){spCallT=time;toast(isOwner()?'SP本部「オーナーが警察に追われています。SPの車2台と、MH-60を2機向かわせます」':'特殊部隊「追われているのを確認。装甲車2台で救援に向かいます」','#d4af37',3.5);beep(880,.08,'square',.05);setTimeout(()=>beep(1100,.1,'square',.05),130)}}
   if(stars>0&&perk('copRam')&&!P.ins&&!P.air&&!P.ride&&MCD.helis.filter(h=>!h.leave).length<2)for(let k=MCD.helis.filter(h=>!h.leave).length;k<2;k++){const L2=P.car||P,a2=P.car?P.car.a:P.a,sd=k?1:-1,hh=mcHeli(L2.x-Math.cos(a2)*900-Math.sin(a2)*140*sd,L2.y-Math.sin(a2)*900+Math.cos(a2)*140*sd,k);hh.resp=1;hh.alt=320;hh.a=a2;MCD.helis.push(hh)}}
 
 /* ========== MH-60の機関銃（警察に追われているとき、パトカーと警官を撃つ） ========== */
@@ -2134,7 +2150,7 @@ function missileTick(dt){for(let i=MSL.length-1;i>=0;i--){const m=MSL[i],t=m.tgt
       for(const q of COPS)if(q.st!=='down'&&hyp(q.x-m.x,q.y-m.z)<50)copDown(q,false)}}}
 
 // ===== 新しい建物の中の遊び =====
-function exSpot(fn,s){if(fn.startsWith('exLair')){lairSpot(fn);return}if(fn.startsWith('exAf')){afSpot(fn);return}
+function exSpot(fn,s){if(fn.startsWith('exLair')){lairSpot(fn);return}if(fn.startsWith('exF')){facSpot(fn);return}if(fn.startsWith('exAf')){afSpot(fn);return}
   if(fn==='exStay'){if(stars>0){toast('警察に追われていて泊まれない…','#ff6b6b');return}if(!pay(500))return;P.hp=100;clock=7;rainT=0;save();toast('スイートに泊まった。ふかふかのベッドでぐっすり（朝・体力満タン）','#9be15d',3.5);[523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.15,'sine',.05),i*120))}
   else if(fn==='exBuffet'){openShop('🍳 朝食ビュッフェ',L=>{const g=adSec(L,'好きなものをどうぞ（$20）');for(const n of['パンケーキ','オムレツ','フルーツパフェ','オレンジジュース','ホットコーヒー'])adBtn(g,n,()=>{if(!pay(20))return;closeShop();eatAnim(n,n==='オムレツ'?'onigiri':n==='ホットコーヒー'?'cup':undefined,25)})})}
   else if(fn==='exDrink'){eatAnim('ドリンクバーのジュース','juice#e03131',15,true)}
@@ -2420,6 +2436,7 @@ function admBuild(){if(ADMI<0)return;const G=new THREE.Group();scene.add(G);ADM=
     const ms=textSprite('アドミン島の超豪邸','#fff','#7a1010',40);ms.position.set(mx,240,my-200);G.add(ms);const dx=mx,dy=my+90;const ring=admRing(dx,dy+30,0xff4d4d,10,15);DOORS.push({to:'adm',x:dx,y:dy+30,ring});ADM.home=[dx,dy+70]}
   // 工場の建設予定地（5×5区画）
   admClr(150,100,5,5);{const fx=152.5*B,fy=102.5*B;ADM.fac=[fx,fy];ADM.facRing=admRing(fx,fy+760,0xffd43b,30,36);const fs=textSprite(OWN.afac?'':'🏗 黄金造幣工場の建設予定地（毎分10億ドル）','#fff','#8a6d00',40);fs.position.set(fx,90,fy+760);G.add(fs);ADM.facSign=fs;if(OWN.afac)afBuildExt()}
+  facInit();
   // 空母と港（島の東の海）
   {const cx=158.55*B,cy=104*B,L=1500,Wd=230,h=34;CARR={x0:cx-Wd/2,x1:cx+Wd/2,y0:cy-L/2,y1:cy+L/2,h,cx,cy};const C=new THREE.Group();C.position.set(cx,0,cy);scene.add(C);
     C.add(part(BOX,mat('#5a6068'),Wd-30,h-4,L-60,0,(h-4)/2-8,0));C.add(part(BOX,mat('#3d4148'),Wd,3,L,0,h-1.5,0));C.add(part(BOX,mat('#f8f9fa'),3,3.2,L-80,0,h-1.4,0,false));for(let k=-5;k<=5;k++)C.add(part(BOX,mat('#ffd43b'),Wd*.7,3.2,2,0,h-1.4,k*130,false));
@@ -2438,6 +2455,7 @@ function afSpot(fn){if(fn==='exAfTour')toast('工場長「黄金の紙に刷っ�
   else if(fn==='exAfRain'){for(let k=0;k<4;k++)setTimeout(()=>billBurst(P.x,60,P.y,30,60,90),k*300);[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.12,'triangle',.05),i*110));toast('💸 お金のシャワー！','#9be15d',2.5)}
   else if(fn==='exAfRest'){P.hp=100;toast('ふかふかのソファで休んだ（体力満タン）','#9be15d',2.5)}}
 function admMenu(){openShop('🛡 アドミン島（管理者専用）',L=>{let g=adSec(L,'ワープ');for(const[n,w]of[['島の空港','air'],['超豪邸','home'],['統合基地','base'],['空母の甲板','carr'],['黄金造幣工場',OWN.afac?'fac':'site']])adBtn(g,n,()=>{closeShop();admWarp(w)});
+  g=adSec(L,'🏗 施設を建てる（アドミン島とほかの島）');adBtn(g,'建設メニューを開く',()=>{closeShop();facMenu()});
   g=adSec(L,'専用の乗り物と護衛（AH-6・AH-1が4機つく）');adBtn(g,'専用タクシー（ビースト＋特殊警備隊の車列）',()=>{closeShop();callTaxi('beast')});adBtn(g,'輸送ヘリ CH-53 を呼ぶ',()=>{closeShop();callHeli()});
   adBtn(g,'原子力潜水艦を出す',()=>{closeShop();boatSpawnNear('asub','🛡 アドミン原子力潜水艦が来た。スペースで浮上、Shiftで潜る')});adBtn(g,'巡視船を出す',()=>{closeShop();boatSpawnNear('patrol','🛡 巡視船が来た')});
   adBtn(g,(OWN.pesc!==false?'✅ ':'')+'船に乗ると巡視船2隻が護衛する（オン・オフ）',()=>{OWN.pesc=OWN.pesc===false;save();closeShop();toast(OWN.pesc?'巡視船の護衛：オン':'巡視船の護衛：オフ','#7bdff2')});
@@ -2458,6 +2476,85 @@ function admTick(dt){if(!ADM){if(ADMI>=0&&DOORS.length)admBuild();return}const a
     for(const q of es){const sd=q.pk?1:-1,bk=260,tx=c.x-Math.cos(c.a)*bk-Math.sin(c.a)*150*sd,ty=c.y-Math.sin(c.a)*bk+Math.cos(c.a)*150*sd,dx=tx-q.x,dy=ty-q.y,d=hyp(dx,dy);if(d>4000){q.x=tx;q.y=ty;continue}const sp=Math.min(d*1.4,720)*dt,nx=q.x+dx/(d||1)*sp,ny=q.y+dy/(d||1)*sp;
       if(!waterBlocked(nx,ny,q.w*.5)){q.x=nx;q.y=ny}const ta=d>30?Math.atan2(dy,dx):c.a;q.a+=wrapA(ta-q.a)*Math.min(1,dt*2);q.vx=q.vy=0;q.ctl=[0,0,0];q.siren=stars>0?1:0}}}
 setTimeout(()=>{const b=$('bAdmI');if(b)b.onclick=()=>admMenu()},0);
+
+// ===== 施設の建設（アドミン島とほかの島）=====
+var WHEAT=0;
+const FACS={hfia:{n:'ハーバーシティ連邦情報局（HFIA）本部',c:2e9,inc:2e8,room:'f_hfia',adm:1,d:'秘密組織の本部。作戦会議で手配を消す・機密金庫・装備。ほかの情報局の施設が建てられるようになる',col:'#1b1f27',h:260,ic:'🕵'},
+  agtrain:{n:'職員の訓練施設',c:3e8,inc:2e7,room:'f_agt',req:'hfia',d:'受けるダメージが3割へる。卒業するとエージェントに認定',col:'#e9ecef',h:70,ic:'🎓'},
+  range:{n:'射撃訓練場',c:1.5e8,inc:1e7,room:'f_range',req:'hfia',d:'射撃の訓練で賞金。弾をいつでも満タンにできる',col:'#5c5f66',h:40,ic:'🎯'},
+  bunker:{n:'地下本部（バンカー）',c:8e8,inc:5e7,room:'f_bunker',req:'hfia',d:'緊急ロックダウンで手配を全部消せる。核シェルター',col:'#6b705c',h:30,ic:'🛡'},
+  lab:{n:'秘密研究所',c:7e8,inc:6e7,room:'f_lab',req:'hfia',d:'新型ジェットパック、ステルススーツの実験',col:'#f8f9fa',h:90,ic:'🧪'},
+  sftrain:{n:'特殊部隊の訓練所',c:5e8,inc:3e7,room:'f_sf',d:'警察に追われると、特殊部隊の装甲車が救援に来る',col:'#59604f',h:60,ic:'🎖'},
+  sechq:{n:'セキュリティ基地本部',c:4e8,inc:3e7,room:'f_sec',d:'応援（車3台とヘリ）を呼べる。監視カメラで手配を下げる',col:'#2e3a4d',h:110,ic:'🚨'},
+  radar:{n:'監視レーダー基地',c:2e8,inc:1e7,d:'警察ヘリに見つかりにくくなる',col:'#dee2e6',h:50,ic:'📡'},
+  airb:{n:'空軍基地',c:1.5e9,inc:1e8,d:'戦闘機と攻撃ヘリがとまる基地',col:'#868e96',h:40,ic:'✈️'},
+  navy:{n:'軍港',c:6e8,inc:4e7,d:'クレーンと倉庫の軍港',col:'#495057',h:50,ic:'⚓'},
+  resort:{n:'カジノリゾート',c:1e9,inc:3e8,d:'大きなホテルとカジノ。売上が大きい',col:'#ffd43b',h:240,ic:'🎰'},
+  power:{n:'発電所',c:2.5e8,inc:2e7,d:'島に電気を送る。売上',col:'#adb5bd',h:120,ic:'⚡'},
+  hosp:{n:'専用病院',c:1e8,inc:0,d:'倒れても治療費なし、体力の回復が早い',col:'#f8f9fa',h:80,ic:'🏥'},
+  outpost:{n:'前哨基地',c:1e8,inc:5e6,d:'小さな見張りの基地',col:'#6b705c',h:30,ic:'🏕'}};
+let PLOTS=[],facTkT=0,facInc=0;
+function facHas(k){return!!OWN.fac&&Object.values(OWN.fac).includes(k)}
+function facInit(){if(PLOTS.length)return;OWN.fac=OWN.fac||{};let n=1;for(const j0 of[107,112])for(const i0 of[142,147,152]){admClr(i0,j0,4,4);PLOTS.push({id:'A'+n,isl:'アドミン島',adm:1,x:(i0+2)*B,y:(j0+2)*B,s:1500});n++}
+  for(const nm of['ハナビ島','サクラ島','テツ島','ヒナタ大島','カモメ島','イルカ島','クジラ島','ホタル島','パール島']){const k=ISL.findIndex(q=>q.n===nm);if(k<0)continue;const I=ISL[k],ok=b=>b&&b.isl===k&&!['air','sea','hosp','pol','gar','estate'].includes(b.type)&&!b.home&&!b.lm&&!b.big&&!b.casino&&!b.airClr&&!b.pad&&!b.marina&&!b.beach&&!b.adm&&!DOORS.some(d=>d.x>b.x-60&&d.x<b.x+IN+60&&d.y>b.y-60&&d.y<b.y+IN+60);
+    const ci=Math.round((I.i0+I.i1)/2),cj=Math.round((I.j0+I.j1)/2);let pk=null;for(let r=0;r<8&&!pk;r++)for(let i=ci-r;i<=ci+r&&!pk;i++)for(let j=cj-r;j<=cj+r&&!pk;j++){if(ok(blk(i,j))&&ok(blk(i+1,j))&&ok(blk(i,j+1))&&ok(blk(i+1,j+1)))pk=[i,j]}
+    if(!pk)continue;admClr(pk[0],pk[1],2,2);PLOTS.push({id:'I'+k,isl:nm,x:(pk[0]+1)*B,y:(pk[1]+1)*B,s:700})}
+  for(const pl of PLOTS){const sg=textSprite('🏗 建設予定地（'+pl.isl+'）','#fff','#7a5a00',30);sg.position.set(pl.x,60,pl.y);scene.add(sg);pl.sign=sg;pl.ring=admRing(pl.x,pl.y+pl.s/2-80,0xffd43b,24,30);if(OWN.fac[pl.id]&&FACS[OWN.fac[pl.id]])facExt(pl,OWN.fac[pl.id])}}
+function facExt(pl,k){const F=FACS[k],G=new THREE.Group();G.position.set(pl.x,0,pl.y);scene.add(G);pl.G=G;if(pl.sign)pl.sign.visible=false;const S=pl.s,w=S*.55,d=S*.4,h=F.h;
+  G.add(part(BOX,mat('#ced4da'),S*.9,2,S*.9,0,1,0,false));
+  const glass=new THREE.MeshStandardMaterial({color:0x223344,metalness:.6,roughness:.2});
+  if(k==='hfia'){G.add(part(BOX,mat('#1b1f27'),w*.6,h,d*.6,0,h/2,-S*.1));G.add(part(BOX,glass,w*.62,h*.9,d*.5,0,h*.47,-S*.1));G.add(part(BOX,mat('#4dabf7'),w*.64,6,d*.64,0,h+3,-S*.1));G.add(part(BOX,mat('#343a40'),w,40,d*.9,0,20,S*.05));G.add(part(CYL,mat('#3d4148'),70,1,70,S*.32,h+6,-S*.1));
+    for(let q=0;q<3;q++)G.add(part(CYL,mat('#adb5bd'),2,60,2,-w*.25+q*w*.25,h+30,-S*.1))}
+  else if(k==='range'){G.add(part(BOX,mat('#5c5f66'),w,h,d,0,h/2,-S*.15));for(let q=0;q<6;q++){G.add(part(BOX,mat('#e03131'),18,30,3,-w/2+40+q*(w-80)/5,15,S*.25));G.add(part(CYL,mat('#f8f9fa'),10,3.2,10,-w/2+40+q*(w-80)/5,20,S*.25+2))}}
+  else if(k==='bunker'){const dm=new THREE.Mesh(new THREE.SphereGeometry(w*.35,20,10,0,PI*2,0,PI/2),mat('#6b705c'));dm.scale.y=.35;G.add(dm);G.add(part(BOX,mat('#495057'),60,40,10,0,20,w*.33));G.add(part(BOX,mat('#ff4d4d'),64,4,12,0,42,w*.33));G.add(part(CYL,mat('#adb5bd'),2,90,2,w*.2,45,0))}
+  else if(k==='radar'){G.add(part(BOX,mat('#dee2e6'),120,h,120,0,h/2,0));const r=new THREE.Group();r.position.set(0,h+30,0);r.add(part(BOX,mat('#f8f9fa'),150,70,8,0,20,0));r.add(part(CYL,mat('#adb5bd'),5,30,5,0,0,0));G.add(r);pl.spin=r}
+  else if(k==='airb'){G.add(part(BOX,mat('#5c5f66'),S*.85,1.5,90,0,1.6,S*.2,false));for(let q=0;q<2;q++){const hg=new THREE.Mesh(new THREE.CylinderGeometry(100,100,200,18,1,false,0,PI),mat('#59604f'));hg.rotation.z=PI/2;hg.rotation.y=PI/2;hg.position.set(-S*.2+q*S*.4,0,-S*.15);G.add(hg)}
+    for(let q=0;q<3;q++){const o=mkAir(['f22','f35','ah1'][q],pl.x-S*.3+q*S*.3,pl.y+S*.05,0,['#8a9099','#6b7178','#3b4a2a'][q]);airs.push(o)}}
+  else if(k==='navy'){for(let q=0;q<3;q++){G.add(part(BOX,mat('#e8590c'),8,120,8,-S*.3+q*S*.3,60,S*.2));G.add(part(BOX,mat('#e8590c'),120,8,8,-S*.3+q*S*.3+40,120,S*.2))}G.add(part(BOX,mat('#495057'),w,h,d,0,h/2,-S*.1))}
+  else if(k==='resort'){G.add(part(BOX,mat('#f8f9fa'),w*.5,h,d*.5,0,h/2,-S*.1));G.add(part(BOX,mat('#ffd43b'),w*.52,8,d*.52,0,h+4,-S*.1));G.add(part(BOX,glass,w*.51,h*.9,d*.3,0,h*.46,-S*.1));G.add(part(BOX,mat('#e03131'),w,30,d*.6,0,15,S*.15));G.add(part(BOX,new THREE.MeshBasicMaterial({color:0x35c6ec}),w*.6,2,120,0,2,S*.38,false))}
+  else if(k==='power'){G.add(part(BOX,mat('#adb5bd'),w,60,d,0,30,0));for(let q=0;q<2;q++){G.add(part(CYL,mat('#ced4da'),50,h,50,-w*.25+q*w*.5,h/2,-d*.6))}}
+  else{G.add(part(BOX,mat(F.col),w,h,d,0,h/2,-S*.1));G.add(part(BOX,glass,w*1.01,h*.25,d*1.01,0,h*.6,-S*.1));if(k==='hosp')G.add(part(BOX,mat('#e03131'),60,60,4,0,h*.6,-S*.1+d/2+3));if(k==='sftrain')for(let q=0;q<4;q++)G.add(part(BOX,mat('#6b705c'),10,80,10,-w/2+q*w/3,40,S*.3));if(k==='sechq')[0,1,2].forEach(q=>{const c=mkCar('sfv',pl.x-120+q*120,pl.y+S*.3,0);c.keep=1;cars.push(c)})}
+  const sg=textSprite(F.ic+' '+F.n,'#fff','#343a40',36);sg.position.set(0,Math.max(h,60)+60,-S*.1);G.add(sg);
+  if(F.room){const dx=pl.x,dy=pl.y+S*.12;const ring=admRing(dx,dy,0x4dabf7,10,15);DOORS.push({to:F.room,x:dx,y:dy,ring});pl.door=1}
+  if(pl.ring)pl.ring.visible=false}
+function facBuild(pl,k){const F=FACS[k];if(!F)return;if(F.adm&&!pl.adm){toast('情報局の本部はアドミン島にしか建てられない','#ff6b6b',3);return}if(F.req&&!facHas(F.req)){toast('先に「'+FACS[F.req].n+'」を建てよう','#ff6b6b',3);return}if(money<F.c){toast('お金が足りない（$'+F.c.toLocaleString()+'）','#ff6b6b',3);return}
+  money-=F.c;OWN.fac[pl.id]=k;save();facExt(pl,k);[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.15,'triangle',.06),i*140));toast(`${F.ic} ${F.n}が${pl.isl}に完成した！${F.inc?'　毎分 $'+F.inc.toLocaleString():''}`,'#ffd43b',4)}
+function facTotal(){let t=0;for(const id in OWN.fac||{}){const F=FACS[OWN.fac[id]];if(F)t+=F.inc}return t}
+function facMenu(){OWN.fac=OWN.fac||{};openShop('🏗 施設の建設',L=>{adSec(L,`建てた施設の売上 毎分 $${facTotal().toLocaleString()}　/ 建てた数 ${Object.keys(OWN.fac).length}/${PLOTS.length}`);
+  for(const pl of PLOTS){const k=OWN.fac[pl.id],g=adSec(L,`${pl.isl}（${pl.id}）　${k?FACS[k].ic+' '+FACS[k].n:'空き地'}`);adBtn(g,'ここへ行く',()=>{closeShop();if(P.ins)leaveRoom(true);if(P.car)exitCar();P.x=pl.x;P.y=pl.y+pl.s/2-40;chunkTick(true);toast(pl.isl+'の施設へ来た','#7bdff2',2)});if(!k)adBtn(g,'ここに建てる…',()=>facPick(pl))}})}
+function facPick(pl){openShop('🏗 '+pl.isl+'（'+pl.id+'）に建てる',L=>{for(const k in FACS){const F=FACS[k],ok=(!F.adm||pl.adm)&&(!F.req||facHas(F.req)),g=adSec(L,`${F.ic} ${F.n}　$${F.c.toLocaleString()}${F.inc?'　毎分 $'+F.inc.toLocaleString():''}　— ${F.d}${F.adm&&!pl.adm?'（アドミン島だけ）':F.req&&!facHas(F.req)?'（先に情報局の本部が必要）':''}`);if(ok)adBtn(g,'建てる',()=>{closeShop();facBuild(pl,k)})}})}
+let facInT={},stealthT=0;
+function facSpot(fn){const now=Date.now(),cd=(k,ms)=>{OWN.fcd=OWN.fcd||{};if(now-(OWN.fcd[k]||0)<ms){toast(`まだ使えない（あと ${Math.ceil((ms-(now-(OWN.fcd[k]||0)))/60000)} 分）`,'#ffb070',2.5);return false}OWN.fcd[k]=now;return true};
+  if(fn==='exFBrief'){if(!cd('brief',300000))return;stars=0;WHEAT=0;for(const c of cars)if(chaseMe(c))aiWander(c);toast('🕵 作戦会議：「全部の追手の情報を消去しました」手配が消えた','#4dabf7',3.5)}
+  else if(fn==='exFVault'){if(!cd('vault',600000))return;money+=5e8;save();billBurst(P.x,30,P.y,30,50,80);toast('🕵 機密金庫 +$500,000,000','#ffd43b',3)}
+  else if(fn==='exFGear'||fn==='exFAmmo'){for(const k in ammo)ammo[k]=Math.max(ammo[k],500);P.arm=100;P.hp=100;save();toast(fn==='exFGear'?'🕵 エージェント装備：全部の武器と防弾ベスト':'🎯 全部の武器の弾を満タンにした','#4dabf7',3)}
+  else if(fn==='exFElev'){if(!facHas('bunker')){toast('地下本部（バンカー）をまだ建てていない','#ff6b6b',2.5);return}const d=DOORS.find(d=>d.to==='f_bunker');if(d){leaveRoom(true);enterRoom(d)}}
+  else if(fn==='exFUp'){if(!facHas('hfia'))return;const d=DOORS.find(d=>d.to==='f_hfia');if(d){leaveRoom(true);enterRoom(d)}}
+  else if(fn==='exFFit'){P.hp=100;toast('🎓 トレーニングで体力満タン','#9be15d',2.5)}
+  else if(fn==='exFClass'){if(!cd('class',300000))return;money+=2e7;save();toast('🎓 暗号と語学の授業を受けた。報奨金 +$20,000,000','#9be15d',3)}
+  else if(fn==='exFGrad'){OWN.agent=true;save();[523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>beep(f,.15,'triangle',.06),i*130));toast('🎓 卒業おめでとう！ HFIAのエージェントに認定された','#ffd43b',4)}
+  else if(fn==='exFShoot'){const sc=Math.round(60+R()*40),pr=sc*1000000;money+=pr;save();for(let k=0;k<5;k++)setTimeout(()=>beep(220+R()*200,.06,'square',.05),k*120);toast(`🎯 射撃訓練の点数 ${sc}点！ 賞金 +$${pr.toLocaleString()}`,'#ffd43b',3)}
+  else if(fn==='exFLock'){if(!cd('lock',120000))return;stars=0;WHEAT=0;for(const c of cars)if(chaseMe(c))aiWander(c);toast('🛡 緊急ロックダウン！ 全部の手配を消した','#ff4d4d',3.5)}
+  else if(fn==='exFShelter'){P.hp=100;P.arm=100;toast('🛡 核シェルター：体力満タン・防弾ベスト','#9be15d',3)}
+  else if(fn==='exFRaid'){toast('🎖 突入訓練：ドアを破って突入！「クリア！」','#fab005',3);beep(180,.2,'sawtooth',.07)}
+  else if(fn==='exFRope'){toast('🎖 ロープ降下訓練：ヘリからすべり降りた！','#fab005',3)}
+  else if(fn==='exFSfCall'){toast(stars>0?'🎖 特殊部隊「了解。装甲車で救援に向かいます」':'🎖 特殊部隊「待機中。追われたらすぐ救援に行きます」','#fab005',3)}
+  else if(fn==='exFBackup'){if(typeof callBackup==='function')callBackup()}
+  else if(fn==='exFCam'){stars=Math.max(0,stars-2);toast('🚨 監視カメラで追手の位置をつかんだ。手配が2つ下がった','#4dabf7',3)}
+  else if(fn==='exFJet'){OWN.jetpack=true;save();toast('🧪 新型ジェットパックを受け取った（🎒ボタンで使える）','#20c997',3)}
+  else if(fn==='exFStealth'){stealthT=30;toast('🧪 ステルススーツ起動！ 30秒間、警察に見つからない','#20c997',3)}}
+function facTick(dt){if(!PLOTS.length)return;for(const pl of PLOTS){if(pl.spin)pl.spin.rotation.y+=dt;if(pl.ring&&pl.ring.visible)pl.ring.material.opacity=.5+.35*Math.sin(time*4)}
+  if(stealthT>0){stealthT-=dt;lostT=Math.max(lostT,0)+dt*3}
+  if(isAdmin()){const me=P.car||P;for(const pl of PLOTS){if(OWN.fac[pl.id])continue;const inR=!P.ins&&!P.air&&hyp(me.x-pl.x,me.y-(pl.y+pl.s/2-80))<40;if(inR&&!facInT[pl.id]&&state==='play'&&$('shop').classList.contains('hide'))facPick(pl);facInT[pl.id]=inR}}
+  const inc=facTotal();if(!inc)return;facTkT+=dt;if(facTkT>=60){facTkT-=60;money+=inc;save();toast(`🏗 施設の売上 +$${inc.toLocaleString()}`,'#9be15d',2)}}
+// ===== 手配度8以上：軍の攻撃ヘリ =====
+const ARMH=[];
+function armyTick(dt){const want=over?0:stars>=10?3:stars>=9?2:stars>=8?1:0;while(ARMH.filter(h=>!h.leave).length<want){const a=R()*PI*2,g=heliR('ah1','#4b5320');scene.add(g);ARMH.push({g,x:P.x+Math.cos(a)*1500,y:P.y+Math.sin(a)*1500,alt:260,a:0,k:ARMH.length,fT:2})}
+  let alive=0;for(let i=ARMH.length-1;i>=0;i--){const h=ARMH[i];if(!h.leave){alive++;if(alive>want)h.leave=1}const T2=P.car||P,ang=time*.4+h.k*2.1,tx=h.leave?h.x+Math.cos(h.a)*900:T2.x+Math.cos(ang)*260,ty=h.leave?h.y+Math.sin(h.a)*900:T2.y+Math.sin(ang)*260,dx=tx-h.x,dy=ty-h.y,d=hyp(dx,dy),sp=Math.min(d*1.2,520)*dt;
+    if(d>1){h.x+=dx/d*sp;h.y+=dy/d*sp}const fa=h.leave?h.a:Math.atan2(T2.y-h.y,T2.x-h.x);h.a+=wrapA(fa-h.a)*Math.min(1,dt*3);h.alt+=((h.leave?500:Math.max(180,bldTop(h.x,h.y,60)+60))-h.alt)*Math.min(1,dt);
+    h.g.position.set(h.x,h.alt,h.y);h.g.rotation.set(0,-h.a,0);if(h.g.userData.rot)h.g.userData.rot.rotation.y+=dt*40;
+    if(h.leave){h.lt=(h.lt||0)+dt;if(h.lt>6){scene.remove(h.g);ARMH.splice(i,1)}continue}
+    h.fT-=dt;const pd=hyp(T2.x-h.x,T2.y-h.y);if(h.fT<=0&&pd<700&&!P.ins&&stealthT<=0){h.fT=1.1;for(let q=0;q<3;q++){const a2=Math.atan2(T2.y-h.y,T2.x-h.x)+rr(-.08,.08);buls.push({x:h.x+Math.cos(a2)*30,y:h.y+Math.sin(a2)*30,vx:Math.cos(a2)*1200,vy:Math.sin(a2)*1200,l:.7,dmg:6,own:'c'})}beep(150,.05,'square',.04)}}}
 let raceAsk=-9;
 function raceTick(dt){for(const R_ of RACE)if(R_.ring)R_.ring.material.opacity=.5+.4*Math.sin(time*4);
   if(!RC){if(P.car&&!P.ins&&state==='play'&&time-raceAsk>3)for(const R_ of RACE)if(!!R_.water===!!CT[P.car.type].boat&&(!R_.own||isOwner())&&hyp(P.car.x-R_.st[0],P.car.y-R_.st[1])<(R_.water?60:38)&&hyp(P.car.vx,P.car.vy)<80){raceAsk=time;openShop('🏁 '+R_.n,L=>{const g=adSec(L,`チェックポイント ${R_.cps.length}こ・約${(R_.len/1000).toFixed(1)}km　金メダル ${fmtT(R_.par)}${raceBest[R_.n]?'　自己ベスト '+fmtT(raceBest[R_.n]):''}`);adBtn(g,'スタート！（金メダルで $100,000、完走で $20,000）',()=>{closeShop();raceStart(R_)})});break}return}
@@ -4075,7 +4172,7 @@ function star(x,y,r,fill,stroke){ctx.beginPath();for(let i=0;i<10;i++){const a=-
 let polShown=null,dutyShown=null,taxiShown=null;
 function drawHud(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,SW,SH);if(state==='load')return;const L=14+sa.l,T=14+sa.t,small=SW<520;
   txt(fmt(money),L,T+(small?24:30),small?24:30,'#9be15d','left','"Dela Gothic One"',400);if(perk('title'))txt('エメラルド島オーナー',L+(small?170:210),T+(small?18:22),small?11:13,'#d4af37');
-  for(let i=0;i<5;i++){const on=i<stars,fl=on&&lostT>0&&Math.sin(time*10)>0;star(L+11+i*24,T+(small?44:54),10,on&&!fl?'#ffd23f':'rgba(0,0,0,.35)',on?'#7a5a00':'rgba(255,255,255,.55)')}
+  {const ns=stars>5?10:5,sp=stars>5?14:24,rr2=stars>5?6.5:10;for(let i=0;i<ns;i++){const on=i<stars,fl=on&&lostT>0&&Math.sin(time*10)>0;star(L+11+i*sp,T+(small?44:54),rr2,on&&!fl?(i>=5?'#ff4d4d':'#ffd23f'):'rgba(0,0,0,.35)',on?(i>=5?'#7a0000':'#7a5a00'):'rgba(255,255,255,.55)')}}
   {const hh=Math.floor(clock),mm=Math.floor(clock%1*6)*10,lab=hh<5||hh>=20?'夜':hh<10?'朝':hh<17?'昼':'夕';txt(`${lab} ${hh}:${String(mm).padStart(2,'0')}`,L+128,T+(small?49:59),14,lab==='夜'?'#a9c1ff':lab==='夕'?'#ffb070':'#fff')}
   let y=T+(small?62:72);const bar=(v,c,lab)=>{ctx.fillStyle='rgba(0,0,0,.45)';rrect(L,y,128,10,5);ctx.fill();ctx.fillStyle=c;rrect(L,y,Math.max(0,128*v),10,5);ctx.fill();txt(lab,L+136,y+10,12,'#fff');y+=16};
   bar(P.hp/100,P.hp<30?'#ff4d4d':'#ef476f','体力');if(P.arm>0)bar(P.arm/100,'#8ecae6','防弾');
