@@ -1481,12 +1481,12 @@ function loop(t){
 
 /* ================= 画面 ================= */
 function show(id){for(const s of document.querySelectorAll('.scr'))s.hidden=s.id!==id;hud();window.scrollTo(0,0);if(!['sTitle','sBuild','sRoom','sShow'].includes(id))active=false}
-function hud(){$('#hOrder').innerHTML=!G?'ようこそ':G.mode==='view'?'鑑賞モード':G.mode==='free'?'フリー組み立て':G.mode==='repair'?'修理チャレンジ':G.job==='repair'?'飛び込みの修理':G.idx>=10&&G.endless?`依頼 <b>${G.idx+1}</b>（エンドレス）`:`依頼 <b>${Math.min(G.idx+1,10)}</b> / 10`;$('#hMoney').hidden=!G||G.money===Infinity;if(G)$('#hMoney').innerHTML=`所持金 <b>${yen(G.money)}</b>`}
+function hud(){$('#hOrder').innerHTML=!G?'ようこそ':G.mode==='view'?'鑑賞モード':G.mode==='free'?(G.mod?'飾ったPCを改造中':'フリー組み立て'):G.mode==='repair'?'修理チャレンジ':G.job==='repair'?'飛び込みの修理':G.idx>=10&&G.endless?`依頼 <b>${G.idx+1}</b>（エンドレス）`:`依頼 <b>${Math.min(G.idx+1,10)}</b> / 10`;$('#hMoney').hidden=!G||G.money===Infinity;if(G)$('#hMoney').innerHTML=`所持金 <b>${yen(G.money)}</b>`}
 function renderTitle(){
  G=null;const sv=loadSave(),can=sv&&(sv.idx<=10||sv.endless),na=ACH.filter(a=>PF.ach[a.id]).length;
  $('#sTitle').innerHTML=`<div class="hero"><div class="view" id="heroView"><div class="vhelp">ドラッグで回転・ホイールやピンチで拡大</div></div></div>
 <div class="intro"><div><h1>PCビルダー工房 3D</h1><p>AMD・Intel・NVIDIA・ASUSなど、実在のパーツで本物みたいに組み立てよう。お客さんの依頼に合わせてパーツを選び、3Dのケースに部品をはめて、ケーブルをつないで電源オン！</p>
-<div class="btns"><button class="pri" data-act="start">はじめから</button><button data-act="cont" ${can?'':'disabled'}>つづきから${can?`（依頼 ${sv.endless?sv.idx+1:Math.min(sv.idx+1,10)}）`:''}</button><button data-act="free">フリー組み立て</button><button data-act="repairp">修理チャレンジ</button><button data-act="dex">図鑑・実績（${na}/${ACH.length}）</button>${myPC()?'<button data-act="myshow">飾ったPCを眺める</button>':''}</div>
+<div class="btns"><button class="pri" data-act="start">はじめから</button><button data-act="cont" ${can?'':'disabled'}>つづきから${can?`（依頼 ${sv.endless?sv.idx+1:Math.min(sv.idx+1,10)}）`:''}</button><button data-act="free">フリー組み立て</button><button data-act="repairp">修理チャレンジ</button><button data-act="dex">図鑑・実績（${na}/${ACH.length}）</button>${myPC()?'<button data-act="myshow">飾ったPCを眺める</button><button data-act="modmy">🔧 飾ったPCを改造する</button>':''}</div>
 <div class="logos">${[...new Set(Object.values(P).flat().map(p=>p.brand).filter(Boolean))].map(b=>`<span class="bt ${BTC(b)}">${b}</span>`).join('')}</div></div>
 <div class="card"><h3>遊び方</h3><ol><li>依頼を読む：用途・予算・必要スコアをチェック</li><li>パーツを選ぶ：ソケット、DDR4/DDR5、大きさ、電源の容量を合わせる</li><li>組み立てる：トレイで部品を選び、3Dの部品を光った場所へドラッグ（またはタップ）</li><li>好きならLEDや光るケーブルで飾りつけ。ケーブルをつないで電源オン。ベンチマークで性能を測る</li><li>納品して報酬をもらう。依頼は10件、そのあともエンドレスで続く</li><li>ときどき壊れたPCの修理も。BIOSでOCしたり、稼いだお金で部屋をもようがえしたり</li></ol><p class="small mute">価格と性能はゲーム用のおおよその値です。</p></div></div>`;
  show('sTitle');attach('title')}
@@ -1602,7 +1602,7 @@ function renderBuild(){
  const o=G.order;
  $('#sBuild').innerHTML=`<div class="bgrid"><div class="stage card" id="stage"><p class="msg" id="msg" aria-live="polite"></p>
 <div class="view" id="view"><div class="vbtns"><button data-act="zin">拡大</button><button data-act="zout">縮小</button><button data-act="vreset">視点リセット</button><button data-act="glass" aria-pressed="${glassOn}">${glassOn?'ガラスを外す':'ガラス'}</button><button data-act="flow" aria-pressed="${flowOn}">風の流れ</button><button data-act="photo">写真</button></div><div class="vhelp">ドラッグで回転・ホイールやピンチで拡大。部品はつまんで光る場所へ</div></div><p class="hint" id="hint"></p></div>
-<aside class="card tray"><div class="ocard">${o&&o.repair?`<b>修理：${o.name}のPC</b><br>「${o.msg}」`:o?`<b>${o.name}</b>（${USES[o.use].n}）必要スコア <b class="dot">${o.min}</b>${o.must.length?'・'+o.must.map(m=>MUST[m].n).join('・'):''}`:'フリー組み立て'}</div>
+<aside class="card tray"><div class="ocard">${o&&o.repair?`<b>修理：${o.name}のPC</b><br>「${o.msg}」`:o?`<b>${o.name}</b>（${USES[o.use].n}）必要スコア <b class="dot">${o.min}</b>${o.must.length?'・'+o.must.map(m=>MUST[m].n).join('・'):''}`:G.mod?'飾ったPCを改造中（パーツの入れかえも飾りつけも自由）':'フリー組み立て'}</div>
 <h3>部品トレイ</h3><p class="small mute">部品を選ぶと3Dの部品が浮かびます。光っている場所へドラッグするか、光っている場所をタップ。付いている部品をタップすると外せます。</p>
 <div class="items" id="items"></div>
 <div class="pow"><button class="power" data-act="power" aria-label="電源を入れる">${PWR}</button><div><b>電源ボタン</b><p class="small mute">組み立てたら押してテスト</p></div></div>
@@ -1804,7 +1804,8 @@ function showPanel(){const SV=G.view,pr=(a,v)=>`aria-pressed="${a===v}"`,dt=SV.t
 <h3>ファンの速さ</h3><div class="seg">${['静か','標準','全開'].map((n,i)=>`<button data-act="sfan" data-k="${i}" ${pr(SV.fan,i)}>${n}</button>`).join('')}</div>
 <h3>ゲームを遊ぶ</h3><div class="seg">${GAMES.map(([k,n])=>`<button data-act="sgame" data-k="${k}" ${pr(SV.game&&SV.gk,k)}>${n}</button>`).join('')}<button data-act="sgame" data-k="" ${pr(SV.game,false)}>やめる</button></div>
 <h3>見せ方</h3><div class="seg"><button data-act="sturn" ${pr(SV.turn,true)}>回転台</button><button data-act="sglass" ${pr(SV.glass,true)}>ガラス</button><button data-act="flow" aria-pressed="${flowOn}">風の流れ</button></div>`}
-<h3>部屋に飾る</h3><p class="small mute">タイトル画面と部屋に、このPCが飾られます（飾りつけもいっしょ）。</p><div class="btns" style="margin-top:6px"><button data-act="smy">このPCを飾る</button></div><p class="small okc" id="smyMsg"></p>
+<h3>部屋に飾る</h3><p class="small mute">タイトル画面と部屋に、このPCが飾られます（飾りつけもいっしょ）。</p><div class="btns" style="margin-top:6px"><button data-act="smy">${G.mod?'改造したPCで飾りなおす':'このPCを飾る'}</button></div><p class="small okc" id="smyMsg"></p>
+${G.mode==='view'?'<h3>改造する</h3><p class="small mute">このPCのパーツを入れかえたり、組み立て直したりできます。</p><div class="btns" style="margin-top:6px"><button data-act="smod">🔧 このPCを改造する</button></div>':''}
 <div class="btns" style="margin-top:16px"><button class="pri" data-act="sback">${SV.from==='title'?'タイトルへ':'結果にもどる'}</button></div>`}
 
 const PAINT=[['','そのまま'],['#141518','ブラック'],['#eef0f2','ホワイト'],['#b3242c','レッド'],['#1f4fa8','ブルー'],['#e58fb4','ピンク'],['#2f7d4f','グリーン'],['#6b3fa0','パープル'],['#c9a24a','ゴールド'],['#7fd1c4','ミント']];
@@ -1874,6 +1875,9 @@ function buildDress(g,o,l){const d=DRS;if(!d)return;const {W,H,D}=l,gl=mode3==='
   else if(d.fig==='duck'){const m=mat('#ffd21f',{r:.35}),bk=mat('#ff8a1a',{r:.4});sph(f,2,V(0,1.8,0),m,[1.25,.9,1]);sph(f,1.3,V(.9,4,0),m);box(f,1.2,.4,.9,V(2.3,3.8,0),bk);for(const ez of [-.62,.62])sph(f,.18,V(1.6,4.4,ez),mat('#151515',{r:.3}));f.rotation.y=-.9}
   else if(d.fig==='peng'){const bm=mat('#1b1d22',{r:.5}),wm=mat('#f4f6f8',{r:.6}),om=mat('#ff9a1f',{r:.4});sph(f,1.9,V(0,2.6,0),bm,[1,1.45,.95]);sph(f,1.5,V(0,2.3,.55),wm,[1,1.35,.8]);sph(f,1.3,V(0,5.4,0),bm);cone(f,.35,1,V(0,5.2,1.5),om,Math.PI/2);for(const ex of [-.5,.5]){sph(f,.25,V(ex,5.7,1.05),wm);box(f,.9,.3,1.2,V(ex,.15,.6),om)}}
   else{const pm=mat('#b5643a',{r:.75}),gm=mat('#3f9a4a',{r:.6});cyl(f,1.9,2.4,V(0,1.2,0),pm,'y',20);cyl(f,1.1,4.6,V(0,4.6,0),gm,'y',16);sph(f,1.1,V(0,6.9,0),gm);const a1=cyl(f,.55,2,V(-1.7,4.6,0),gm,'y',12);sph(f,.55,V(-1.7,5.6,0),gm);box(f,1.2,.9,.9,V(-1.1,3.8,0),gm);cyl(f,.55,1.6,V(1.7,5.2,0),gm,'y',12);sph(f,.55,V(1.7,6,0),gm);box(f,1.2,.9,.9,V(1.1,4.6,0),gm);sph(f,.45,V(0,8,0),mat('#ff6fae',{r:.5}))}}}
+function modMy(){const my=myPC();if(!my)return;G={mode:'free',money:Infinity,idx:0,stars:[],hint:true};resetJob();G.order=null;G.mod=true;
+ const m={...my};if(!m.deco)m.deco='d0';G.owned={...m};G.cart={...m};for(const [k] of CATS)G.paid[k]=find(k,m[k]).price;G.ins=Object.fromEntries(STEPS.map(s=>[s,true]));G.dress=JSON.parse(JSON.stringify(PF.mydress||{}));
+ G.msg={t:'飾ったPCを読み込んだ！「部品を見直す」でパーツを入れかえたり、部品をタップして外したりできるよ。電源を入れて鑑賞モードにすれば、飾りつけも変えられる。',c:'ok'};beep(880,.1);renderBuild()}
 function exitShow(){const SV=G.view;if(SV.game)setGame(false);setNight(false);stopHum();cs.goal=null;
  if(SV.from==='title'){renderTitle();return}G.view=null;show('sBuild');attach('build');upd();showResult()}
 function gameCam(on){const S=curState(),c=S.o.case,top=-c.H/2-1.02;cs.goal=on?{tr:V(46,(top+31)/2,-14),r:Math.min(250,84/(Math.tan(18*Math.PI/180)*(cam.aspect||1.4))),th:.1,ph:.16}:{tr:V(0,-2,0),r:Math.max((c.H*.78)/Math.tan(18*Math.PI/180),(c.W*.72)/(Math.tan(18*Math.PI/180)*(cam.aspect||1.4))),th:.42,ph:.2}}
@@ -1928,6 +1932,8 @@ document.addEventListener('click',e=>{
   case 'sgame':if(k){G.view.gk=k;if(!G.on)G.on=true;setGame(true);gameCam(true)}else{setGame(false);gameCam(false)}updShow();break;
   case 'sturn':G.view.turn=!G.view.turn;updShow();break;
   case 'sglass':G.view.glass=!G.view.glass;updShow();rebuild();break;
+  case 'modmy':modMy();break;
+  case 'smod':{const SV=G.view;if(SV.game)setGame(false);setNight(false);stopHum();cs.goal=null;G.view=null;modMy();break}
   case 'stab':G.view.tab=k;if(k!=='dress')G.view.spray=false;updShow();rebuild();if(k==='dress'&&G.dress&&dcount(G.dress)>=3)unlock('dress');break;
   case 'dpaint':case 'dstk':case 'dstand':case 'dfig':case 'dclear':dressAct(b.dataset.act,k);break;
   case 'dspray':G.view.spray=!G.view.spray;G.view.turn=false;updShow();break;
