@@ -119,7 +119,10 @@ select{font:inherit;font-size:16px;min-height:40px;border-radius:10px;border:2px
 .seg button[aria-pressed=true]{background:var(--gold);color:#1d1400;border-color:var(--gold)}
 .lcol{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.lcol[hidden]{display:none}.lcol button{width:34px;height:34px;min-height:0;padding:0;border-radius:50%;border:3px solid rgba(0,0,0,.25)}
 .lcol button[aria-pressed=true]{outline:3px solid var(--gold);outline-offset:2px}
+.sw{display:inline-block;width:13px;height:13px;border-radius:50%;vertical-align:-2px;margin-right:5px;border:1px solid rgba(0,0,0,.3)}
+.dname{width:100%;min-height:40px;padding:6px 10px;border-radius:10px;border:2px solid #d9d3c4;font:inherit;font-size:16px;margin-top:6px}
 #sShow .view{height:min(70vh,660px)}
+@media (min-width:861px){#sShow .stage{position:sticky;top:72px}}
 /* modal */
 #modal{position:fixed;inset:0;z-index:20;background:rgba(5,10,8,.62);display:grid;place-items:center;padding:16px}
 #modal[hidden]{display:none}
@@ -822,7 +825,7 @@ function beep(f=620,d=.08,v=.04,type='square'){if(!sound)return;try{AC=AC||new (
 function loadSave(){try{return JSON.parse(localStorage.getItem(SAVE))}catch(e){return null}}
 function save(){if(G.mode!=='story')return;try{localStorage.setItem(SAVE,JSON.stringify({money:G.money,idx:G.idx,stars:G.stars,endless:!!G.endless}))}catch(e){}}
 /* プロフィール（図鑑・実績・部屋）：セーブとは別に残る */
-function loadProf(){let p=null;try{p=JSON.parse(localStorage.getItem(PROFK))}catch(e){}p=p||{};return {seen:p.seen||[],ach:p.ach||{},furn:p.furn||[],wall:p.wall||'w0',cnt:Object.assign({repair:0,photo:0,sale:0},p.cnt||{}),my:p.my||null,dk:p.dk||[],desk:p.desk||{},fdesk:p.fdesk||{},ffurn:p.ffurn||[],fwall:p.fwall||'w0'}}
+function loadProf(){let p=null;try{p=JSON.parse(localStorage.getItem(PROFK))}catch(e){}p=p||{};return {seen:p.seen||[],ach:p.ach||{},furn:p.furn||[],wall:p.wall||'w0',cnt:Object.assign({repair:0,photo:0,sale:0},p.cnt||{}),my:p.my||null,dk:p.dk||[],desk:p.desk||{},fdesk:p.fdesk||{},ffurn:p.ffurn||[],fwall:p.fwall||'w0',mydress:p.mydress||{}}}
 let PF=loadProf();
 function saveProf(){try{localStorage.setItem(PROFK,JSON.stringify(PF))}catch(e){}}
 const has=id=>(isFree()?PF.ffurn:PF.furn).includes(id),curWall=()=>isFree()?PF.fwall:PF.wall,wallCol=()=>(FURN.find(f=>f.id===curWall())||FURN[0]).wall;
@@ -849,6 +852,8 @@ const ACH=[
  {id:'night',n:'夜の鑑賞会',d:'鑑賞モードで部屋を暗くしてPCを眺める'},
  {id:'game',n:'ゲーム開始！',d:'鑑賞モードで組んだPCでゲームを遊ぶ'},
  {id:'my',n:'自慢の一台',d:'組んだPCを部屋に飾る'},
+ {id:'dress',n:'おしゃれPC',d:'飾りつけを3つ以上つけたPCを鑑賞する'},
+ {id:'spray',n:'スプレーアーティスト',d:'スプレーでPCに色を塗る'},
  {id:'desk1',n:'はじめてのガジェット',d:'デスク用品かガジェットを1つ買う'},
  {id:'deskAll',n:'最強のデスク',d:'デスク用品とガジェットを12種類ぜんぶ机に置く'},
  {id:'dex50',n:'パーツコレクター',d:'図鑑に50種類のせる'},
@@ -1165,7 +1170,7 @@ function buildPSU(g,o,l){
  const gr=tex('grill',256,256,(x,W,H)=>{x.clearRect(0,0,W,H);x.strokeStyle='#3a3d41';x.lineWidth=5;for(let r=24;r<128;r+=20){x.beginPath();x.arc(W/2,H/2,r,0,7);x.stroke()}for(let i=0;i<4;i++){x.save();x.translate(W/2,H/2);x.rotate(i*Math.PI/4);x.fillStyle='#3a3d41';x.fillRect(-128,-3,256,6);x.restore()}});
  decal(g,11.6,11.6,V(P0.x,P0.y-4.32-.62,P0.z),gr,'-y',{op:1,m:.7,r:.4})}
 function buildCase(g,o,l){
- const c=o.case,{W,H,D}=l,wh=c.col>'#8',dark=mat(c.col,{r:.5,m:.35,map:MET()}),mid=mat(wh?'#cfd3d7':'#25292d',{r:.6,m:.35});
+ const c=o.case,{W,H,D}=l,ccol=DRS.paint||c.col,wh=ccol>'#8',dark=mat(ccol,{r:.5,m:.35,map:MET()}),mid=mat(wh?'#cfd3d7':'#25292d',{r:.6,m:.35});
  box(g,W-1,H-1,.5,V(0,0,-D/2+.25),mid);
  rbox(g,W,.6,D,V(0,H/2-.3,0),dark,.3,'y');rbox(g,W,.6,D,V(0,-H/2+.3,0),dark,.3,'y');rbox(g,.6,H,D,V(-W/2+.3,0,0),dark,.25,'x');
  const perf=(k,rep)=>tex('pf'+k,128,128,(x,w,h)=>{x.fillStyle=wh?'#e8eaec':'#2b3035';x.fillRect(0,0,w,h);x.fillStyle=wh?'#9aa0a6':'#08090a';for(let j=0;j<8;j++)for(let i=0;i<8;i++){x.beginPath();x.arc(i*16+(j%2?8:0)+4,j*16+8,5,0,7);x.fill()}},rep);
@@ -1375,14 +1380,14 @@ function attach(m){mode3=m;if(!hasGL||!R){initGL()}const h=host();if(!h)return;
 function resize(){if(!R||!active)return;const h=host();if(!h)return;const w=h.clientWidth,hh=h.clientHeight;if(!w||!hh)return;R.setSize(w,hh,false);cam.aspect=w/hh;cam.updateProjectionMatrix()}
 const myPC=()=>PF.my&&CATS.every(([k])=>k==='deco'||(PF.my[k]&&find(k,PF.my[k])))?PF.my:null;
 const FPC=['cpu','mobo','ram','cooler','sto','psu','case'];
-function curState(){if(mode3==='room'&&isFree()&&FPC.every(k=>G.owned&&G.owned[k]))return {o:objs(G.owned),ins:Object.fromEntries(STEPS.map(k=>[k,true])),on:true};if(mode3==='title'||mode3==='room')return {o:objs(myPC()||{cpu:'c12',mobo:'m12',ram:'r11',cooler:'k10',gpu:'g6',sto:'s11',psu:'p4',case:'x3',deco:'d7'}),ins:Object.fromEntries(STEPS.map(k=>[k,true])),on:true};return {o:objs(G.owned),ins:G.ins,on:G.on}}
+function curState(){if(mode3==='room'&&isFree()&&FPC.every(k=>G.owned&&G.owned[k]))return {o:objs(G.owned),ins:Object.fromEntries(STEPS.map(k=>[k,true])),on:true,dr:G.dress||{}};if(mode3==='title'||mode3==='room')return {o:objs(myPC()||{cpu:'c12',mobo:'m12',ram:'r11',cooler:'k10',gpu:'g6',sto:'s11',psu:'p4',case:'x3',deco:'d7'}),ins:Object.fromEntries(STEPS.map(k=>[k,true])),on:true,dr:myPC()?PF.mydress||{}:{}};return {o:objs(G.owned),ins:G.ins,on:G.on,dr:G.dress||{}}}
 function resetView(){cs.goal=null;if(mode3==='room'){cs.tr.set(25,-40,0);cs.r=335;cs.th=.18;cs.ph=.3;cs.auto=false;return}cs.tr.set(0,-2,0);const S=curState(),c=S.o.case,a=cam.aspect||1.4,rh=(c.H*.78)/Math.tan(18*Math.PI/180),rw=(c.W*.72)/(Math.tan(18*Math.PI/180)*a);cs.r=Math.max(rh,rw);cs.th=mode3==='title'?.6:.42;cs.ph=.2;cs.auto=mode3==='title'}
 function disposeG(g){g.traverse(o=>{if(o.geometry&&!o.geometry.userData.keep)o.geometry.dispose();if(o.isInstancedMesh&&o.dispose)o.dispose();if(o.material&&!Array.isArray(o.material)&&o.material.userData.own)o.material.dispose()});scene.remove(g)}
 function rebuild(){
  if(!R||!active)return;
- if(pcG)disposeG(pcG);if(heldG){disposeG(heldG);heldG=null}zoneM=null;spinners=[];rgbs=[];
- const S=curState(),o=S.o,l=lay(o);pcG=new THREE.Group();scene.add(pcG);
- buildCase(pcG,o,l);buildRoom(pcG,o,l);
+ if(pcG)disposeG(pcG);if(heldG){disposeG(heldG);heldG=null}zoneM=null;spinners=[];rgbs=[];sprM=[];
+ const S=curState(),o=S.o,l=lay(o);pcG=new THREE.Group();scene.add(pcG);DRS=S.dr||{};
+ buildCase(pcG,o,l);buildRoom(pcG,o,l);buildDress(pcG,o,l);
  for(const k of ['mobo','cpu','paste','cooler','ram','sto','gpu','psu','led']){
   if(!S.ins[k])continue;if(k==='paste'&&S.ins.cooler)continue;if(k==='gpu'&&(!o.gpu||o.gpu.none))continue;if(k==='led'&&!(o.deco&&o.deco.led))continue;
   const g=new THREE.Group();g.userData.k=k;BUILD[k](g,o,l);pcG.add(g);
@@ -1417,14 +1422,17 @@ function bindPointer(cv){
  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;downAt={x:e.clientX,y:e.clientY};cs.auto=false;
   if(ptr.size===2){const [a,b]=[...ptr.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y);drag=null;return}
   drag={type:'orbit'};cs.goal=null;
+  if(mode3==='show'&&G&&G.view&&G.view.spray){setNdc(e);const h=sprHit();if(h){drag={type:'spray',last:null};sprPaint(h,drag);return}}
   if(heldG&&mode3==='build'){setNdc(e);const h=ray.intersectObject(heldG,true)[0];if(h){const center=zoneOf(G.sel,objs(G.owned))[0].add(G.holdOff);const n=new THREE.Vector3();cam.getWorldDirection(n);const pl=new THREE.Plane().setFromNormalAndCoplanarPoint(n,center);const hp=new THREE.Vector3();ray.ray.intersectPlane(pl,hp);drag={type:'part',pl,grab:hp.sub(center)}}}});
  cv.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;const p=ptr.get(e.pointerId),dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
   if(ptr.size===2){const [a,b]=[...ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch0){cs.r=Math.min(RMAX(),Math.max(35,cs.r*pinch0/d))}pinch0=d;return}
   if(!drag)return;
   if(drag.type==='orbit'){cs.th-=dx*.008;cs.ph=Math.min(1.35,Math.max(-.25,cs.ph+dy*.006))}
+  else if(drag.type==='spray'){setNdc(e);const h=sprHit();if(h)sprPaint(h,drag);else drag.last=null}
   else{setNdc(e);const hp=new THREE.Vector3();if(ray.ray.intersectPlane(drag.pl,hp)){const zc=zoneOf(G.sel,objs(G.owned))[0];G.holdOff=hp.sub(drag.grab).sub(zc);heldG.position.copy(G.holdOff)}}});
  const up=e=>{if(!ptr.has(e.pointerId))return;ptr.delete(e.pointerId);if(ptr.size)return;pinch0=0;
   const d=drag;drag=null;
+  if(d&&d.type==='spray'){sprEnd();return}
   if(d&&d.type==='part'){if(moved>6){const zc=zoneOf(G.sel,objs(G.owned))[0],a=zc.clone().project(cam),b=zc.clone().add(G.holdOff).project(cam),r=R.domElement.getBoundingClientRect();
     const px=Math.hypot((a.x-b.x)*r.width/2,(a.y-b.y)*r.height/2);if(px<70||G.holdOff.length()<5)tryInstall(G.sel,G.holdOff.clone());else say('もう少し！光っている場所に重ねよう。','')}
    else tap(e);return}
@@ -1483,7 +1491,7 @@ function renderTitle(){
 <div class="card"><h3>遊び方</h3><ol><li>依頼を読む：用途・予算・必要スコアをチェック</li><li>パーツを選ぶ：ソケット、DDR4/DDR5、大きさ、電源の容量を合わせる</li><li>組み立てる：トレイで部品を選び、3Dの部品を光った場所へドラッグ（またはタップ）</li><li>好きならLEDや光るケーブルで飾りつけ。ケーブルをつないで電源オン。ベンチマークで性能を測る</li><li>納品して報酬をもらう。依頼は10件、そのあともエンドレスで続く</li><li>ときどき壊れたPCの修理も。BIOSでOCしたり、稼いだお金で部屋をもようがえしたり</li></ol><p class="small mute">価格と性能はゲーム用のおおよその値です。</p></div></div>`;
  show('sTitle');attach('title')}
 function newGame(mode){G={mode,money:mode==='story'?START:Infinity,idx:0,stars:[],hint:true};startOrder()}
-function resetJob(){Object.assign(G,{job:null,fault:null,reimb:0,cart:{gpu:'g0',deco:'d0'},owned:{},paid:{},spent:0,ins:{},sel:null,mist:0,tab:'cpu',filt:'all',on:false,msg:null,anim:null,holdOff:null,bios:{...B0},market:G.mode==='story'?genMarket():null})}
+function resetJob(){Object.assign(G,{dress:{},job:null,fault:null,reimb:0,cart:{gpu:'g0',deco:'d0'},owned:{},paid:{},spent:0,ins:{},sel:null,mist:0,tab:'cpu',filt:'all',on:false,msg:null,anim:null,holdOff:null,bios:{...B0},market:G.mode==='story'?genMarket():null})}
 function startOrder(){
  if(G.mode==='repair'||G.repairNext){G.repairNext=false;return startRepair()}
  if(G.mode==='story'&&G.idx>=10&&!G.endless)return renderEnd();
@@ -1787,16 +1795,85 @@ function renderShow(){const SV=G.view,ob=O();
 <aside class="card ctl" id="showAside">${showPanel()}</aside></div>`;
  show('sShow');attach('show');if(SV.game)setGame(true);showHud()}
 function updShow(){$('#showAside').innerHTML=showPanel()}
-function showPanel(){const SV=G.view,pr=(a,v)=>`aria-pressed="${a===v}"`;return `<h2>鑑賞モード</h2>
+function showPanel(){const SV=G.view,pr=(a,v)=>`aria-pressed="${a===v}"`,dt=SV.tab==='dress';return `<h2>鑑賞モード</h2>
+<div class="seg" style="margin-bottom:12px"><button data-act="stab" data-k="look" ${pr(dt,false)}>眺める</button><button data-act="stab" data-k="dress" ${pr(dt,true)}>🎨 飾りつけ</button></div>${dt?dressPanel():`
 <div class="pow"><button class="power ${G.on?'on':''}" data-act="spow" aria-label="${G.on?'電源を切る':'電源を入れる'}">${PWR}</button><div><b>${G.on?'電源ON':'電源OFF'}</b><p class="small mute">押すとファンが止まったり回ったりする</p></div></div>
 <h3>ライティング</h3><div class="seg">${LITS.map(([k,n])=>`<button data-act="slit" data-k="${k}" ${pr(SV.lit,k)}>${n}</button>`).join('')}</div>
 <div class="lcol" ${['breath','static'].includes(SV.lit)?'':'hidden'}>${LCOL.map(([n,c])=>`<button data-act="scol" data-k="${c}" style="background:${c}" aria-label="${n}" ${pr(SV.col,c)}></button>`).join('')}</div>
 <h3>部屋の明かり</h3><div class="seg"><button data-act="snight" data-k="0" ${pr(nightOn,false)}>明るい</button><button data-act="snight" data-k="1" ${pr(nightOn,true)}>暗くする</button></div>
 <h3>ファンの速さ</h3><div class="seg">${['静か','標準','全開'].map((n,i)=>`<button data-act="sfan" data-k="${i}" ${pr(SV.fan,i)}>${n}</button>`).join('')}</div>
 <h3>ゲームを遊ぶ</h3><div class="seg">${GAMES.map(([k,n])=>`<button data-act="sgame" data-k="${k}" ${pr(SV.game&&SV.gk,k)}>${n}</button>`).join('')}<button data-act="sgame" data-k="" ${pr(SV.game,false)}>やめる</button></div>
-<h3>見せ方</h3><div class="seg"><button data-act="sturn" ${pr(SV.turn,true)}>回転台</button><button data-act="sglass" ${pr(SV.glass,true)}>ガラス</button><button data-act="flow" aria-pressed="${flowOn}">風の流れ</button></div>
-<h3>部屋に飾る</h3><p class="small mute">タイトル画面と部屋に、このPCが飾られます。</p><div class="btns" style="margin-top:6px"><button data-act="smy">このPCを飾る</button></div><p class="small okc" id="smyMsg"></p>
+<h3>見せ方</h3><div class="seg"><button data-act="sturn" ${pr(SV.turn,true)}>回転台</button><button data-act="sglass" ${pr(SV.glass,true)}>ガラス</button><button data-act="flow" aria-pressed="${flowOn}">風の流れ</button></div>`}
+<h3>部屋に飾る</h3><p class="small mute">タイトル画面と部屋に、このPCが飾られます（飾りつけもいっしょ）。</p><div class="btns" style="margin-top:6px"><button data-act="smy">このPCを飾る</button></div><p class="small okc" id="smyMsg"></p>
 <div class="btns" style="margin-top:16px"><button class="pri" data-act="sback">${SV.from==='title'?'タイトルへ':'結果にもどる'}</button></div>`}
+
+const PAINT=[['','そのまま'],['#141518','ブラック'],['#eef0f2','ホワイト'],['#b3242c','レッド'],['#1f4fa8','ブルー'],['#e58fb4','ピンク'],['#2f7d4f','グリーン'],['#6b3fa0','パープル'],['#c9a24a','ゴールド'],['#7fd1c4','ミント']];
+const STK=[['star','星'],['heart','ハート'],['bolt','いなずま'],['cat','ネコ'],['flame','ほのお'],['gg','GAME ON']];
+const STAND=[['','なし'],['blk','ブラック'],['wht','ホワイト'],['rgb','光る']];
+const FIG=[['','なし'],['robot','ロボット'],['cat','ネコ'],['duck','アヒル'],['peng','ペンギン'],['cactus','サボテン']];
+let DRS={},dnT=0;
+const dcount=d=>(d.spray?1:0)+(d.paint?1:0)+((d.stk||[]).length)+(d.name?1:0)+(d.stand?1:0)+(d.fig?1:0);
+function dressPanel(){const d=G.dress||(G.dress={}),pr=(a,v)=>`aria-pressed="${a===v}"`,gp=O().gpu,ng=!gp||gp.none;
+ return `<p class="small mute">自分だけのPCに飾りつけ。何回でも無料で変えられます。</p>
+<h3>ケースの色（塗装）</h3><div class="seg">${PAINT.map(([c,n])=>`<button data-act="dpaint" data-k="${c}" ${pr(d.paint||'',c)}>${c?`<span class="sw" style="background:${c}"></span>`:''}${n}</button>`).join('')}</div>
+<h3>ステッカー（いくつでも）</h3><div class="seg">${STK.map(([k,n])=>`<button data-act="dstk" data-k="${k}" ${pr((d.stk||[]).includes(k),true)}>${n}</button>`).join('')}</div><p class="small mute">ガラスに貼るステッカーは、ガラスを外すと見えません。</p>
+<h3>スプレーで塗る</h3><div class="seg"><button data-act="dspray" ${pr(!!G.view.spray,true)}>${G.view.spray?'🖌 スプレー中（もう一度押すとやめる）':'🖌 スプレーを持つ'}</button></div>${G.view.spray?`<p class="small mute">PCの上をドラッグすると塗れます。PCの外をドラッグすると視点を回せます。</p><div class="lcol">${SCOL.map(([n,c])=>`<button data-act="dscol" data-k="${c}" style="background:${c}" aria-label="${n}" ${pr(G.view.scol||'#ff2a3a',c)}></button>`).join('')}</div><h3>スプレーの太さ</h3><div class="seg">${['細い','ふつう','太い'].map((n,i)=>`<button data-act="dssz" data-k="${i}" ${pr(G.view.ssz??1,i)}>${n}</button>`).join('')}</div>`:''}<div class="btns" style="margin-top:8px"><button data-act="dsclr">スプレーを消す</button></div>
+<h3>名前プレート</h3><input class="dname" id="dname" maxlength="12" placeholder="例：MY PC（12文字まで）" value="${esc(d.name||'')}" aria-label="名前プレートの文字">
+<h3>グラボ支え棒</h3><div class="seg">${STAND.map(([k,n])=>`<button data-act="dstand" data-k="${k}" ${pr(d.stand||'',k)} ${ng&&k?'disabled':''}>${n}</button>`).join('')}</div>${ng?'<p class="small mute">グラボがないので付けられません。</p>':''}
+<h3>ケースの上のフィギュア</h3><div class="seg">${FIG.map(([k,n])=>`<button data-act="dfig" data-k="${k}" ${pr(d.fig||'',k)}>${n}</button>`).join('')}</div>
+<div class="btns" style="margin-top:10px"><button data-act="dclear" ${dcount(d)?'':'disabled'}>ぜんぶ外す</button></div>`}
+function dressSet(){const d=G.dress;if(G.mode==='view'){sprSave(d);PF.mydress=JSON.parse(JSON.stringify(d));if(SPW.has(d))SPW.set(PF.mydress,SPW.get(d));saveProf()}if(dcount(d)>=3)unlock('dress');beep(700,.05,.03)}
+function dressAct(a,k){const d=G.dress||(G.dress={});
+ if(a==='dpaint')d.paint=k||undefined;else if(a==='dstk'){const s=new Set(d.stk||[]);s.has(k)?s.delete(k):s.add(k);d.stk=[...s]}else if(a==='dstand')d.stand=k||undefined;else if(a==='dfig')d.fig=k||undefined;else if(a==='dclear')G.dress={};
+ dressSet();updShow();rebuild()}
+function stkTex(k){return tex('stk'+k,k==='gg'?512:256,k==='gg'?160:256,(x,w,h)=>{x.lineJoin='round';x.lineWidth=10;x.strokeStyle='#ffffff';const P=pts=>{x.beginPath();pts.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath()};
+ if(k==='star'){const p=[];for(let i=0;i<10;i++){const r=i%2?50:112,a=-Math.PI/2+i*Math.PI/5;p.push([128+Math.cos(a)*r,136+Math.sin(a)*r])}P(p);x.stroke();x.fillStyle='#ffd21f';x.fill()}
+ else if(k==='heart'){x.beginPath();x.moveTo(128,214);x.bezierCurveTo(20,140,20,40,90,40);x.bezierCurveTo(118,40,128,64,128,74);x.bezierCurveTo(128,64,138,40,166,40);x.bezierCurveTo(236,40,236,140,128,214);x.closePath();x.stroke();x.fillStyle='#ff4f8b';x.fill()}
+ else if(k==='bolt'){P([[150,14],[54,142],[118,142],[96,242],[204,104],[138,104]]);x.stroke();x.fillStyle='#ffcc1f';x.fill()}
+ else if(k==='cat'){x.fillStyle='#1b1c1f';P([[46,120],[60,22],[112,76]]);x.stroke();x.fill();P([[210,120],[196,22],[144,76]]);x.stroke();x.fill();x.beginPath();x.arc(128,140,92,0,7);x.stroke();x.fill();x.fillStyle='#ffd21f';for(const ex of [92,164]){x.beginPath();x.ellipse(ex,128,15,20,0,0,7);x.fill()}x.fillStyle='#ff8fb4';P([[118,166],[138,166],[128,178]]);x.fill()}
+ else if(k==='flame'){x.beginPath();x.moveTo(128,244);x.bezierCurveTo(40,240,30,150,80,100);x.bezierCurveTo(80,140,100,150,108,150);x.bezierCurveTo(90,90,120,40,150,12);x.bezierCurveTo(150,70,230,110,210,180);x.bezierCurveTo(200,226,170,244,128,244);x.closePath();x.stroke();const gr=x.createLinearGradient(0,20,0,244);gr.addColorStop(0,'#ffd21f');gr.addColorStop(1,'#ff3a1f');x.fillStyle=gr;x.fill()}
+ else{x.fillStyle='#101114';x.beginPath();x.roundRect?x.roundRect(8,8,w-16,h-16,36):x.rect(8,8,w-16,h-16);x.fill();x.strokeStyle='#2fd8ff';x.lineWidth=8;x.stroke();x.font='900 84px '+FONT;x.textAlign='center';x.textBaseline='middle';x.shadowColor='#2fd8ff';x.shadowBlur=18;x.fillStyle='#bff6ff';x.fillText('GAME ON',w/2,h/2+4)}})}
+function sph(g,r,p,m,sc){const me=new THREE.Mesh(keep('sph'+r,()=>new THREE.SphereGeometry(r,20,14)),m);me.position.copy(p);if(sc)me.scale.set(sc[0],sc[1],sc[2]);me.castShadow=true;g.add(me);return me}
+function cone(g,r,h,p,m,rx=0,rz=0){const me=new THREE.Mesh(keep('cone'+r+','+h,()=>new THREE.ConeGeometry(r,h,16)),m);me.position.copy(p);me.rotation.set(rx,0,rz);me.castShadow=true;g.add(me);return me}
+
+const SCOL=[['赤','#ff2a3a'],['オレンジ','#ff8a1a'],['黄','#ffd21f'],['緑','#2fe06a'],['水色','#2fd8ff'],['青','#2f6bff'],['紫','#a04bff'],['ピンク','#ff4fb0'],['白','#f7f8fa'],['黒','#121315'],['金','#d4a83a'],['銀','#b9c0c8']];
+const SFACES=['z','-z','x','-x','y'],SPX=384,SPW=new WeakMap();let sprM=[],sprDirty=false,sprT=0;
+function sprSet(d){let S=SPW.get(d);if(S)return S;S={};for(const f of SFACES){const c=document.createElement('canvas');c.width=c.height=SPX;const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;
+  const m=new THREE.MeshStandardMaterial({map:t,transparent:true,roughness:.45,metalness:.1,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});S[f]={c,x:c.getContext('2d'),t,m,used:false};
+  const u=d.spray&&d.spray[f];if(u){S[f].used=true;const im=new Image();im.onload=()=>{S[f].x.drawImage(im,0,0);t.needsUpdate=true};im.src=u}}SPW.set(d,S);return S}
+function sprSave(d){const S=SPW.get(d);if(!S)return;const o={};for(const f of SFACES)if(S[f].used)o[f]=S[f].c.toDataURL('image/png');if(Object.keys(o).length)d.spray=o;else delete d.spray}
+function sprDot(F,u,v,r,col){const x=F.x,cx=u*SPX,cy=(1-v)*SPX;F.used=true;const gr=x.createRadialGradient(cx,cy,0,cx,cy,r);gr.addColorStop(0,col);gr.addColorStop(.55,col+'cc');gr.addColorStop(1,col+'00');x.fillStyle=gr;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();
+ x.fillStyle=col;for(let i=0;i<r*.9;i++){const a=Math.random()*7,d=r*(.6+Math.random()*.9);x.globalAlpha=.55;x.fillRect(cx+Math.cos(a)*d,cy+Math.sin(a)*d,1.6,1.6)}x.globalAlpha=1}
+function sprHit(){const h=ray.intersectObjects(sprM,false)[0];return h&&h.uv?h:null}
+function sprPaint(h,dr){const SV=G.view,F=h.object.userData.spr,r=[7,14,26][SV.ssz??1],col=SV.scol||'#ff2a3a';
+ if(dr.last&&dr.last.F===F){const du=h.uv.x-dr.last.u,dv=h.uv.y-dr.last.v,n=Math.ceil(Math.hypot(du,dv)*SPX/(r*.35));for(let i=1;i<=n;i++)sprDot(F,dr.last.u+du*i/n,dr.last.v+dv*i/n,r,col)}else sprDot(F,h.uv.x,h.uv.y,r,col);
+ dr.last={F,u:h.uv.x,v:h.uv.y};F.t.needsUpdate=true;sprDirty=true}
+function sprEnd(){if(!sprDirty)return;sprDirty=false;unlock('spray');if(G.mode==='view'){clearTimeout(sprT);sprT=setTimeout(()=>{sprSave(G.dress);PF.mydress=JSON.parse(JSON.stringify(G.dress));SPW.set(PF.mydress,SPW.get(G.dress));saveProf()},300)}}
+function sprClear(){const S=SPW.get(G.dress);if(S)for(const f of SFACES){S[f].x.clearRect(0,0,SPX,SPX);S[f].used=false;S[f].t.needsUpdate=true}delete G.dress.spray;dressSet()}
+function buildDress(g,o,l){const d=DRS;if(!d)return;const {W,H,D}=l,gl=mode3==='show'?G.view.glass:(mode3!=='build'||glassOn);
+ const S0=SPW.get(d);if(d.spray||(S0&&SFACES.some(f=>S0[f].used))||(mode3==='show'&&G.view.tab==='dress')){const S=sprSet(d),PL={z:[W,H,V(0,0,D/2+.33)],'-z':[W,H,V(0,0,-D/2-.04)],x:[D,H,V(W/2+.04,0,0)],'-x':[D,H,V(-W/2-.04,0,0)],y:[W,D,V(0,H/2+.06,0)]};
+  for(const f of SFACES){if(f==='z'&&!gl)continue;const [w,h,p]=PL[f],me=new THREE.Mesh(keep('p'+fx(w)+','+fx(h),()=>new THREE.PlaneGeometry(w,h)),S[f].m);me.position.copy(p);if(f==='x')me.rotation.y=Math.PI/2;else if(f==='-x')me.rotation.y=-Math.PI/2;else if(f==='y')me.rotation.x=-Math.PI/2;else if(f==='-z')me.rotation.y=Math.PI;me.renderOrder=7;me.userData.spr=S[f];g.add(me);sprM.push(me)}}
+ // ステッカー
+ const SP={star:[-W/2+5.5,H/2-5.5,6],bolt:[W/2-5.5,H/2-5.5,6],heart:[W/2-6,-H/2+9,6],cat:[-W/2+6,-H/2+9,6.4],gg:[0,H/2-4.6,12]};
+ for(const k of d.stk||[]){const t=stkTex(k);if(k==='flame'){decal(g,7,7,V(-W/2+7,H/2+.03,0),t,'y',{op:1,r:.4});continue}if(!gl)continue;const s=SP[k];if(!s)continue;const m=decal(g,s[2],k==='gg'?s[2]*160/512:s[2],V(s[0],s[1],D/2+.3),t,'z',{op:1,r:.35});m.renderOrder=6}
+ // 名前プレート
+ if(d.name){const nm=d.name.slice(0,12),pw=Math.min(W-8,24),t=label('np'+nm,[{t:nm,px:52,y:.5,c:'#dff8ff',a:'center',wt:'900'}],'#0c1116',512,96);
+  if(!MC.has('np'+nm))MC.set('np'+nm,new THREE.MeshBasicMaterial({map:t,toneMapped:false}));box(g,pw+.6,3.6,.4,V(W/2-pw/2-4,-H/2+2.6,D/2-1.2),mat('#16181b',{m:.6,r:.35}));
+  const pl=new THREE.Mesh(keep('p'+fx(pw)+',3',()=>new THREE.PlaneGeometry(pw,3)),MC.get('np'+nm));pl.position.set(W/2-pw/2-4,-H/2+2.6,D/2-.99);g.add(pl);
+  const st=new THREE.Mesh(keep('nps'+fx(pw),()=>new THREE.BoxGeometry(pw,.25,.3)),own('#ffffff'));st.position.set(W/2-pw/2-4,-H/2+.85,D/2-1.1);g.add(st);rgbs.push(st.material)}
+ // グラボ支え棒
+ const gp=o.gpu&&!o.gpu.none,q=l.gpu;if(d.stand&&gp&&curState().ins.gpu){const x=q.x0+q.L-2.6,z=q.zc,top=q.top-q.t;let fl=-H/2+.6;
+  const ps=l.psu,pw=l.sfx?6.3:7.5,ph=l.sfx?3.3:4.5;if(Math.abs(x-ps.x)<pw)fl=ps.y+ph;const b=l.bay;if(Math.abs(x-b.x)<5.8&&Math.abs(z-b.z)<7.5)fl=Math.max(fl,b.y+3.2);
+  const len=top-fl-.8;if(len>1){const m=d.stand==='wht'?mat('#eceff1',{m:.5,r:.3}):mat('#16171a',{m:.6,r:.3});rbox(g,4,.5,4,V(x,fl+.25,z),m,.4,'y');
+   const rm=d.stand==='rgb'?own('#ffffff',{op:.9}):m;const rod=cyl(g,.55,len,V(x,fl+.5+len/2,z),rm,'y',16);if(d.stand==='rgb')rgbs.push(rm);box(g,3.2,.4,3,V(x,top-.2,z),m)}}
+ // フィギュア
+ if(d.fig){const f=new THREE.Group();f.position.set(W/2-9,H/2,-D/4+1);f.rotation.y=.35;g.add(f);
+  if(d.fig==='robot'){const m=mat('#9aa3ad',{m:.8,r:.3}),dk=mat('#2a2e33',{m:.6,r:.4});box(f,1,1.2,1,V(-.9,.6,0),dk);box(f,1,1.2,1,V(.9,.6,0),dk);rbox(f,3.4,3.2,2.4,V(0,2.8,0),m,.4);rbox(f,2.8,2.2,2.2,V(0,5.6,0),m,.4);
+   if(!MC.has('reye'))MC.set('reye',new THREE.MeshBasicMaterial({color:lin('#4ff0ff'),toneMapped:false}));for(const ex of [-.65,.65])cyl(f,.32,.2,V(ex,5.8,1.12),MC.get('reye'),'z',12);cyl(f,.12,1.2,V(0,7.2,0),dk,'y',8);sph(f,.35,V(0,7.9,0),mat('#ff4f5e',{r:.3}));box(f,.7,2.4,.8,V(-2.1,2.9,0),dk);box(f,.7,2.4,.8,V(2.1,2.9,0),dk)}
+  else if(d.fig==='cat'){const m=mat('#f0a04b',{r:.55}),wm=mat('#fff3e0',{r:.6});sph(f,1.8,V(0,1.7,-.3),m,[1,.95,1.25]);sph(f,1.4,V(0,4,1),m);cone(f,.5,1,V(-.75,5.3,1),m,0,.25);cone(f,.5,1,V(.75,5.3,1),m,0,-.25);sph(f,.6,V(0,3.7,2.1),wm,[1.2,.8,.6]);for(const ex of [-.5,.5])sph(f,.18,V(ex,4.3,2.25),mat('#151515',{r:.3}));const tl=cyl(f,.3,3.4,V(0,2.4,-2.8),m,'y',10);tl.rotation.x=-.5}
+  else if(d.fig==='duck'){const m=mat('#ffd21f',{r:.35}),bk=mat('#ff8a1a',{r:.4});sph(f,2,V(0,1.8,0),m,[1.25,.9,1]);sph(f,1.3,V(.9,4,0),m);box(f,1.2,.4,.9,V(2.3,3.8,0),bk);for(const ez of [-.62,.62])sph(f,.18,V(1.6,4.4,ez),mat('#151515',{r:.3}));f.rotation.y=-.9}
+  else if(d.fig==='peng'){const bm=mat('#1b1d22',{r:.5}),wm=mat('#f4f6f8',{r:.6}),om=mat('#ff9a1f',{r:.4});sph(f,1.9,V(0,2.6,0),bm,[1,1.45,.95]);sph(f,1.5,V(0,2.3,.55),wm,[1,1.35,.8]);sph(f,1.3,V(0,5.4,0),bm);cone(f,.35,1,V(0,5.2,1.5),om,Math.PI/2);for(const ex of [-.5,.5]){sph(f,.25,V(ex,5.7,1.05),wm);box(f,.9,.3,1.2,V(ex,.15,.6),om)}}
+  else{const pm=mat('#b5643a',{r:.75}),gm=mat('#3f9a4a',{r:.6});cyl(f,1.9,2.4,V(0,1.2,0),pm,'y',20);cyl(f,1.1,4.6,V(0,4.6,0),gm,'y',16);sph(f,1.1,V(0,6.9,0),gm);const a1=cyl(f,.55,2,V(-1.7,4.6,0),gm,'y',12);sph(f,.55,V(-1.7,5.6,0),gm);box(f,1.2,.9,.9,V(-1.1,3.8,0),gm);cyl(f,.55,1.6,V(1.7,5.2,0),gm,'y',12);sph(f,.55,V(1.7,6,0),gm);box(f,1.2,.9,.9,V(1.1,4.6,0),gm);sph(f,.45,V(0,8,0),mat('#ff6fae',{r:.5}))}}}
 function exitShow(){const SV=G.view;if(SV.game)setGame(false);setNight(false);stopHum();cs.goal=null;
  if(SV.from==='title'){renderTitle();return}G.view=null;show('sBuild');attach('build');upd();showResult()}
 function gameCam(on){const S=curState(),c=S.o.case,top=-c.H/2-1.02;cs.goal=on?{tr:V(46,(top+31)/2,-14),r:Math.min(250,84/(Math.tan(18*Math.PI/180)*(cam.aspect||1.4))),th:.1,ph:.16}:{tr:V(0,-2,0),r:Math.max((c.H*.78)/Math.tan(18*Math.PI/180),(c.W*.72)/(Math.tan(18*Math.PI/180)*(cam.aspect||1.4))),th:.42,ph:.2}}
@@ -1841,7 +1918,7 @@ document.addEventListener('click',e=>{
  switch(b.dataset.act){
   case 'start':newGame('story');break;
   case 'showcase':enterShow('result');break;
-  case 'myshow':{const my=myPC();if(!my)break;G={mode:'view',money:Infinity,idx:0,stars:[],owned:{...my},ins:Object.fromEntries(STEPS.map(s=>[s,true])),bios:{...B0},order:null,on:true};enterShow('title');break}
+  case 'myshow':{const my=myPC();if(!my)break;G={mode:'view',money:Infinity,idx:0,stars:[],owned:{...my},ins:Object.fromEntries(STEPS.map(s=>[s,true])),bios:{...B0},order:null,on:true,dress:{...(PF.mydress||{})}};enterShow('title');break}
   case 'sback':exitShow();break;
   case 'spow':G.on=!G.on;if(G.on){beep(1000,.12,.04,'sine');setTimeout(()=>beep(1500,.16,.04,'sine'),140)}else beep(300,.2,.04,'sine');updShow();showHud();break;
   case 'slit':G.view.lit=k;updShow();break;
@@ -1851,7 +1928,13 @@ document.addEventListener('click',e=>{
   case 'sgame':if(k){G.view.gk=k;if(!G.on)G.on=true;setGame(true);gameCam(true)}else{setGame(false);gameCam(false)}updShow();break;
   case 'sturn':G.view.turn=!G.view.turn;updShow();break;
   case 'sglass':G.view.glass=!G.view.glass;updShow();rebuild();break;
-  case 'smy':PF.my={...G.owned};saveProf();unlock('my');beep(880,.1,.04,'sine');$('#smyMsg').textContent='タイトル画面と部屋に、このPCを飾ったよ！';break;
+  case 'stab':G.view.tab=k;if(k!=='dress')G.view.spray=false;updShow();rebuild();if(k==='dress'&&G.dress&&dcount(G.dress)>=3)unlock('dress');break;
+  case 'dpaint':case 'dstk':case 'dstand':case 'dfig':case 'dclear':dressAct(b.dataset.act,k);break;
+  case 'dspray':G.view.spray=!G.view.spray;G.view.turn=false;updShow();break;
+  case 'dscol':G.view.scol=k;updShow();break;
+  case 'dssz':G.view.ssz=+k;updShow();break;
+  case 'dsclr':sprClear();updShow();rebuild();break;
+  case 'smy':PF.my={...G.owned};sprSave(G.dress||{});PF.mydress=JSON.parse(JSON.stringify(G.dress||{}));saveProf();unlock('my');beep(880,.1,.04,'sine');$('#smyMsg').textContent='タイトル画面と部屋に、このPCを飾ったよ！';break;
   case 'cont':{const sv=loadSave();if(!sv)break;G={mode:'story',money:sv.money,idx:sv.idx,stars:sv.stars||[],hint:true,endless:!!sv.endless};startOrder();break}
   case 'repairp':newGame('repair');break;
   case 'dex':dexFrom=G&&G.order&&!$('#sOrder').hidden?'toOrder':'title';renderDex('cpu');break;
@@ -1898,6 +1981,7 @@ document.addEventListener('click',e=>{
   case 'glass':glassOn=!glassOn;b.setAttribute('aria-pressed',glassOn);b.textContent=glassOn?'ガラスを外す':'ガラス';rebuild();break;
   case 'sound':sound=!sound;b.textContent='音 '+(sound?'ON':'OFF');break;
  }});
+document.addEventListener('input',e=>{if(e.target.id!=='dname'||!G)return;const d=G.dress||(G.dress={});d.name=e.target.value.slice(0,12)||undefined;clearTimeout(dnT);dnT=setTimeout(()=>{dressSet();rebuild()},350)});
 document.addEventListener('change',e=>{if(e.target.id==='sortSel'){G.sort=e.target.value;renderShop()}});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape'||$('#modal').hidden||!G||G.powering)return;if($('#mbox [data-act=mclose]')||$('#mbox [data-act=bsave]')){closeModal();return}if($('#mbox [data-act=close]')){closeModal();G.on=false;upd()}});
 document.addEventListener('visibilitychange',()=>{last=performance.now()});
