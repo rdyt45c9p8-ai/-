@@ -2836,24 +2836,27 @@ setTimeout(()=>{const b=$('bPhone');if(b)b.onclick=()=>{PH.open?phoneClose():pho
 // ===== 島の地形（丘・山・台地）=====
 var HILLON=false,HILLMAT=null;
 const vnoise=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,h=(a,b)=>{const q=Math.sin(a*127.1+b*311.7)*43758.5453;return q-Math.floor(q)},sm=v=>v*v*(3-2*v);const a=h(xi,yi),b=h(xi+1,yi),c=h(xi,yi+1),d=h(xi+1,yi+1),u=sm(xf),v=sm(yf);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v};
+const fbm=(x,y,o=4)=>{let v=0,a=.5,f=1,t=0;for(let q=0;q<o;q++){v+=vnoise(x*f+q*17.3,y*f-q*9.1)*a;t+=a;a*=.5;f*=2.03}return v/t};
 function hillInfo(b){if(!HILLON||!b)return null;if(b.hl!==undefined)return b.hl;b.hl=null;
   if((b.type!=='jung'&&b.type!=='desert')||b.base||(b.bl&&b.bl.length)||b.home||b.lm||b.big||b.casino||b.pad||b.marina||b.airClr||b.isl===5||b.isl===ISL.length-1)return null;
   const inB=(x,y,m)=>x>b.x-m&&x<b.x+IN+m&&y>b.y-m&&y<b.y+IN+m;
   if(DOORS.some(d=>inB(d.x,d.y,60))||RAMPS.some(r=>inB(r.x,r.y,120))||PLOTS.some(q=>inB(q.x??q[0],q.y??q[1],120)))return null;
   if(BASE&&b.x+IN>BASE.x0-300&&b.x<BASE.x1+300&&b.y+IN>BASE.y0-300&&b.y<BASE.y1+300)return null;
-  const n=vnoise(b.i*.17+b.isl*7.3,b.j*.17),n2=vnoise(b.i*.6+3.1,b.j*.6+9.7);
-  if(b.type==='jung'){const big=b.isl===10?1.15:.7,H=Math.max(0,n*1.6-.45)*380*big+n2*50;if(H<50)return null;b.hl={H,k:'m',s:n2*6}}
-  else{if(n<.5)return null;b.hl={H:55+n2*120,k:'d',s:n2*6}}
-  return b.hl}
-function hillH(x,y){if(!HILLON||x<0||y<0||x>W||y>W)return 0;const b=blk(Math.floor(x/B),Math.floor(y/B)),h=hillInfo(b);if(!h)return 0;const u=(x-b.x)/IN,v=(y-b.y)/IN;if(u<=0||u>=1||v<=0||v>=1)return 0;const f=Math.sin(PI*u)*Math.sin(PI*v);
-  if(h.k==='d')return h.H*Math.pow(Math.min(1,f*2.3),1.6);
-  return h.H*Math.pow(f,1.2)*(.86+.14*Math.sin(u*9+h.s)*Math.cos(v*7+h.s*1.3))}
+  b.hl={k:b.type==='jung'?'m':'d',big:b.isl===10?1:0};return b.hl}
+const sstep=(a,b,v)=>{const t=Math.min(1,Math.max(0,(v-a)/(b-a)));return t*t*(3-2*t)};
+function terrH(x,y,h){if(h.k==='m'){const reg=sstep(.35,.7,fbm(x/6000,y/6000,2)),hill=sstep(.32,.85,fbm(x/1100,y/1100,4));
+    return reg*(h.big?165:110)*hill*(.8+.2*fbm(x/180,y/180,2))+6*fbm(x/90,y/90,2)}
+  const rock=sstep(.6,.72,fbm(x/420+7,y/420-3,4));return rock*(28+32*fbm(x/2600,y/2600,2))*(.75+.25*fbm(x/60,y/60,2))+3*fbm(x/200,y/120,2)}
+function hillH(x,y){if(!HILLON||x<0||y<0||x>W||y>W)return 0;const b=blk(Math.floor(x/B),Math.floor(y/B)),h=hillInfo(b);if(!h)return 0;const dx=Math.min(x-b.x,b.x+IN-x),dy=Math.min(y-b.y,b.y+IN-y),d=Math.min(dx,dy);if(d<=6)return 0;
+  return terrH(x,y,h)*sstep(6,h.k==='m'?150:60,d)}
 function hillSlope(c){if(!HILLON)return[0,0];const ca=Math.cos(c.a),sa=Math.sin(c.a),hl=c.l*.45,hw=c.w*.5;const f=hillH(c.x+ca*hl,c.y+sa*hl),bk=hillH(c.x-ca*hl,c.y-sa*hl);if(!f&&!bk&&!hillH(c.x,c.y))return[0,0];const r=hillH(c.x-sa*hw,c.y+ca*hw),l=hillH(c.x+sa*hw,c.y-ca*hw);return[Math.atan2(f-bk,hl*2),-Math.atan2(r-l,hw*2)]}
-function hillMesh(b){if(!HILLMAT)HILLMAT=new THREE.MeshLambertMaterial({vertexColors:true});const h=b.hl,S=20,g=new THREE.PlaneGeometry(IN,IN,S,S);g.rotateX(-PI/2);g.translate(b.x+IN/2,0,b.y+IN/2);const p=g.attributes.position,col=new Float32Array(p.count*3),c=new THREE.Color();
-  for(let k=0;k<p.count;k++){const x=p.getX(k),z=p.getZ(k),y=hillH(x,z);p.setY(k,y+.5);
-    if(h.k==='d'){const r=y/h.H;c.set(r>.92?'#d9a86a':r>.55?'#b97c48':r>.2?'#c99a63':'#d8b37a')}else c.set(y>300?'#f1f3f5':y>215?'#8a8378':y>120?'#4f6b35':y>8?'#3f7d3a':'#4a8a40');
-    const sh=.9+.1*Math.sin(x*.05+z*.07);col[k*3]=c.r*sh;col[k*3+1]=c.g*sh;col[k*3+2]=c.b*sh}
-  g.setAttribute('color',new THREE.BufferAttribute(col,3));g.computeVertexNormals();const m=new THREE.Mesh(g,HILLMAT);m.receiveShadow=true;return m}
+function hillMesh(b){if(!HILLMAT)HILLMAT=new THREE.MeshLambertMaterial({vertexColors:true});const h=b.hl,S=26,g=new THREE.PlaneGeometry(IN,IN,S,S);g.rotateX(-PI/2);g.translate(b.x+IN/2,0,b.y+IN/2);const p=g.attributes.position,col=new Float32Array(p.count*3),c=new THREE.Color(),c2=new THREE.Color();
+  for(let k=0;k<p.count;k++)p.setY(k,hillH(p.getX(k),p.getZ(k))+.5);g.computeVertexNormals();const nm=g.attributes.normal;
+  for(let k=0;k<p.count;k++){const x=p.getX(k),z=p.getZ(k),y=p.getY(k),ny=nm.getY(k),n=vnoise(x/90,z/90);
+    if(h.k==='d'){c.set('#dcbc84');c2.set('#cfa86e');c.lerp(c2,n*.8);if(y>8){c2.set(n>.5?'#b5764a':'#a5683f');c.lerp(c2,Math.min(1,(y-8)/18))}if(ny<.7){c2.set('#8f5a38');c.lerp(c2,Math.min(1,(.7-ny)*2))}}
+    else{c.set('#3f7d3a');c2.set('#5a7d38');c.lerp(c2,n);if(y>100){c2.set('#4c6b33');c.lerp(c2,Math.min(1,(y-100)/80))}if(ny<.62){c2.set('#6f6a55');c.lerp(c2,Math.min(1,(.62-ny)*2.2))}}
+    col[k*3]=c.r;col[k*3+1]=c.g;col[k*3+2]=c.b}
+  g.setAttribute('color',new THREE.BufferAttribute(col,3));const m=new THREE.Mesh(g,HILLMAT);m.receiveShadow=true;return m}
 setTimeout(()=>{HILLON=true;for(const b of blocks)b.hl=undefined;for(const g of CHUNKS.values())disposeChunk(g);CHUNKS.clear();chunkTick(true)},0);
 
 // ===== 戦車・APC の見た目 =====
