@@ -65,6 +65,8 @@ label{font-size:13px;color:var(--soft);display:block;margin-bottom:4px}
 .sum{display:flex;justify-content:space-between;align-items:baseline;padding:12px 0 4px;border-bottom:3px double var(--ink);font-weight:700}
 .sum span:last-child{font:700 26px/1 "Libre Caslon Text",serif}
 .note{font-size:14px;color:var(--warn);margin:8px 0 0;min-height:20px}
+.fixes{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.fixes button{font-size:14px;min-height:40px;padding:0 12px}
+.raw{margin-top:12px;font-size:14px;color:var(--soft)}.raw summary{cursor:pointer;min-height:32px}.raw pre{white-space:pre-wrap;max-height:240px;overflow:auto;background:var(--field);border:1px solid var(--rule);padding:8px;border-radius:6px;font-size:13px}
 .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:16px}
 .acts div{display:flex;gap:10px;flex-wrap:wrap}
 .hhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:8px 0 12px}
@@ -152,6 +154,8 @@ footer{border-top:1px solid var(--rule);color:var(--soft);font-size:14px}
             <button class="ghost" id="addrow" style="margin-top:6px">＋ 品目を追加</button>
             <div class="sum"><span>合計</span><span id="rsum">¥0</span></div>
             <p class="note" id="rnote"></p>
+            <div class="fixes" id="fixes" hidden><button id="fitadd"></button><button id="fitone"></button></div>
+            <details class="raw" id="rawbox" hidden><summary>読み取った文字を見る</summary><pre id="raw"></pre></details>
             <div class="acts">
               <button id="cancel">やめる</button>
               <div><button class="pri" id="save">保存する</button></div>
@@ -288,6 +292,7 @@ function openReview(d,id,title){
   draft=d;editingId=id||null;
   $("rtitle").textContent=title||"読み取り結果を確認";
   $("fstore").value=d.store||"";$("fdate").value=d.date||today();
+  $("rawbox").hidden=!d.raw;$("raw").textContent=d.raw||"";$("rawbox").open=false;
   $("revgrid").classList.toggle("noimg",!imgUrl);
   if(imgUrl)$("rimg").src=imgUrl;
   drawItems();
@@ -311,8 +316,16 @@ function drawItems(){
 function updSum(){
   const s=sumItems(draft.items);$("rsum").textContent=yen(s);
   const t=Number(draft.total)||0;
-  $("rnote").textContent=t&&t!==s?`レシートの合計は${yen(t)}です。差が${yen(t-s)}あるので、品目を確かめてください。`:"";
+  const off=t>0&&t!==s;
+  $("rnote").textContent=off?(s>t?`品目を足すと${yen(s)}ですが、レシートの合計は${yen(t)}です。値段でない数字（番号など）が入っていないか確かめて、×で消してください。`:`レシートの合計は${yen(t)}です。${yen(t-s)}足りないので、読み取れなかった品目があるかもしれません。`):"";
+  $("fixes").hidden=!off;
+  $("fitadd").hidden=!(t>s);
+  $("fitadd").textContent=`足りない${yen(t-s)}を1行足す`;
+  $("fitone").textContent=`合計${yen(t)}の1行にまとめる`;
 }
+function topCat(items){const by={};for(const i of items)if(Number(i.price)>0)by[i.category]=(by[i.category]||0)+Number(i.price);return Object.entries(by).sort((a,b)=>b[1]-a[1])[0]?.[0]||"食料品"}
+$("fitadd").onclick=()=>{const t=Number(draft.total)||0,s=sumItems(draft.items);draft.items.push({name:"読み取れなかった分",price:t-s,category:topCat(draft.items),auto:false});drawItems();snap()};
+$("fitone").onclick=()=>{const t=Number(draft.total)||0;draft.items=[{name:draft.store?draft.store+"でのお買い物":"お買い物",price:t,category:topCat(draft.items),auto:false}];drawItems();snap()};
 $("items").addEventListener("input",e=>{
   const row=e.target.closest(".it");if(!row||!draft)return;
   const i=+row.dataset.i,f=e.target.dataset.f;
@@ -389,11 +402,20 @@ function guessCat(name,store){
 }
 
 // ---------- 端末内のかんたん読み取り（Claudeが使えない画面用） ----------
-const z2h=s=>s.replace(/[０-９Ａ-Ｚａ-ｚ]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[，、]/g,",").replace(/[．]/g,".").replace(/[￥\\]/g,"¥").replace(/[－―−]/g,"-");
-const SKIP=/合計|小計|総計|計\s*$|お預|預り|預かり|釣|おつり|お返し|現金|クレジット|カード|ポイント|残高|対象|点数|買上|お買上|支払|領収|電話|TEL|Tel|登録番号|No\.|レジ|担当|責|伝票|取引|交通系|電子マネー|PayPay|QR|税込|税抜|内税|外税|消費税|税率|%|％|〒|住所|営業時間|ありがとう|またの/;
+const z2h=s=>s.replace(/[０-９Ａ-Ｚａ-ｚ]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[，、]/g,",").replace(/[．]/g,".").replace(/[￥\\]/g,"¥").replace(/[－―−ｰ]/g,"-");
+const SKIP=/合計|小計|総計|計\s*$|お預|預り|預かり|釣|おつり|お返し|現金|クレジット|カード|ポイント|残高|対象|点数|買上|お買上|支払|領収|電話|TEL|Tel|FAX|登録番号|番号|No|レジ|担当|責|伝票|取引|交通系|電子マネー|PayPay|QR|税込|税抜|内税|外税|消費税|税率|%|％|〒|住所|営業|ありがとう|またの|会員|承認|有効期限|時刻|日時/;
+const MARK="[¥半ギ羊Y]";
+// 行の末尾にある値段を取り出す（前が数字の長い番号の一部は値段にしない）
+const PRICE=new RegExp("^(|.*?[^\\d,.])\\s*(-?)\\s*("+MARK+"{0,2})\\s*(\\d{1,3}(?:,\\d{3})+|\\d{1,6})\\s*(円?)\\s*[*※#軽外内8%]*\\s*$");
+function priceOf(l){
+  const m=l.match(PRICE);if(!m)return null;
+  const raw=m[4],v=+raw.replace(/,/g,"");
+  const mark=!!m[3]||!!m[5]||/[¥]\s*$/.test(m[1]);
+  return {name:m[1],neg:m[2]==="-",v,mark,comma:raw.includes(",")};
+}
 function parseOCR(text){
-  const lines=text.split(/\n+/).map(l=>z2h(l).replace(/([^\x00-\x7F])\s+(?=[^\x00-\x7F])/g,"$1").replace(/(\d)\s*[,.]\s*(\d{3})(?!\d)/g,"$1,$2").trim()).filter(Boolean);
-  let date="",store="",total=0,tax=0,soto=false;const items=[],taxc=[];
+  const lines=text.split(/\n+/).map(l=>z2h(l).replace(/([^\x00-\x7F])\s+(?=[^\x00-\x7F])/g,"$1").replace(/(\d)\s*,\s*(\d{3})(?!\d)/g,"$1,$2").trim()).filter(Boolean);
+  let date="",store="",total=0,tax=0,soto=false,azukari=0,oturi=0,phase=0,pend="";const items=[],taxc=[];
   for(const l of lines){
     if(!date){
       let m=l.match(/(20\d{2})\s*[年\/.\-]\s*(\d{1,2})\s*[月\/.\-]\s*(\d{1,2})/);
@@ -402,25 +424,44 @@ function parseOCR(text){
       if(m){const [y,mo,d]=date.split("-").map(Number);if(mo<1||mo>12||d<1||d>31)date="";else continue}
     }
     if(/外税/.test(l))soto=true;
-    const pm=l.match(/^(.*?)[\s¥:]*(-?)\s*[¥半ギ羊Y]{0,2}\s*(\d{1,3}(?:,\d{3})+|\d{1,6})\s*(?:円)?\s*[*※#軽外内8%]*\s*$/);
-    if(/合\s*計|総\s*計|お買上計/.test(l)&&!/小\s*計/.test(l)){if(pm)total=+pm[3].replace(/,/g,"");continue}
-    if(/税|稅/.test(l)&&pm)taxc.push(+pm[3].replace(/,/g,""));
-    if(/消費|税額|\(税\)|（税）/.test(l)&&!/対象|込/.test(l)){if(pm&&!tax)tax=+pm[3].replace(/,/g,"");continue}
-    if(!pm){
+    const p=priceOf(l);
+    // 合計の行（点数・小計・対象は除く）
+    if(/合\s*計|総\s*計|お買上計|ご請求/.test(l)&&!/小\s*計|点|数|対象|税/.test(l)){if(p&&!total)total=p.v;phase=2;continue}
+    if(/小\s*計/.test(l)){phase=Math.max(phase,1);continue}
+    if(/お?預/.test(l)){if(p&&!azukari)azukari=p.v;phase=2;continue}
+    if(/釣|おつり|お返し/.test(l)){if(p&&!oturi)oturi=p.v;phase=2;continue}
+    if(/税|稅/.test(l)&&p)taxc.push(p.v);
+    if(/消費|税額|\(税\)|（税）/.test(l)&&!/対象|込/.test(l)){if(p&&!tax)tax=p.v;continue}
+    if(!p){
+      pend=/[ぁ-んァ-ヶ一-龠A-Za-z]{2,}/.test(l)&&!SKIP.test(l)&&!/\d{5,}/.test(l)?l:"";
       if(!store&&!items.length&&/[ぁ-んァ-ヶ一-龠A-Za-z]{2,}/.test(l)&&!SKIP.test(l)&&!/\d{2,4}-\d{2,4}-\d{3,4}/.test(l))store=l.replace(/[「」|]/g,"").slice(0,30);
       continue;
     }
-    let name=pm[1].replace(/[¥\s.・:\-]+$/,"").replace(/\s*[¥半ギ羊Y]$/,"").replace(/^[\s.・*#]+/,"").replace(/\s*\d+\s*(?:個|点|コ|ヶ)?\s*[x×@]\s*\d+.*$/,"").trim();
-    if(SKIP.test(l)||!/[ぁ-んァ-ヶ一-龠ｦ-ﾟA-Za-z]{2,}/.test(name))continue;
-    let price=+pm[3].replace(/,/g,"");
-    if(price===0||price>500000)continue;
-    if(pm[2]==="-"||/値引|割引|引き|クーポン|OFF|off/.test(name))price=-Math.abs(price);
-    if(!store&&!items.length){/* 先頭の値段つき行は店名ではない */}
+    if(phase===2)continue;                       // 合計より下は品目ではない
+    if(pend&&!/[ぁ-んァ-ヶ一-龠ｦ-ﾟA-Za-z]{2,}/.test(p.name)&&store&&pend!==store)p.name=pend;
+    pend="";
+    let name=p.name.replace(/[¥\s.・:\-]+$/,"").replace(/\s*[¥半ギ羊Y]{1,2}$/,"").replace(/^[\s.・*#]+/,"").replace(/\s*\d+\s*(?:個|点|コ|ヶ)?\s*[x×@]\s*\d*.*$/,"").trim();
+    const disc=/値引|割引|引き|クーポン|OFF|off/.test(name);
+    if(/\d\s*(?:コ|個|点|ヶ)?\s*[xX×]\s*(?:単|@|¥)/.test(l)||/^[x×@単]/.test(name))continue;  // 「2コX単128」などの数量の行
+    if((!disc&&SKIP.test(l))||/\d{5,}/.test(name)||!/[ぁ-んァ-ヶ一-龠ｦ-ﾟA-Za-z]{2,}/.test(name))continue;
+    if(/^\d{1,2}:\d{2}/.test(l.slice(-6)))continue;  // 時刻
+    if(!p.mark&&!p.comma&&p.v>=1000)continue;       // ¥もカンマもない4けた以上は番号の可能性が高い
+    if(p.v===0||p.v>200000)continue;
+    let price=p.v;
+    if(p.neg||disc)price=-Math.abs(price);
+    else if(phase===1)continue;                  // 小計と合計の間は値引きだけ
     items.push({name,price});
   }
-  const st=store;
+  if(!total&&azukari&&oturi<azukari)total=azukari-oturi;
+  // 合計がわかるときは、明らかにおかしい行を外す
+  let list=items;
+  if(total>0){
+    list=list.filter(i=>i.price<=total);
+    let sum=list.reduce((a,b)=>a+b.price,0);
+    if(sum>total){const k=list.findIndex(i=>sum-i.price===total);if(k>=0){list.splice(k,1);sum=total}}
+  }
   const out=[];
-  for(const i of items){const prev=out[out.length-1];out.push({name:i.name,price:i.price,category:i.price<0&&prev?prev.category:guessCat(i.name,st),auto:i.price>=0})}
+  for(const i of list){const prev=out[out.length-1];out.push({name:i.name,price:i.price,category:i.price<0&&prev?prev.category:guessCat(i.name,store),auto:i.price>=0})}
   const sum=out.reduce((a,b)=>a+b.price,0);
   if(total>sum&&taxc.includes(total-sum))tax=total-sum;
   if(tax&&(soto||total-sum===tax)&&total!==sum){
@@ -428,7 +469,7 @@ function parseOCR(text){
     const top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0]?.[0]||"食料品";
     out.push({name:"消費税（外税）",price:tax,category:top,auto:false});
   }
-  return {store:st,date,items:out,total};
+  return {store,date,items:out,total};
 }
 function loadScript(src){return new Promise((ok,ng)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=ng;document.head.append(s)})}
 let tw=null,tessLocal=true,ocrProg=()=>{};
@@ -468,7 +509,8 @@ async function readLocal(file){
   const {data}=await w.recognize(cv);
   if(stopped)throw {code:"cancelled"};
   const r=parseOCR(data.text||"");
-  if(!r.items.length)throw {code:"ocr_empty"};
+  r.raw=data.text||"";
+  if(!r.items.length&&!r.total)throw {code:"ocr_empty"};
   return r;
 }
 
@@ -526,7 +568,7 @@ async function readReceipt(file){
       note="かんたん読み取りの結果です。品名・金額・種類にまちがいがないか確かめてください。";
     }
     setStatus("");
-    openReview({store:r.store,date:r.date||today(),items:r.items.length?r.items:[{name:"",price:"",category:"食料品",auto:true}],total:r.total});
+    openReview({store:r.store,date:r.date||today(),items:r.items.length?r.items:[{name:"",price:"",category:"食料品",auto:true}],total:r.total,raw:r.raw||""});
     if(note&&!$("rnote").textContent)$("rnote").textContent=note;
   }catch(e){
     if(imgUrl){URL.revokeObjectURL(imgUrl);imgUrl=""}
