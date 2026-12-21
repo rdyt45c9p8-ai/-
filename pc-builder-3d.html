@@ -968,6 +968,8 @@ let toastQ=[],toastOn=false;
 function unlock(id){if(PF.ach[id])return;const a=ACH.find(x=>x.id===id);if(!a)return;PF.ach[id]=Date.now();saveProf();toastQ.push(a);if(!toastOn)nextToast()}
 function nextToast(){const a=toastQ.shift(),el=$('#toast');if(!a){toastOn=false;el.hidden=true;return}toastOn=true;el.innerHTML=`実績を解除！「${esc(a.n)}」<small>${esc(a.d)}</small>`;el.hidden=false;beep(1180,.08,.03,'sine');setTimeout(()=>beep(1560,.12,.03,'sine'),90);setTimeout(nextToast,2800)}
 function see(o){let n=0;for(const [k] of CATS)if(o[k]&&!PF.seen.includes(o[k].id)){PF.seen.push(o[k].id);n++}if(n)saveProf();const c=PF.seen.length;if(c>=50)unlock('dex50');if(c>=DEXN)unlock('dexAll')}
+/* 図鑑はすべて解放 */
+(function(){const all=CATS.flatMap(([k])=>P[k].map(p=>p.id)),have=new Set(PF.seen);let ch=0;for(const id of all)if(!have.has(id)){PF.seen.push(id);ch=1}for(const id of ['dex50','dexAll'])if(!PF.ach[id]){PF.ach[id]=Date.now();ch=1}if(ch)saveProf()})();
 /* 値段の変動とセール */
 function genMarket(){const m={},sale={},all=CATS.flatMap(([k])=>P[k].filter(p=>p.price>0).map(p=>p.id));for(const id of all)m[id]=.9+Math.random()*.22;
  for(let i=0;i<7;i++){const id=all[Math.floor(Math.random()*all.length)],off=[20,25,30,35][Math.floor(Math.random()*4)];sale[id]=off;m[id]=1-off/100}return {m,sale}}
@@ -1994,7 +1996,7 @@ function renderDex(t){
  const tabs=[...CATS,['ach','実績']].map(([k,n])=>`<button class="tab ${k===t?'on':''}" data-act="dtab" data-k="${k}">${n}（${k==='ach'?`${na}/${ACH.length}`:`${P[k].filter(p=>seen.has(p.id)).length}/${P[k].length}`}）</button>`).join('');
  const body=t==='ach'?`<ul class="achl">${ACH.map(a=>`<li class="${PF.ach[a.id]?'on':''}"><b>${PF.ach[a.id]?'★':'？'} ${esc(a.n)}</b><span class="small mute">${esc(a.d)}</span></li>`).join('')}</ul>`
   :`<div class="parts dexp">${P[t].map(p=>seen.has(p.id)?`<div class="part">${p.brand?`<span class="bt ${BTC(p.brand)}">${esc(p.brand)}</span>`:''}<span class="pn">${esc(p.maker?p.maker+' '+p.name:p.name)}</span><span class="small mute">${spec(t,p)}</span><span class="pp dot">${yen(p.price)}</span></div>`:`<div class="part unk"><span class="pn">？？？</span><span class="small mute">まだ起動したことがないパーツ</span></div>`).join('')}</div>`;
- $('#sDex').innerHTML=`<div class="card"><h2>パーツ図鑑と実績</h2><p class="mute">電源を入れて起動できたPCのパーツが図鑑にのります。図鑑 <b class="dot">${got} / ${DEXN}</b>・実績 <b class="dot">${na} / ${ACH.length}</b></p><div class="tabs">${tabs}</div>${body}<div class="btns"><button data-act="${dexFrom}">もどる</button></div></div>`;show('sDex')}
+ $('#sDex').innerHTML=`<div class="card"><h2>パーツ図鑑と実績</h2><p class="mute">図鑑はすべて解放されています。全部のパーツの性能と値段を見られます。図鑑 <b class="dot">${got} / ${DEXN}</b>・実績 <b class="dot">${na} / ${ACH.length}</b></p><div class="tabs">${tabs}</div>${body}<div class="btns"><button data-act="${dexFrom}">もどる</button></div></div>`;show('sDex')}
 /* BIOS */
 function openBios(){
  const o=O();if(!G.ins.mobo||!G.ins.cpu){say('BIOSを開くには、マザーボードとCPUを先に取り付けよう。','ng');beep(200,.1);return}
