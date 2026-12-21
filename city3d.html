@@ -721,6 +721,7 @@ const NEWCARS=[
   ['beast','ビースト（超豪華リムジン）','beast',88,26,380,160,540,700,3.8,'rolls','bar','#2b2b2b',['#111111'],5000000,{flags:1,belt:1,wood:1,limo:1}],
   ['tank','戦車（M1型）','tank',64,32,240,120,900,1600,6,'none','pair','#23261c',['#4b5320','#6b6a4a','#c2b280'],3000000,{clad:1}],
   ['apc','装甲兵員輸送車（APC・8輪）','apc',60,28,400,170,700,900,4.5,'none','pair','#23261c',['#4b5320','#c2b280','#3d4a2a'],1500000,{clad:1}],
+  ['swatcmd','SWAT指揮車（大型トラック）','truck',86,30,330,130,460,700,5,'none','pair','#26303f',['#26303f'],800000,{clad:1}],
   ['golf','ゴルフカート','golf',30,15,140,120,420,60,.5,'none','pair','#f4f4f4',['#f4f4f4','#2f9e44','#1d3f8f'],3000]];
 const CT={sedan:{l:44,w:22,max:380,acc:175,mu:520,brk:430,hp:100,m:1,cols:['#d94f45','#3e7cc9','#e8e3d6','#2f3640','#5aa469','#8e5fb5','#e39b3b']},
   sport:{l:44,w:21,max:540,acc:300,mu:640,brk:540,hp:80,m:.9,cols:['#f2c230','#e0393e','#1fb5a8','#f7f7f7','#ff7a2f']},
@@ -935,12 +936,13 @@ function aiCar(c,dt){const ai=c.ai;if(c.dead||c.burn>0||c.halt){c.ctl=[0,0,1];re
 function spawnCar(type,minD,maxD,force,parked,ctr){const[cx0,cy0]=ctr||[ax,ay],pk=Math.round((cx0-60)/B),pm=Math.round((cy0-60)/B);
   for(let n=0;n<14;n++){const k=clamp(pk+(R()*9|0)-4,0,N),m=clamp(pm+(R()*9|0)-4,0,N),d=R()*4|0,nk=k+DIRS[d][0],nm=m+DIRS[d][1];if(!validNode(k,m)||!validNode(nk,nm))continue;
     const[x,y]=lanePt(k,m,d,rr(90,310)),dd=hyp(x-cx0,y-cy0);if(dd<minD||dd>maxD||(!force&&inView(x,y))||nearAny(x,y)<minD*.8)continue;if(cars.some(c=>Math.abs(c.x-x)<70&&Math.abs(c.y-y)<70))continue;
-    if(islAt(x,y)===ISL.length-1)continue;const c=mkCar(type!=='police'&&islAt(x,y)===5?'sp':type,x,y,d*PI/2);if(type==='police')c.col=LIVC[livAt(x,y)];if(parked){c.x+=DIRS[d][1]*24;c.y-=DIRS[d][0]*24;c.parked=1;cars.push(c);return c}
+    if(islAt(x,y)===ISL.length-1)continue;const c=mkCar(type!=='police'&&islAt(x,y)===5?'sp':type,x,y,d*PI/2);if(type==='police')c.col=LIVC[livPick(x,y)];if(parked){c.x+=DIRS[d][1]*24;c.y-=DIRS[d][0]*24;c.parked=1;cars.push(c);return c}
     c.vx=Math.cos(c.a)*110;c.vy=Math.sin(c.a)*110;c.ai={kind:'npc',d,k:nk,m:nm,ph:0,t:lanePt(nk,nm,d,-55),spd:rr(type==='bike'?170:140,type==='bike'?260:type==='bus'?170:230),blk:0,ign:0};cars.push(c);return c}return null}
 // パトカー：都会は市警、田舎・郊外・ジャングルはシェリフ、ネオシティは未来風、サンゴ島はアイランド警察
-const LIVC={pd:'#111214',neo:'#f4f6f8',mia:'#f4f6f9',sheriff:'#e9e2cf',port:'#1c2a44',island:'#f7fbff',miyabi:'#141415',pearl:'#f4f4f5',emer:'#0f5132'},
-  LIVN={emer:'エメラルド島セキュリティ',pd:'ハーバーシティ市警',neo:'ネオシティ市警',mia:'サンセットビーチ警察',sheriff:'郡シェリフ',port:'ミナト港湾警察',island:'サンゴ島警察',miyabi:'ミヤビ島警察',pearl:'パール島警察'};
-function livAt(x,y){const k=islAt(x,y);if(k>0&&!ISL[k].zf)return['pd','port','island','miyabi','pearl','emer','pd','island','miyabi','port','island','island','island','miyabi','island','island'][k]||'pd';if(k<0)return'pd';const z=zoneXY(x,y);return z==='neo'?'neo':z==='beach'?'mia':z==='city'||z==='sub'?'pd':'sheriff'}
+const LIVC={pdsuv:'#121315',pdchg:'#101113',hwy:'#1b2a4a',k9:'#f2f2ef',pd:'#111214',neo:'#f4f6f8',mia:'#f4f6f9',sheriff:'#2f3d2c',port:'#1c2a44',island:'#f7fbff',miyabi:'#141415',pearl:'#f4f4f5',emer:'#0f5132'},
+  LIVN={pdsuv:'ハーバーシティ市警',pdchg:'ハーバーシティ市警',hwy:'ハイウェイパトロール',k9:'郡シェリフ（K-9）',emer:'エメラルド島セキュリティ',pd:'ハーバーシティ市警',neo:'ネオシティ市警',mia:'サンセットビーチ警察',sheriff:'郡シェリフ',port:'ミナト港湾警察',island:'サンゴ島警察',miyabi:'ミヤビ島警察',pearl:'パール島警察'};
+function livAt(x,y){const k=islAt(x,y);if(k>0&&!ISL[k].zf)return['pd','port','island','miyabi','pearl','emer','pd','island','miyabi','port','island','island','island','miyabi','island','island'][k]||'pd';if(k<0)return'pd';const z=zoneXY(x,y);return z==='neo'?'neo':z==='beach'?'mia':z==='city'||z==='sub'?'pd':z==='desert'||z==='jung'?'hwy':'sheriff'}
+function livPick(x,y){const k=livAt(x,y),r=R();if(k==='pd')return r<.3?'pdsuv':r<.6?'pdchg':'pd';if(k==='sheriff'&&r<.3)return'k9';return k}
 const livOf=c=>{for(const k in LIVC)if(LIVC[k]===c)return k;return'pd'};
 function spawnPed(minD,maxD,force,ctr){const[cx0,cy0]=ctr||[ax,ay],pi=Math.floor(cx0/B),pj=Math.floor(cy0/B);for(let n=0;n<10;n++){const b=blk(clamp(pi+(R()*5|0)-2,0,N-1),clamp(pj+(R()*5|0)-2,0,N-1));if(b.type==='air'||b.type==='sea'||b.type==='jung'||b.type==='desert'||b.type==='estate'||b.type==='priv')continue;const t=R()*4*(IN-14),[x,y]=ringPt(b,t),d=hyp(x-cx0,y-cy0);
   if(d<minD||d>maxD||(!force&&inView(x,y))||nearAny(x,y)<minD*.8)continue;peds.push(mkPed(b,t));return}}
@@ -1150,7 +1152,7 @@ function wanted(dt){copsTick(dt);if(over)return;WHEAT=stars>=5?Math.max(0,WHEAT-
     if(!F&&!c.halt&&!c.burn&&!c.rw&&!P.ins&&!P.air&&d<240&&hyp(c.vx,c.vy)<150&&time>(c.outCD||0)&&COPS.length<8&&(!P.car||hyp(P.car.vx,P.car.vy)<80))copsDeploy(c,stars>=2?2:1);
     if(stars>=3&&d<380&&d>40&&!c.burn&&!c.halt&&!P.ins&&!P.air){c.gunT=(c.gunT??rr(.5,1.2))-dt;if(c.gunT<=0){c.gunT=rr(.8,1.4)/(stars>=4?1.6:1);const a=Math.atan2(ay-c.y,ax-c.x)+rr(-.13,.13);buls.push({x:c.x+Math.cos(a)*30,y:c.y+Math.sin(a)*30,vx:Math.cos(a)*1100,vy:Math.sin(a)*1100,l:.45,dmg:5,own:'c'});if(d<600)noise(.06,.18)}}}
   if(copter&&hyp(copter.x-ax,copter.y-ay)<700&&!P.ins&&!facHas('radar'))seen=true;if(isAdmin()&&islAt(P.x,P.y)===ISL.length-1)seen=false;
-  spawnT-=dt;if(!F&&stars&&n<want&&spawnT<=0){const mt=stars>=6&&R()<(stars>10?.3:stars>=9?.5:.35)?(R()<.6?'humvee':'swat'):'police',c=spawnCar(mt,650,stars>10?1500:1050,stars>10);if(c&&isSec(c)){const i=cars.indexOf(c);if(i>=0)cars.splice(i,1);spawnT=.3}else if(c){c.ai={kind:'chase',nav:null,tg:myNid()};if(mt!=='police'){c.mil=1;c.col=mt==='humvee'?'#4b5320':'#1c1f26';c.hp=c.hpMax=c.hp*1.6}spawnT=stars>10?Math.max(.02,.2-(stars-10)*.009):stars>=8?.25:stars>=6?.6:1.4}else spawnT=stars>10?.05:.3}
+  spawnT-=dt;if(!F&&stars&&n<want&&spawnT<=0){let mt=stars>=6&&R()<(stars>10?.3:stars>=9?.5:.35)?(R()<.6?'humvee':'swat'):'police';if(mt==='police'&&stars>=4&&R()<.07)mt='swatcmd';const _m=0,c=spawnCar(mt,650,stars>10?1500:1050,stars>10);if(c&&isSec(c)){const i=cars.indexOf(c);if(i>=0)cars.splice(i,1);spawnT=.3}else if(c){c.ai={kind:'chase',nav:null,tg:myNid()};if(mt!=='police'){c.mil=1;c.col=mt==='humvee'?'#4b5320':mt==='swatcmd'?'#26303f':'#1c1f26';c.hp=c.hpMax=c.hp*1.6}spawnT=stars>10?Math.max(.02,.2-(stars-10)*.009):stars>=8?.25:stars>=6?.6:1.4}else spawnT=stars>10?.05:.3}
   if(stars){if(seen||rob)lostT=0;else{lostT+=dt;if(lostT>(6+stars*1.5)*(perk('fastLose')?.5:1)){lostT=0;stars--;if(!stars){toast('警察をまいた！','#9be15d');for(const c of cars)if(!c.rw&&chaseMe(c))aiWander(c)}}}}
   let bust=false;if(stars&&!P.air){if(P.ins==='police')bust=true;else if(!P.ins){const ic=P.car||(P.ride&&P.ride.car);for(const c of cars){if(!chaseMe(c))continue;const d=hyp(c.x-P.x,c.y-P.y),cs=hyp(c.vx,c.vy);if(ic?(d<70&&hyp(ic.vx,ic.vy)<40):(d<48&&cs<160))bust=true}for(const q of COPS){if(q.st!=='run'&&q.st!=='cuff')continue;const d=hyp(q.x-(ic?ic.x:P.x),q.y-(ic?ic.y:P.y));if(ic?(d<ic.w/2+20&&hyp(ic.vx,ic.vy)<40):d<18){bust=true;q.st='cuff'}}}}
   bustT=bust?bustT+dt:Math.max(0,bustT-dt*2);if(bustT>2.2){bustT=0;gameOver('bust')}}
@@ -2860,6 +2862,64 @@ function hillMesh(b){if(!HILLMAT)HILLMAT=new THREE.MeshLambertMaterial({vertexCo
 setTimeout(()=>{HILLON=true;for(const b of blocks)b.hl=undefined;for(const g of CHUNKS.values())disposeChunk(g);CHUNKS.clear();chunkTick(true)},0);
 
 
+
+// ===== いろいろな警察の車（もらった画像に合わせた模様）=====
+const LV2={pdsuv:{door:'#f4f4f4',roof:'#f4f4f4',txt:'POLICE',tc:'#111214',badge:0,ant:1,spot:1},
+  pdchg:{door:'#f4f4f4',roof:'#f4f4f4',txt:'POLICE',tc:'#111214',badge:'shield',ant:1,spot:1},
+  hwy:{door:'#f4f4f4',frontDoor:1,roof:'#f4f4f4',txt:'HIGHWAY PATROL',tc:'#a8842c',badge:'star',arch:1,stripe:'#b8954a',ant:3,spot:1,rear:'HIGHWAY PATROL',rc:'#c9a24e'},
+  sheriff:{door:'#ece3cc',roof:'#ece3cc',front:'#5a3e2b',txt:'SHERIFF',tc:'#7a5a2e',badge:'star',ant:3,spot:1,rear:'SHERIFF',rc:'#c9a24e'},
+  k9:{door:'#f4f4f2',front:'#16171a',back:'#1f6b3a',txt:'SHERIFF',tc:'#1f6b3a',badge:'star',sub:'K-9 UNIT',ant:2,spot:1,shell:1,winch:1,rear:'SHERIFF',rc:'#1f6b3a'}};
+const LVTX={};
+function livTex(id,front,o){const key=id+(front?1:0);if(LVTX[key])return LVTX[key];const c=cvs(512,160,(g,w,h)=>{g.clearRect(0,0,w,h);const bx=front?w-70:70,by=80;
+  if(o.badge==='shield'){g.fillStyle='#2b2b2b';g.beginPath();g.moveTo(bx-24,by-40);g.lineTo(bx+24,by-40);g.lineTo(bx+24,by);g.quadraticCurveTo(bx+24,by+30,bx,by+42);g.quadraticCurveTo(bx-24,by+30,bx-24,by);g.closePath();g.fill();g.fillStyle='#c9a24e';g.beginPath();g.arc(bx,by,15,0,7);g.fill();g.fillStyle='#e9ecef';g.fillRect(bx-18,by-34,36,8)}
+  if(o.badge==='star'){const sx=o.arch?w/2:bx,sy=o.arch?112:by;g.fillStyle='#c9a24e';g.beginPath();for(let q=0;q<12;q++){const r=q%2?14:32,a=-PI/2+q*PI/6;g.lineTo(sx+Math.cos(a)*r,sy+Math.sin(a)*r)}g.closePath();g.fill();g.fillStyle='#8a6a2e';g.beginPath();g.arc(sx,sy,10,0,7);g.fill()}
+  g.fillStyle=o.tc;g.textAlign='center';g.textBaseline='middle';
+  if(o.arch){g.font='900 46px "Arial Black",Arial,sans-serif';const t=o.txt,R0=250,cx=w/2,cy=R0+40;const tot=t.length*0.112;for(let q=0;q<t.length;q++){const a=-PI/2-tot/2+(q+.5)*0.112;g.save();g.translate(cx+Math.cos(a)*R0,cy+Math.sin(a)*R0);g.rotate(a+PI/2);g.fillText(t[q],0,0);g.restore()}}
+  else{const tw=o.badge?(front?w/2-34:w/2+34):w/2;g.font='italic 900 '+(o.txt.length>7?54:72)+'px "Arial Black",Arial,sans-serif';g.fillText(o.txt,tw,by+4)}});
+  return LVTX[key]=new THREE.CanvasTexture(c)}
+function lvText(t,col,w=512,h=96,size=44){const k='t'+t+col;if(LVTX[k])return LVTX[k];const c=cvs(w,h,(g)=>{g.clearRect(0,0,w,h);g.fillStyle=col;g.font='900 '+size+'px "Arial Black",Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h/2)});return LVTX[k]=new THREE.CanvasTexture(c)}
+function livExtra(g,L,W,top,bl,x0,x1,Gp,lv,pr){const o=LV2[lv];if(!o)return;const hl=L/2,ML=c=>new THREE.MeshLambertMaterial({color:c}),Bx=(w,h,d,x,y,z,m)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(x,y,z);g.add(q);return q};
+  const bm=g.children[0],rc=new THREE.Raycaster(),topAt=x=>{rc.set(new THREE.Vector3(x,300,0),new THREE.Vector3(0,-1,0));const h=rc.intersectObject(bm);return h.length?h[0].point.y:0};
+  const paint=(xa,xb,col)=>{const m=ML(col);for(let x=xa;x<xb;x+=2.5){const y1=topAt(x),y2=topAt(x+2.5);if(y1>4&&y2>4){const q=Bx(Math.hypot(2.5,y2-y1)+.3,.3,W*.84,x+1.25,(y1+y2)/2+.18,0,m);q.rotation.z=Math.atan2(y2-y1,2.5)}}for(const sd of[-1,1])Bx(xb-xa,bl-5.6,.25,(xa+xb)/2,(bl+4.4)/2,sd*(W/2+.06),m)};
+  const dx0=o.frontDoor?(x0+x1)/2:x0;
+  if(o.front)paint(x1,hl-.4,o.front);if(o.back)paint(-hl+.4,x0,o.back);
+  if(o.roof){const rx=(Gp[1][0]+Gp[2][0])/2;Bx(Gp[2][0]-Gp[1][0]+2,.4,W*.7,rx,Math.max(top,topAt(rx))+.2,0,ML(o.roof))}
+  for(const sd of[-1,1]){Bx(x1-dx0,bl-5.6,.25,(dx0+x1)/2,(bl+4.4)/2,sd*(W/2+.1),ML(o.door));
+    if(o.stripe)Bx(L*.96,.7,.25,0,bl-3.2,sd*(W/2+.16),ML(o.stripe));
+    const dw=(x1-dx0)*(o.frontDoor?1.25:1.02),dm=new THREE.Mesh(new THREE.PlaneGeometry(dw,dw*.3125),new THREE.MeshLambertMaterial({map:livTex(lv,sd>0,o),transparent:true}));dm.position.set((dx0+x1)/2,bl-4.6,sd*(W/2+.34));if(sd<0)dm.rotation.y=PI;g.add(dm);
+    if(o.sub){const sm=new THREE.Mesh(new THREE.PlaneGeometry(L*.18,L*.035),new THREE.MeshLambertMaterial({map:lvText(o.sub,'#f8f9fa',512,96,52),transparent:true}));sm.position.set(-hl*.55,bl-1.4,sd*(W/2+.34));if(sd<0)sm.rotation.y=PI;g.add(sm)}}
+  if(o.rear){const tr=new THREE.Mesh(new THREE.PlaneGeometry(W*.62,W*.116),new THREE.MeshLambertMaterial({map:lvText(o.rear,o.rc),transparent:true}));tr.rotation.y=-PI/2;tr.position.set(-hl-1.9,o.shell?bl-2.5:bl-2.2,0);g.add(tr)}
+  if(o.shell){const sx0=-hl+1.2,sx1=Gp[0][0]-.6,sy0=topAt(-hl*.6);Bx(sx1-sx0,top-sy0-1,W*.92,(sx0+sx1)/2,(top+sy0)/2-.5,0,ML('#f4f4f2'));for(const sd of[-1,1])Bx((sx1-sx0)*.7,(top-sy0)*.45,.3,(sx0+sx1)/2+1,(top+sy0)/2,sd*W*.465,ML('#1d232b'))}
+  // プッシュバー・ウインチ・スポットライト・アンテナ
+  const BK=ML('#16171a');for(const z of[-W*.18,W*.18])Bx(1.6,11,1.6,hl+3.4,9,z,BK);Bx(1.4,1.6,W*.52,hl+3.6,14,0,BK);Bx(1.4,1.6,W*.52,hl+3.6,6.4,0,BK);if(o.winch){Bx(2.4,2.6,6,hl+2.2,8,0,ML('#3a3d42'));Bx(.6,.6,2,hl+3.6,8,0,ML('#adb5bd'))}
+  if(o.spot){const sp=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,1.8,10),ML('#c9ced6'));sp.rotation.z=PI/2;sp.position.set(Gp[Gp.length-1][0]-1,bl+1.4,-W/2-1.2);g.add(sp)}
+  for(let k=0;k<(o.ant||1);k++){const an=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,12,4),BK);an.position.set(Gp[0][0]+1.5+(o.ant>2?0:0),top+6,(k-(o.ant-1)/2)*W*.25);if(o.ant===2&&k===1)an.position.set(-hl+5,(o.shell?top:topAt(-hl+5))+6,W*.3);g.add(an)}}
+// ===== SWAT指揮車（大きな箱型トラック）=====
+function swatCmdModel(g,L,W,u){for(const o of g.children)o.visible=false;const hl=L/2,ML=c=>new THREE.MeshLambertMaterial({color:c}),NV=ML('#26303f'),DK=ML('#1b2230'),BK=ML('#141619'),Bx=(w,h,d,x,y,z,m)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m||NV);q.position.set(x,y,z);g.add(q);return q},Cy=(r,h,x,y,z,m,ax)=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,14),m||NV);if(ax==='x')q.rotation.z=PI/2;if(ax==='z')q.rotation.x=PI/2;q.position.set(x,y,z);g.add(q);return q};
+  const bx0=-hl,bx1=hl*.28,cx0=bx1+1.5,cx1=hl*.8;
+  Bx(L*.98,2,W*.5,0,7,0,BK);
+  // 箱
+  Bx(bx1-bx0,30,W,(bx0+bx1)/2,26,0);for(const sd of[-1,1]){Bx(bx1-bx0-4,.4,.3,(bx0+bx1)/2,16,sd*(W/2+.1),DK);Bx(bx1-bx0-4,.4,.3,(bx0+bx1)/2,37,sd*(W/2+.1),DK);
+    for(const fx of[.3,.62])Bx(5,2.2,.3,bx0+(bx1-bx0)*fx,33,sd*(W/2+.12),ML('#2b3a4a'));
+    const dm=new THREE.Mesh(new THREE.PlaneGeometry((bx1-bx0)*.62,(bx1-bx0)*.21),new THREE.MeshLambertMaterial({map:lvText('SWAT','#e9ecef',512,170,96),transparent:true}));dm.position.set((bx0+bx1)/2,27,sd*(W/2+.3));if(sd<0)dm.rotation.y=PI;g.add(dm);
+    const sm=new THREE.Mesh(new THREE.PlaneGeometry((bx1-bx0)*.5,(bx1-bx0)*.05),new THREE.MeshLambertMaterial({map:lvText('TACTICAL OPERATIONS','#c9ced6',512,64,34),transparent:true}));sm.position.set((bx0+bx1)/2,21,sd*(W/2+.3));if(sd<0)sm.rotation.y=PI;g.add(sm);
+    Bx(bx1-bx0-6,5,2.4,(bx0+bx1)/2,10.5,sd*(W/2-1),DK);Bx(4,7,1,bx1-6,9,sd*(W/2+.2),BK)}
+  Bx(.5,26,W*.86,bx0-.3,25,0,DK);for(const z of[-W*.2,W*.2])Bx(5,3,.3,bx0-.6,31,z,ML('#2b3a4a'));const rt=new THREE.Mesh(new THREE.PlaneGeometry(W*.6,W*.2),new THREE.MeshLambertMaterial({map:lvText('SWAT','#e9ecef'),transparent:true}));rt.rotation.y=-PI/2;rt.position.set(bx0-.7,23,0);g.add(rt);
+  for(let k=0;k<7;k++)Bx(.4,.4,5,bx0-2,12+k*4,-W*.33,ML('#5c636d'));for(const z of[-W*.33-2.5,-W*.33+2.5])Bx(.6,30,.6,bx0-2,26,z,ML('#5c636d'));
+  // 屋根：手すり・エアコン・衛星アンテナ・アンテナ・ライト
+  for(const sd of[-1,1])Bx(bx1-bx0-4,.6,.6,(bx0+bx1)/2,44,sd*(W/2-1.5),ML('#5c636d'));Bx(10,3,8,(bx0+bx1)/2,42.5,0,DK);
+  const dish=new THREE.Mesh(new THREE.SphereGeometry(4,14,8,0,PI*2,0,PI/2.5),ML('#e9ecef'));dish.rotation.z=PI/2.6;dish.position.set(bx0+8,46,-W*.2);g.add(dish);Cy(.4,4,bx0+8,43,-W*.2,DK);
+  for(const z of[-W*.4,W*.4]){const an=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,16,4),BK);an.position.set(bx1-3,49,z);g.add(an)}
+  // 運転席（ボンネットつき）
+  Bx(cx1-cx0,18,W*.94,(cx0+cx1)/2,20,0);Bx(hl-cx1+1,10,W*.84,(cx1+hl)/2,15,0);Bx(1,6,W*.6,hl+.4,15,0,BK);for(let k=0;k<5;k++)Bx(1.1,.5,W*.56,hl+.5,12.6+k*1.2,0,ML('#3a3f47'));
+  Bx(.4,6,W*.82,cx1+.3,24,0,ML('#2b3a4a'));for(const sd of[-1,1]){Bx(6,5,.3,(cx0+cx1)/2,24,sd*(W*.47+.1),ML('#2b3a4a'));Bx(1,5,1,cx1-1,25,sd*(W/2+2),BK);Cy(1.3,.8,hl+.3,15,sd*W*.32,ML('#fff6c4'),'x');Bx(.4,1.2,1.6,hl+.3,12,sd*W*.36,ML('#f08c00'))}
+  Bx(3,1.6,W*.86,hl+1.4,7.5,0,BK);
+  u.red=new THREE.MeshBasicMaterial({color:0x661111});u.blue=new THREE.MeshBasicMaterial({color:0x112266});Bx(3,1.6,W*.36,cx1-2,30,-W*.2,u.red);Bx(3,1.6,W*.36,cx1-2,30,W*.2,u.blue);Bx(3.2,1.4,W*.08,cx1-2,30,0,ML('#f4f4f4'));
+  for(const z of[-W*.38,W*.38]){Bx(1.4,1.4,1.4,bx1-2,41.5,z,z<0?u.red:u.blue);Bx(1.4,1.4,1.4,bx0+2,41.5,z,z<0?u.red:u.blue)}
+  // タイヤ（後ろは2本ずつ）
+  u.wheels=[];const wr=6.4;for(const[x,f,dual]of[[hl*.62,true,0],[-hl*.55,false,1]])for(const sd of[-1,1]){const wg=new THREE.Group();wg.position.set(x,wr,sd*(W/2-2.6));const m=new THREE.Group();for(let k=0;k<(dual?2:1);k++){const t=new THREE.Mesh(new THREE.CylinderGeometry(wr,wr,3.6,16),ML('#141414'));t.rotation.x=PI/2;t.position.z=-sd*k*3.8;m.add(t);const h=new THREE.Mesh(new THREE.CylinderGeometry(wr*.5,wr*.5,3.8,10),ML('#9aa0a6'));h.rotation.x=PI/2;h.position.z=-sd*k*3.8;m.add(h)}wg.add(m);g.add(wg);u.wheels.push({g:wg,m,f,r:wr})}
+  u.head=new THREE.MeshLambertMaterial({color:0xfff6c4,emissive:0x8a8460});u.tail=new THREE.MeshLambertMaterial({color:0x661111,emissive:0x330000});for(const z of[-W*.4,W*.4])Bx(.4,1.6,2.6,bx0-.4,11,z,u.tail)}
+
 // ===== 8輪の装甲兵員輸送車（もらった画像に合わせた形）=====
 function apcModel(g,L,W,u,col){for(const o of g.children)o.visible=false;const hl=L/2,M=c=>new THREE.MeshLambertMaterial({color:c}),OL=M(col||'#5b6340'),DK=M('#454c30'),BK=M('#1d1f1a'),
   Bx=(w,h,d,x,y,z,m,p)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m||OL);q.position.set(x,y,z);(p||g).add(q);return q},Cyl=(r,h,x,y,z,m,ax,p,seg=12)=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,seg),m||OL);if(ax==='x')q.rotation.z=PI/2;if(ax==='z')q.rotation.x=PI/2;q.position.set(x,y,z);(p||g).add(q);return q};
@@ -3288,7 +3348,9 @@ const CSPEC={sedan:{p:'sedan',gr:'plain',tl:'bar',ic:'#4a4f57'},taxi:{p:'sedan',
   super:{p:'vette',gr:'low',tl:'bar',ic:'#222222',wing:1,intake:1,pad:1},amb:{p:'van',gr:'plain',tl:'bar',ic:'#4a4f57'},sfv:{p:'tahoe',gr:'plain',tl:'bar',ic:'#3a3d44'},firet:{p:'truck',gr:'plain',tl:'bar',ic:'#4a4f57'},van:{p:'van',gr:'plain',tl:'pair',ic:'#555a60'},bus:{p:'bus',gr:'plain',tl:'pair',ic:'#4a5058'},truck:{p:'truck',gr:'plain',tl:'pair',ic:'#4a5058'}};
 // アメリカのパトカーをモデルにした、地域ごとの警察（名前・マークはゲームの中のもの）
 const PD={pd:{shape:'cvpi',body:'#111214',door:'#f4f4f4',roof:'#f4f4f4',txt:'#111214',bd:'#d4af37',en:'HARBOR CITY POLICE'},neo:{shape:'pius',body:'#f4f6f8',st:'#1d3f8f',st2:'#7bc4ff',txt:'#1d3f8f',bd:'#1d3f8f',en:'NEO CITY POLICE'},
-  mia:{shape:'charger',body:'#f4f6f8',st:'#1f7a3a',st2:'#f2c230',txt:'#1f7a3a',bd:'#1f7a3a',en:'SUNSET BEACH POLICE'},sheriff:{shape:'tahoe',body:'#e9e2cf',door:'#3b4a2a',txt:'#f4efe0',bd:'#d4af37',star:1,en:'COUNTY SHERIFF'},
+  mia:{shape:'charger',body:'#f4f6f8',st:'#1f7a3a',st2:'#f2c230',txt:'#1f7a3a',bd:'#1f7a3a',en:'SUNSET BEACH POLICE'},sheriff:{shape:'charger',body:'#2f3d2c',txt:'#7a5a2e',bd:'#d4af37',star:1,en:'COUNTY SHERIFF',v2:1},
+  pdsuv:{shape:'tahoe',body:'#121315',txt:'#111214',bd:'#d4af37',en:'HARBOR CITY POLICE',v2:1},pdchg:{shape:'charger',body:'#101113',txt:'#111214',bd:'#d4af37',en:'HARBOR CITY POLICE',v2:1},
+  hwy:{shape:'charger',body:'#1b2a4a',txt:'#a8842c',bd:'#d4af37',star:1,en:'HIGHWAY PATROL',v2:1},k9:{shape:'pickup',body:'#f2f2ef',txt:'#1f6b3a',bd:'#d4af37',star:1,en:'COUNTY SHERIFF K-9',v2:1},
   port:{shape:'pius',body:'#1c2a44',door:'#f4f4f4',txt:'#1c2a44',bd:'#d4af37',en:'PORT POLICE'},island:{shape:'charger',body:'#f7fbff',st:'#1d6fb8',st2:'#2ec4b6',txt:'#1d6fb8',bd:'#1d6fb8',en:'CORAL ISLAND POLICE'},
   miyabi:{shape:'cvpi',body:'#141415',st:'#d4af37',txt:'#d4af37',bd:'#d4af37',en:'MIYABI POLICE'},pearl:{shape:'charger',body:'#f4f4f5',door:'#14213d',st2:'#d4af37',txt:'#f4f4f5',bd:'#d4af37',en:'PEARL ISLAND POLICE'},
   emer:{shape:'boxsuv',body:'#111214',st:'#d4af37',txt:'#d4af37',bd:'#d4af37',star:1,en:'EMERALD SECURITY'},sp:{shape:'tahoe',body:'#0b0c0e',st:'#d4af37',st2:'#0f5132',txt:'#d4af37',bd:'#d4af37',star:1,en:'EMERALD SP'}};
@@ -3559,11 +3621,11 @@ function carModel2(c){const lv=c.type==='sp'?'sp':c.type==='police'?livOf(c.col)
   if(pdv){const pr=CPROF[pdv.shape],Gp=pr.g.map(([q,y])=>[q*hl,y]),bl=Gp[0][1],x0=Gp[0][0]+1,x1=Gp[Gp.length-1][0]-1,M=c=>new THREE.MeshLambertMaterial({color:c});
     for(const s of[-1,1]){if(pdv.door)g.add(new THREE.Mesh(new THREE.BoxGeometry(x1-x0,bl-5.6,.25).translate((x0+x1)/2,(bl+4.4)/2,s*(W/2+.06)),M(pdv.door)));
       if(pdv.st)g.add(new THREE.Mesh(new THREE.BoxGeometry(L*.98,1.6,.25).translate(0,bl-4.2,s*(W/2+.08)),M(pdv.st)));if(pdv.st2)g.add(new THREE.Mesh(new THREE.BoxGeometry(L*.98,.55,.25).translate(0,bl-2.9,s*(W/2+.09)),M(pdv.st2)));
-      if(lv!=='pd'){const dm=new THREE.Mesh(new THREE.PlaneGeometry(L*.4,L*.1),new THREE.MeshLambertMaterial({map:polDecal(lv),transparent:true}));dm.position.set((x0+x1)/2,bl-4.6,s*(W/2+.14));if(s<0)dm.rotation.y=PI;g.add(dm)}}if(lv==='pd')pdExtra(g,L,W,top,bl,x0,x1,Gp);
+      if(lv!=='pd'&&!pdv.v2){const dm=new THREE.Mesh(new THREE.PlaneGeometry(L*.4,L*.1),new THREE.MeshLambertMaterial({map:polDecal(lv),transparent:true}));dm.position.set((x0+x1)/2,bl-4.6,s*(W/2+.14));if(s<0)dm.rotation.y=PI;g.add(dm)}}if(lv==='pd')pdExtra(g,L,W,top,bl,x0,x1,Gp);if(pdv.v2)livExtra(g,L,W,top,bl,x0,x1,Gp,lv,pr);
     // LEDライトバー（運転席側が赤、反対が青）
     u.red=new THREE.MeshBasicMaterial({color:0x661111});u.blue=new THREE.MeshBasicMaterial({color:0x112266});const rx=(Gp[1][0]+Gp[2][0])/2+1;
     g.add(part(BOX,mat('#1a1a1a'),5,1.2,W*.86,rx,top+1.3,0));g.add(part(BOX,u.red,4,1.6,W*.38,rx,top+2.4,-W*.21));g.add(part(BOX,u.blue,4,1.6,W*.38,rx,top+2.4,W*.21));g.add(part(BOX,mat('#f4f4f4','#888888'),4.2,1.4,W*.06,rx,top+2.4,0))}
-  if(c.type==='apc')apcModel(g,L,W,u,c.col);
+  if(c.type==='apc')apcModel(g,L,W,u,c.col);if(c.type==='swatcmd')swatCmdModel(g,L,W,u);
   const beam=new THREE.Mesh(beamG,beamMat);beam.scale.set(190,1,130);beam.position.set(hl+95,.6,0);g.add(beam);g.rotation.order='YXZ';g.userData=u;scene.add(g);return g}
 // 運転席（一人称のときだけ作って見せる）：ダッシュボード・メーター・ハンドル・ウインカーとワイパーのレバー・シフトレバー・ナビ・ドア・助手席・柱・ルームミラー
 const NAVT=(()=>{const c=cvs(256,160,(g,w,h)=>{g.fillStyle='#0d1a2b';g.fillRect(0,0,w,h);g.strokeStyle='#3d5a80';g.lineWidth=6;for(let q=0;q<6;q++){g.beginPath();g.moveTo(q*50-20,0);g.lineTo(q*50+30,h);g.stroke()}g.strokeStyle='#ffd23f';g.lineWidth=8;g.beginPath();g.moveTo(w/2,h);g.lineTo(w/2,h*.4);g.lineTo(w*.8,h*.2);g.stroke();g.fillStyle='#4dabf7';g.beginPath();g.moveTo(w/2,h*.78);g.lineTo(w/2-10,h*.92);g.lineTo(w/2+10,h*.92);g.fill();g.fillStyle='#fff';g.font='bold 18px sans-serif';g.fillText('ナビ',10,24)});return new THREE.CanvasTexture(c)})();
@@ -4651,7 +4713,7 @@ function openCloth(free){const P1=free?0:100,P2=free?0:150;openShop(free?'クロ
 function openMyGar(){openShop('マイカー',L=>{const g=adSec(L,OWN.cars.length?'出すマイカーを選ぶ（無料）':'マイカーはまだありません（カーディーラーで買えます）');OWN.cars.forEach((o,i)=>{const b=adBtn(g,`${CARN[o.t]} ${upTxt(o.up)}`,()=>takeMyCar(i));b.style.borderLeft='10px solid '+o.col})})}
 function adFree(){if(P.ins||P.air||P.flight||P.ride||over){toast('建物の中・飛行中・相乗り中は使えません','#ff6b6b');return false}return true}
 function adSpot(d){const a=P.car?P.car.a:P.a;let x=P.x+Math.cos(a)*d,y=P.y+Math.sin(a)*d;for(let n=0;n<4;n++){const r=pushOut(x,y,14);if(!r.length)break;for(const[nx,ny,pen]of r){x+=nx*pen;y+=ny*pen}}return[x,y,a]}
-function adCar(k){if(!adFree())return;if(P.car)exitCar();const[x,y,a]=adSpot(30);const c=mkCar(k,x,y,a);if(adCol)c.col=adCol;else if(k==='police')c.col=LIVC[livAt(x,y)];cars.push(c);enterCar(c);closeAdmin();cmdOk((CARN[k]||k)+'を出した')}
+function adCar(k){if(!adFree())return;if(P.car)exitCar();const[x,y,a]=adSpot(30);const c=mkCar(k,x,y,a);if(adCol)c.col=adCol;else if(k==='police')c.col=LIVC[livPick(x,y)];cars.push(c);enterCar(c);closeAdmin();cmdOk((CARN[k]||k)+'を出した')}
 function adAir(k){if(!adFree())return;if(WS()){toast('自分のサーバーでみんなと遊んでいるあいだは、飛行機とヘリは出せません','#ff6b6b',3.5);return}if(P.car)exitCar();
   const T=AT[k],[x,y,a]=adSpot((T.L||60)*.6+30),o=mkAir(k,x,y,a,adCol||'#f4f4f4');o.stolen=1;o.spawned=1;airs.push(o);enterAir(o);closeAdmin();cmdOk(T.n+'を出した'+(T.k==='plane'?'（空港の滑走路だと飛びやすい）':''))}
 function adWarp(x,y,n){if(!adFree())return;for(let k=0;k<4;k++){const r=pushOut(x,y,10);if(!r.length)break;for(const[nx,ny,pen]of r){x+=nx*pen;y+=ny*pen}}
