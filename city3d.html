@@ -3268,6 +3268,30 @@ const DECAL={};function polDecal(k){if(DECAL[k])return DECAL[k];const d=PD[k],c=
     else{g.fillStyle=d.bd;g.beginPath();g.moveTo(26,20);g.lineTo(102,20);g.lineTo(102,64);g.quadraticCurveTo(102,100,64,116);g.quadraticCurveTo(26,100,26,64);g.closePath();g.fill();g.fillStyle='#ffffff';g.beginPath();g.moveTo(40,32);g.lineTo(88,32);g.lineTo(88,62);g.quadraticCurveTo(88,88,64,100);g.quadraticCurveTo(40,88,40,62);g.closePath();g.fill();g.fillStyle=d.bd;g.beginPath();g.arc(64,62,12,0,7);g.fill()}
     g.fillStyle=d.txt;g.font='900 34px "Arial Black",Arial,sans-serif';g.textBaseline='middle';const t=d.en,sp=t.indexOf(' ',t.length/2-3);if(t.length>14&&sp>0){g.fillText(t.slice(0,sp),124,44);g.fillText(t.slice(sp+1),124,88)}else g.fillText(t,124,64)});
   const tx=new THREE.CanvasTexture(c);return DECAL[k]=tx}
+
+// ===== ハーバーシティ市警のパトカー（黒と白・POLICE・911・プッシュバー）=====
+const PDTX={};
+function pdTex(k){if(PDTX[k])return PDTX[k];let c;
+  if(k==='side0'||k==='side1'){const front=k==='side1';c=cvs(512,128,(g,w,h)=>{g.clearRect(0,0,w,h);const bx=front?w-64:64;
+      g.fillStyle='#14161a';g.beginPath();g.moveTo(bx-22,30);g.lineTo(bx+22,30);g.lineTo(bx+22,64);g.quadraticCurveTo(bx+22,92,bx,104);g.quadraticCurveTo(bx-22,92,bx-22,64);g.closePath();g.fill();
+      g.fillStyle='#c9ced6';g.beginPath();g.moveTo(bx-16,36);g.lineTo(bx+16,36);g.lineTo(bx+16,64);g.quadraticCurveTo(bx+16,86,bx,96);g.quadraticCurveTo(bx-16,86,bx-16,64);g.closePath();g.fill();g.fillStyle='#14161a';g.beginPath();g.arc(bx,64,9,0,7);g.fill();
+      g.fillStyle='#111214';g.font='italic 900 70px "Arial Black",Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('POLICE',front?w/2-30:w/2+30,68)})}
+  else if(k==='num')c=cvs(128,64,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='#f4f4f4';g.font='bold 13px Arial,sans-serif';g.fillText('DEPT. 1',8,18);g.font='900 34px "Arial Black",Arial,sans-serif';g.fillText('911',8,52)});
+  else c=cvs(512,96,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='#f4f4f4';g.font='900 44px "Arial Black",Arial,sans-serif';g.textBaseline='middle';g.fillText('POLICE',20,50);g.fillText('911',w-120,50);g.fillStyle='#c9ced6';g.beginPath();g.ellipse(w/2,50,22,14,0,0,7);g.fill()});
+  return PDTX[k]=new THREE.CanvasTexture(c)}
+function pdExtra(g,L,W,top,bl,x0,x1,Gp){const hl=L/2,M=c=>mat(c),wm=new THREE.MeshLambertMaterial({color:0xf4f4f4}),Bx=(w,h,d,x,y,z,m)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m||M('#16171a'));q.position.set(x,y,z);g.add(q);return q};
+  // 白い屋根と窓まわり
+  Bx(Gp[2][0]-Gp[1][0]+2,.5,W*.7,(Gp[1][0]+Gp[2][0])/2,top+.15,0,wm);
+  for(const s of[-1,1]){const z=s*(W/2+.07);
+    const dm=new THREE.Mesh(new THREE.PlaneGeometry((x1-x0)*1.02,(x1-x0)*.255),new THREE.MeshLambertMaterial({map:pdTex(s>0?'side1':'side0'),transparent:true}));dm.position.set((x0+x1)/2,bl-4.4,s*(W/2+.34));if(s<0)dm.rotation.y=PI;g.add(dm);
+    const nm=new THREE.Mesh(new THREE.PlaneGeometry(L*.11,L*.055),new THREE.MeshLambertMaterial({map:pdTex('num'),transparent:true}));nm.position.set(x0-L*.075,bl-1.6,s*(W/2+.34));if(s<0)nm.rotation.y=PI;g.add(nm)}
+  // 後ろのトランクの文字
+  const tr=new THREE.Mesh(new THREE.PlaneGeometry(W*.62,W*.116),new THREE.MeshLambertMaterial({map:pdTex('rear'),transparent:true}));tr.rotation.y=-PI/2;tr.position.set(-hl-1.9,bl-1.4,0);g.add(tr);
+  // プッシュバー
+  for(const z of[-W*.18,W*.18])Bx(1.6,10,1.6,hl+3.4,8.6,z);Bx(1.4,1.6,W*.5,hl+3.6,13.2,0);Bx(1.4,1.6,W*.5,hl+3.6,6.4,0);for(const z of[-W*.28,W*.28])Bx(1.2,7,1.2,hl+3.4,8.5,z);
+  // 運転席側のスポットライトとアンテナ
+  const sp=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,1.8,10),M('#c9ced6'));sp.rotation.z=PI/2;sp.position.set(Gp[0][0]+1,bl+1.2,-W/2-1.2);g.add(sp);
+  const an=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,12,4),M('#111'));an.position.set(Gp[3][0]-6,top+6,0);g.add(an)}
 const MDTT=(()=>{const c=cvs(256,160,(g,w,h)=>{g.fillStyle='#0b1220';g.fillRect(0,0,w,h);g.fillStyle='#1d6fb8';g.fillRect(0,0,w,22);g.fillStyle='#fff';g.font='bold 15px sans-serif';g.fillText('MDT  UNIT 12',8,16);g.fillStyle='#2ee86a';g.font='12px monospace';['CALL 4  ACTIVE','PLATE CHECK  OK','STATUS  ON PATROL','BOLO  RED SPORT'].forEach((s,i)=>g.fillText(s,8,44+i*20));g.strokeStyle='#4dabf7';g.strokeRect(150,30,96,120);g.fillStyle='#e63946';g.beginPath();g.arc(196,90,5,0,7);g.fill()});return new THREE.CanvasTexture(c)})();
 for(const[k,n,sh,l,w,max,acc,mu,hp,m,gr,tl,ic,cols,pr,ex]of NEWCARS)CSPEC[k]=Object.assign({p:sh,gr,tl,ic},ex||{});
 const GLASSM=new THREE.MeshPhongMaterial({color:0x1a2633,shininess:110,specular:0x8899aa}),CARGEO={};
@@ -3505,7 +3529,7 @@ function carModel2(c){const lv=c.type==='sp'?'sp':c.type==='police'?livOf(c.col)
   if(pdv){const pr=CPROF[pdv.shape],Gp=pr.g.map(([q,y])=>[q*hl,y]),bl=Gp[0][1],x0=Gp[0][0]+1,x1=Gp[Gp.length-1][0]-1,M=c=>new THREE.MeshLambertMaterial({color:c});
     for(const s of[-1,1]){if(pdv.door)g.add(new THREE.Mesh(new THREE.BoxGeometry(x1-x0,bl-5.6,.25).translate((x0+x1)/2,(bl+4.4)/2,s*(W/2+.06)),M(pdv.door)));
       if(pdv.st)g.add(new THREE.Mesh(new THREE.BoxGeometry(L*.98,1.6,.25).translate(0,bl-4.2,s*(W/2+.08)),M(pdv.st)));if(pdv.st2)g.add(new THREE.Mesh(new THREE.BoxGeometry(L*.98,.55,.25).translate(0,bl-2.9,s*(W/2+.09)),M(pdv.st2)));
-      const dm=new THREE.Mesh(new THREE.PlaneGeometry(L*.4,L*.1),new THREE.MeshLambertMaterial({map:polDecal(lv),transparent:true}));dm.position.set((x0+x1)/2,bl-4.6,s*(W/2+.14));if(s<0)dm.rotation.y=PI;g.add(dm)}
+      if(lv!=='pd'){const dm=new THREE.Mesh(new THREE.PlaneGeometry(L*.4,L*.1),new THREE.MeshLambertMaterial({map:polDecal(lv),transparent:true}));dm.position.set((x0+x1)/2,bl-4.6,s*(W/2+.14));if(s<0)dm.rotation.y=PI;g.add(dm)}}if(lv==='pd')pdExtra(g,L,W,top,bl,x0,x1,Gp);
     // LEDライトバー（運転席側が赤、反対が青）
     u.red=new THREE.MeshBasicMaterial({color:0x661111});u.blue=new THREE.MeshBasicMaterial({color:0x112266});const rx=(Gp[1][0]+Gp[2][0])/2+1;
     g.add(part(BOX,mat('#1a1a1a'),5,1.2,W*.86,rx,top+1.3,0));g.add(part(BOX,u.red,4,1.6,W*.38,rx,top+2.4,-W*.21));g.add(part(BOX,u.blue,4,1.6,W*.38,rx,top+2.4,W*.21));g.add(part(BOX,mat('#f4f4f4','#888888'),4.2,1.4,W*.06,rx,top+2.4,0))}
