@@ -4,7 +4,7 @@
 カメラ機能まで使うには、Web で公開して https で開きます → [公開のしかた.md](公開のしかた.md)
 
 ## ファイル
-- `badminton_referee.html` … アプリ本体（`scoring.js`・`results.js`・`camera.js`・`rotation.js`・`timeplan.js`・`tournament.js`・`link.js`・`voicecmd.js`・`highlights.js`・`rally.js`・`stats.js` を埋め込み済み）
+- `badminton_referee.html` … アプリ本体（`scoring.js`・`results.js`・`camera.js`・`rotation.js`・`timeplan.js`・`tournament.js`・`link.js`・`voicecmd.js`・`highlights.js`・`rally.js`・`stats.js`・`autoref.js` を埋め込み済み）
 - `scoring.js` … 得点・サーブ判定・ゲーム終了判定・コール文のロジック（画面に依存しない）
 - `results.js` … 試合結果・履歴・共有テキストのロジック
 - `camera.js` … カメラの仮想コート・ネットの計算（射影変換、コート寸法、スロー再生のコマ管理）
@@ -16,6 +16,7 @@
 - `highlights.js` … ハイライト（長いラリー・逆転・デュースからの決着を見つける）
 - `rally.js` … ネットなしラリー練習（回数・最高・平均、打球音の検出）
 - `stats.js` … 戦績（個人・ペア・相手別・パートナー別の勝率）
+- `autoref.js` … カメラの自動判定（実験）：シャトルの着地を見つけ、イン/アウトの目安を出す
 - `vendor/` … 2台連動のときだけ読み込む QRコードのライブラリ（ライセンスは `vendor/README.md`）
 - `test/` … 自動テスト（ロジック、HTMLへの埋め込み）
 - `build.js` … ロジックの .js を HTML に埋め込み、`sw.js` の版番号を更新する

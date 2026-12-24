@@ -257,6 +257,19 @@ textarea.tinput{min-height:150px;resize:vertical}
 .camPt.t1{background:#c0392b}
 .camPt:disabled{opacity:.4}
 .camNote{margin:0;font-size:12px;opacity:.75;text-align:center}
+/* ボタンのすき間や影の部分は、下の映像へのタップを通す（4隅を指定しやすく） */
+#camBottom,#camBottom .row,#camBottom .camNote{pointer-events:none}
+#camBottom button,#camJudge{pointer-events:auto}
+/* 4隅を指定している間は、自動判定の段と注意書きを隠して映像を広く使う */
+#cam.calib #camAutoRow,#cam.calib .camNote{display:none}
+/* 自動判定（12.2-3 実験） */
+.camBtn.on{background:#f5c518;border-color:#f5c518;color:#222;font-weight:700}
+#camJudge{background:rgba(0,0,0,.82);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;border:3px solid #f5c518}
+#camJudge.in{border-color:#2ecc71}
+#camJudge.out{border-color:#e74c3c}
+#camJudgeText{font-weight:700;font-size:17px;text-align:center}
+#camJudgeText small{display:block;font-weight:400;font-size:12px;opacity:.8;margin-top:2px}
+#camJudge .camPt.sug{outline:3px solid #fff;outline-offset:-3px}
 #replay{position:fixed;inset:0;background:#000;z-index:25;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 8px)}
 #rpCanvas{width:100%;max-height:62vh;object-fit:contain;background:#111;border-radius:8px}
 #rpSeek{width:100%;height:36px}
@@ -611,6 +624,17 @@ textarea.tinput{min-height:150px;resize:vertical}
   </div>
   <div id="camGuide" class="hidden"></div>
   <div id="camBottom">
+    <div id="camJudge" class="hidden" aria-live="polite">
+      <div id="camJudgeText"></div>
+      <div class="row">
+        <button class="camPt t0" id="camJA">A +1</button>
+        <button class="camPt t1" id="camJB">B +1</button>
+      </div>
+      <div class="row">
+        <button class="camBtn" id="camJCheck">⏪ 確認する</button>
+        <button class="camBtn" id="camJSkip">✕ 判定を消す</button>
+      </div>
+    </div>
     <div class="row">
       <button class="camPt t0" id="camA">A +1</button>
       <button class="camPt t1" id="camB">B +1</button>
@@ -620,6 +644,10 @@ textarea.tinput{min-height:150px;resize:vertical}
       <button class="camBtn" id="camType">ダブルス</button>
       <button class="camBtn" id="camReplay">⏪ 判定</button>
       <button class="camBtn" id="camHl">⭐ 0</button>
+    </div>
+    <div class="row" id="camAutoRow">
+      <button class="camBtn" id="camAuto">🤖 自動判定（実験）</button>
+      <button class="camBtn hidden" id="camNear">手前：Aチーム</button>
     </div>
     <p class="camNote">映像はこのスマホの中だけで使い、保存も送信もしません</p>
   </div>
@@ -2380,6 +2408,305 @@ textarea.tinput{min-height:150px;resize:vertical}
            partnerStats: partnerStats, percent: percent };
 });
 </script>
+<script id="autoref">
+/*
+ * スマホ審判（バドミントン） カメラによる自動判定（企画書 12.2-3。実験的・精度の保証なし）。画面に依存しない。
+ *
+ * しくみ（機械学習を使わない、軽い画像処理）:
+ *  1. 小さく縮めた映像で、背景（ゆっくり更新する平均）と前のコマを覚えておく
+ *  2. 「白っぽい」かつ「前のコマから動いた」小さなかたまりをシャトルの候補にする（人の体は大きいので除く）
+ *  3. 候補をコマごとにつないで軌跡にする
+ *  4. 軌跡が下向きに動いたあと止まり、その場所に白いもの（背景にないもの）が残っていたら「着地」
+ *  5. 着地点をコート座標に直し、イン/アウトと、ラインまでの距離を出す。ラインに近いときは「微妙」
+ *
+ * 判定は「補助」で、得点は人がボタンで入れる（企画書 12.2-3）。
+ * ブラウザでは window.BadmintonAutoRef、Node では require() で使う。
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./camera.js'));
+  else root.BadmintonAutoRef = factory(root.BadmintonCamera);
+})(typeof self !== 'undefined' ? self : this, function (Cam) {
+  'use strict';
+
+  var DEFAULTS = {
+    white: 165,          // これより明るい
+    chroma: 45,          // 色みがこれより少ない（白〜灰色）
+    motion: 22,          // 前のコマとの明るさの差
+    fg: 28,              // 背景との明るさの差
+    minArea: 1,
+    maxArea: 60,         // 縮めた映像（幅320）での画素数。これより大きいかたまりは人や物
+    maxCandidates: 6,    // これより候補が多いコマは、手ぶれや照明の変化とみなして使わない
+    maxJump: 0.18,       // 1コマで動ける距離（映像の幅に対する割合）
+    lostMs: 450,         // これだけ見えなければ軌跡を捨てる
+    minTrack: 4,         // 着地とみなすのに必要な軌跡の点数
+    minSpeed: 0.012,     // 軌跡のどこかで、1コマ(33ms)あたり映像の幅のこの割合より速く動いていること（人の影や、人が離れて見えたラインを除く）
+    maxTracks: 6,
+    nearMoved: 14,       // 候補のまわり 7x7 で、白くないのに動いた画素がこれより多ければ人のそば
+    settleMs: 250,       // 止まってから白いものが残っている時間
+    bgAlpha: 0.04,       // 背景の更新の速さ
+    swRise: 0.03,
+    swAlpha: 0.005,      // 「ずっと白い場所（ラインなど）」の覚え方の速さ。人が上を通っても数秒は忘れない
+    cooldownMs: 1500     // 着地のあと、次の着地を探さない時間
+  };
+
+  function lumAt(d, i) { return (d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8; }
+  function isWhite(d, i, o) {
+    var r = d[i], g = d[i + 1], b = d[i + 2];
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    return lumAt(d, i) >= o.white && mx - mn <= o.chroma;
+  }
+
+  /** roi: 調べる範囲 {x0,y0,x1,y1}（画素）。null なら全体 */
+  function createTracker(opts) {
+    var o = {};
+    for (var k in DEFAULTS) o[k] = (opts && opts[k] != null) ? opts[k] : DEFAULTS[k];
+    return { o: o, w: 0, h: 0, bg: null, prev: null, sw: null, tracks: [], cooldownUntil: 0, frames: 0 };
+  }
+  function reset(tr) { tr.w = 0; tr.bg = null; tr.prev = null; tr.sw = null; tr.tracks = []; }
+
+  /** 2値の画像からかたまりを探す（4近傍）。{x, y(下端), cx, cy, area} の配列 */
+  function blobs(mask, w, h, roi, maxArea) {
+    var seen = new Uint8Array(w * h), out = [], stack = [];
+    for (var y = roi.y0; y < roi.y1; y++) {
+      for (var x = roi.x0; x < roi.x1; x++) {
+        var p = y * w + x;
+        if (!mask[p] || seen[p]) continue;
+        var area = 0, sx = 0, sy = 0, maxY = 0, big = false;
+        stack.length = 0; stack.push(p); seen[p] = 1;
+        while (stack.length) {
+          var q = stack.pop(), qx = q % w, qy = (q - qx) / w;
+          area++; sx += qx; sy += qy; if (qy > maxY) maxY = qy;
+          if (area > maxArea) big = true;
+          var nb = [q - 1, q + 1, q - w, q + w];
+          for (var k = 0; k < 4; k++) {
+            var n = nb[k];
+            if (n < 0 || n >= w * h) continue;
+            if ((k === 0 && qx === 0) || (k === 1 && qx === w - 1)) continue;
+            var nx = n % w, ny = (n - nx) / w;
+            if (nx < roi.x0 || nx >= roi.x1 || ny < roi.y0 || ny >= roi.y1) continue;
+            if (mask[n] && !seen[n]) { seen[n] = 1; stack.push(n); }
+          }
+        }
+        if (!big) out.push({ cx: sx / area, cy: sy / area, bottom: maxY, area: area });
+      }
+    }
+    return out;
+  }
+
+  /** 点 (x,y) のまわり r 画素に、白くて背景と違う画素があるか */
+  function whiteStays(tr, d, x, y, r) {
+    var o = tr.o, w = tr.w, h = tr.h, n = 0;
+    for (var yy = Math.max(0, Math.round(y) - r); yy <= Math.min(h - 1, Math.round(y) + r); yy++) {
+      for (var xx = Math.max(0, Math.round(x) - r); xx <= Math.min(w - 1, Math.round(x) + r); xx++) {
+        var p = yy * w + xx, i = p * 4;
+        if (tr.sw[p] < 0.5 && isWhite(d, i, o) && Math.abs(lumAt(d, i) - tr.bg[p]) >= o.fg) n++;
+      }
+    }
+    return n > 0;
+  }
+
+  /**
+   * 1コマ分を処理する。frame: { width, height, data: RGBA }, t: ミリ秒, roi: {x0,y0,x1,y1} または null
+   * 戻り値: { tr, landing: { x, y, t } | null, candidates: n, skipped: bool }
+   *  x, y は着地点（縮めた映像の画素。シャトルの下端）
+   */
+  function step(tr, frame, t, roi) {
+    var o = tr.o, w = frame.width, h = frame.height, d = frame.data, N = w * h;
+    tr.frames++;
+    if (tr.w !== w || tr.h !== h || !tr.bg) {
+      tr.w = w; tr.h = h; tr.bg = new Float32Array(N); tr.prev = new Uint8Array(N); tr.sw = new Float32Array(N); tr.prev2 = new Uint8Array(N); tr.tracks = [];
+      for (var p0 = 0; p0 < N; p0++) { var l0 = lumAt(d, p0 * 4); tr.bg[p0] = l0; tr.prev[p0] = l0; tr.sw[p0] = isWhite(d, p0 * 4, o) ? 1 : 0; tr.prev2[p0] = l0; }
+      return { tr: tr, landing: null, candidates: 0, skipped: true };
+    }
+    var R = roi ? { x0: Math.max(0, roi.x0 | 0), y0: Math.max(0, roi.y0 | 0), x1: Math.min(w, Math.ceil(roi.x1)), y1: Math.min(h, Math.ceil(roi.y1)) }
+                : { x0: 0, y0: 0, x1: w, y1: h };
+    var mask = new Uint8Array(N), movedMap = new Uint8Array(N), changed = 0;
+    for (var p = 0; p < N; p++) {
+      var i = p * 4, l = lumAt(d, i);
+      var moved = Math.abs(l - tr.prev[p]) >= o.motion;
+      if (moved) { changed++; movedMap[p] = 1; }
+      if (moved && tr.sw[p] < 0.5 && isWhite(d, i, o) && Math.abs(l - tr.bg[p]) >= o.fg) mask[p] = 1;
+    }
+    var landing = null, skipped = false, cands = [];
+    // 画面の大部分が変わった（手ぶれ・照明）ときは使わない
+    if (changed > N * 0.3) skipped = true;
+    else cands = blobs(mask, w, h, R, o.maxArea).filter(function (c) {
+      // 大きく動くもの（人）のすぐそばの白い点は、人が離れて見えたラインなどなので除く
+      var n = 0, r = 3, cx = Math.round(c.cx), cy = Math.round(c.cy);
+      for (var yy = Math.max(0, cy - r); yy <= Math.min(h - 1, cy + r); yy++)
+        for (var xx = Math.max(0, cx - r); xx <= Math.min(w - 1, cx + r); xx++) {
+          var q = yy * w + xx;
+          if (movedMap[q] && !mask[q]) n++;
+        }
+      return n <= o.nearMoved;
+    });
+    if (cands.length > o.maxCandidates) { skipped = true; cands = []; }
+
+    if (!skipped) {
+      // 候補を、予測した位置がいちばん近い軌跡につなぐ（同時に複数の軌跡を追う）
+      var used = {};
+      cands.forEach(function (c) {
+        var bestTr = null, best = o.maxJump * w;
+        tr.tracks.forEach(function (k) {
+          if (used[k.id]) return;
+          var last = k.pts[k.pts.length - 1];
+          if (t - last.t > o.lostMs) return;
+          var prev2 = k.pts[k.pts.length - 2], px = last.x, py = last.y;
+          if (prev2) { var f = (t - last.t) / Math.max(1, last.t - prev2.t); px += (last.x - prev2.x) * f; py += (last.y - prev2.y) * f; }
+          var dd = Math.hypot(c.cx - px, c.cy - py);
+          if (dd < best) { best = dd; bestTr = k; }
+        });
+        if (!bestTr) {
+          bestTr = { id: tr.frames + ':' + c.cx.toFixed(1) + ',' + c.cy.toFixed(1), pts: [], pending: null };
+          tr.tracks.push(bestTr);
+          if (tr.tracks.length > o.maxTracks) tr.tracks.shift();
+        }
+        used[bestTr.id] = true;
+        bestTr.pts.push({ x: c.cx, y: c.cy, bottom: c.bottom, t: t });
+        if (bestTr.pts.length > 60) bestTr.pts.shift();
+        bestTr.pending = null;
+      });
+      // 今回見えなかった軌跡: 下向きに速く動いてきて、その場に白いものが残っていれば着地
+      tr.tracks = tr.tracks.filter(function (k) {
+        if (landing) return true;
+        if (used[k.id]) {
+          // 見えているが、その場でほとんど動かなくなった（着地して小さく揺れている）
+          var st = settled(k.pts, t - o.settleMs, 2.5);
+          if (st && t >= tr.cooldownUntil && st.before.length >= o.minTrack && descending(st.before) && fastEnough(st.before, o.minSpeed * w / 33)) {
+            landing = { x: st.at.x, y: st.at.bottom, t: st.at.t };
+            tr.cooldownUntil = t + o.cooldownMs;
+            return false;
+          }
+          return true;
+        }
+        var lt = k.pts[k.pts.length - 1];
+        if (!k.pending && t >= tr.cooldownUntil && k.pts.length >= o.minTrack && descending(k.pts) &&
+            fastEnough(k.pts, o.minSpeed * w / 33) && whiteStays(tr, d, lt.x, lt.bottom, 2)) {
+          k.pending = { x: lt.x, y: lt.bottom, since: t, tLand: lt.t };
+        }
+        if (k.pending) {
+          if (!whiteStays(tr, d, k.pending.x, k.pending.y, 2)) { k.pending = null; return t - lt.t <= o.lostMs; }
+          if (t - k.pending.since >= o.settleMs) {
+            landing = { x: k.pending.x, y: k.pending.y, t: k.pending.tLand };
+            tr.cooldownUntil = t + o.cooldownMs;
+            return false;
+          }
+          return true;
+        }
+        return t - lt.t <= o.lostMs;
+      });
+      if (landing) tr.tracks = [];
+    }
+    // 背景と前のコマを更新（着地を待っている間は、その周りの背景を変えない）
+    for (var q = 0; q < N; q++) {
+      var lq = lumAt(d, q * 4);
+      tr.prev[q] = lq;
+      if (!mask[q]) tr.bg[q] += (lq - tr.bg[q]) * o.bgAlpha;
+      // 白くて動かない場所は早めに覚え（起動時に人が立っていたラインも、見えてから約1秒で覚える）、白くなくなったらゆっくり忘れる
+      if (isWhite(d, q * 4, o)) { if (Math.abs(lq - tr.prev2[q]) < o.motion) tr.sw[q] += (1 - tr.sw[q]) * o.swRise; }
+      else tr.sw[q] -= tr.sw[q] * o.swAlpha;
+      tr.prev2[q] = lq;
+    }
+    return { tr: tr, landing: landing, candidates: cands.length, skipped: skipped };
+  }
+
+  /** 時刻 since 以降の点がすべて半径 r 画素に収まっていれば { at: 止まった最初の点, before: それまでの軌跡 } */
+  function settled(pts, since, r) {
+    var first = -1;
+    for (var i = 0; i < pts.length; i++) if (pts[i].t <= since) first = i;
+    if (first < 0) return null;
+    var c = pts[first];
+    for (var j = first + 1; j < pts.length; j++) if (Math.hypot(pts[j].x - c.x, pts[j].y - c.y) > r) return null;
+    // 止まり始めの点までさかのぼる
+    var s0 = first;
+    while (s0 > 0 && Math.hypot(pts[s0 - 1].x - c.x, pts[s0 - 1].y - c.y) <= r) s0--;
+    if (s0 === 0) return null;
+    return { at: pts[s0], before: pts.slice(0, s0 + 1) };
+  }
+  /** 軌跡のどこかで、速さ（画素/ms）が v を超えたか */
+  function fastEnough(pts, v) {
+    for (var i = 1; i < pts.length; i++) {
+      var dt = pts[i].t - pts[i - 1].t;
+      if (dt > 0 && Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y) / dt >= v) return true;
+    }
+    return false;
+  }
+  /** 軌跡の終わりが下向き（画面の下へ）か、ほぼ止まっているか */
+  function descending(track) {
+    var n = track.length, a = track[Math.max(0, n - 4)], b = track[n - 1];
+    return b.y - a.y >= -0.5;
+  }
+
+  // ---------- 判定 ----------
+  /** 映像の4隅（CORNERS と同じ順・画素）から、映像の点 → コート座標（m） */
+  function imageToCourt(imagePts, p) {
+    if (!Cam.isConvexQuad(imagePts)) return null;
+    var H = Cam.solveHomography(imagePts, Cam.CORNERS);
+    return H ? Cam.applyHomography(H, p) : null;
+  }
+  /** 映像の1画素がその場所で何メートルにあたるか（判定の誤差の目安） */
+  function metersPerPixel(imagePts, p) {
+    var a = imageToCourt(imagePts, p), b = imageToCourt(imagePts, [p[0] + 1, p[1]]), c = imageToCourt(imagePts, [p[0], p[1] + 1]);
+    if (!a || !b || !c) return Infinity;
+    return Math.max(Math.hypot(b[0] - a[0], b[1] - a[1]), Math.hypot(c[0] - a[0], c[1] - a[1]));
+  }
+
+  /**
+   * コート座標 [x, y]（m）がインかアウトか。type: 'singles' | 'doubles'
+   * 戻り値: { inside, margin(m: 内側が正), close: ラインに近く判定が怪しい, side: 'near' | 'far' }
+   * ラインの上はイン（ラインはコートの一部）。uncertainty: 誤差の目安（m）
+   */
+  function judge(pt, type, uncertainty) {
+    var C = Cam.COURT, s = type === 'singles' ? (C.width - C.singlesWidth) / 2 : 0;
+    var x0 = s, x1 = C.width - s, y0 = 0, y1 = C.length;
+    var x = pt[0], y = pt[1];
+    var dx = Math.min(x - x0, x1 - x), dy = Math.min(y - y0, y1 - y);
+    var margin;
+    if (dx >= 0 && dy >= 0) margin = Math.min(dx, dy);
+    else margin = -Math.hypot(Math.min(dx, 0), Math.min(dy, 0));
+    var tol = 0.04 + Math.max(0, uncertainty || 0);   // ラインの幅 4cm ＋ 映像の誤差
+    return { inside: margin >= -0.04, margin: margin, close: Math.abs(margin + 0.02) <= tol,
+             side: y < Cam.NET_Y ? 'near' : 'far' };
+  }
+
+  /**
+   * 着地から、どちらの得点になりそうか。nearTeam: 手前のコートにいるチーム（0/1）
+   * 手前に落ちた = 奥のチームが打った、とみなす（ネットに当たって落ちた場合などは外れる）
+   *  イン → 打った側（落ちたのと反対側）の得点 / アウト → 落ちた側の得点
+   */
+  function suggest(result, nearTeam) {
+    var landedTeam = result.side === 'near' ? nearTeam : 1 - nearTeam;
+    return result.inside ? 1 - landedTeam : landedTeam;
+  }
+
+  function describe(result) {
+    var cm = Math.round(Math.abs(result.margin) * 100);
+    var where = result.side === 'near' ? '手前' : '奥';
+    if (result.close) return '微妙（' + where + '・ラインから' + cm + 'cm）。スロー再生で確認してください';
+    return (result.inside ? 'イン' : 'アウト') + '（' + where + '・ライン' + (result.inside ? 'の内側' : 'の外側') + cm + 'cm）';
+  }
+
+  /** 調べる範囲: コートを外側に margin(m) 広げた四角形を映像に写し、その上（空中）も含める */
+  function roiFor(imagePts, w, h, margin) {
+    if (!Cam.isConvexQuad(imagePts)) return null;
+    var H = Cam.solveHomography(Cam.CORNERS, imagePts);
+    if (!H) return null;
+    var C = Cam.COURT, m = margin == null ? 1.5 : margin;
+    var pts = [[-m, -m], [C.width + m, -m], [C.width + m, C.length + m], [-m, C.length + m]]
+      .map(function (p) { return Cam.applyHomography(H, p); }).filter(Boolean);
+    if (pts.length < 4) return { x0: 0, y0: 0, x1: w, y1: h };
+    var xs = pts.map(function (p) { return p[0]; }), ys = pts.map(function (p) { return p[1]; });
+    return { x0: Math.max(0, Math.min.apply(null, xs)), x1: Math.min(w, Math.max.apply(null, xs)),
+             y0: 0, y1: Math.min(h, Math.max.apply(null, ys)) };
+  }
+
+  return {
+    DEFAULTS: DEFAULTS, createTracker: createTracker, reset: reset, step: step, blobs: blobs,
+    imageToCourt: imageToCourt, metersPerPixel: metersPerPixel, judge: judge, suggest: suggest,
+    describe: describe, roiFor: roiFor
+  };
+});
+</script>
 
 <script id="tournament">
 /*
@@ -2876,6 +3203,7 @@ var VC = window.BadmintonVoiceCmd;
 var HL = window.BadmintonHighlights;
 var RL = window.BadmintonRally;
 var ST = window.BadmintonStats;
+var AR = window.BadmintonAutoRef;
 var clips = [];      // ハイライトの映像（メモリだけ。保存しない）
 var link = null;     // 審判側の2台連動 { pc, dc, allowInput, open }
 var viewer = null;   // 相手側（観戦） { pc, dc, allowInput, canUndo, open }
@@ -3027,6 +3355,7 @@ function point(t) {
   ref.rally(t);
   stopCountdown(); showBanner('');
   var s = ref.state, ev = s.lastEvent;
+  if (ev && ev.changeEnds && typeof arFlipEnds === 'function') arFlipEnds();
   var phrases = calls(s);
   ui.note = phrases.join('、');
   var hl = HL.onPoint(ui.hl || HL.createTracker(), prev, s, Date.now());
@@ -3059,6 +3388,7 @@ function undo() {
   if (viewer) { viewerSend({ type: 'undo' }); return; }
   if (!ref || !ref.canUndo()) return;
   if (ref.state.status === 'matchOver') unrecordResult();   // 試合終了を取り消したら履歴からも外す
+  if (ref.state.lastEvent && ref.state.lastEvent.changeEnds && typeof arFlipEnds === 'function') arFlipEnds();
   ref.undo();
   ui.hl = HL.onUndo(ui.hl, ref.state, Date.now());
   stopCountdown(); showBanner('');
@@ -3418,6 +3748,7 @@ function hasUnfinishedGame() {
 }
 /** 試合を始める。fromRotation はメンバー回しの何回目・何試合目か、fromTournament は大会のどの試合か */
 function beginMatch(type, first, teams, fromRotation, fromTournament) {
+  cam.nearTeam = 0;                       // 自動判定: 手前のチーム（カメラ画面で直せる）
   try {
     ref = B.Referee.create({ type: type, firstServingTeam: first, teams: teams,
                              rules: currentRules(), handicap: settings.handicap });
@@ -4430,6 +4761,8 @@ function closeCamera() {
   cancelAnimationFrame(cam.raf); cam.raf = 0;
   cam.frames = []; cam.ring = null;          // スロー再生用のコマはメモリから捨てる
   cam.calibrating = false; cam.drag = -1;
+  $('cam').classList.remove('calib');
+  if (typeof arReset === 'function') arReset();
   $('cam').classList.add('hidden');
   if (ref) render();
 }
@@ -4447,7 +4780,9 @@ function camSizeChanged() {
 }
 
 function camStartCalibration() {
+  if (typeof arReset === 'function') arReset();
   cam.calibrating = true;
+  $('cam').classList.add('calib');
   cam.pts = [];
   camGuide('1/4：' + CAM.CORNER_LABELS[0] + 'をタップ');
 }
@@ -4470,6 +4805,7 @@ function camLoop(now) {
     }
     try { f.getContext('2d').drawImage(v, 0, 0, f.width, f.height); f.t = Date.now(); } catch (e) {}
   }
+  if (cam.auto) arProcess(v, now);
   camDraw();
 }
 
@@ -4510,6 +4846,7 @@ function camDraw() {
   var rect = CAM.contentRect(W, H, cam.vw, cam.vh);
   var map = function (p) { return [rect.x + p[0] * rect.w / cam.vw, rect.y + p[1] * rect.h / cam.vh]; };
   drawCourt(ctx, map, 2);
+  if (ar.mark && Date.now() < ar.mark.until) arDrawMark(ctx, map, 1);
   // 角の丸（ドラッグで直せる）
   cam.pts.forEach(function (p, i) {
     var q = CAM.fromVideoNorm(p, rect);
@@ -4556,6 +4893,7 @@ $('camCanvas').addEventListener('pointerdown', function (e) {
     return;
   }
   cam.calibrating = false;
+  $('cam').classList.remove('calib');
   camSavePts();
   camGuide('合わせました。ずれたら角の丸をドラッグして直せます');
   vib(40);
@@ -4586,11 +4924,12 @@ function camRenderScore() {
   $('camB').textContent = B.teamName(s, 1) + ' +1';
   $('camA').disabled = $('camB').disabled = over;
   $('camType').textContent = cam.type === 'singles' ? 'シングルス' : 'ダブルス';
+  if (typeof arRenderNear === 'function') arRenderNear();
 }
 $('camBtn').addEventListener('click', openCamera);
 $('camClose').addEventListener('click', closeCamera);
-$('camA').addEventListener('click', function () { point(0); });
-$('camB').addEventListener('click', function () { point(1); });
+$('camA').addEventListener('click', function () { arHide(); point(0); });
+$('camB').addEventListener('click', function () { arHide(); point(1); });
 $('camCal').addEventListener('click', camStartCalibration);
 $('camType').addEventListener('click', function () {
   cam.type = cam.type === 'singles' ? 'doubles' : 'singles';
@@ -4619,6 +4958,7 @@ function closeReplay() {
   rpStop();
   $('replay').classList.add('hidden');
   cam.replaying = false;
+  if (typeof arReset === 'function') arReset();
   if (rp.clip) {
     rp.frames.forEach(function (b) { try { b.close(); } catch (e) {} });   // 映像のメモリを返す
     rp.frames = []; rp.clip = null;
@@ -4651,8 +4991,96 @@ function rpPlay() {
 $('camReplay').addEventListener('click', openReplay);
 function rpLines(ctx, w, h) {
   var sx = w / cam.vw, sy = h / cam.vh;
-  drawCourt(ctx, function (p) { return [p[0] * sx, p[1] * sy]; }, 1.5);
+  var map = function (p) { return [p[0] * sx, p[1] * sy]; };
+  drawCourt(ctx, map, 1.5);
+  if (!rp.clip && ar.mark && (rp.times[rp.idx] || 0) >= ar.mark.t) arDrawMark(ctx, map, 0.8);
 }
+
+// --- 自動判定（12.2-3 実験）: シャトルの着地を見つけて、イン/アウトの目安を出す ---
+var AR_W = 320, AR_MS = 30;          // 縮めた映像の幅、処理の間隔
+var ar = { tr: AR.createTracker(), canvas: null, last: 0, mark: null, hideT: 0 };
+cam.auto = false; cam.nearTeam = 0;
+function arReset() { AR.reset(ar.tr); }
+function arFlipEnds() { cam.nearTeam = 1 - cam.nearTeam; arRenderNear(); }
+function arRenderNear() {
+  if (!ref) return;
+  $('camNear').textContent = '手前：' + B.teamName(ref.state, cam.nearTeam);
+  $('camAuto').textContent = cam.auto ? '🤖 自動判定：ON' : '🤖 自動判定（実験）';
+  $('camAuto').classList.toggle('on', cam.auto);
+  $('camNear').classList.toggle('hidden', !cam.auto);
+}
+function arHide() { clearTimeout(ar.hideT); $('camJudge').classList.add('hidden'); }
+function arProcess(v, now) {
+  if (cam.replaying || cam.calibrating || cam.pts.length !== 4 || !ref || ref.state.status !== 'playing') return;
+  if (now - ar.last < AR_MS) return;
+  ar.last = now;
+  var w = AR_W, h = Math.round(AR_W * cam.vh / cam.vw);
+  if (!ar.canvas) ar.canvas = document.createElement('canvas');
+  if (ar.canvas.width !== w || ar.canvas.height !== h) { ar.canvas.width = w; ar.canvas.height = h; arReset(); }
+  var ctx = ar.canvas.getContext('2d', { willReadFrequently: true });
+  var img;
+  try { ctx.drawImage(v, 0, 0, w, h); img = ctx.getImageData(0, 0, w, h); } catch (e) { return; }
+  var k = cam.vw / w;
+  var small = camImagePts().map(function (p) { return [p[0] / k, p[1] / k]; });
+  var r = AR.step(ar.tr, img, now, AR.roiFor(small, w, h, 1.5));
+  ar.tr = r.tr;
+  if (r.landing) arLanded([r.landing.x * k, r.landing.y * k], Date.now() - (now - r.landing.t));
+}
+function arLanded(p, t) {
+  var pts = camImagePts();
+  var court = AR.imageToCourt(pts, p);
+  if (!court) return;
+  var C = CAM.COURT;
+  if (court[0] < -1.5 || court[0] > C.width + 1.5 || court[1] < -1.5 || court[1] > C.length + 1.5) return;   // コートから遠い
+  var unc = AR.metersPerPixel(pts, p) * (cam.vw / AR_W);   // 縮めた映像の1画素ぶんを誤差の目安にする
+  var res = AR.judge(court, cam.type, unc);
+  var sug = AR.suggest(res, cam.nearTeam);
+  ar.mark = { p: p, res: res, t: t, until: Date.now() + 10000 };
+  var box = $('camJudge');
+  box.classList.toggle('in', !res.close && res.inside);
+  box.classList.toggle('out', !res.close && !res.inside);
+  $('camJudgeText').textContent = '🤖 ' + AR.describe(res);
+  var sm = document.createElement('small');
+  sm.textContent = res.close ? '判定がむずかしい位置です' : '目安です。違っていたら、正しいほうを押してください';
+  $('camJudgeText').appendChild(sm);
+  $('camJA').textContent = B.teamName(ref.state, 0) + ' +1';
+  $('camJB').textContent = B.teamName(ref.state, 1) + ' +1';
+  $('camJA').classList.toggle('sug', !res.close && sug === 0);
+  $('camJB').classList.toggle('sug', !res.close && sug === 1);
+  box.classList.remove('hidden');
+  clearTimeout(ar.hideT);
+  ar.hideT = setTimeout(arHide, 12000);
+  speak(res.close ? '微妙です。確認してください' : res.inside ? 'イン' : 'アウト');
+  vib(res.close ? [40, 60, 40] : 60);
+}
+function arDrawMark(ctx, map, s) {
+  var m = ar.mark, q = map(m.p), col = m.res.close ? '#f5c518' : m.res.inside ? '#2ecc71' : '#e74c3c';
+  ctx.beginPath(); ctx.arc(q[0], q[1], 16 * s, 0, Math.PI * 2);
+  ctx.lineWidth = 4 * s; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.stroke();
+  ctx.lineWidth = 2.5 * s; ctx.strokeStyle = col; ctx.stroke();
+  ctx.beginPath(); ctx.arc(q[0], q[1], 3 * s, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill();
+}
+$('camAuto').addEventListener('click', function () {
+  cam.auto = !cam.auto;
+  arReset(); arHide();
+  arRenderNear();
+  if (cam.auto) camGuide(cam.pts.length === 4
+    ? '🤖 シャトルが落ちた場所を探して、イン/アウトの目安を出します（実験中・目安です）。「手前」のチームが正しいか確かめてください'
+    : '先に「📐 4隅を指定」でコートを合わせてください');
+  else camGuide('');
+});
+$('camNear').addEventListener('click', arFlipEnds);
+$('camJA').addEventListener('click', function () { arHide(); point(0); });
+$('camJB').addEventListener('click', function () { arHide(); point(1); });
+$('camJSkip').addEventListener('click', function () { arHide(); ar.mark = null; });
+$('camJCheck').addEventListener('click', function () {
+  var t = ar.mark && ar.mark.t;
+  openReplay();
+  if (!t || $('replay').classList.contains('hidden')) return;
+  var target = t - 1000, best = rp.frames.length - 1;
+  for (var i = 0; i < rp.times.length; i++) if (rp.times[i] >= target) { best = i; break; }
+  rpShow(best);
+});
 
 // --- ハイライト（13.3-8）: 録画の該当部分を JPEG のコマとして残す ---
 var MAX_CLIPS = 6;
