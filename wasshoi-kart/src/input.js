@@ -5,11 +5,18 @@ const K1 = { left: ["ArrowLeft", "KeyA"], right: ["ArrowRight", "KeyD"], acc: ["
 const P1 = { left: ["KeyA"], right: ["KeyD"], acc: ["KeyW"], brk: ["KeyS"], drift: ["ShiftLeft", "Space"], item: ["KeyE", "KeyQ"], back: ["KeyC"], pause: ["Escape", "KeyP"] };
 const P2 = { left: ["ArrowLeft"], right: ["ArrowRight"], acc: ["ArrowUp"], brk: ["ArrowDown"], drift: ["ShiftRight", "Slash", "ControlRight"], item: ["Enter", "Period", "NumpadEnter"], back: ["Comma"], pause: ["Escape", "KeyP"] };
 
+// かんたん操作のキー。左右とアイテムだけ
+const PA = ["Escape", "KeyP"];
+const E1 = { left: ["ArrowLeft", "KeyA"], right: ["ArrowRight", "KeyD"], brk: ["ArrowDown", "KeyS"], item: ["Space", "Enter", "NumpadEnter", "KeyZ", "KeyX", "KeyE"], pause: PA };
+const EA = { left: ["KeyA"], right: ["KeyD"], brk: ["KeyS"], item: ["Space", "KeyE", "KeyQ"], pause: PA };
+const EB = { left: ["ArrowLeft"], right: ["ArrowRight"], brk: ["ArrowDown"], item: ["Enter", "NumpadEnter", "Slash", "Period", "ShiftRight"], pause: PA };
+
 export class Input {
   constructor() {
     this.keys = new Set();
     this.hits = new Set();
     this.touch = { on: false, steer: 0, drift: false, brk: false, item: 0, itemBack: 0, itemFwd: 0, look: false };
+    this.easy = [{ dirs: [], item: 0 }, { dirs: [], item: 0 }]; // かんたん操作のタッチ（1人目、2人目）
     this.st = [this.blank(), this.blank()];
     this.pads = [];
     this.padMenu = {};
@@ -45,15 +52,19 @@ export class Input {
   // i: 0か1。n: 遊ぶ人数
   read(i, n, dt, opts) {
     const s = this.st[i], T = this.touch;
-    const map = n === 1 ? K1 : i === 0 ? P1 : P2;
-    const dn = (k) => map[k].some((c) => this.keys.has(c));
-    const ht = (k) => map[k].some((c) => this.hits.has(c));
+    const ez = !!opts.easy;
+    const map = ez ? (n === 1 ? E1 : i === 0 ? EA : EB) : n === 1 ? K1 : i === 0 ? P1 : P2;
+    const dn = (k) => !!map[k]?.some((c) => this.keys.has(c));
+    const ht = (k) => !!map[k]?.some((c) => this.hits.has(c));
     let steer = (dn("right") ? 1 : 0) - (dn("left") ? 1 : 0);
+    // 左右のボタンは、あとからおしたほうが勝ち
+    const E = this.easy[i];
+    if (ez && T.on && E.dirs.length) steer = E.dirs[E.dirs.length - 1].d;
     // キーは少しなめらかに
     s.ks = damp(s.ks, steer, steer === 0 ? 22 : 12, dt);
     steer = Math.abs(s.ks) < 0.02 ? 0 : s.ks;
     let acc = dn("acc"), brk = dn("brk"), drift = dn("drift"), item = ht("item"), look = dn("back"), pause = ht("pause"), back = item && (brk || look), fwd = false;
-    if (n === 1 && this.hits.has("KeyF")) item = fwd = true;
+    if (n === 1 && !ez && this.hits.has("KeyF")) item = fwd = true;
     // ゲームパッド
     const pad = this.pads[n === 1 ? 0 : i];
     if (pad) {
@@ -62,11 +73,14 @@ export class Input {
       if (Math.abs(ax) > dead) steer = clamp(((Math.abs(ax) - dead) / (0.92 - dead)) * Math.sign(ax), -1, 1);
       if (b(14)) steer = -1;
       if (b(15)) steer = 1;
-      acc = acc || b(0);
-      brk = brk || b(1);
-      drift = drift || b(5) || b(7) || b(6);
-      look = look || b(3);
-      const it = b(4) || b(2), pa = b(9);
+      if (!ez) {
+        acc = acc || b(0);
+        brk = brk || b(1);
+        drift = drift || b(5) || b(7) || b(6);
+        look = look || b(3);
+      }
+      // かんたん操作では、どのボタンでもアイテム
+      const it = ez ? [0, 1, 2, 3, 4, 5, 6, 7].some(b) : b(4) || b(2), pa = b(9);
       if (it && !s.padIt) {
         item = true;
         back = brk || look || (pad.axes[1] ?? 0) > 0.6;
@@ -76,8 +90,12 @@ export class Input {
       s.padIt = it;
       s.padPa = pa;
     }
-    // タッチは1人のときだけ
-    if (n === 1 && T.on) {
+    if (ez) {
+      if (T.on && E.item) item = true;
+      E.item = 0;
+      back = fwd = false; // 投げる向きは自動で決まる
+    } else if (n === 1 && T.on) {
+      // くわしい操作のタッチは1人のときだけ
       if (Math.abs(T.steer) > 0.02) steer = T.steer;
       drift = drift || T.drift;
       brk = brk || T.brk;
@@ -128,6 +146,7 @@ export class Input {
   }
   bindTouch(root) {
     const T = this.touch;
+    this.bindEasy(root);
     const zone = root.querySelector(".t-steer"), stick = root.querySelector(".t-stick"), nub = root.querySelector(".t-nub");
     let id = null, x0 = 0;
     const R = 58;
@@ -213,7 +232,56 @@ export class Input {
       it.classList.remove("down");
     });
   }
+  // かんたん操作のボタン。画面の左半分と右半分がそのまま左右になる
+  bindEasy(root) {
+    this.showEasy = [];
+    root.querySelectorAll(".t-pad").forEach((pad, i) => {
+      const E = this.easy[i], arrows = pad.querySelectorAll(".t-arrow");
+      const show = (this.showEasy[i] = () => {
+        const d = E.dirs.length ? E.dirs[E.dirs.length - 1].d : 0;
+        arrows.forEach((a) => a.classList.toggle("down", +a.dataset.d === d));
+      });
+      const drop = (id) => {
+        E.dirs = E.dirs.filter((q) => q.id !== id);
+        show();
+      };
+      arrows.forEach((a) => {
+        a.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          try {
+            a.setPointerCapture(e.pointerId);
+          } catch {}
+          E.dirs = E.dirs.filter((q) => q.id !== e.pointerId);
+          E.dirs.push({ id: e.pointerId, d: +a.dataset.d });
+          show();
+        });
+        // 指をすべらせて反対がわへ行ったら、向きも変わる
+        a.addEventListener("pointermove", (e) => {
+          const q = E.dirs.find((o) => o.id === e.pointerId);
+          if (!q) return;
+          const b = pad.getBoundingClientRect(), d = e.clientX < b.left + b.width / 2 ? -1 : 1;
+          if (d !== q.d) {
+            q.d = d;
+            show();
+          }
+        });
+        for (const n of ["pointerup", "pointercancel", "lostpointercapture"]) a.addEventListener(n, (e) => drop(e.pointerId));
+      });
+      const it = pad.querySelector(".t-item");
+      it.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        E.item = 1;
+        it.classList.add("down");
+      });
+      for (const n of ["pointerup", "pointercancel", "pointerleave"]) it.addEventListener(n, () => it.classList.remove("down"));
+    });
+  }
   resetTouch() {
+    this.easy.forEach((E, i) => {
+      E.dirs = [];
+      E.item = 0;
+      this.showEasy?.[i]?.();
+    });
     Object.assign(this.touch, { steer: 0, drift: false, brk: false, item: 0, itemBack: 0, itemFwd: 0, look: false });
     this.keys.clear();
     this.hits.clear();

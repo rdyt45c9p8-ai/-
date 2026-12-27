@@ -76,6 +76,7 @@ export class Kart {
     this.candy = 0;
     this.trick = 0;
     this.trickReady = 0;
+    this.guard = false; // かんたん操作のとき、はしから落ちないようにする
     this.trickAnim = 0;
     this.gliding = false;
     this.glideAnim = 0;
@@ -332,7 +333,8 @@ export class Kart {
     if (this.stickT > 0) vmax *= 0.42;
     if (this.smoke > 0 && !this.human) vmax *= 0.9;
     if (this.gliding) vmax *= 1.06;
-    let target = vmax * (this.grounded && !strong ? surf.max : 1);
+    // 近道はすこし走りやすい。何もしないと本道と同じくらい、加速して入ると得をする
+    let target = vmax * (this.grounded && !strong ? Math.max(surf.max, this.q.path.ease) : 1);
     this.steer = damp(this.steer, steer, Math.abs(steer) > Math.abs(this.steer) ? 11 : 15, dt);
     if (this.grounded && !this.drifting && !strong) target *= 1 - 0.075 * Math.abs(this.steer);
     if (this.boostT > 0) {
@@ -423,6 +425,7 @@ export class Kart {
     // ---- 壁 ----
     const rad = this.daruma > 0 ? 1.35 : RADIUS;
     if (q.edge !== "fall" && q.over > -rad) this.wall(q, q.over + rad, dt);
+    else if (this.guard && q.edge === "fall" && q.over > -1.3) this.wind(q, q.over + 1.3, dt);
     this.staticHits();
 
     // ---- 高さ ----
@@ -531,6 +534,31 @@ export class Kart {
     this.bounce(nx, nz, 0.34, dt);
     q.d -= pen * sg;
     this.course.fill(q);
+  }
+  // かんたん操作のとき、落ちるはしで内がわへ押しもどす風
+  wind(q, pen, dt) {
+    const sg = q.d > 0 ? 1 : -1, nx = -q.hz * sg, nz = q.hx * sg, w = clamp(pen, 0, 1);
+    if (pen > 1.2) {
+      const m = Math.min(pen - 1.2, 16 * dt);
+      this.x -= nx * m;
+      this.z -= nz * m;
+      q.d -= m * sg;
+      this.course.fill(q);
+    }
+    let vx = Math.sin(this.dir) * this.v + this.kx, vz = Math.cos(this.dir) * this.v + this.kz;
+    const vn = vx * nx + vz * nz;
+    if (vn <= 0) return;
+    if (vn > 4 && this.wallT <= 0 && !this.gliding) this.emit("wind", { nx, nz });
+    this.wallT = 0.25;
+    vx -= vn * nx * w;
+    vz -= vn * nz * w;
+    this.kx = this.kz = 0;
+    if (this.v > 0) {
+      const nd = Math.atan2(vx, vz);
+      this.v = Math.hypot(vx, vz);
+      this.yaw = wrapAngle(this.yaw + wrapAngle(nd - this.dir) * 0.8);
+      this.dir = nd;
+    }
   }
   // 法線 n（相手側へ向く）にぶつかって跳ね返る
   bounce(nx, nz, e, dt = 0.016) {

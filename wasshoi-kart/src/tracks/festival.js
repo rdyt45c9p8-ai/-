@@ -20,7 +20,7 @@ export default {
   ],
   sections: [{ from: 5.4, to: 8.4, surf: "stone" }],
   branches: [
-    { from: 0.5, to: 3.5, d0: 4, d1: -4, hw: 4, pts: [[128, 150, 1.5, 16]], ai: 0, base: { surf: "sand", side: "stone", shoulder: 0.6 }, needBoost: true },
+    { from: 0.5, to: 3.5, d0: 4, d1: -4, hw: 4, pts: [[128, 150, 1.5, 16]], ai: 0, base: { surf: "sand", side: "stone", shoulder: 0.6 }, needBoost: true, ease: 0.72 },
   ],
   ramps: [{ u: 8.5, h: 1.8, len: 9 }],
   pads: [{ u: 2.5, d: -3 }, { u: 8.42, d: 0 }],

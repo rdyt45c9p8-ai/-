@@ -14,7 +14,6 @@ export class Hud {
     this.o = o;
     root.innerHTML = "";
     root.className = "";
-    this.touch = o.touch;
     this.views = race.humans.map((r, i) => this.build(r, i, race.humans.length));
     if (race.humans.length > 1) {
       root.classList.add("two");
@@ -36,13 +35,13 @@ export class Hud {
       ${time ? "" : `<div class="h-rank"><b></b><i>位</i></div>`}
       <div class="h-sub" ${time ? `style="top:calc(14px + var(--st))"` : ""}><span class="tag lap"><b>1</b>/${R.laps}周</span><span class="tag cn">${CANDY_SVG}<b>0</b></span></div>
       <div class="h-time">0:00.00</div>
-      <div class="h-items"><div class="slot s1"><img alt=""><em></em></div><div class="slot s2"><img alt=""></div></div>
+      <div class="h-items"><div class="slot s1"><img alt=""><em></em><kbd></kbd></div><div class="slot s2"><img alt=""></div></div>
       <canvas class="h-map" width="420" height="420"></canvas>
       ${!time && n === 1 && innerHeight > 620 ? `<div class="h-list">${R.racers.map(() => `<div><b></b><img alt=""><span></span></div>`).join("")}</div>` : ""}
-      <div class="h-msg"></div><div class="h-warn"></div><div class="h-wrong">逆走しています</div><div class="h-count"></div>`);
+      <div class="h-keys"></div><div class="h-msg"></div><div class="h-warn"></div><div class="h-wrong">逆走しています</div><div class="h-count"></div>`);
     this.root.append(e);
     const q = (s) => e.querySelector(s);
-    return { r, e, rank: q(".h-rank"), rb: q(".h-rank b"), lap: q(".lap b"), cn: q(".cn b"), time: q(".h-time"), s1: q(".s1"), s2: q(".s2"), i1: q(".s1 img"), i2: q(".s2 img"), em: q(".s1 em"), map: q(".h-map"), msg: q(".h-msg"), warn: q(".h-warn"), wrong: q(".h-wrong"), count: q(".h-count"), smoke: q(".h-smoke"), list: [...e.querySelectorAll(".h-list div")], c: {} };
+    return { r, e, tb: this.o.tb[i] ?? [], keys: q(".h-keys"), kbd: q(".s1 kbd"), rank: q(".h-rank"), rb: q(".h-rank b"), lap: q(".lap b"), cn: q(".cn b"), time: q(".h-time"), s1: q(".s1"), s2: q(".s2"), i1: q(".s1 img"), i2: q(".s2 img"), em: q(".s1 em"), map: q(".h-map"), msg: q(".h-msg"), warn: q(".h-warn"), wrong: q(".h-wrong"), count: q(".h-count"), smoke: q(".h-smoke"), list: [...e.querySelectorAll(".h-list div")], c: {} };
   }
   layout(rects) {
     // rects: [x, y, w, h] 左下原点（0〜1）
@@ -54,6 +53,14 @@ export class Hud {
       const side = rects[0][2] < 0.9;
       Object.assign(this.div.style, side ? { left: "calc(50% - 3px)", top: 0, bottom: 0, width: "6px", height: "auto" } : { top: "calc(50% - 3px)", left: 0, right: 0, height: "6px", width: "auto" });
     }
+  }
+  // かんたん操作の案内。list: 1人ごとの { left, right, item }、タッチのときは null
+  guide(list) {
+    this.views.forEach((v, i) => {
+      const g = list?.[i];
+      v.kbd.textContent = g?.item ?? "";
+      v.keys.innerHTML = !list ? "" : g ? `<div><span>${g.left ? `<kbd>${g.left}</kbd><kbd>${g.right}</kbd>` : `<kbd>${g.stick}</kbd>`}曲がる</span><span><kbd>${g.item}</kbd>アイテム</span></div><small>アクセルは自動です</small>` : `<div>左右のボタンで曲がる</div><small>アクセルは自動です</small>`;
+    });
   }
   makeMap(c) {
     const m = c.main;
@@ -155,22 +162,26 @@ export class Hud {
       const n = r.roul ? 0 : k.item?.n ?? 0;
       const slot2 = r.roul && k.item ? "roul" : k.item2?.id ?? "";
       const s1 = r.roul && !k.item ? a : k.item?.id ?? "", s2 = slot2 === "roul" ? IDS[(tick * 5) % IDS.length] : slot2;
-      this.set(v, "i1", s1, (x) => this.icon([v.i1, v === this.views[0] && this.touch ? this.o.tb.i1 : null], x));
+      this.set(v, "i1", s1, (x) => {
+        this.icon([v.i1, ...v.tb.map((t) => t.i1)], x);
+        for (const t of v.tb) t.b.classList.toggle("has", !!x);
+      });
       this.set(v, "i2", s2, (x) => {
-        this.icon([v.i2, v === this.views[0] && this.touch ? this.o.tb.i2 : null], x);
+        this.icon([v.i2, ...v.tb.map((t) => t.i2)], x);
         v.s2.style.visibility = x ? "" : "hidden";
-        if (this.touch) this.o.tb.r2.classList.toggle("hide", !x);
+        for (const t of v.tb) t.r2.classList.toggle("hide", !x);
       });
       const nn = k.item && k.item.n > 1 && !(r.roul && !k.item) ? "×" + k.item.n : "";
       this.set(v, "n", nn, (x) => {
         v.em.textContent = x;
-        if (this.touch) this.o.tb.em.textContent = x;
+        for (const t of v.tb) t.em.textContent = x;
       });
       this.set(v, "ready", !!k.item, (x) => {
         v.s1.classList.toggle("got", x);
-        if (this.touch) this.o.tb.b.classList.toggle("ready", x);
+        for (const t of v.tb) t.b.classList.toggle("ready", x);
       });
       void n;
+      this.set(v, "keys", !r.finished && R.state !== "over" && R.t < 6.5, (x) => v.keys.classList.toggle("on", x));
       this.set(v, "smoke", k.smoke > 0.35, (x) => v.smoke.classList.toggle("on", x));
       this.set(v, "wrong", k.wrongT > 0.9 && !r.finished && R.state === "race", (x) => v.wrong.classList.toggle("on", x));
       if (v.warnT > 0) {

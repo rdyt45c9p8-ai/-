@@ -1,7 +1,7 @@
 // 記録と設定。保存できない環境でも遊べるようにする
 const KEY = "wasshoi-kart-v1";
 const DEF = {
-  set: { bgm: 0.7, se: 0.85, quality: "auto", autoAcc: null, assist: null, shake: true, swap: false },
+  set: { bgm: 0.7, se: 0.85, quality: "auto", easy: null, autoAcc: null, assist: null, shake: true, swap: false },
   last: { chars: ["kohaku", "mike"], karts: ["hayate", "korori"], cls: 1, mirror: false, course: "harbor", cup: "hanabi" },
   gp: {}, // `${cup}|${cls}|${mirror}` → 順位（0が1位）
   best: {}, // `${course}|${cls}` → { time, lap, char, kart }

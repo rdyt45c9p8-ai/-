@@ -490,6 +490,7 @@ export class Course {
     const base = clean(flipSec({ hw: 8, shoulder: 5, edge: "rail", side: "grass", surf: "asphalt", ...def.base }));
     const secs = (def.sections ?? []).map((s) => clean(flipSec(s)));
     this.main = new Path({ id: 0, pts: flipPts(def.pts), closed: true, base, sections: secs, relax: def.relax, ySmooth: def.ySmooth });
+    this.main.ease = 0;
     this.L = this.main.L;
     this.paths = [this.main];
     this.branches = [];
@@ -509,6 +510,7 @@ export class Course {
       p.span = mod(s1 - s0, this.L);
       p.aiRate = b.ai ?? 0.3;
       p.needBoost = !!b.needBoost;
+      p.ease = b.ease ?? 0;
       p.name = b.name;
       this.paths.push(p);
       this.branches.push(p);

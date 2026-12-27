@@ -2,6 +2,7 @@
 import * as THREE from "three";
 import { Kart, CLASSES, collideKarts } from "./kart.js";
 import { Driver } from "./ai.js";
+import { EasyDriver } from "./easy.js";
 import { gridSlot } from "./trackmesh.js";
 import { RacerModel } from "./models.js";
 import { Pickups } from "./pickups.js";
@@ -258,10 +259,23 @@ export class Race {
     const c = -Math.sign(dA) * clamp(over / 6, 0, 1) * (edge === "fall" ? 1.05 : 0.62) * k0;
     return clamp(steer + c, -1, 1);
   }
+  // かんたん操作で、アイテムを後ろと前のどちらへ投げるか
+  easyDir(r) {
+    const k = r.kart, id = k.item.id;
+    const near = (d0, d1, w) => this.racers.some((o) => {
+      if (o === r || o.finished || o.kart.invincible) return false;
+      const dx = o.kart.x - k.x, dz = o.kart.z - k.z, sn = Math.sin(k.yaw), cs = Math.cos(k.yaw);
+      const f = dx * sn + dz * cs;
+      return f > d0 && f < d1 && Math.abs(dz * sn - dx * cs) < w + Math.abs(f) * 0.08;
+    });
+    if (id === "suika") return [near(-22, -2, 2.2) && !near(2, 40, 2.6), false];
+    if (id === "mochi") return [false, !near(-22, -2, 3.4) && near(9, 34, 3)];
+    return [false, false];
+  }
   update(dt, inputs, opts) {
     this.time += dt;
     const N = this.racers;
-    if (this.state === "count") this.countdown(dt, inputs);
+    if (this.state === "count") this.countdown(dt, inputs, opts);
     const running = this.state === "race" || this.state === "over";
     if (running) this.t += dt;
     if (running) {
@@ -270,17 +284,30 @@ export class Race {
         let inp;
         if (r.human >= 0 && !r.finished) {
           const s = inputs[r.human];
-          inp = r.inp;
-          inp.acc = s.acc;
-          inp.brk = s.brk;
-          inp.drift = s.drift;
-          inp.steer = opts.assist[r.human] ? this.assist(r, s.steer, 1) : s.steer;
+          k.guard = !!opts.easy;
+          if (opts.easy) {
+            const ez = (r.easy ??= new EasyDriver(k));
+            inp = ez.think(dt, this, s.steer);
+            if (s.brk) {
+              inp.acc = inp.drift = false;
+              inp.brk = true;
+              ez.stuck = 0;
+            }
+          } else {
+            r.easy = null;
+            inp = r.inp;
+            inp.acc = s.acc;
+            inp.brk = s.brk;
+            inp.drift = s.drift;
+            inp.steer = opts.assist[r.human] ? this.assist(r, s.steer, 1) : s.steer;
+          }
           if (s.item) {
             if (r.roul) r.roul.t += 0.5;
-            else if (k.item) this.items.use(r, s.itemBack, s.itemFwd);
+            else if (k.item) this.items.use(r, ...(opts.easy ? this.easyDir(r) : [s.itemBack, s.itemFwd]));
           }
           r.lookBack = s.look;
         } else {
+          k.guard = false;
           k.speedK = r.human >= 0 ? 0.9 : this.rubber(r);
           inp = r.driver.think(dt, this);
           if (r.finished) inp.drift = false;
@@ -332,14 +359,15 @@ export class Race {
     }
     if (this.ghost) this.playGhost(dt);
   }
-  countdown(dt, inputs) {
+  countdown(dt, inputs, opts) {
     const p0 = this.cd;
     this.cd -= dt;
     for (const h of this.humans) {
-      const on = inputs[h.human].pressAcc;
+      // かんたん操作では、よいころあいに自動でアクセルをふむ（小さなロケットスタート）
+      const on = opts.easy ? this.cd < 0.4 : inputs[h.human].pressAcc;
       if (on && h.press === null) h.press = this.cd;
       if (!on) h.press = null;
-      h.rev = damp(h.rev ?? 0, on ? 1 : 0, 6, dt);
+      h.rev = damp(h.rev ?? 0, on || (opts.easy && this.cd < 2) ? 1 : 0, 6, dt);
     }
     for (let n = 3; n >= 1; n--)
       if (p0 > n && this.cd <= n) {
@@ -511,6 +539,9 @@ export class Race {
         fx.wallSpark(k.x, k.y, k.z, e.nx, e.nz, clamp(e.vn / 12, 0.4, 1.6));
         S("wall", clamp(e.vn / 16, 0.2, 0.9));
         if (me) this.hud("shake", r, { k: clamp(e.vn / 30, 0.05, 0.5) });
+      } else if (e.type === "wind") {
+        fx.pop(k.x + e.nx * 1.3, k.y + 0.5, k.z + e.nz * 1.3, [0xffffff, 0xbfeaff], 9, 0.2);
+        S("hop", 0.4, 0.7);
       } else if (e.type === "bump") {
         fx.wallSpark(e.x, e.y, e.z, 0, 0, 0.5);
         S("bump", clamp(e.j / 12, 0.2, 0.8));

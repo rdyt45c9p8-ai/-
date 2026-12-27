@@ -65,28 +65,45 @@ export function course(s, mode) {
   }).join("")}</div></div>
   <div class="gofoot"><button class="btn main" data-act="goRace">このコースで走る</button></div></div>`;
 }
-export function how(touch) {
-  return `<div class="scr" id="how">${head("あそびかた")}<div class="sheet"><div class="noren">${pole}</div><div class="panel scroll">
+const itemTable = () => `<h2>アイテム</h2><div class="itab">${Object.entries(ITEMS).filter(([k]) => k !== "chili3").map(([k, v]) => `<div><img src="${itemIcon(k)}" alt=""><span><b>${v.name}</b>${v.desc}</span></div>`).join("")}</div>`;
+const sheet = (body) => `<div class="scr" id="how">${head("あそびかた")}<div class="sheet"><div class="noren">${pole}</div><div class="panel scroll">${body}</div></div></div>`;
+const ARROW = [`<i class="tb"><svg viewBox="0 0 48 48"><path d="M31 8v32L11 24z"/></svg></i>`, `<i class="tb"><svg viewBox="0 0 48 48"><path d="M17 8l20 16-20 16z"/></svg></i>`];
+// かんたん操作の説明
+const howEasy = (touch) => sheet(`
+  <h2>使うのはこれだけ</h2>
+  <div class="ez2"><div><div class="pic">${touch ? ARROW.join("") : "<kbd>←</kbd><kbd>→</kbd>"}</div>曲がる</div><div><div class="pic">${touch ? `<i class="tb"><img src="${itemIcon("suika")}" alt=""></i>` : "<kbd>スペース</kbd>"}</div>アイテムを使う</div></div>
+  <h2>自動でしてくれること</h2>
+  <div class="ktab"><b>アクセル</b><span>いつも前へ進みます</span><b>ドリフト</b><span>カーブの方向をおしつづけると始まり、終わると「ためダッシュ」で加速します</span><b>ジャンプ技</b><span>ジャンプ台で技がきまり、着地で加速します</span><b>はみ出し防止</b><span>道のはしに近づくと、内がわへもどします</span><b>投げる向き</b><span>アイテムは、前か後ろの当たりやすいほうへ投げます</span></div>
+  <h2>速く走るこつ</h2>
+  <div class="ktab"><b>カーブ</b><span>曲がる方向を、カーブの終わりまでおしつづけます。火花が 緑、金、紅 と変わるほど、長く加速します</span><b>こんぺいとう</b><span>10個まで集まり、集めるほど最高速が上がります</span><b>すいつき走行</b><span>相手の真後ろを走り続けると、追いぬく勢いがつきます</span><b>近道</b><span>加速しているときに、わき道のほうをおすと入れます</span></div>
+  ${itemTable()}
+  <h2>ふたりで対戦</h2>
+  <div class="ktab">${touch ? `<b>ボタン</b><span>画面を半分ずつ使います。それぞれに左右とアイテムのボタンが出ます</span>` : `<b>1人目</b><span>A D で曲がる、スペースでアイテム</span><b>2人目</b><span>← → で曲がる、Enter でアイテム</span>`}</div>
+  <h2>ほかの遊び方</h2>
+  <div class="ktab"><b>ゲームパッド</b><span>スティックで曲がり、どのボタンでもアイテムを使います</span><b>くわしい操作</b><span>アクセルやドリフトも自分でしたいときは、「せってい」の「操作」を「くわしい」にします</span></div>`);
+export function how(touch, easy) {
+  if (easy) return howEasy(touch);
+  return sheet(`
   <h2>${touch ? "タッチの操作" : "キーボードの操作"}</h2>
   <div class="ktab">${touch ? `<b>左側をすべらせる</b><span>ハンドル</span><b>ドリフト</b><span>おすとジャンプ。おしたまま曲がるとドリフト</span><b>アイテム</b><span>おすと使う。下へはらうと後ろ、上へはらうと前に投げる</span><b>アクセル</b><span>自動。「せってい」で変えられます</span>` : `<b>↑ / W</b><span>アクセル</span><b>← → / A D</b><span>ハンドル</span><b>↓ / S</b><span>ブレーキ、バック</span><b>スペース / Shift</b><span>ジャンプ。おしたまま曲がるとドリフト</span><b>Z / X / E</b><span>アイテムを使う。↓ をおしながらだと後ろへ</span><b>F</b><span>アイテムを前へ投げる</span><b>C</b><span>後ろを見る</span><b>Esc / P</b><span>一時停止</span>`}<b>ゲームパッド</b><span>A アクセル、B ブレーキ、R ドリフト、L アイテム、Y 後ろを見る</span></div>
   <h2>速く走るこつ</h2>
   <div class="ktab"><b>ためダッシュ</b><span>ドリフトを続けると火花が 緑、金、紅 と変わります。はなすと、色に合わせて長く加速します</span><b>ロケットスタート</b><span>3つ目のちょうちんが光ったあと、少し待ってから${touch ? "ドリフトボタン" : "アクセル"}をおします</span><b>ジャンプ技</b><span>ジャンプ台から飛んだ瞬間にドリフトボタンをおすと、着地で加速します</span><b>こんぺいとう</b><span>10個まで集まり、集めるほど最高速が上がります</span><b>すいつき走行</b><span>相手の真後ろを走り続けると、追いぬく勢いがつきます</span><b>近道</b><span>砂や草の道は、加速中なら遅くなりません</span></div>
-  <h2>アイテム</h2><div class="itab">${Object.entries(ITEMS).filter(([k]) => k !== "chili3").map(([k, v]) => `<div><img src="${itemIcon(k)}" alt=""><span><b>${v.name}</b>${v.desc}</span></div>`).join("")}</div>
+  ${itemTable()}
   <h2>ふたりで対戦のキー</h2>
-  <div class="ktab"><b>1人目</b><span>W A S D で運転、左Shift でドリフト、E でアイテム</span><b>2人目</b><span>矢印キーで運転、右Shift でドリフト、Enter でアイテム</span></div>
-  </div></div></div>`;
+  <div class="ktab"><b>1人目</b><span>W A S D で運転、左Shift でドリフト、E でアイテム</span><b>2人目</b><span>矢印キーで運転、右Shift でドリフト、Enter でアイテム</span></div>`);
 }
 const rng = (k, v) => `<input type="range" min="0" max="1" step="0.05" value="${v}" data-rng="${k}" aria-label="${k === "bgm" ? "音楽" : "効果音"}の大きさ">`;
 const tog = (k, v) => `<button class="tog ${v ? "on" : ""}" data-act="opt" data-v="${k}" aria-pressed="${v}" aria-label="切りかえ"></button>`;
 export function settings(o, inRace) {
   const s = store.d.set;
   return `<div class="scr" id="set">${head("せってい")}<div class="sheet"><div class="noren">${pole}</div><div class="panel scroll">
+  <div class="row wrap"><span>操作<small>${o.easy ? "左右とアイテムだけ。ほかは自動です" : "アクセル、ブレーキ、ドリフトも自分でします"}</small></span>${seg("easy", [["1", "かんたん"], ["0", "くわしい"]], o.easy ? "1" : "0")}</div>
   <label class="row"><span>音楽</span>${rng("bgm", s.bgm)}</label><label class="row"><span>効果音</span>${rng("se", s.se)}</label>
   <div class="row wrap"><span>画質<small>カクカクするときは「かるい」に${inRace ? "。次のレースから変わります" : ""}</small></span>${seg("quality", [["auto", "自動"], ["high", "きれい"], ["mid", "ふつう"], ["low", "かるい"]], s.quality)}</div>
-  <div class="row"><span>自動アクセル<small>ずっと前へ進みます</small></span>${tog("autoAcc", o.autoAcc)}</div>
-  <div class="row"><span>ハンドル補助<small>コースから落ちにくくなります</small></span>${tog("assist", o.assist)}</div>
+  ${o.easy ? "" : `<div class="row"><span>自動アクセル<small>ずっと前へ進みます</small></span>${tog("autoAcc", o.autoAcc)}</div>
+  <div class="row"><span>ハンドル補助<small>コースから落ちにくくなります</small></span>${tog("assist", o.assist)}</div>`}
   <div class="row"><span>画面のゆれ</span>${tog("shake", s.shake)}</div>
-  <div class="row"><span>タッチのボタンを左右入れかえ</span>${tog("swap", s.swap)}</div>
+  <div class="row"><span>${o.easy ? "アイテムボタンを左に置く<small>スマホを横にしたとき</small>" : "タッチのボタンを左右入れかえ"}</span>${tog("swap", s.swap)}</div>
   ${inRace ? "" : `<div class="row" style="border:0"><span>記録と成績を消す<small>元にはもどせません</small></span><button class="btn sm" data-act="wipe">消す</button></div>`}
   </div></div></div>`;
 }
@@ -107,15 +124,25 @@ export function timeResult(o) {
   <div class="acts"><button class="btn" data-act="quit">コース選びへ</button><button class="btn main" data-act="retry" data-auto>もう一度走る</button></div></div></div></div>`;
 }
 export const podium = (o) => `<div class="scr" id="podium"><div class="ttl">${o.cup}<small>${o.text}</small></div><div class="acts"><button class="btn main" data-act="podiumEnd" data-auto>メニューへもどる</button></div></div>`;
-export const TIPS = [
-  "ドリフトの火花が紅色になるまでためると、いちばん長く加速します。",
+const TIPS = [
   "こんぺいとうは10個まで。転ぶといくつか落としてしまいます。",
-  "とりもちは後ろに置くだけでなく、前にも投げられます。",
   "シャボンバリアは、大玉花火もふせぎます。",
-  "ジャンプ台の先でドリフトボタンをおすと、着地で加速します。",
-  "3つ目のちょうちんが光ったら、ひと呼吸おいてアクセル。",
-  "砂や草の近道は、加速アイテムがあるときが使いどころです。",
   "どどん太鼓は、近づいてきたアイテムも消せます。",
   "軽いカートは曲がりやすく、重いカートはぶつかり合いに強くなります。",
   "1位を走っているときは、大玉花火の警告に気をつけて。",
 ];
+const EASY_TIPS = [
+  "アクセルは自動です。左右とアイテムだけで走れます。",
+  "カーブの方向をおしつづけると、ドリフトして加速します。",
+  "ジャンプ台では自動で技がきまり、着地で加速します。",
+  "加速しているときに、わき道のほうをおすと近道に入れます。",
+  "アイテムは、前か後ろの当たりやすいほうへ自動で投げます。",
+];
+const FULL_TIPS = [
+  "ドリフトの火花が紅色になるまでためると、いちばん長く加速します。",
+  "とりもちは後ろに置くだけでなく、前にも投げられます。",
+  "ジャンプ台の先でドリフトボタンをおすと、着地で加速します。",
+  "3つ目のちょうちんが光ったら、ひと呼吸おいてアクセル。",
+  "砂や草の近道は、加速アイテムがあるときが使いどころです。",
+];
+export const tips = (easy) => [...TIPS, ...(easy ? EASY_TIPS : FULL_TIPS)];

@@ -97,7 +97,7 @@ class App {
   // ---- 設定 ----
   get opt() {
     const s = store.d.set;
-    return { autoAcc: s.autoAcc ?? this.touchMode, assist: s.assist ?? this.touchMode };
+    return { easy: s.easy ?? true, autoAcc: s.autoAcc ?? this.touchMode, assist: s.assist ?? this.touchMode };
   }
   get level() {
     const q = store.d.set.quality;
@@ -305,7 +305,7 @@ class App {
       this.show(S.menu(), "menu");
     } else if (a === "mode") {
       ok();
-      if (v === "how") return this.show(S.how(this.touchMode), "how");
+      if (v === "how") return this.show(S.how(this.touchMode, this.opt.easy), "how");
       if (v === "set") return this.show(S.settings(this.opt), "set");
       this.mode = v;
       this.pick = 0;
@@ -399,6 +399,11 @@ class App {
       this.autoLv = null;
       store.save();
       this.applySettings();
+      this.rerender(S.settings(this.opt, this.kind === "race"), "set");
+    } else if (a === "easy") {
+      ok();
+      store.d.set.easy = v === "1";
+      store.save();
       this.rerender(S.settings(this.opt, this.kind === "race"), "set");
     } else if (a === "opt") {
       ok();
@@ -531,7 +536,7 @@ class App {
     this.snd.duck(false);
     this.snd.stop(0.4);
     this.snd.prepare(id);
-    const tip = S.TIPS[Math.floor(Math.random() * S.TIPS.length)];
+    const tips = S.tips(this.opt.easy), tip = tips[Math.floor(Math.random() * tips.length)];
     return this.swap(async () => {
       this.loadWorld(id, mirror);
       const ents = gp ? gp.entries : again && this.lastEnts && !time ? this.lastEnts : this.entries();
@@ -546,8 +551,9 @@ class App {
       this.race = new Race({ world: this.world, fx: this.fx, audio: this.snd, entries: ents, cls: time ? 1 : s.cls, laps: def.laps, mode: time ? "time" : "race", hud: (t, r, d) => this.onRace(t, r, d), ghost, softShadow: !this.Q.shadow });
       this.cams = this.race.humans.map(() => new ChaseCam(this.aspect, this.world.far));
       this.show("", null);
-      const tb = { b: $(".t-item"), i1: $(".t-item .i1"), i2: $(".t-item .i2"), em: $(".t-item em"), r2: $(".t-item .r2") };
-      this.hud = new Hud(this.hudRoot, this.race, { touch: this.players === 1, tb, onPause: () => this.pause() });
+      const btn = (e) => ({ b: e, i1: $(".i1", e), i2: $(".i2", e), em: $("em", e), r2: $(".r2", e) });
+      const [man, p1, p2] = $$(".t-item", this.touchRoot).map(btn);
+      this.hud = new Hud(this.hudRoot, this.race, { tb: [[man, p1], [p2]], onPause: () => this.pause() });
       this.kind = "race";
       this.resultT = 0;
       this.input.resetTouch();
@@ -578,10 +584,22 @@ class App {
       this.hudRoot.classList.toggle("hide", ["set", "result", "standings"].includes(this.scr));
       this.hud.views.forEach((v) => (v.e.style.visibility = intro ? "hidden" : ""));
       this.hud.pauseB.style.visibility = intro ? "hidden" : "";
-      const T = this.touchMode && n === 1;
+      const easy = this.opt.easy, T = this.touchMode && (n === 1 || easy);
       document.body.classList.toggle("touch", T);
+      document.body.classList.toggle("easy", easy);
       this.input.touch.on = T;
-      this.touchRoot.classList.toggle("hide", !T || intro || this.paused || this.race.humans[0].finished || !!this.scr);
+      $(".t-man").classList.toggle("hide", easy);
+      $$(".t-pad").forEach((p, i) => {
+        const r = this.rects[i];
+        p.classList.toggle("hide", !easy || !r || this.race.humans[i].finished);
+        if (!r) return;
+        Object.assign(p.style, { left: r[0] * 100 + "%", bottom: r[1] * 100 + "%", width: r[2] * 100 + "%", height: r[3] * 100 + "%" });
+        p.classList.toggle("wide", r[2] * innerWidth > 600);
+        p.classList.toggle("half", n > 1);
+      });
+      const keys = (i) => (this.input.pads[i] ? { stick: "スティック", item: "Aボタン" } : n > 1 && i === 0 ? { left: "A", right: "D", item: "スペース" } : { left: "←", right: "→", item: n > 1 ? "Enter" : "スペース" });
+      this.hud.guide(!easy ? null : T ? [null, null] : [keys(0), keys(1)]);
+      this.touchRoot.classList.toggle("hide", !T || intro || this.paused || this.race.humans.every((h) => h.finished) || !!this.scr);
       $(".t-guide").classList.toggle("hide", this.race.t > 12);
     } else {
       this.touchRoot?.classList.add("hide");
@@ -610,7 +628,10 @@ class App {
         this.snd.stop(0.15);
         this.snd.jingle(this.mode === "time" || p < 3 ? "win" : p < 6 ? "ok" : "lose");
         this.touchRoot.classList.add("hide");
-      } else this.snd.play("lap");
+      } else {
+        this.snd.play("lap");
+        this.layout();
+      }
     } else if (type === "shake" && i >= 0) {
       if (store.d.set.shake) this.cams[i]?.bump(d.k);
       if (d.k > 0.25) this.buzz(d.k * 60);
@@ -765,9 +786,9 @@ class App {
         return;
       }
       const o = this.opt;
-      const inp = R.humans.map((h) => this.input.read(h.human, n, dt, { autoAcc: o.autoAcc }));
+      const inp = R.humans.map((h) => this.input.read(h.human, n, dt, o));
       if (inp.some((q) => q.pause)) return this.pause();
-      R.update(dt, inp, { assist: [o.assist, o.assist] });
+      R.update(dt, inp, { easy: o.easy, assist: [o.assist, o.assist] });
       this.fx.update(dt);
       this.world.update(dt, R);
       R.humans.forEach((h, i) => {
