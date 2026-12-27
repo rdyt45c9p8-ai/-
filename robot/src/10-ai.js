@@ -11,8 +11,8 @@ class Brain {
   constructor(m) { this.m = m; this.cd = rand(1.4, 3.4); this.sd = pick([-1, 1]); this.swT = rand(1, 3); this.re = 0; this.q = null; this.mode = 'strafe'; this.modeT = 0; this.seen = 0; this.lead = 0.5; }
   // 狙う相手を選ぶ
   find() {
-    const m = this.m; let best = null, bs = 1e9;
-    for (const e of game.ents) { if (e.team === m.team || !e.alive || e.state === 'drop') continue; for (const p of e.parts) { if (!p.alive || p.lock === false) continue; const s = p.pos.distanceTo(m.pos) * (e.player ? 0.62 : 1) * (p.weak ? 0.8 : 1); if (s < bs) { bs = s; best = p; } } }
+    const m = this.m; let best = null, bs = 1e9; for (const d of game.decoys) if (d.team !== m.team && d.alive) return d.parts[0];
+    for (const e of game.ents) { if (e.team === m.team || !e.alive || e.state === 'drop' || e.hidden && e.pos.distanceTo(m.pos) > 24) continue; for (const p of e.parts) { if (!p.alive || p.lock === false) continue; const s = p.pos.distanceTo(m.pos) * (e.player ? 0.62 : 1) * (p.weak ? 0.8 : 1); if (s < bs) { bs = s; best = p; } } }
     return best;
   }
   token() { let n = 0; for (const e of game.ents) if (e !== this.m && e.brain && e.brain.q && e.tgt && e.tgt.owner === game.player) n++; return n < [2, 3, 5][save.opt.level]; }
@@ -22,8 +22,8 @@ class Brain {
     const m = this.m, c = m.ctrl; m.resetCtrl(); m.windup = 0; if (!m.alive || m.state === 'drop') return;
     this.re -= dt; if (this.re < 0 || !m.tgt || !m.tgt.alive) { m.tgt = this.find(); this.re = rand(2, 4); }
     const T = m.tgt; if (!T || game.calm) { m.faceAim = false; if (this.home) this.go(this.home, 12); this.q = null; return; }
-    const O = T.owner, dx = T.pos.x - m.pos.x, dz = T.pos.z - m.pos.z, d = hyp(dx, dz) || 1, v = O.vel || _v4.set(0, 0, 0); m.faceAim = true;
-    const tl = this.lead * clamp(d / 210, 0, 0.7); m.aim.x = damp(m.aim.x, T.pos.x + v.x * tl, 7, dt); m.aim.y = damp(m.aim.y, T.pos.y + v.y * tl * 0.5, 7, dt); m.aim.z = damp(m.aim.z, T.pos.z + v.z * tl, 7, dt);
+    const O = T.owner, dx = T.pos.x - m.pos.x, dz = T.pos.z - m.pos.z, d = hyp(dx, dz) || 1; m.faceAim = true;
+    const tl = this.lead * clamp(d / 210, 0, 0.7), lost = O.hidden && d > 24, fog = lost ? 34 : O.ecmT > 0 ? 17 : 0; if (this.deaf > 0) { this.deaf -= dt; if (Math.random() < dt * 5) fx.arc(m.center, _v4.copy(m.center).add(_v0.set(randS(7), rand(4, 9), randS(7))), C_WHITE, 2, 3); } if (fog) { this.fg = (this.fg || 0) - dt; if (this.fg <= 0) { this.fg = rand(0.4, 0.9); this.fx = randS(fog); this.fz = randS(fog); } } const ox = fog ? this.fx || 0 : 0, oz = fog ? this.fz || 0 : 0, vq = O.vel || _v4.set(0, 0, 0); m.aim.x = damp(m.aim.x, T.pos.x + vq.x * tl + ox, 7, dt); m.aim.y = damp(m.aim.y, T.pos.y + vq.y * tl * 0.5, 7, dt); m.aim.z = damp(m.aim.z, T.pos.z + vq.z * tl + oz, 7, dt); if (lost) dt *= 0.45;
     this.cd -= dt * LEVEL[save.opt.level].atk; this.swT -= dt; if (this.swT < 0) { this.swT = rand(1.4, 3.6); this.sd = -this.sd; if (Math.random() < 0.3) this.sd = pick([-1, 1]); } if (m.block && this.swT > 0.4) { this.swT = 0.4; this.sd = -this.sd; }
     if (m.ace) return this.ace(dt, T, O, dx / d, dz / d, d);
     const F = FOE[m.kind];
@@ -50,7 +50,7 @@ class Brain {
   // エース機どうしの戦い方
   ace(dt, T, O, ux, uz, d) {
     const m = this.m, c = m.ctrl, foe = m.team === 1, lv = save.opt.level, rage = m.hp < m.maxHp * 0.5; this.modeT -= dt; if (this.gd > 0) { this.gd -= dt; c.guard = true; } if (this.bt === undefined) { this.bt = 1; this.ck = 0.6; }
-    if (m.busy) { if (m.state === 'slash' && m.combo < 2 && Math.random() < dt * 14) c.melee = true; return; }
+    if (m.busy) { if (m.state === 'slash' && Math.random() < dt * 12) c.melee = true; return; }
     // 斬りかかられたら防ぐか、よける
     const att = O.mt && O.mt.owner === m && (O.state === 'lunge' || O.state === 'slash'); if (att && d < 42 && O.st !== this.last && !this.rx) { this.rx = 0.5; const r = Math.random(); if (r < [0.18, 0.32, 0.5][lv]) { this.gd = 0.55; c.guard = true; } else if (r < [0.4, 0.62, 0.8][lv]) { c.mx = -ux * 0.6 + uz * this.sd; c.mz = -uz * 0.6 - ux * this.sd; c.dash = true; } } if (this.rx > 0) this.rx -= dt; else this.rx = 0;
     if (!c.dash && !c.guard && this.threat() && Math.random() < dt * [3, 6, 10][lv]) { const l = hyp(uz * this.sd + ux * 0.2, -ux * this.sd + uz * 0.2); c.mx = (uz * this.sd + ux * 0.2) / l; c.mz = (-ux * this.sd + uz * 0.2) / l; c.dash = true; }
@@ -58,9 +58,10 @@ class Brain {
     if (this.modeT < 0) { this.modeT = rand(1.4, 3); const r = Math.random(); this.mode = r < 0.34 ? 'strafe' : r < 0.56 ? 'close' : r < 0.72 ? 'air' : 'melee'; if (O.kind === 'turret' || O.kind === 'boss') this.mode = r < 0.7 ? 'strafe' : 'air'; }
     let fw = 0, st = this.sd; if (this.mode === 'melee') { fw = 1; st *= 0.35; if (m.ramCd > 0) this.mode = 'strafe'; if (d < 62 && !m.heat && this.cd < 1.2) { c.melee = true; this.modeT = 0; this.cd = rand(2, 3.4); return; } } else if (this.mode === 'close') fw = d > 38 ? 0.9 : 0; else fw = d > 85 ? 0.8 : d < 42 ? -0.7 : 0;
     const l = hyp(fw, st) || 1; c.mx = (ux * fw + uz * st) / l; c.mz = (uz * fw - ux * st) / l; c.boost = m.en > 30 && !m.heat; if (this.mode === 'air' && m.en > 25) c.jump = this.modeT > 0.9; if (m.block && m.block.h > 8) c.jump = true;
+    if (m.pod && m.podT <= 0 && m.pod.ai && d < 170 && !this.deaf && Math.random() < dt * 0.35) c.pod = true;
     // 距離と残りの弾に合う武器へ持ち替える
     this.wt = (this.wt || 0) - dt; const A = m.arm; if (m.chg <= 0 && (this.wt < 0 || A.n <= 0)) { this.wt = rand(1.8, 4); let sum = 0; const L = m.arms.map((q, i) => { const W = q.W, ok = q.n >= Math.min(W.ammo, W.auto ? 12 : 1) && d > W.rng[0] - 6 && d < W.rng[1] && !(m.allow && !m.allow.includes(q.id)), v = ok ? W.ai * (i === m.sel ? 0.6 : 1) : 0; sum += v; return v; }); if (sum > 0) { let r = rand(sum), i = 0; while (i < L.length - 1 && (r -= L[i]) > 0) i++; c.arm = i; } }
-    this.bt -= dt; const W = m.arm.W; if (this.bt < 0 && m.ammo > 0 && d < W.rng[1] + 25) { c.fire = W.k === 'charge' ? m.chg < this.ck : true; if (!c.fire) { this.bt = rand(0.25, 0.7); this.ck = rand(0.3, 1); } if (this.bt < (W.auto ? -1.7 : -1.1) && W.k !== 'charge') this.bt = rand(0.5, 1.3) * (rage ? 0.6 : 1) / LEVEL[lv].atk; }
+    this.bt -= dt; const W = m.arm.W; if (W.k === 'melee') { if (this.bt < 0 && d < 70 && !m.heat) { c.fire = true; this.bt = rand(1, 2.2) / LEVEL[lv].atk; } return; } if (this.bt < 0 && m.ammo > 0 && d < W.rng[1] + 25) { c.fire = W.k === 'charge' ? m.chg < this.ck : true; if (!c.fire) { this.bt = rand(0.25, 0.7); this.ck = rand(0.3, 1); } if (this.bt < (W.auto ? -1.7 : -1.1) && W.k !== 'charge') this.bt = rand(0.5, 1.3) * (rage ? 0.6 : 1) / LEVEL[lv].atk; }
   }
   go(p, near) { const m = this.m, dx = p.x - m.pos.x, dz = p.z - m.pos.z, d = hyp(dx, dz); if (d > near) { m.ctrl.mx = dx / d; m.ctrl.mz = dz / d; m.ctrl.boost = d > 60; } }
 }

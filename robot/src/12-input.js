@@ -5,7 +5,7 @@ const input = {
   release(n) { this.hold[n] = false; },
   reset() { this.keys = {}; this.hold = {}; this.tap = {}; this.lx = this.ly = 0; if (this.stick) { this.stick = null; $('stick').classList.remove('on'); } this.look = null; },
   init() {
-    const MAP = { ShiftLeft: 'dash', ShiftRight: 'dash', Space: 'jump', KeyF: 'melee', KeyQ: 'swap', Digit1: 'w0', Digit2: 'w1', Digit3: 'w2', Digit4: 'w3', Digit5: 'w4', KeyE: 'guard', KeyR: 'awaken', Tab: 'next', KeyJ: 'fire', KeyK: 'melee' };
+    const MAP = { ShiftLeft: 'dash', ShiftRight: 'dash', Space: 'jump', KeyF: 'melee', KeyQ: 'swap', Digit1: 'w0', Digit2: 'w1', Digit3: 'w2', Digit4: 'w3', Digit5: 'w4', KeyE: 'guard', KeyR: 'awaken', KeyC: 'pod', KeyX: 'pod', Tab: 'next', KeyJ: 'fire', KeyK: 'melee' };
     addEventListener('keydown', (e) => { audio.start(); if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return; if (e.code === 'Escape' || e.code === 'KeyP') { if (!e.repeat) ui.togglePause(); return; } if (game.state !== 'play') return; if (['Space', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault(); this.setTouch(false); this.keys[e.code] = true; if (MAP[e.code] && !e.repeat) this.press(MAP[e.code]); });
     addEventListener('keyup', (e) => { this.keys[e.code] = false; if (MAP[e.code]) this.release(MAP[e.code]); });
     addEventListener('blur', () => { this.reset(); if (game.state === 'play') ui.pause(); });
@@ -29,12 +29,12 @@ const input = {
   knob(x, y) { $('knob').style.transform = `translate(${x}px,${y}px)`; },
   free() { if (document.pointerLockElement) { this.freeing = true; document.exitPointerLock(); } },
   pad() {
-    const g = navigator.getGamepads ? [...navigator.getGamepads()].find((q) => q && q.connected) : null; if (!g) return null; const dz = (v) => (Math.abs(v) < 0.16 ? 0 : v), B = (i) => !!(g.buttons[i] && g.buttons[i].pressed), M = { 7: 'fire', 2: 'melee', 0: 'jump', 1: 'dash', 4: 'swap', 6: 'guard', 3: 'awaken', 5: 'next', 14: 'back', 15: 'swap' }; this.pb = this.pb || {}; if (g.buttons.some((b) => b.pressed)) audio.start();
+    const g = navigator.getGamepads ? [...navigator.getGamepads()].find((q) => q && q.connected) : null; if (!g) return null; const dz = (v) => (Math.abs(v) < 0.16 ? 0 : v), B = (i) => !!(g.buttons[i] && g.buttons[i].pressed), M = { 7: 'fire', 2: 'melee', 0: 'jump', 1: 'dash', 4: 'swap', 6: 'guard', 3: 'awaken', 5: 'next', 14: 'back', 15: 'swap', 11: 'pod', 12: 'pod' }; this.pb = this.pb || {}; if (g.buttons.some((b) => b.pressed)) audio.start();
     for (const i in M) { const on = B(i); if (on && !this.pb[i]) this.press(M[i]); if (!on && this.pb[i]) this.release(M[i]); this.pb[i] = on; } if (B(9) && !this.pb[9]) ui.togglePause(); this.pb[9] = B(9); return { x: dz(g.axes[0] || 0), y: -dz(g.axes[1] || 0), lx: dz(g.axes[2] || 0), ly: dz(g.axes[3] || 0) };
   },
   // カメラの向きを基準にした入力を機体へ渡す
   apply(m, dt) {
     const k = this.keys, c = m.ctrl, H = this.hold, t = this.tap, g = this.pad(); let x = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0), y = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0); if (this.stick) { x = this.sx || 0; y = this.sy || 0; } if (g) { if (g.x || g.y) { x = g.x; y = g.y; } this.lx += g.lx * 2.7 * dt; this.ly += g.ly * 1.8 * dt; }
-    const l = hyp(x, y); if (l > 1) { x /= l; y /= l; } const s = Math.sin(game.camYaw), q = Math.cos(game.camYaw); m.resetCtrl(); c.mx = s * y - q * x; c.mz = q * y + s * x; c.fire = !!(H.fire || t.fire); c.melee = !!t.melee; c.dash = !!t.dash; c.boost = !!H.dash; c.jump = !!(H.jump || t.jump); c.guard = !!H.guard; c.awaken = !!t.awaken; if (t.next) game.nextTarget(); const n = m.arms.length; if (t.swap) c.arm = (m.sel + 1) % n; if (t.back) c.arm = (m.sel + n - 1) % n; for (let i = 0; i < n; i++) if (t['w' + i]) c.arm = i; this.tap = {};
+    const l = hyp(x, y); if (l > 1) { x /= l; y /= l; } const s = Math.sin(game.camYaw), q = Math.cos(game.camYaw); m.resetCtrl(); c.mx = s * y - q * x; c.mz = q * y + s * x; c.fire = !!(H.fire || t.fire); c.melee = !!t.melee; c.dash = !!t.dash; c.boost = !!H.dash; c.jump = !!(H.jump || t.jump); c.guard = !!H.guard; c.awaken = !!t.awaken; c.pod = !!t.pod; if (t.next) game.nextTarget(); const n = m.arms.length; if (t.swap) c.arm = (m.sel + 1) % n; if (t.back) c.arm = (m.sel + n - 1) % n; for (let i = 0; i < n; i++) if (t['w' + i]) c.arm = i; this.tap = {};
   },
 };

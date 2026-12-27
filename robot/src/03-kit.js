@@ -135,7 +135,7 @@ class MechKit {
         a.fromArray(q, i * 3); b.fromArray(q, i * 3 + 3).sub(a); c.fromArray(q, i * 3 + 6).sub(a); b.cross(c).normalize();
         for (let j = 0; j < 3; j++) nn.push(b.x, b.y, b.z);
       }
-      const base = col(pal[part.color] || '#ff00ff'), glow = part.color === 'g' || part.color === 'h' ? 1 : 0;
+      const base = col(pal[part.color] || '#ff00ff'), glow = part.color === 'g' || part.color === 'h' || part.color === 'w' ? 1 : 0;
       const L = per[part.bone] || (per[part.bone] = { p: [], n: [], u: [], c: [], g: [] });
       for (let i = 0; i < cnt; i++) {
         const k = part.m ? i - (i % 3) + [0, 2, 1][i % 3] : i, cc = base, gv = glow || (g.e[k] ? -1 : 0);
@@ -150,7 +150,7 @@ class MechKit {
     geo.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint16Array(SI), 4)); geo.setAttribute('skinWeight', f32(SW, 4));
     const chunks = {};
     for (const k in per) { const L = per[k], h = new THREE.BufferGeometry(); h.setAttribute('position', f32(L.p, 3)); h.setAttribute('normal', f32(L.n, 3)); h.setAttribute('uv', f32(L.u, 2)); h.setAttribute('color', f32(L.c, 3)); h.setAttribute('aGlow', f32(L.g, 1)); h.computeBoundingSphere(); chunks[k] = h; }
-    return { geo, chunks, muzzle: this.muzzle, mz: this.mz || {}, arms: this.arms || {}, o: this.o || {}, bones: this.bones, idx: this.idx, nozzles: this.nozzles || [], tris: P.length / 9 };
+    return { geo, chunks, muzzle: this.muzzle, mz: this.mz || {}, arms: this.arms || {}, o: this.o || {}, tips: this.tips || {}, arms2: this.arms2 || {}, bones: this.bones, idx: this.idx, nozzles: this.nozzles || [], tris: P.length / 9 };
   }
 }
 
@@ -159,11 +159,11 @@ const rimColor = { value: col('#bcd8ff') };
 function armorMaterial() {
   const t = armorMaps(), m = new THREE.MeshStandardMaterial({ vertexColors: true, map: t.map, normalMap: t.normalMap, roughnessMap: t.orm, metalnessMap: t.orm, roughness: 1, metalness: 1, envMapIntensity: 1.0 });
   m.normalScale.set(0.75, 0.75);
-  m.userData.u = { uFlash: { value: 0 }, uGlow: { value: 2.2 }, uTint: { value: col('#000000') }, uRim: rimColor, uGrain: { value: grain() }, uBurn: { value: 0 } };
+  m.userData.u = { uFlash: { value: 0 }, uGlow: { value: 2.2 }, uTint: { value: col('#000000') }, uRim: rimColor, uGrain: { value: grain() }, uBurn: { value: 0 }, uCloak: { value: 0 } };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, m.userData.u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aGlow; varying float vGlow; varying vec3 vOP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow = aGlow; vOP = position;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGlow; varying vec3 vOP; uniform float uFlash, uGlow, uBurn; uniform vec3 uTint, uRim; uniform sampler2D uGrain; float gGrime, gWear;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGlow; varying vec3 vOP; uniform float uFlash, uGlow, uBurn, uCloak; uniform vec3 uTint, uRim; uniform sampler2D uGrain; float gGrime, gWear;')
       .replace('#include <color_fragment>', `#include <color_fragment>
         { float g1 = texture2D(uGrain, vOP.xy * .11 + vOP.z * .07).b, g2 = texture2D(uGrain, vOP.zy * .33 + vOP.x * .21).b;
           gGrime = smoothstep(.42, .8, g1 * .65 + g2 * .35 + uBurn * .4); gWear = max(0., -vGlow) * smoothstep(.40, .55, g2) + smoothstep(.80, .87, g2) * .5; gWear = clamp(gWear, 0., 1.);
@@ -173,8 +173,10 @@ function armorMaterial() {
       .replace('#include <opaque_fragment>', `
         float rim = pow(1.0 - max(dot(normalize(vViewPosition), normal), 0.0), 3.5);
         outgoingLight += uRim * rim * 0.22 + uTint * rim * rim * 1.5;
+        outgoingLight *= min(1., 1.25 / max(1e-3, max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b))));
         outgoingLight = mix(outgoingLight, vColor.rgb * uGlow, max(0., vGlow));
-        outgoingLight = mix(outgoingLight, vec3(2.2, 1.9, 1.5), uFlash);
+        outgoingLight = mix(outgoingLight, vec3(1.45, 1.25, 1.0), uFlash * .6);
+        if (uCloak > 0.) { if (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) < uCloak * .86) discard; outgoingLight += uRim * rim * 1.6 * uCloak; }
         #include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => 'armor';

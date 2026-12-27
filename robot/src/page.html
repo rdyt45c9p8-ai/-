@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>銀河戦線 ARKAION</title>
-<meta name="claude:search" content="帝国軍と共和国軍に分かれて戦う、大型ロボットの3Dアクションゲーム。歩行機、戦車、戦闘機、六脚機、一輪機、重砲撃機に乗り、1台に5種ずつの武器を持ち替えて、壊せる街、砂漠、氷原、月面を戦い抜く。陣営ごとに5つの作戦と、終わりのない無限戦線がある。スマホのタッチ操作、キーボードとマウス、ゲームパッドで遊べる。">
+<meta name="claude:search" content="帝国軍と共和国軍に分かれて戦う、大型ロボットの3Dアクションゲーム。1号機から10号機までの設計図の機体と、戦車や戦闘機などの特殊車両に乗る。1台に5種ずつの武器を持ち替え、頭、腕、肩、背中の部品も付け替えて、壊せる街、砂漠、氷原、月面を戦い抜く。陣営ごとに5つの作戦と、終わりのない無限戦線がある。スマホのタッチ操作、キーボードとマウス、ゲームパッドで遊べる。">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -28,10 +28,11 @@
 
   <div id="stat">
     <div class="hp-row"><span id="hpn">1000</span></div>
-    <div class="bar hp"><i id="hpl"></i><i id="hp"></i></div>
+    <div class="bar hp"><i id="hpl"></i><i id="hp"></i><i id="barH"></i></div>
     <div class="bar en"><i id="en"></i></div>
     <div class="bar ga"><i id="gauge"></i></div>
     <div id="goal"></div>
+    <div id="tag"></div>
   </div>
   <div id="boss"><span id="bossN"></span><div class="bar"><i id="bossL"></i><i id="bossB"></i></div></div>
   <div id="comm"><b id="commN"></b><p id="commT"></p></div>
@@ -49,8 +50,9 @@
     <button data-act="guard" class="b-guard">シールド</button>
     <button data-act="awaken" class="b-awk" id="awk">解除</button>
     <button data-act="next" class="b-next">標的</button>
+    <button data-act="pod" class="b-pod" id="podB"><i></i><b>肩</b><span></span></button>
   </div>
-  <div id="arms"><span id="armN"></span><div id="rack"><button data-act="w0"><small>1</small><b></b><em></em><i></i></button><button data-act="w1"><small>2</small><b></b><em></em><i></i></button><button data-act="w2"><small>3</small><b></b><em></em><i></i></button><button data-act="w3"><small>4</small><b></b><em></em><i></i></button><button data-act="w4"><small>5</small><b></b><em></em><i></i></button></div></div>
+  <div id="arms"><span id="armN"></span><div id="rack"><button data-act="w0"><small>1</small><b></b><em></em><i></i></button><button data-act="w1"><small>2</small><b></b><em></em><i></i></button><button data-act="w2"><small>3</small><b></b><em></em><i></i></button><button data-act="w3"><small>4</small><b></b><em></em><i></i></button><button data-act="w4"><small>5</small><b></b><em></em><i></i></button><button data-act="pod" id="podK"><small>C</small><b></b><em></em><i></i></button></div></div>
   <div id="white"></div>
 </div>
 
@@ -65,8 +67,8 @@
   <button class="back" data-go="title">戻る</button>
   <h2 class="ask">どちらにつく</h2>
   <div class="sides">
-    <button class="pick" data-side-pick="republic"><b>共和国軍</b><span>守る側。白いエース機アルカイオンと、5台の機体。</span></button>
-    <button class="pick" data-side-pick="empire"><b>帝国軍</b><span>攻める側。黒いエース機ノクスと、5台の機体。</span></button>
+    <button class="pick" data-side-pick="republic"><b>共和国軍</b><span>守る側。1号機から5号機までの機体に乗る。</span></button>
+    <button class="pick" data-side-pick="empire"><b>帝国軍</b><span>攻める側。6号機から10号機までの機体に乗る。</span></button>
   </div>
   <button class="go" id="sideGo" data-go="missions">共和国軍で戦う</button>
 </section>
@@ -83,7 +85,7 @@
   <button class="back" data-go="hangar-back">戻る</button>
   <div class="h-wrap">
     <div class="h-head"><h2 id="hName"></h2><p>資金 <span id="money">0</span></p></div>
-    <div class="tabs" role="tablist"><button data-tab="veh" role="tab">機体</button><button data-tab="arm" role="tab">武器</button><button data-tab="up" role="tab">強化</button><button data-tab="paint" role="tab">塗装</button></div>
+    <div class="tabs" role="tablist"><button data-tab="veh" role="tab">機体</button><button data-tab="arm" role="tab">武器</button><button data-tab="o" role="tab">頭</button><button data-tab="a" role="tab">腕</button><button data-tab="s" role="tab">肩</button><button data-tab="b" role="tab">背中</button><button data-tab="up" role="tab">強化</button><button data-tab="paint" role="tab">塗装</button></div>
     <div id="hList" class="scroll"></div>
     <button id="hTry" data-go="try">試し撃ち</button>
   </div>
@@ -101,6 +103,7 @@
         <tr><th>ダッシュ</th><td>ダッシュ（押し続けるとブースト）</td><td>Shift</td><td>○ / B</td></tr>
         <tr><th>上昇</th><td>上昇</td><td>スペース</td><td>× / A</td></tr>
         <tr><th>武器を持ち替える</th><td>下の1〜5の枠</td><td>1〜5・Q・ホイール</td><td>L1・十字キー左右</td></tr>
+        <tr><th>肩の装備を使う</th><td>肩</td><td>C</td><td>右スティック押しこみ・十字キー上</td></tr>
         <tr><th>シールド</th><td>シールド</td><td>E</td><td>L2</td></tr>
         <tr><th>リミッター解除</th><td>解除（もう一度で必殺技）</td><td>R</td><td>△ / Y</td></tr>
         <tr><th>標的を変える</th><td>標的</td><td>Tab・中クリック</td><td>R1</td></tr>
@@ -109,7 +112,9 @@
     <ul>
       <li>武器は1台に5種。使っていない武器にも弾は戻るので、持ち替えながら撃つと途切れない。</li>
       <li>撃ちつくして押し続けると、弾のある武器へ自動で持ち替える。</li>
-      <li>光の剣を持たない機体の格闘は、体当たりになる。</li>
+      <li>格納庫で、頭、腕、肩、背中の部品を付け替えられる。部品ごとに効果がちがう。</li>
+      <li>剣や槍を持っているときは「射撃」でも斬れる。銃を持っているときの「格闘」は、左腕の装備で戦う。</li>
+      <li>特殊車両の格闘は、体当たりになる。</li>
       <li>ダッシュの出だしは攻撃をすり抜ける。</li>
       <li>当たる直前にシールドを張ると、弾をはね返し、格闘の相手をよろけさせる。</li>
       <li>飛ぶ、走る、守るはエネルギーを使う。使い切るとしばらく動きが重くなる。</li>

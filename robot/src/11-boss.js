@@ -18,7 +18,7 @@ class Boss {
   get hull() { return (this._h = this._h || { owner: this, pos: this.ctr, r: 14, alive: true, hull: true }); }
   stagger() {}
   damage(d, o = {}) {
-    if (!this.alive || this.state === 'intro') return 0; let q = o.part || this.hull; if (!q.alive) q = this.hull; let k = 0.4, arm = null, weak = false;
+    if (!this.alive || this.state === 'intro') return 0; const sm = o.src && o.src.mod; if (sm && sm.crit && o.type !== 'melee' && Math.random() < sm.crit) { d *= 2; o.crit = true; } if (o.mark || sm && sm.smark && o.type === 'shot') this.markU = game.time + (o.mark || 6); if (game.time < (this.markU || 0)) d *= 1.3; let q = o.part || this.hull; if (!q.alive) q = this.hull; let k = 0.4, arm = null, weak = false;
     if (q === this.core) { weak = this.open > 0.5 || this.state === 'topple'; k = weak ? 1.35 : 0.4; } else if (q === this.arm.L || q === this.arm.R) { arm = q; k = 0.35; } else if (q.leg !== undefined) { k = 0.35; if (this.state !== 'topple') this.legHit += d; }
     const w = d * k; this.hp -= w; this.flashV = Math.min(1, this.flashV + 0.12 + w / 700); if (o.src && o.src.gain) o.src.gain(d * 0.035);
     if (arm) { arm.hp -= d; if (arm.hp <= 0) this.breakArm(arm); } if (o.src === game.player) { game.dealt += w; hud.damage(q.pos === this.ctr ? _v4.copy(o.src.center).lerp(this.ctr, 0.6) : q.pos, w, weak || o.crit); }

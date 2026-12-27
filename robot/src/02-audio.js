@@ -123,6 +123,7 @@ const SFX = {
   lock: { v: 0.2, f(a, d, t) { a.tone(d, 'square', 1480, 1480, t, 0.045, 0.4); a.tone(d, 'square', 1980, 1980, t + 0.06, 0.07, 0.4); } },
   alert: { v: 0.2, f(a, d, t) { a.tone(d, 'square', 990, 990, t, 0.06, 0.4); a.tone(d, 'square', 990, 990, t + 0.1, 0.06, 0.4); } },
   empty: { v: 0.25, f(a, d, t) { a.tone(d, 'square', 330, 180, t, 0.08, 0.5); } },
+  ready: { v: 0.3, f(a, d, t) { a.tone(d, 'triangle', 620, 620, t, 0.05, 0.6); a.tone(d, 'triangle', 930, 930, t + 0.07, 0.05, 0.6); a.tone(d, 'triangle', 1240, 1240, t + 0.14, 0.12, 0.6); } },
   reload: { v: 0.24, f(a, d, t) { a.tone(d, 'square', 700, 700, t, 0.04, 0.4); a.tone(d, 'square', 1050, 1050, t + 0.05, 0.08, 0.4); } },
   overheat: { v: 0.4, f(a, d, t) { a.tone(d, 'sawtooth', 420, 90, t, 0.6, 0.4); a.hiss(d, 'highpass', 2500, 6000, 0.6, t, 0.8, 0.5); } },
   awaken: { v: 0.9, f(a, d, t) { for (const f of [110, 220, 277, 330, 440, 660]) a.tone(d, 'sawtooth', f * 0.5, f * 2, t, 1.0, 0.13, 'lin'); a.hiss(d, 'bandpass', 500, 6800, 0.8, t, 1.1, 0.8, 0.5); a.tone(d, 'sine', 70, 26, t + 0.85, 1.1, 1.4); a.hiss(d, 'lowpass', 4200, 90, 0.5, t + 0.85, 1.2, 1); } },

@@ -9,10 +9,13 @@ const root = dirname(fileURLToPath(import.meta.url));
 const lib = await build({ entryPoints: [join(root, 'lib.entry.js')], bundle: true, minify: true, format: 'iife', globalName: 'THREE', write: false, legalComments: 'none', target: 'es2020' });
 const read = (f) => readFileSync(join(root, 'src', f), 'utf8');
 const js = readdirSync(join(root, 'src')).filter((f) => /^\d\d[a-z]?-.*\.js$/.test(f)).sort().map((f) => `// ════════ ${f} ════════\n${read(f)}`).join('\n');
+// 設計図から切り出した部品の絵（格納庫の一覧に使う）
+const cells = JSON.parse(readFileSync(join(root, 'blueprints', 'cells.json'), 'utf8'));
+for (const k in cells) cells[k].i = 'data:image/webp;base64,' + readFileSync(join(root, 'blueprints', k + '.webp')).toString('base64');
 const safe = (s) => s.replace(/<\/script/gi, '<\\/script');
 const html = read('page.html')
   .replace('/*__CSS__*/', () => read('style.css'))
   .replace('/*__LIB__*/', () => '/* three.js r170 — MIT License — https://threejs.org */\n' + safe(lib.outputFiles[0].text))
-  .replace('/*__GAME__*/', () => `(() => {\n'use strict';\n${safe(js)}\n})();`);
+  .replace('/*__GAME__*/', () => `(() => {\n'use strict';\nconst BP = ${JSON.stringify(cells)};\n${safe(js)}\n})();`);
 writeFileSync(join(root, 'index.html'), html);
 console.log('index.html', (html.length / 1024).toFixed(0) + ' KB');
