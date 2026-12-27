@@ -232,13 +232,13 @@ function modOf(v, kit) {
 // 設計図の機体を乗れる機体の表に加える
 const uv = (no, name, en, side, type, note, ult, o, K, bar) => { const D = UNIT['u' + no], s = (D.H / 24) * 1.04; VEH['u' + no] = { name, en, side, type, note, ult, unit: 1, gun: o.w === undefined, ultW: o.w, K: { r: 3.7 * s * lerp(1, D.W / D.H / 0.625, 0.7), h: 15.4 * s, turn: 7, scale: s, cam: [33.5 * s + 1.5, 15 * s], eye: 10.6 * s, ...K }, bar }; };
 uv(1, 'アサルト', 'ASSAULT', 'republic', '1号機・突撃', '攻守のつり合いがよい。どの距離でも戦える', 'フルアサルト', {}, { hp: 1080, walk: 26, boost: 68, poise: 150 }, [3, 3, 3]);
-uv(2, 'リーコン', 'RECON', 'republic', '2号機・偵察', '小さくて速い。敵を見つけ、印をつけて弱らせる', '疾風一閃', { w: 4 }, { hp: 800, walk: 35, boost: 92, poise: 110, turn: 9 }, [2, 5, 2]);
+uv(2, 'リーコン', 'RECON', 'republic', '2号機・偵察', '小さくて速い。敵を見つけ、印をつけて弱らせる', '疾風一閃', { w: 4 }, { hp: 880, walk: 35, boost: 92, poise: 110, turn: 9 }, [2, 5, 2]);
 uv(3, 'ファイアサポート', 'FIRE SUPPORT', 'republic', '3号機・火力支援', '後ろから大砲で支える。足は遅め', '全門斉射', {}, { hp: 1280, walk: 20, boost: 52, poise: 240, turn: 5.4 }, [4, 2, 5]);
-uv(4, 'スナイパー', 'SNIPER', 'republic', '4号機・狙撃', '遠くから一発でしとめる。近づかれると弱い', '千里眼', {}, { hp: 840, walk: 27, boost: 70, poise: 110 }, [2, 3, 5]);
-uv(5, 'ヴァンガード', 'VANGUARD', 'republic', '5号機・前衛', '大盾と剣で斬りこむ。格闘がとても強い', '灼熱一閃', { w: 0 }, { hp: 1220, walk: 29, boost: 80, poise: 210 }, [4, 4, 4]);
+uv(4, 'スナイパー', 'SNIPER', 'republic', '4号機・狙撃', '遠くから一発でしとめる。近づかれると弱い', '千里眼', {}, { hp: 930, walk: 27, boost: 70, poise: 110 }, [2, 3, 5]);
+uv(5, 'ヴァンガード', 'VANGUARD', 'republic', '5号機・前衛', '大盾と剣で斬りこむ。格闘がとても強い', '灼熱一閃', { w: 0 }, { hp: 1280, walk: 29, boost: 80, poise: 210 }, [4, 4, 4]);
 uv(6, 'シージデストロイヤー', 'SIEGE DESTROYER', 'empire', '6号機・攻城', '両腕の砲で街ごと壊す。重くて倒れにくい', '攻城一斉射', {}, { hp: 1560, walk: 18, boost: 45, poise: 360, heavy: true, turn: 4.6 }, [5, 1, 5]);
 uv(7, 'インターセプター', 'INTERCEPTOR', 'empire', '7号機・迎撃', '翼で空を駆ける。いちばん速い', '紅蓮一閃', { w: 0 }, { hp: 880, walk: 34, boost: 100, poise: 120, turn: 9 }, [2, 5, 3]);
-uv(8, 'ステルス', 'STEALTH', 'empire', '8号機・電子戦', '姿を消し、敵の狙いを狂わせる。不意打ちが得意', '影縫い', { w: 3 }, { hp: 830, walk: 32, boost: 84, poise: 120, turn: 8 }, [2, 4, 4]);
+uv(8, 'ステルス', 'STEALTH', 'empire', '8号機・電子戦', '姿を消し、敵の狙いを狂わせる。不意打ちが得意', '影縫い', { w: 3 }, { hp: 940, walk: 32, boost: 84, poise: 120, turn: 8 }, [2, 4, 4]);
 uv(9, 'ジャガーノート', 'JUGGERNAUT', 'empire', '9号機・重装', 'いちばん硬い。ハンマーで地面ごと叩き割る', '最後の砦', {}, { hp: 1820, walk: 16, boost: 41, poise: 440, heavy: true, turn: 4.2 }, [5, 1, 4]);
 uv(10, 'エリートストライカー', 'ELITE STRIKER', 'empire', '10号機・指揮官', '親衛隊の隊長機。すべてが高い水準にある', '終の一太刀', { w: 2 }, { hp: 1250, walk: 28, boost: 78, poise: 220 }, [4, 4, 4]);
 uv(0, 'スタンダード', 'STANDARD', 'both', '標準機', 'すべての元になった機体。部品を付け替えて育てる', '全門斉射', {}, { hp: 1020, walk: 25, boost: 65, poise: 150 }, [3, 3, 3]);

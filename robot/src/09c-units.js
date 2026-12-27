@@ -30,7 +30,7 @@ Object.assign(Mech.prototype, {
   // ── 部品の効果を毎フレーム進める ──
   tickParts(dt) {
     const M = this.mod, c = this.ctrl; for (const k of ['podT', 'underT', 'ecmT', 'camoT', 'winT']) if (this[k] > 0) { this[k] = Math.max(0, this[k] - dt); if (k === 'podT' && !this[k] && this.player) audio.sfx('ready'); }
-    this.hidden = this.alive && this.state !== 'drop' && (this.camoT > 0 || !!M.cloak && this.t - this.lastShot > 2.5 && this.t - (this.lastHit || -9) > 1.5); if (this.hidden !== this.wasH) { this.wasH = this.hidden; if (this.player && this.t > 1) { audio.sfx(this.hidden ? 'swap' : 'zap', this.center, 0.6); hud.tag(this.hidden ? '姿を隠している' : ''); } }
+    this.hidden = this.alive && this.state !== 'drop' && this.state !== 'ult' && (this.camoT > 0 || !!M.cloak && this.t - this.lastShot > 2.5 && this.t - (this.lastHit || -9) > 1.5); if (this.hidden !== this.wasH) { this.wasH = this.hidden; if (this.player && this.t > 1) { audio.sfx(this.hidden ? 'swap' : 'zap', this.center, 0.6); hud.tag(this.hidden ? '姿を隠している' : ''); } }
     if (this.barMax && this.bar < this.barMax && this.t - (this.lastHit || -9) > 4) { if (this.bar <= 0 && this.player) hud.note('バリア再展開'); this.bar = Math.min(this.barMax, this.bar + this.barMax * dt * 0.6); this.barV = Math.max(this.barV || 0, 0.25); }
     const U = this.under; if (U && c.fire && this.underT <= 0 && !this.busy && !this.guard && this.arm.W.k !== 'melee') { const T = this.tgt && this.tgt.alive ? this.tgt : null; if (!U.near || T && this.gap(T) < U.near) { this.underT = U.cd; FIRE[U.k](this, U, { id: 'under', sub: 1 }); } }
     if (c.pod && this.podT <= 0 && !['drop', 'ult', 'awaken', 'fly', 'down'].includes(this.state)) this.usePod();

@@ -82,7 +82,7 @@ const save = {
       if (!d) return;
       for (const k of ['money', 'survival']) if (typeof d[k] === 'number') this[k] = d[k];
       for (const k of ['side']) if (typeof d[k] === 'string') this[k] = d[k];
-      Object.assign(this.cleared, d.cleared); Object.assign(this.best, d.best); Object.assign(this.up, d.up); Object.assign(this.opt, d.opt); for (const k of ['vehs', 'kits', 'paints']) if (d[k] && typeof d[k] === 'object') Object.assign(this[k], d[k]);
+      Object.assign(this.cleared, d.cleared); Object.assign(this.best, d.best); Object.assign(this.up, d.up); Object.assign(this.opt, d.opt); for (const k of ['vehs', 'kits', 'paints']) if (d[k] && typeof d[k] === 'object') Object.assign(this[k], d[k]); for (const v in this.kits) { const q = this.kits[v] || {}, k = {}; for (const g of 'oasb') k[g] = q[g] >= 0 && q[g] < 5 ? q[g] | 0 : 0; this.kits[v] = k; }
     } catch (e) { /* 保存が読めない環境では初期値のまま遊べる */ }
   },
   store() {
