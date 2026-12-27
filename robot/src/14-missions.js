@@ -1,0 +1,63 @@
+// ───────── 作戦（陣営ごとに5つ）と無限戦線 ─────────
+const CAST = {
+  republic: { boss: 'オルガ提督', op: '管制官ミオ', rival: 'セヴラン', foe: '帝国軍', ally: 'セントリー隊' },
+  empire: { boss: 'ドレイク司令', op: '管制官ヘルガ', rival: 'ユナ', foe: '共和国軍', ally: 'ガルム隊' },
+};
+const MISSIONS = {
+  republic: [
+    { stage: 'city', name: '首都防衛', brief: '帝国軍の先遣隊が首都ルミナに降下した。市街に入った敵機をすべて倒せ。', goal: '敵をすべて倒す', song: 'battle', run: opening },
+    { stage: 'desert', name: '砂塵の砲台', brief: '帝国の対空砲台が補給船の道をふさいでいる。味方と砂漠へ降り、4基の砲台を壊せ。', goal: '砲台を4基壊す', song: 'battle', run: turrets },
+    { stage: 'ice', name: '氷原の影', brief: '氷の衛星で通信が途絶えた。帝国のエース「ノクス」が目撃されている。', goal: '敵の部隊を退ける', song: 'battle', run: firstDuel },
+    { stage: 'night', name: '灯の消えた街', brief: '停電した首都に親衛隊が侵入した。ノクスとの決着をつけろ。', goal: 'ノクスを倒す', song: 'battle', run: lastDuel },
+    { stage: 'moon', name: '動き出した要塞', brief: '帝国の移動要塞「テュポーン」が月で起動した。撃たれる前に止めろ。', goal: 'テュポーンを破壊する', song: 'battle', run: fortress },
+  ],
+  empire: [
+    { stage: 'desert', name: '砂漠の夜明け', brief: '共和国軍の駐屯地を叩く。最初の一撃で、帝国の力を思い知らせろ。', goal: '敵をすべて倒す', song: 'battle', run: opening },
+    { stage: 'ice', name: '氷下の砲列', brief: '氷原に並ぶ共和国の砲台が艦隊の道をふさいでいる。4基とも沈黙させろ。', goal: '砲台を4基壊す', song: 'battle', run: turrets },
+    { stage: 'city', name: '首都急襲', brief: '首都ルミナへ降下する。共和国のエース「アルカイオン」が迎え撃ってくるはずだ。', goal: '敵の部隊を退ける', song: 'battle', run: firstDuel },
+    { stage: 'night', name: '灯の消えた街', brief: '停電した首都に近衛隊が集結した。アルカイオンとの決着をつけろ。', goal: 'アルカイオンを倒す', song: 'battle', run: lastDuel },
+    { stage: 'moon', name: '月を落とす日', brief: '共和国最後の盾、移動要塞「アトラス」を破壊せよ。月をとれば戦争は終わる。', goal: 'アトラスを破壊する', song: 'battle', run: fortress },
+  ],
+};
+const LINES = {
+  opening: { republic: ['ルミナ管制より、アルカイオンへ。敵機は市街の中央です。', '新型の初陣だな。街ごと守りきれ。'], empire: ['ヘルガよりノクスへ。敵の駐屯地を捕捉しました。', '容赦はいらん。一機も帰すな。'] },
+  rivalIn: { republic: ['その白い機体……共和国の新型か。どれほどのものか見せてもらう。', '帝国のエース機です。気をつけて。'], empire: ['ここから先へは行かせない。アルカイオン、出ます。', '共和国のエース機です。油断なさらずに。'] },
+  rivalOut: { republic: ['……いい腕だ。次は仕留める。', '敵エース機、離脱しました。'], empire: ['この機体じゃ、まだ……。必ず、あなたを止める。', '敵エース機、離脱しました。'] },
+  duel: { republic: ['待っていたぞ。今夜はどちらかが灰になる。', '全機、手を出すな。これは二機の戦いだ。'], empire: ['この街には、まだ人がいる。ここで終わらせる。', '好きにさせてやれ。邪魔は許さん。'] },
+  duelHalf: { republic: 'まだだ。まだ、落ちんよ。', empire: 'まだ動く……動いて、アルカイオン！' },
+  duelEnd: { republic: ['……見事だ。帝国の夜は、長かった。', '敵エース機、撃破。みんな、あなたを待っています。'], empire: ['ごめん、みんな……あとは、月で……。', '敵エース機、撃破。残るは月だけです。'] },
+  boss: { republic: ['地震計に反応。……違う、歩いてる。あれが全部、機体です！', '脚を狙え。倒れれば動力炉がむき出しになる。'], empire: ['巨大な熱源、接近。共和国の移動要塞です！', '脚を狙え。倒れれば動力炉がむき出しになる。'] },
+  bossHalf: { republic: '出力が上がっています。攻撃が激しくなります。', empire: '敵の動力炉、限界を超えています。攻撃が来ます。' },
+  end: { republic: ['要塞、沈黙。……終わったんですね。', '全艦に告ぐ。戦争は、今日で終わりだ。'], empire: ['要塞、沈黙。月は我々のものです。', 'よくやった。今日から、ここも帝国だ。'] },
+};
+const say = (g, who, t) => hud.say(CAST[g.side][who], t);
+function* opening(g) {
+  yield 1.6; say(g, 'op', LINES.opening[g.side][0]); const T = input.touch; yield g.wave([['grunt', 1]]);
+  hud.tip(T ? '左を指でなぞって移動。右の空いた所をなぞると向きが変わる' : 'WASDで移動、マウスで向きを変える', 6); g.heal(0.2); say(g, 'boss', LINES.opening[g.side][1]);
+  yield g.wave([['grunt', 2]]); g.heal(0.25); hud.tip(T ? '「格闘」で敵へ飛びこんで斬る。続けて押すと3段まで出る' : 'Fか右クリックで飛びこんで斬る。続けて押すと3段まで出る', 6);
+  yield g.wave([['grunt', 2], ['flyer', 1]]); g.heal(0.25); hud.tip(T ? '黄色い「!」が出たら「ダッシュ」でよけるか、「シールド」で受ける' : '黄色い「!」が出たらShiftでよけるか、Eで受ける', 6); yield 1.5;
+  say(g, 'op', '増援を確認。大きい反応がひとつ混じっています。'); hud.tip(T ? 'ゲージが満ちたら「解除」。もう一度押すと必殺技' : 'ゲージが満ちたらRでリミッター解除。もう一度押すと必殺技', 7); yield g.wave([['heavy', 1], ['grunt', 2]]); g.heal(0.3);
+  yield g.wave([['elite', 1], ['grunt', 2], ['flyer', 1]]); say(g, 'op', '敵の反応、すべて消えました。'); yield 2.4;
+}
+function* turrets(g) {
+  const A = [[-120, 150], [150, 120], [110, -150], [-160, -90]].map(([x, z]) => { const q = g.free(x, z, 0, 40, 0, PI); return g.spawn('turret', g.foe, 1, q.x, q.z); }); g.ally(2); const left = () => A.filter((m) => m.alive).length; g.goalFn = () => `砲台 残り ${left()} 基`;
+  yield 1.4; say(g, 'op', '砲台を4基確認。撃つ前に赤い線が見えます。線から外れてください。'); yield 5; g.wave([['grunt', 3]]); yield () => left() <= 3; g.heal(0.25); say(g, 'boss', 'いいぞ、その調子で落としていけ。'); g.wave([['flyer', 2], ['grunt', 1]]);
+  yield () => left() <= 2; g.heal(0.25); say(g, 'op', '重装機が2機、こちらへ向かっています。'); g.wave([['heavy', 2]]); yield () => left() <= 1; g.heal(0.3); g.wave([['elite', 2], ['flyer', 1]]); yield () => left() === 0; g.heal(0.2); g.goalFn = null; g.goal = '残りの敵を倒す'; say(g, 'op', '砲台、すべて沈黙。残りを片づけましょう。'); yield () => !g.foes().length; yield 2;
+}
+function* firstDuel(g) {
+  yield 1.6; say(g, 'op', '反応が多い……待ち伏せです。'); yield g.wave([['grunt', 3], ['flyer', 1]]); g.heal(0.3); yield g.wave([['heavy', 1], ['flyer', 2]]); g.heal(0.3); yield g.wave([['elite', 2], ['grunt', 1]]); g.heal(0.5); yield 1.5;
+  audio.play('rival'); const R = g.rival(1500); R.minHp = R.maxHp * 0.3; g.goal = SIDE[g.foe].ace + 'を退ける'; say(g, 'rival', LINES.rivalIn[g.side][0]); say(g, 'op', LINES.rivalIn[g.side][1]); yield () => R.hp <= R.maxHp * 0.31; yield 0.4; R.leave(); g.score += 600; for (const l of [['rival', LINES.rivalOut[g.side][0]], ['op', LINES.rivalOut[g.side][1]]]) say(g, l[0], l[1]); yield () => !hud.talking; yield 0.6;
+}
+function* lastDuel(g) {
+  yield 1.6; say(g, 'op', '街の電力が落ちています。敵の光だけが頼りです。'); g.ally(1); yield g.wave([['elite', 2], ['grunt', 1]]); g.heal(0.3); yield g.wave([['flyer', 3], ['heavy', 1]]); g.heal(0.3); yield g.wave([['elite', 3]]); g.heal(0.7); yield 1.2; for (const a of g.allies()) a.leave();
+  audio.play('rival'); const R = g.rival(2300, true); hud.boss(R); g.goal = SIDE[g.foe].ace + 'を倒す'; say(g, 'rival', LINES.duel[g.side][0]); say(g, 'boss', LINES.duel[g.side][1]); yield () => R.hp < R.maxHp * 0.5; say(g, 'rival', LINES.duelHalf[g.side]); if (R.alive) R.gauge = 100; yield () => !R.alive; hud.boss(null); say(g, 'rival', LINES.duelEnd[g.side][0]); say(g, 'op', LINES.duelEnd[g.side][1]); yield () => !hud.talking; yield 0.8;
+}
+function* fortress(g) {
+  yield 1.6; say(g, 'op', '月面に降下成功。要塞まで、あとわずかです。'); g.ally(1); yield g.wave([['elite', 1], ['grunt', 2]]); g.heal(0.3); yield g.wave([['heavy', 2], ['flyer', 1]]); g.heal(1); yield 1.2;
+  const B = g.bossIn(); say(g, 'op', LINES.boss[g.side][0]); say(g, 'boss', LINES.boss[g.side][1]); g.goal = B.name + 'を破壊する'; let n = 0; g.bossHelp = () => { if (n++ < 3) g.wave([['grunt', 1], ['flyer', 1]]); }; yield () => !B.alive; for (const e of g.foes()) if (e !== B) e.damage(9999, { pierce: true }); yield 6.6; say(g, 'op', LINES.end[g.side][0]); say(g, 'boss', LINES.end[g.side][1]); yield () => !hud.talking; yield 1;
+}
+// 無限戦線：波を重ねるほど強くなる
+const SURVIVAL = { stage: 'city', name: '無限戦線', brief: '終わりのない防衛戦。何波まで耐えられるか。', goal: '', song: 'battle', survival: true, run: endless };
+function* endless(g) {
+  yield 1.4; for (let w = 1; ; w++) { g.waveNo = w; hud.note(`第 ${w} 波`); audio.play(w % 5 === 0 ? 'rival' : 'battle'); const k = 1 + w * 0.05, L = []; let pts = 2 + w * 1.1; if (w % 5 === 0) { const R = g.rival(900 + w * 90); g.waveX = R; pts *= 0.4; } const C = [['grunt', 1, 1], ['flyer', 1.2, 2], ['elite', 2, 3], ['heavy', 2.4, 4]].filter((c) => c[2] <= w); while (pts > 0.8 && L.length < 7) { const c = pick(C); L.push([c[0], 1]); pts -= c[1]; } yield g.wave(L, k); yield () => !g.foes().length; g.score += 100 * w; g.heal(0.35); if (w > save.survival) { save.survival = w; save.store(); } yield 2; }
+}

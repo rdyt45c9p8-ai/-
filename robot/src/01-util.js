@@ -1,0 +1,91 @@
+// ───────── 共通の小道具 ─────────
+const TAU = Math.PI * 2;
+const PI = Math.PI;
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+const lerp = (a, b, t) => a + (b - a) * t;
+const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
+const smooth = (t) => { t = clamp01(t); return t * t * (3 - 2 * t); };
+const easeOut = (t) => 1 - Math.pow(1 - clamp01(t), 3);
+const easeIn = (t) => Math.pow(clamp01(t), 3);
+const angDiff = (a, b) => { let d = (b - a) % TAU; if (d > PI) d -= TAU; if (d < -PI) d += TAU; return d; };
+const dampAng = (a, b, k, dt) => a + angDiff(a, b) * (1 - Math.exp(-k * dt));
+const turnTo = (a, b, max) => a + clamp(angDiff(a, b), -max, max);
+const rand = (a = 1, b) => (b === undefined ? Math.random() * a : a + Math.random() * (b - a));
+const randS = (a) => (Math.random() * 2 - 1) * a;
+const pick = (arr) => arr[(Math.random() * arr.length) | 0];
+const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const col = (h) => new THREE.Color(h);
+const hyp = Math.hypot;
+const $ = (id) => document.getElementById(id);
+
+// 毎回同じ地形になるように、種つきの乱数を使う
+function seeded(seed) {
+  let s = seed >>> 0;
+  const f = (a = 1, b) => {
+    s = (s + 0x6d2b79f5) >>> 0;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    const r = ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    return b === undefined ? r * a : a + r * (b - a);
+  };
+  f.pick = (arr) => arr[(f() * arr.length) | 0];
+  return f;
+}
+
+// なめらかな2次元ノイズ
+const noise2 = (() => {
+  const h = (x, y) => {
+    let n = Math.imul(x, 374761393) + Math.imul(y, 668265263);
+    n = Math.imul(n ^ (n >>> 13), 1274126177);
+    return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+  };
+  return (x, y) => {
+    const xi = Math.floor(x), yi = Math.floor(y);
+    const u = smooth(x - xi), v = smooth(y - yi);
+    return lerp(lerp(h(xi, yi), h(xi + 1, yi), u), lerp(h(xi, yi + 1), h(xi + 1, yi + 1), u), v);
+  };
+})();
+const fbm = (x, y, o = 4) => { let a = 0.5, s = 0; for (let i = 0; i < o; i++) { s += a * noise2(x, y); x = x * 2.03 + 17; y = y * 2.03 + 9; a *= 0.5; } return s; };
+
+function makeCanvas(w, h, draw) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  return c;
+}
+function canvasTex(w, h, draw, o = {}) {
+  const t = new THREE.CanvasTexture(makeCanvas(w, h, draw));
+  t.colorSpace = o.linear ? THREE.NoColorSpace : THREE.SRGBColorSpace;
+  if (o.repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = o.aniso || 4;
+  return t;
+}
+
+const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+
+// ───────── セーブ（この端末のブラウザに保存。使えないときも動く） ─────────
+const SAVE_KEY = 'arkaion-save-v1';
+const save = {
+  side: 'republic', cleared: { republic: 0, empire: 0 }, money: 0, best: {}, survival: 0,
+  main: 'rifle', sub: 'missile', paint: 0,
+  up: { armor: 0, gen: 0, fire: 0, blade: 0 },
+  opt: { bgm: 7, se: 8, sens: 5, quality: 'auto', invertY: false, shake: true, level: 1 },
+  load() {
+    try {
+      const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+      if (!d) return;
+      for (const k of ['money', 'survival', 'paint']) if (typeof d[k] === 'number') this[k] = d[k];
+      for (const k of ['main', 'sub', 'side']) if (typeof d[k] === 'string') this[k] = d[k];
+      Object.assign(this.cleared, d.cleared); Object.assign(this.best, d.best); Object.assign(this.up, d.up); Object.assign(this.opt, d.opt);
+    } catch (e) { /* 保存が読めない環境では初期値のまま遊べる */ }
+  },
+  store() {
+    try {
+      const { side, cleared, money, best, survival, main, sub, paint, up, opt } = this;
+      localStorage.setItem(SAVE_KEY, JSON.stringify({ side, cleared, money, best, survival, main, sub, paint, up, opt }));
+    } catch (e) { /* 保存できない環境では何もしない */ }
+  },
+};
+save.load();
