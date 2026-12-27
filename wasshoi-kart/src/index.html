@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>わっしょいカート</title>
+<meta name="claude:search" content="お祭りの島を走る、3Dのカートレースゲーム。きつねや小鬼など10人のレーサーと4種のカートを選び、港町、ひまわり畑、竜宮、雲の上など8つのコースで、アイテムとドリフトを使って競う。グランプリ、タイムアタック、ふたり対戦があり、キーボード、タッチ、ゲームパッドで遊べる。">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#17307a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>/*FONTS*/
+/*CSS*/</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="gl" aria-label="レースの画面"></canvas>
+  <div id="hud" class="hide"></div>
+  <div id="touch" class="hide">
+    <div class="t-steer"><div class="t-stick"><div class="t-nub"></div></div></div>
+    <div class="t-guide"><svg viewBox="0 0 152 84" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="76" cy="42" r="24"/><path d="M34 24 16 42l18 18M118 24l18 18-18 18"/></svg></div>
+    <button class="tb t-brake" tabindex="-1">ブレーキ</button>
+    <button class="tb t-look" tabindex="-1">うしろ</button>
+    <button class="tb t-item" tabindex="-1" aria-label="アイテム"><img class="i1" alt=""><em></em><span class="r2 hide"><img class="i2" alt=""></span></button>
+    <button class="tb t-drift" tabindex="-1"><span>ドリフト<small>ジャンプ</small></span></button>
+  </div>
+  <div id="ui"></div>
+  <div id="curtain" class="on"><i></i><i></i><i></i><i></i><i></i><i></i><div class="ld"><b>わっしょいカート</b><span>準備しています</span></div></div>
+  <div class="toast" role="status"></div>
+</div>
+<script>/*JS*/</script>
+</body>
+</html>

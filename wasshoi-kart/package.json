@@ -1,0 +1,15 @@
+{
+  "name": "wasshoi-kart",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "わっしょいカート - オリジナルの3Dカートレースゲーム",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs --dev"
+  },
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.180.0"
+  }
+}
