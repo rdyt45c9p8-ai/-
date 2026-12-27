@@ -104,14 +104,14 @@ export class Car {
     this.thr = damp(this.thr, clamp(inp.thr, 0, 1), inp.thr > this.thr ? 9 : 16, dt);
     this.brk = damp(this.brk, clamp(inp.brk, 0, 1), 14, dt);
     this.hand = !!inp.hand;
-    this.steer = damp(this.steer, clamp(inp.steer, -1, 1), 13, dt);
+    this.steer = damp(this.steer, clamp(inp.steer, -1, 1), this.quick ? 28 : 13, dt);
     let dm = this.steer * this.maxSteer(au);
     // すべり出したら、すべる方へ少しハンドルを切る（カウンター）
     const beta = au > 4 ? Math.atan2(w, au) : 0;
     this.beta = beta;
     const ex = Math.sign(beta) * Math.max(0, Math.abs(beta) - 0.05);
     dm = clamp(dm + ex * (this.help ?? 0.75), -0.62, 0.62);
-    this.delta = damp(this.delta, dm, 18, dt);
+    this.delta = damp(this.delta, dm, this.quick ? 30 : 18, dt);
     // ---- 変速 ----
     this.shiftT = Math.max(0, this.shiftT - dt);
     const n = T.gears;
@@ -187,6 +187,8 @@ export class Car {
     // 横すべりが大きくなりすぎないようにする助け
     const st = this.stab ?? 1;
     m += -this.wr * (0.5 + st * 0.9) + (Math.abs(beta) > 0.14 ? (beta - Math.sign(beta) * 0.14) * 13 * st : 0) * (hand ? 0.35 : 1);
+    // かんたん操作：ほしい曲がりの速さに、すばやく合わせる
+    if (this.yawT != null && !hand) m += (this.yawT - this.wr) * 9;
     this.wr += m * dt;
     if (au < 1.2) this.wr = damp(this.wr, 0, 8 * (1 - au / 1.2) + 0.5, dt);
     this.yaw = wrapAngle(this.yaw - this.wr * dt);
@@ -259,7 +261,7 @@ export class Car {
       const j = (-(1 + soft) * vn) / (1 + (rn * rn) / k2);
       this.vx += nx * j;
       this.vz += nz * j;
-      this.wr += (rn * j) / k2;
+      this.wr = clamp(this.wr + (rn * j) / k2, -1.3, 1.3); // 壁にさわっても、くるくる回らない
       // こすれて遅くなる
       const tx = q.hx, tz = q.hz, vt = this.vx * tx + this.vz * tz, fr = Math.min(Math.abs(vt), j * 0.32) * Math.sign(vt);
       this.vx -= tx * fr;
@@ -282,7 +284,7 @@ export class Car {
     // ばねと、ゆれを止める力
     this.pv += ((-this.ax * 0.0052 * soft - this.pitch) * 95 - this.pv * 11) * step;
     this.pitch = clamp(this.pitch + this.pv * step, -0.09, 0.09);
-    this.lv += ((-this.ay * 0.0062 * soft - this.lean) * 80 - this.lv * 10) * step;
+    this.lv += ((-this.ay * 0.0088 * soft - this.lean) * 80 - this.lv * 10) * step;
     this.lean = clamp(this.lean + this.lv * step, -0.12, 0.12);
     const rough = this.q.onCurb ? 0.018 : this.q.onRoad ? 0.0015 : 0.022;
     this.heave = damp(this.heave, (Math.random() - 0.5) * rough * clamp(Math.abs(this.u) / 12, 0, 1.4), 26, dt);

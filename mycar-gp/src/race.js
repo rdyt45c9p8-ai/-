@@ -10,7 +10,7 @@ export const LEVELS = [
   { id: 1, name: "ふつう", k: 1.03, spread: 0.035 },
   { id: 2, name: "つよい", k: 0.995, spread: 0.022 },
 ];
-const DT = 1 / 120;
+const DT = 1 / 120, NOINP = { steer: 0, thr: 0, brk: 0 };
 
 export class Race {
   // entries: [{ info, dims, human: 0か1（人）または-1, name }]。並び順がスタートの順番
@@ -43,7 +43,7 @@ export class Race {
     // CPUの速さを、人の車に合わせて決める。どの車を選んでも勝負になる
     const lv = LEVELS[level] ?? LEVELS[1], me = this.humans[0], cpu = this.racers.filter((r) => r.human < 0);
     // かんたん操作のときは、その操作で走れる速さをもとにする
-    const base = me ? (me.assist.easy ? lapEstimate(this.p, me.car, me.assist.profile()) * 1.018 : me.est) : 0;
+    const base = me ? (me.assist.easy ? lapEstimate(this.p, me.car, me.assist.profile()) * 1.004 : me.est) : 0;
     this.base = base;
     const order = cpu.map((_, i) => i);
     for (let i = order.length - 1; i > 0; i--) {
@@ -97,8 +97,10 @@ export class Race {
     // ---- 運転 ----
     for (const r of this.racers) {
       const c = r.car;
-      if (r.human >= 0 && !r.done && !r.auto) r.cmd = r.assist.update(dt, inputs[r.human] ?? { steer: 0, thr: 0, brk: 0 });
+      r.hand = r.human >= 0 && !r.done && !r.auto;
+      if (r.hand) r.assist.look();
       else {
+        c.yawT = null;
         r.cmd = r.driver.update(dt, this.racers);
         if (r.done) {
           // ゴールしたあとは、ゆっくり流す
@@ -124,6 +126,11 @@ export class Race {
       this.acc -= h;
       n++;
       for (const r of this.racers) {
+        if (r.hand) {
+          const inp = inputs[r.human] ?? NOINP;
+          r.cmd = r.assist.update(h, inp);
+          if (n > 1) r.cmd.up = r.cmd.down = false;
+        }
         r.car.step(h, r.cmd);
         r.cmd.up = r.cmd.down = false;
       }

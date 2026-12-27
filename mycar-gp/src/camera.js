@@ -48,7 +48,9 @@ export class ChaseCam {
       this.gp = c.gp;
       this.first = false;
     }
-    this.yaw = dampAngle(this.yaw, target, 6.2, dt);
+    // 少しおくれて回ると、車の向きが変わったことが見える
+    this.yaw = dampAngle(this.yaw, target, 3.6, dt);
+    this.yaw = wrapAngle(target + clamp(wrapAngle(this.yaw - target), -0.24, 0.24));
     this.y = damp(this.y, c.y, 11, dt);
     this.gp = damp(this.gp, c.gp, 4.5, dt);
     this.shake = damp(this.shake, 0, 5, dt);
