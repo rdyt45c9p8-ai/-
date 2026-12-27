@@ -77,7 +77,7 @@ const audio = {
   sfx(name, pos, k = 1) {
     if (!this.ready || this.ctx.state !== 'running') return;
     const t = this.ctx.currentTime;
-    const gap = { gat: 0.045, spark: 0.05, crumble: 0.12, step: 0.06, boom: 0.05 }[name] || 0.02;
+    const gap = { gat: 0.045, spark: 0.05, crumble: 0.12, step: 0.06, boom: 0.05, pew: 0.05, flame: 0.11, laser: 0.09, zap: 0.08 }[name] || 0.02;
     if (this.last[name] && t - this.last[name] < gap) return;
     this.last[name] = t;
     const S = SFX[name]; if (!S) return;
@@ -92,6 +92,20 @@ const SFX = {
   bigbeam: { v: 0.85, far: 700, f(a, d, t) { a.tone(d, 'sawtooth', 1500, 60, t, 0.9, 0.4); a.tone(d, 'sawtooth', 1530, 64, t, 0.9, 0.35); a.hiss(d, 'bandpass', 3600, 260, 0.8, t, 1.1, 0.9); a.tone(d, 'sine', 120, 28, t, 0.8, 1); } },
   gat: { v: 0.34, f(a, d, t) { a.hiss(d, 'bandpass', 2600, 500, 0.9, t, 0.08, 1); a.tone(d, 'square', 240, 60, t, 0.07, 0.5); a.tone(d, 'sine', 130, 48, t, 0.08, 0.8); } },
   bazooka: { v: 0.75, f(a, d, t) { a.hiss(d, 'lowpass', 3000, 160, 0.8, t, 0.4, 1); a.tone(d, 'sine', 170, 32, t, 0.38, 1.1); a.hiss(d, 'highpass', 1800, 4200, 0.6, t + 0.05, 0.55, 0.2); } },
+  pew: { v: 0.34, f(a, d, t) { a.tone(d, 'sawtooth', 2600, 420, t, 0.11, 0.4); a.tone(d, 'square', 1300, 210, t, 0.09, 0.2); a.hiss(d, 'bandpass', 5600, 1800, 1.4, t, 0.09, 0.5); } },
+  scatter: { v: 0.72, f(a, d, t) { a.hiss(d, 'bandpass', 3800, 300, 0.7, t, 0.26, 1.3); a.tone(d, 'sawtooth', 1500, 110, t, 0.2, 0.5); a.tone(d, 'sine', 180, 36, t, 0.26, 1.2); } },
+  thump: { v: 0.62, f(a, d, t) { a.tone(d, 'sine', 210, 44, t, 0.24, 1.3); a.hiss(d, 'lowpass', 1400, 160, 0.8, t, 0.2, 0.9); } },
+  rail: { v: 0.95, far: 800, f(a, d, t) { a.hiss(d, 'highpass', 6500, 1200, 0.6, t, 0.5, 1.1); a.tone(d, 'square', 3400, 70, t, 0.32, 0.4); a.tone(d, 'sine', 150, 26, t, 0.55, 1.4); a.tone(d, 'sine', 2400, 2100, t + 0.04, 0.7, 0.12); } },
+  flame: { v: 0.4, f(a, d, t) { a.hiss(d, 'bandpass', 700, 420, 0.5, t, 0.28, 1.2, 0.05); a.hiss(d, 'lowpass', 260, 140, 0.7, t, 0.28, 0.8, 0.05); } },
+  laser: { v: 0.3, f(a, d, t) { a.tone(d, 'sawtooth', 236, 230, t, 0.15, 0.4, 'lin'); a.tone(d, 'sawtooth', 355, 350, t, 0.15, 0.3, 'lin'); a.hiss(d, 'bandpass', 3400, 3000, 2, t, 0.14, 0.5, 0.02); } },
+  zap: { v: 0.4, f(a, d, t) { for (let i = 0; i < 3; i++) a.tone(d, 'square', rand(900, 2600), rand(90, 400), t + i * 0.03, 0.06, 0.3); a.hiss(d, 'highpass', 3000, 6500, 0.8, t, 0.13, 0.9); } },
+  wave: { v: 0.85, far: 600, f(a, d, t) { a.tone(d, 'sine', 320, 28, t, 0.75, 1.4); a.tone(d, 'triangle', 480, 60, t, 0.5, 0.5); a.hiss(d, 'bandpass', 1300, 180, 0.6, t, 0.6, 0.9, 0.02); } },
+  emp: { v: 0.95, far: 900, f(a, d, t) { a.tone(d, 'sine', 60, 1900, t, 0.22, 0.6, 'lin'); a.tone(d, 'sine', 170, 20, t + 0.2, 1.1, 1.4); a.hiss(d, 'highpass', 1600, 7500, 0.7, t + 0.18, 0.8, 0.8); a.tone(d, 'square', 900, 60, t + 0.2, 0.7, 0.2); } },
+  disc: { v: 0.5, f(a, d, t) { a.tone(d, 'sawtooth', 700, 1500, t, 0.3, 0.3); a.tone(d, 'sawtooth', 714, 1530, t, 0.3, 0.25); a.hiss(d, 'bandpass', 2600, 5200, 2.4, t, 0.34, 0.7, 0.03); } },
+  hook: { v: 0.6, f(a, d, t) { a.hiss(d, 'bandpass', 1800, 4200, 1.2, t, 0.3, 0.9, 0.01); a.tone(d, 'square', 260, 90, t, 0.1, 0.5); a.tone(d, 'triangle', 1500, 2300, t, 0.24, 0.2); } },
+  gravity: { v: 0.8, far: 700, f(a, d, t) { a.tone(d, 'sine', 40, 130, t, 0.9, 1.1, 'lin'); a.tone(d, 'sawtooth', 62, 31, t, 1.1, 0.4); a.hiss(d, 'bandpass', 240, 1200, 1.8, t, 0.9, 0.7, 0.3); } },
+  orbit: { v: 1, far: 1200, f(a, d, t) { a.hiss(d, 'lowpass', 5200, 300, 0.5, t, 2.9, 1.2, 0.03); a.tone(d, 'sawtooth', 110, 74, t, 2.8, 0.5, 'lin'); a.tone(d, 'sawtooth', 165, 112, t, 2.8, 0.35, 'lin'); a.tone(d, 'sine', 70, 24, t, 1.2, 1.4); } },
+  swap: { v: 0.26, f(a, d, t) { a.tone(d, 'square', 520, 340, t, 0.04, 0.5); a.hiss(d, 'bandpass', 2400, 1400, 1.4, t + 0.03, 0.06, 0.9); a.tone(d, 'triangle', 980, 980, t + 0.06, 0.05, 0.5); } },
   missile: { v: 0.42, f(a, d, t) { a.hiss(d, 'bandpass', 700, 3000, 1.1, t, 0.55, 0.9, 0.05); a.tone(d, 'sine', 110, 50, t, 0.16, 0.7); } },
   boom: { v: 0.7, far: 600, f(a, d, t, k) { const L = 0.7 + 0.5 * k; a.hiss(d, 'lowpass', 1900, 60, 0.5, t, L, 1.2); a.tone(d, 'sine', 105, 24, t, L * 0.75, 1.2); a.hiss(d, 'bandpass', 900, 200, 0.7, t + 0.05, L * 0.6, 0.45); } },
   bigboom: { v: 1, far: 1200, f(a, d, t) { a.hiss(d, 'lowpass', 2600, 40, 0.5, t, 2.4, 1.4); a.tone(d, 'sine', 90, 18, t, 1.8, 1.4); a.hiss(d, 'lowpass', 1200, 60, 0.5, t + 0.22, 2, 0.9); a.tone(d, 'triangle', 60, 20, t + 0.2, 1.4, 0.8); } },

@@ -118,6 +118,8 @@ class Stage {
   near(x, z, r, out) { out.length = 0; const c = 40; for (let i = Math.floor((x - r) / c); i <= Math.floor((x + r) / c); i++) for (let j = Math.floor((z - r) / c); j <= Math.floor((z + r) / c); j++) { const L = this.grid.get(i * 1000 + j); if (L) for (const o of L) if (o.alive && !out.includes(o)) out.push(o); } return out; }
   inside(o, x, y, z, m = 0) { if (y > o.top + m || y < o.y - 4) return false; if (o.round) { const t = 1 - 0.35 * clamp01((y - o.y) / o.h); return hyp(x - o.x, z - o.z) < o.hw * t + m; } return Math.abs(x - o.x) < o.hw + m && Math.abs(z - o.z) < o.hd + m; }
   hitPoint(x, y, z, m = 0) { const L = this.grid.get(Math.floor(x / 40) * 1000 + Math.floor(z / 40)); if (L) for (const o of L) if (o.alive && this.inside(o, x, y, z, m)) return o; return null; }
+  // その場所でいちばん高い面（六脚機が足をかける所）。top より高い物は数えない
+  surf(x, z, top = 1e9) { let y = this.h(x, z); for (const o of this.near(x, z, 1, _near2)) { if (o.hw < 2 || o.top > top + 60) continue; if (o.round) { const d = hyp(x - o.x, z - o.z); if (d < o.hw) y = Math.max(y, o.y + o.h * smooth((1 - d / o.hw) / 0.36)); } else if (Math.abs(x - o.x) < o.hw + 0.6 && Math.abs(z - o.z) < o.hd + 0.6) y = Math.max(y, o.top); } return y; }
   // 機体と障害物のぶつかり。戻り値は足場の高さ
   collide(p, r, step) {
     let floor = this.h(p.x, p.z), hit = null; for (const o of this.near(p.x, p.z, r + 1, _near)) {
@@ -248,4 +250,4 @@ const leaf = (q, x, y, z, c) => { const g = new THREE.IcosahedronGeometry(q, 1),
     const base = new THREE.Mesh(blockGeo([[190, 60, 130, 0, -10, 0, '#3c3f44', 0.8], [120, 60, 80, 0, 48, 0, '#4a4d52', 0.7], [40, 90, 40, 0, 100, 0, '#36393e', 0.6], [192, 5, 132, 0, 20, 0, '*#ff5a2a', 0.98], [122, 4, 82, 0, 70, 0, '*#ff5a2a', 0.98], [24, 40, 160, 80, -10, 40, '#36393e'], [24, 40, 160, -80, -10, 40, '#36393e']]), plainMat()); base.position.set(0, 10, -560); this.group.add(base);
   }
 }
-const _near = [], _c1 = new THREE.Color(), C_BLUE = col('#4aa8ff'), C_RAIN = col('#a8c4d4');
+const _near2 = [], _near = [], _c1 = new THREE.Color(), C_BLUE = col('#4aa8ff'), C_RAIN = col('#a8c4d4');

@@ -74,26 +74,33 @@ function legs(k, o, w = 1, style = '') {
     k.add('foot' + n, G.box(0.7 * w, 0.55, 1.5 * w, { t: 0 }), 'f', 0, -A + 0.34, -0.05).add('foot' + n, G.box(1.5 * w, 0.8, 1.2 * w, { tx: 0.7, c: 0.14, t: 0 }), 'd', 0, -A + 0.5, 1.15);
   }
 }
-// 右腕の主砲
-function mainWeapon(k, w) {
-  if (w === 'rifle') {
-    k.add('rifle', G.box(0.9, 3.0, 1.2, { bz: 0.8, c: 0.14, t: 2 }), 'a', 0, -0.6, 0.25).add('rifle', G.box(1.0, 1.2, 0.9, { t: 3 }), 'd', 0, -0.4, 0.5).add('rifle', G.cyl(0.36, 0.44, 1.2, 12, { t: 11 }), 'd', 0, -2.4, 0.25);
-    for (const x of [-0.24, 0.24]) k.add('rifle', G.box(0.2, 3.6, 0.42, { c: 0.05, t: 0 }), 'f', x, -4.0, 0.25); k.add('rifle', G.box(0.1, 3.2, 0.14, { c: 0.02 }), 'g', 0, -3.9, 0.25).add('rifle', G.box(0.72, 0.4, 0.66), 'd', 0, -5.7, 0.25); k.muzzle = [0, -6.1, 0.25];
-  } else if (w === 'gat') {
-    k.add('rifle', G.box(1.4, 2.3, 1.7, { c: 0.18, t: 4 }), 'd', 0, -0.4, 0.3).add('rifle', G.box(1.5, 1.2, 1.8, { c: 0.18, t: 5 }), 'a', 0, -0.9, 0.3); for (let i = 0; i < 6; i++) k.add('rifle', G.cyl(0.15, 0.15, 3.8, 8), 'f', Math.cos(i * TAU / 6) * 0.4, -3.4, 0.3 + Math.sin(i * TAU / 6) * 0.4);
-    k.add('rifle', G.cyl(0.66, 0.66, 0.3, 14), 'd', 0, -4.6, 0.3).add('rifle', G.cyl(0.66, 0.66, 0.3, 14), 'd', 0, -3.0, 0.3).add('rifle', G.cyl(0.8, 0.8, 1.2, 14, { t: 9 }), 'f', -0.9, 0.1, 0.3, 0, 0, PI / 2); k.muzzle = [0, -5.4, 0.3];
-  } else {
-    k.add('rifle', G.cyl(0.78, 0.78, 5.2, 16, { t: 8 }), 'a', 0, -1.2, 0.4).add('rifle', G.cyl(0.95, 0.85, 0.9, 16, { t: 11 }), 'd', 0, -4.0, 0.4).add('rifle', G.cyl(0.6, 0.6, 0.2, 16), 'd', 0, -4.5, 0.4).add('rifle', G.box(1.9, 1.5, 1.3, { t: 5 }), 'b', 0, -0.3, 0.5).add('rifle', G.cyl(0.82, 1.0, 0.8, 16), 'd', 0, 1.5, 0.4); k.muzzle = [0, -4.8, 0.4];
-  }
-}
-function subWeapon(k, w) {
-  if (w === 'missile') for (const [n, s] of SIDES) k.add('shoulder' + n, G.box(1.9, 1.3, 2.6, { c: 0.14, t: 1 }), 'a', 0.9 * s, 1.75, -0.3, -0.12).add('shoulder' + n, G.box(1.66, 1.1, 0.2, { t: 9 }), 'f', 0.9 * s, 1.9, 1.02, -0.12);
-  else if (w === 'cannon') for (const [, s] of SIDES) k.add('pack', G.box(1.1, 1.3, 2.8, { c: 0.16, t: 2 }), 'a', 1.1 * s, 2.1, 0.2).add('pack', G.cyl(0.28, 0.36, 5.4, 12, { t: 11 }), 'f', 1.1 * s, 2.2, 3.8, PI / 2).add('pack', G.cyl(0.46, 0.46, 0.8, 12, { t: 3 }), 'd', 1.1 * s, 2.2, 6.3, PI / 2);
-  else for (const [, s] of SIDES) for (let i = 0; i < 2; i++) k.add('pack', G.box(0.7, 0.6, 1.9, { fx: 0.4, fy: 0.5, c: 0.1, t: 0 }), 'd', (1.0 + i * 0.95) * s, 2.3 - i * 0.2, -0.3).add('pack', G.box(0.2, 0.12, 0.5, { c: 0.02 }), 'g', (1.0 + i * 0.95) * s, 2.62 - i * 0.2, 0.1);
-}
+// 腕に持つ銃。種類ごとに骨を分け、選んだものだけを見せる
+const ARM_GUN = {
+  rifle(k, b) {
+    k.add(b, G.box(0.9, 3.0, 1.2, { bz: 0.8, c: 0.14, t: 2 }), 'a', 0, -0.6, 0.25).add(b, G.box(1.0, 1.2, 0.9, { t: 3 }), 'd', 0, -0.4, 0.5).add(b, G.cyl(0.36, 0.44, 1.2, 12, { t: 11 }), 'd', 0, -2.4, 0.25);
+    for (const x of [-0.24, 0.24]) k.add(b, G.box(0.2, 3.6, 0.42, { c: 0.05, t: 0 }), 'f', x, -4.0, 0.25); k.add(b, G.box(0.1, 3.2, 0.14, { c: 0.02 }), 'g', 0, -3.9, 0.25).add(b, G.box(0.72, 0.4, 0.66), 'd', 0, -5.7, 0.25); return [b, 0, -6.1, 0.25];
+  },
+  gat(k, b) {
+    k.add(b, G.box(1.4, 2.3, 1.7, { c: 0.18, t: 4 }), 'd', 0, -0.4, 0.3).add(b, G.box(1.5, 1.2, 1.8, { c: 0.18, t: 5 }), 'a', 0, -0.9, 0.3); for (let i = 0; i < 6; i++) k.add(b, G.cyl(0.15, 0.15, 3.8, 8), 'f', Math.cos(i * TAU / 6) * 0.4, -3.4, 0.3 + Math.sin(i * TAU / 6) * 0.4);
+    k.add(b, G.cyl(0.66, 0.66, 0.3, 14), 'd', 0, -4.6, 0.3).add(b, G.cyl(0.66, 0.66, 0.3, 14), 'd', 0, -3.0, 0.3).add(b, G.cyl(0.8, 0.8, 1.2, 14, { t: 9 }), 'f', -0.9, 0.1, 0.3, 0, 0, PI / 2); return [b, 0, -5.4, 0.3];
+  },
+  spread(k, b) {
+    k.add(b, G.box(1.7, 2.4, 1.5, { bx: 1.1, c: 0.18, t: 2 }), 'a', 0, -0.6, 0.3).add(b, G.box(1.9, 0.7, 1.7, { t: 3 }), 'd', 0, -1.9, 0.3); for (const x of [-0.6, 0, 0.6]) for (const z of [0, 0.62]) k.add(b, G.cyl(0.24, 0.27, 2.3, 10, { t: 11 }), 'f', x, -3.2, z).add(b, G.cyl(0.17, 0.17, 0.1, 10), 'h', x, -4.36, z); k.add(b, G.box(0.4, 1.8, 0.5, { t: 5 }), 'c', 1.0, -0.8, 0.3); return [b, 0, -4.6, 0.3];
+  },
+  baz(k, b) {
+    k.add(b, G.cyl(0.78, 0.78, 5.2, 16, { t: 8 }), 'a', 0, -1.2, 0.4).add(b, G.cyl(0.95, 0.85, 0.9, 16, { t: 11 }), 'd', 0, -4.0, 0.4).add(b, G.cyl(0.6, 0.6, 0.2, 16), 'd', 0, -4.5, 0.4).add(b, G.box(1.9, 1.5, 1.3, { t: 5 }), 'b', 0, -0.3, 0.5).add(b, G.cyl(0.82, 1.0, 0.8, 16), 'd', 0, 1.5, 0.4); return [b, 0, -4.8, 0.4];
+  },
+  charge(k, b) {
+    k.add(b, G.box(1.0, 3.4, 1.4, { bz: 0.7, bx: 0.8, c: 0.16, t: 2 }), 'a', 0, -0.7, 0.2).add(b, G.cyl(0.62, 0.5, 1.3, 14, { t: 11 }), 'd', 0, -2.9, 0.2); for (let i = 0; i < 3; i++) { const q = i * TAU / 3; k.add(b, G.box(0.24, 4.2, 0.5, { bz: 0.5, c: 0.06, t: 0 }), 'f', Math.sin(q) * 0.5, -4.8, 0.2 + Math.cos(q) * 0.5, 0, q, 0); } k.add(b, G.cyl(0.18, 0.18, 3.4, 8), 'g', 0, -4.5, 0.2); return [b, 0, -7.0, 0.2];
+  },
+};
+function armGuns(k, L) { k.mz = {}; k.arms = {}; for (const id of L) { const b = 'gun_' + id; k.bone(b, 'rifle', 0, 0, 0); k.arms[id] = b; k.mz[id] = [ARM_GUN[id](k, b)]; } }
+function missilePods(k) { for (const [n, s] of SIDES) k.add('shoulder' + n, G.box(1.9, 1.3, 2.6, { c: 0.14, t: 1 }), 'a', 0.9 * s, 1.75, -0.3, -0.12).add('shoulder' + n, G.box(1.66, 1.1, 0.2, { t: 9 }), 'f', 0.9 * s, 1.9, 1.02, -0.12); k.mz.missile = [['shoulderL', 0.9, 2, 1.4], ['shoulderR', -0.9, 2, 1.4]]; }
+function backCannons(k) { for (const [, s] of SIDES) k.add('pack', G.box(1.1, 1.3, 2.8, { c: 0.16, t: 2 }), 'a', 1.1 * s, 2.1, 0.2).add('pack', G.cyl(0.28, 0.36, 5.4, 12, { t: 11 }), 'f', 1.1 * s, 2.2, 3.8, PI / 2).add('pack', G.cyl(0.46, 0.46, 0.8, 12, { t: 3 }), 'd', 1.1 * s, 2.2, 6.3, PI / 2); k.mz.cannon = [['pack', 1.1, 2.2, 6.8], ['pack', -1.1, 2.2, 6.8]]; }
+function droneRacks(k) { for (const [n, s] of SIDES) for (let i = 0; i < 2; i++) k.add('shoulder' + n, G.box(0.62, 0.56, 1.9, { fx: 0.4, fy: 0.5, c: 0.1, t: 0 }), 'd', (0.45 + i * 0.85) * s, 1.62 - i * 0.12, -0.1).add('shoulder' + n, G.box(0.18, 0.12, 0.5, { c: 0.02 }), 'g', (0.45 + i * 0.85) * s, 1.92 - i * 0.12, 0.3); k.mz.drone = [['shoulderL', 0.8, 2, 0], ['shoulderR', -0.8, 2, 0]]; }
 
 // ── 共和国のエース機 アルカイオン：戦闘機の胴体に脚と砲をつけた機体 ──
-function buildArkaion(pal, main, sub) {
+function buildArkaion(pal) {
   const k = new MechKit(), o = WALK; walkerBones(k, o); legs(k, o, 1);
   k.add('hips', G.box(2.4, 1.3, 2.1, { t: 4 }), 'f', 0, 0, 0).add('hips', G.cyl(0.7, 0.7, 3.9, 14, { t: 11 }), 'd', 0, -0.35, 0, 0, 0, PI / 2).add('hips', G.box(1.5, 1.3, 2.4, { fx: 0.6, fy: 0.6, c: 0.16, t: 1 }), 'a', 0, -0.15, 0.6).add('waist', G.cyl(1.05, 1.2, 1.5, 16, { t: 11 }), 'f', 0, 0.2, 0);
   // 胴体：前に長い機首＋風防
@@ -121,11 +128,11 @@ function buildArkaion(pal, main, sub) {
   // 頭のかわりに、背中合わせの索敵装置
   k.add('head', G.box(1.2, 0.44, 1.2, { fx: 0.7, c: 0.1, t: 0 }), 'd', 0, 0.5, -1.9).add('head', G.box(0.86, 0.12, 0.16, { c: 0.02 }), 'g', 0, 0.52, -1.28).add('head', G.cyl(0.04, 0.05, 2.4, 6), 'f', 0.45, 1.6, -2.4, -0.2);
   k.add('pack', G.box(2.4, 2.4, 1.5, { t: 4 }), 'd', 0, 0, 0.1).add('pack', G.box(1.3, 1.7, 0.7, { c: 0.14, t: 3 }), 'f', 0, 0, -0.9);
-  mainWeapon(k, main); subWeapon(k, sub); return k.build(pal);
+  armGuns(k, ['rifle', 'gat', 'spread', 'baz']); missilePods(k); return k.build(pal);
 }
 
 // ── 帝国のエース機 ノクス：頭巾のような装甲から一本の赤い光がのぞく処刑機 ──
-function buildNox(pal, main, sub) {
+function buildNox(pal) {
   const o = { ...WALK, hip: 12.6, th: 4.7, sh: 4.9, ank: 2.7, drop: 2.3, foot: -1.6, hx: 1.5, shx: 2.3, cy: 1.1, hy2: 2.9, hz: 0.6, ua: 2.9, fa: 2.7 }, k = new MechKit(); walkerBones(k, o); legs(k, o, 0.9, 'blade');
   k.add('hips', G.box(2.0, 1.3, 1.8, { t: 4 }), 'f', 0, 0, 0).add('hips', G.cyl(0.6, 0.6, 3.3, 14, { t: 11 }), 'd', 0, -0.35, 0, 0, 0, PI / 2).add('hips', G.plate([[-0.8, 0.7], [0.8, 0.7], [0.5, -1.4], [0, -2.6], [-0.5, -1.4]], 0.5, { c: 0.12, t: 1 }), 'a', 0, -0.3, 1.0, -0.12).add('waist', G.cyl(0.85, 1.0, 1.9, 14, { t: 11 }), 'f', 0, 0.3, 0).add('waist', G.box(0.9, 1.5, 0.6, { bx: 0.6, t: 4 }), 'd', 0, 0.35, 0.8);
   // 胸：前後に薄く、縦に鋭い
@@ -148,7 +155,7 @@ function buildNox(pal, main, sub) {
   k.add('foreR', G.box(1.2, 2.0, 1.4, { tx: 0.8, c: 0.16, t: 2 }), 'a', 0, -1.0, 0).add('foreL', G.box(1.1, 2.9, 1.4, { tx: 0.8, c: 0.18, t: 2 }), 'a', 0, -1.5, 0).add('foreL', G.box(0.2, 2.2, 0.9, { t: 3 }), 'd', 0.6, -1.5, 0);
   for (const q of [-1, 0, 1]) k.add('handL', G.box(0.26, 2.2, 0.34, { bx: 0.3, bz: 0.4, c: 0.06, t: 0 }), 'f', q * 0.38, -0.7, q ? 0.25 : -0.35, q ? -0.14 : 0.18, 0, q * 0.12);
   k.add('saber', G.box(0.4, 0.5, 1.5, { t: 11 }), 'd', 0, 0, 0).add('pack', G.box(1.9, 2.6, 1.3, { t: 4 }), 'd', 0, 0, 0.2);
-  mainWeapon(k, main); subWeapon(k, sub); return k.build(pal);
+  armGuns(k, ['charge']); backCannons(k); droneRacks(k); k.mz.wave = [['chest', 0, 1.4, 5]]; k.mz.chain = [['handL', 0, -1.8, 0.2]]; return k.build(pal);
 }
 
 // ── 量産機：帝国は装甲箱、共和国は丸窓の操縦席 ──
@@ -243,4 +250,4 @@ function getModel(kind, key, fn) { const id = kind + ':' + key; return models[id
 const FOE_BUILD = { grunt: buildGrunt, elite: (p, _, r) => buildGrunt(p, true, r), heavy: buildHeavy, flyer: buildFlyer, turret: buildTurret, boss: buildBoss };
 const foeModel = (kind, side) => getModel(kind, side, () => FOE_BUILD[kind](FOE_PAL[side][kind], false, side === 'republic'));
 const ACE_BUILD = { republic: buildArkaion, empire: buildNox };
-const aceModel = (side, paint = 0, main = 'rifle', sub = 'missile') => getModel('ace', [side, paint, main, sub].join(), () => ACE_BUILD[side](PAINTS[side][paint] || PAINTS[side][0], main, sub));
+const aceModel = (side, paint = 0, v = 'ace') => getModel('ace', [side, paint, v].join(), () => (VEH[v].build || ACE_BUILD[side])(PAINTS[side][paint] || PAINTS[side][0], side));

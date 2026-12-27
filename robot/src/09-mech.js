@@ -1,38 +1,27 @@
 // ───────── 機体の共通処理：移動・射撃・格闘・被弾 ─────────
 const KIND = {
-  ace: { hp: 1000, walk: 25, boost: 66, r: 4.2, h: 16, turn: 7, poise: 130, scale: 1 },
   grunt: { hp: 250, walk: 15, boost: 40, r: 4, h: 14, turn: 3.2, poise: 60, scale: 1, score: 100 },
   elite: { hp: 420, walk: 20, boost: 56, r: 4.2, h: 15, turn: 4.6, poise: 100, scale: 1.06, score: 220 },
   heavy: { hp: 640, walk: 9, boost: 22, r: 5.6, h: 15, turn: 1.9, poise: 240, scale: 1.12, score: 260 },
   flyer: { hp: 230, walk: 40, boost: 70, r: 4.4, h: 12, turn: 3.6, poise: 45, scale: 1, score: 160, fly: true },
   turret: { hp: 720, walk: 0, boost: 0, r: 7, h: 17, turn: 1.1, poise: 1e9, scale: 1, score: 300, fixed: true },
 };
-const MAIN = {
-  rifle: { name: 'ブラスターライフル', note: '威力と連射のつり合いがよい', ammo: 9, rt: 0.85, cd: 0.36, spd: 390, dmg: 92, st: 34, w: 1.5, len: 17, turn: 0.75, sfx: 'beam' },
-  gat: { name: 'ガトリング砲', note: '弾をばらまいて足を止める', ammo: 90, rt: 0.07, cd: 0.062, spd: 330, dmg: 15.5, st: 7, w: 0.62, len: 9, spread: 0.022, turn: 0.35, sfx: 'gat', shell: 1 },
-  baz: { name: 'プラズマランチャー', note: '着弾で爆発。建物ごと吹き飛ばす', ammo: 4, rt: 1.9, cd: 0.95, spd: 185, dmg: 210, st: 90, w: 3.4, len: 7, splash: 19, turn: 0.95, sfx: 'bazooka' },
-};
-const SUB = {
-  missile: { name: '多連装ミサイル', note: '6発が敵を追いかける', cd: 6.5 },
-  cannon: { name: '肩部ビームキャノン', note: '足を止めて2本の太いビームを撃つ', cd: 8 },
-  drone: { name: '攻撃ドローン', note: '4機が離れて敵を囲み、撃ち続ける', cd: 13 },
-};
 const LEVEL = [{ name: 'やさしい', dmg: 0.5, hp: 0.85, atk: 0.7 }, { name: 'ふつう', dmg: 0.85, hp: 1, atk: 0.95 }, { name: 'むずかしい', dmg: 1.4, hp: 1.2, atk: 1.35 }];
 
 class Mech {
   constructor(kind, side, team, x, z, o = {}) {
-    const K = (this.K = KIND[kind]); this.kind = kind; this.side = side; this.team = team; this.player = !!o.player; this.ace = kind === 'ace'; this.name = o.name || (this.ace ? SIDE[side].ace : SIDE[side].names[kind]);
-    const S = SIDE[side]; this.beamC = col(S.beam); this.main = o.main || 'rifle'; this.sub = o.sub || 'missile';
-    this.model = this.ace ? aceModel(side, o.paint || 0, this.main, this.sub) : foeModel(kind, side);
-    this.rig = new Rig(this.model, K.scale, { blade: this.ace || kind === 'elite' || kind === 'grunt' ? S.blade : null, bladeLen: this.ace ? 12.5 : 9 }); scene.add(this.rig.group);
+    this.ace = kind === 'ace'; this.veh = o.veh || 'ace'; const K = (this.K = this.ace ? VEH[this.veh].K : KIND[kind]); this.kind = kind; this.side = side; this.team = team; this.player = !!o.player; this.name = o.name || (this.ace ? vehName(side, this.veh) : SIDE[side].names[kind]);
+    const S = SIDE[side]; this.beamC = col(S.beam);
+    this.model = this.ace ? aceModel(side, o.paint || 0, this.veh) : foeModel(kind, side);
+    this.rig = new Rig(this.model, K.scale, { blade: (this.ace ? VEH[this.veh].blade : kind === 'elite' || kind === 'grunt') ? S.blade : null, bladeLen: this.ace ? 12.5 : 9 }); scene.add(this.rig.group);
     this.pos = V3(x, game.stage.h(x, z), z); this.vel = V3(); this.yaw = o.yaw || 0; this.ctrl = {}; this.resetCtrl();
     const L = LEVEL[save.opt.level]; this.dmgMul = this.team === 0 ? (this.player ? 1 : 0.45) : L.dmg; const U = this.player ? save.up : null;
     this.maxHp = Math.round((o.hp || K.hp) * (U ? 1 + U.armor * 0.12 : team === 1 ? L.hp : 1)); this.hp = this.maxHp; this.maxEn = 100 * (U ? 1 + U.gen * 0.12 : 1); this.en = this.maxEn; this.fireMul = U ? 1 + U.fire * 0.1 : 1; this.bladeMul = U ? 1 + U.blade * 0.12 : 1;
-    this.alive = true; this.state = 'move'; this.t = 0; this.st = 0; this.ground = true; this.inv = 0; this.poise = 0; this.flashV = 0; this.recoil = 0; this.landV = 0; this.jolt = 0; this.gauge = 0; this.awake = 0; this.enWait = 0; this.heat = false; this.fireCd = 0; this.subCd = 0; this.ammo = MAIN[this.main].ammo; this.rel = 0; this.aimHold = 0; this.boosting = false; this.guard = false; this.gT = 9; this.combo = 0; this.hitSet = new Set(); this.drones = []; this.wantAlt = 30; this.dashDir = V3();
+    this.alive = true; this.state = 'move'; this.t = 0; this.st = 0; this.ground = true; this.inv = 0; this.poise = 0; this.flashV = 0; this.recoil = 0; this.landV = 0; this.jolt = 0; this.gauge = 0; this.awake = 0; this.enWait = 0; this.heat = false; this.fireCd = 0; this.ramCd = 0; this.burnT = 0; this.snare = 0; this.setupArms(); this.aimHold = 0; this.boosting = false; this.guard = false; this.gT = 9; this.combo = 0; this.hitSet = new Set(); this.drones = []; this.wantAlt = 27; this.climbT = 0; this.dashDir = V3();
     this.aim = V3(x, 10, z + 50); this.part = { owner: this, pos: V3(), r: K.r, main: true, alive: true }; this.parts = [this.part]; this.muz = V3(); this.syncPart(); this.ribbon = null; this.stun = 0;
     if (this.kind === 'turret') game.stage.addOb({ x, z, y: this.pos.y, hw: 6, hd: 6, h: 10, hp: 1e9, round: true });
   }
-  resetCtrl() { const c = this.ctrl; c.mx = c.mz = 0; c.boost = c.dash = c.jump = c.fire = c.sub = c.melee = c.guard = c.awaken = false; }
+  resetCtrl() { const c = this.ctrl; c.mx = c.mz = 0; c.arm = -1; c.boost = c.dash = c.jump = c.fire = c.melee = c.guard = c.awaken = false; }
   get busy() { return this.state !== 'move'; }
   get center() { return this.part.pos; }
   syncPart() { this.part.pos.set(this.pos.x, this.pos.y + (this.state === 'down' ? 3 : this.K.h * 0.62), this.pos.z); }
@@ -64,7 +53,7 @@ class Mech {
   }
   gain(v) { if (this.ace && this.awake <= 0) this.gauge = Math.min(100, this.gauge + v); }
   stagger(t, from, push = 0) { if (this.K.fixed || !this.alive || this.state === 'ult') return; this.poise = 0; this.stun = t; this.set('stagger'); this.boosting = false; if (from && push) { const a = Math.atan2(this.pos.x - from.x, this.pos.z - from.z); this.vel.x += Math.sin(a) * push; this.vel.z += Math.cos(a) * push; } }
-  launch(p, px, pz) { if (this.K.fixed) return; if (this.kind === 'heavy') return this.stagger(1.3, null); const l = hyp(px, pz) || 1; this.poise = 0; this.set('fly'); this.ground = false; this.pos.y += 1; this.vel.set((-px / l) * p, 22 + p * 0.12, (-pz / l) * p); }
+  launch(p, px, pz) { if (this.K.fixed) return; if (this.kind === 'heavy' || this.K.heavy) return this.stagger(this.K.heavy ? 0.8 : 1.3, null); const l = hyp(px, pz) || 1; this.poise = 0; this.set('fly'); this.ground = false; this.pos.y += 1; this.vel.set((-px / l) * p, 22 + p * 0.12, (-pz / l) * p); }
   overheat() { this.en = 0; this.heat = true; this.boosting = false; this.guard = false; if (this.player) { audio.sfx('overheat'); hud.note('オーバーヒート'); } }
   die(o = {}) {
     if (!this.alive) return; this.alive = false; this.part.alive = false; this.set('dead'); this.boosting = false; this.deathT = o.quick ? 0.01 : this.player ? 1.3 : this.ace ? 2.2 : rand(0.15, 0.5); this.rig.setBlades(false, 1); game.onKill(this, o);
@@ -79,44 +68,45 @@ class Mech {
   // ── 毎フレーム ──
   update(dt) {
     this.t += dt; this.st += dt; const c = this.ctrl, K = this.K, S = game.stage;
-    for (const k of ['fireCd', 'subCd', 'inv', 'enWait', 'evT']) if (this[k] > 0) this[k] = Math.max(0, this[k] - dt);
+    for (const k of ['fireCd', 'ramCd', 'inv', 'enWait', 'evT', 'climbT']) if (this[k] > 0) this[k] = Math.max(0, this[k] - dt);
     this.flashV = damp(this.flashV, 0, 13, dt); this.recoil = damp(this.recoil, 0, 11, dt); this.landV = damp(this.landV, 0, 7, dt); this.jolt = damp(this.jolt, 0, 8, dt); this.shieldV = damp(this.shieldV || 0, 0, 6, dt); this.poise = Math.max(0, this.poise - dt * K.poise * 0.16); this.gT += dt;
     if (this.state === 'dead') return this.updateDead(dt); if (this.state === 'leave') return this.updateLeave(dt);
     if (this.awake > 0) { this.awake -= dt; if (this.awake <= 0) { this.awake = 0; this.gauge = 0; if (this.player) hud.note('リミッター再起動'); } }
-    const sp = this.awake > 0 ? 1.25 : 1, W = MAIN[this.main];
-    if (this.ace && this.ammo < W.ammo) { this.rel += dt * sp; if (this.fireCd <= 0 && this.rel >= W.rt) { this.rel = 0; this.ammo++; if (this.player && this.ammo === 1) audio.sfx('reload'); } }
+    const sp = this.awake > 0 ? 1.25 : 1;
+    if (c.arm >= 0) this.pickArm(c.arm); this.tickArms(dt); if (!this.alive) return;
     let bst = false, pose = null; const gv = (this.K.fly ? 0 : 62) * S.grav, mv = hyp(c.mx, c.mz);
     switch (this.state) {
       case 'move': {
-        const canB = !this.heat && this.en > 0 && !this.guard; this.guard = c.guard && this.ground && !this.heat && this.ace; if (this.guard && !this.wasG) { this.gT = 0; if (this.player) audio.sfx('reload'); } this.wasG = this.guard;
+        const canB = !this.heat && this.en > 0 && !this.guard && this.snare <= 0; this.guard = c.guard && (this.ground || K.fly) && !this.heat && this.ace; if (this.guard && !this.wasG) { this.gT = 0; if (this.player) audio.sfx('reload'); } this.wasG = this.guard;
         if (c.dash && canB && this.en > 8) { this.dash(); break; } if (c.awaken) this.tryAwaken(); if (this.state !== 'move') break;
-        if (c.melee && this.rig.blades.length) { this.startMelee(); break; } if (c.sub && this.subCd <= 0) { this.fireSub(); if (this.state !== 'move') break; }
-        bst = c.boost && canB && mv > 0.1; const top = (bst ? K.boost : K.walk * (this.guard ? 0.45 : 1)) * sp, k = this.ground ? (bst ? 4.6 : 7) : bst ? 3.6 : 2.2;
+        if (c.melee && this.snare <= 0 && (this.rig.blades.length || this.ace && this.ramCd <= 0)) { this.startMelee(); break; }
+        bst = c.boost && canB && mv > 0.1; const top = (bst ? K.boost : K.walk * (this.guard ? 0.45 : 1)) * sp * (this.snare > 0 ? 0.06 : 1), climb = K.climb && this.wall && mv > 0.1 && this.snare <= 0, k = K.hover || K.fly && this.ace ? (bst ? 3.4 : 4.2) : this.ground || this.climbT > 0 ? (bst ? 4.6 : 7) : bst ? 3.6 : 2.2;
         this.vel.x = damp(this.vel.x, c.mx * top, k, dt); this.vel.z = damp(this.vel.z, c.mz * top, k, dt); if (bst) this.useEn(12 * dt);
-        if (K.fly) this.vel.y = damp(this.vel.y, clamp((S.h(this.pos.x, this.pos.z) + this.wantAlt - this.pos.y) * 1.6, -30, 30), 3, dt);
-        else if (c.jump && canB) { if (this.ground) { this.vel.y = 26 * Math.sqrt(S.grav + 0.25); this.ground = false; audio.sfx('dash', this.pos, 0.8); fx.dust(this.pos, 1.3); } else this.vel.y = damp(this.vel.y, 31, 4, dt); this.useEn(20 * dt); bst = true; } else if (!this.ground) { this.vel.y -= gv * dt * (bst ? 0.3 : 1); if (bst) this.vel.y = Math.max(this.vel.y, -9); this.vel.y = Math.max(this.vel.y, -75); }
-        this.face(dt, bst); if (c.fire && !this.guard) this.fire(); break;
+        if (K.fly) { if (this.ace) { this.wantAlt = c.jump && canB ? Math.min(82, this.wantAlt + 46 * dt) : damp(this.wantAlt, 24, 1.1, dt); if (c.jump && canB) this.useEn(9 * dt); } this.vel.y = damp(this.vel.y, clamp((S.surf(this.pos.x, this.pos.z, this.pos.y - 3) + (this.snare > 0 ? 7 : this.wantAlt) - this.pos.y) * 1.6, -34, 38), 3, dt); }
+        else if (climb) { this.climbT = 0.22; this.vel.y = damp(this.vel.y, 27, 12, dt); this.ground = false; } // 壁を登る
+        else if (c.jump && canB) { if (this.ground) { this.vel.y = 26 * Math.sqrt(S.grav + 0.25); this.ground = false; audio.sfx('dash', this.pos, 0.8); fx.dust(this.pos, 1.3); } else this.vel.y = damp(this.vel.y, 31, 4, dt); this.useEn(20 * dt); bst = true; } else if (!this.ground) { if (this.climbT > 0 && !this.wall) this.vel.y = Math.min(this.vel.y, 9); this.vel.y -= gv * dt * (bst ? 0.3 : 1); if (bst) this.vel.y = Math.max(this.vel.y, -9); this.vel.y = Math.max(this.vel.y, -75); }
+        this.face(dt, bst); if (c.fire && !this.guard) this.fire(dt); break;
       }
-      case 'dash': { this.boosting = bst = true; const u = this.st / 0.3; const v = lerp(150, K.boost, u * u) * sp; this.vel.x = this.dashDir.x * v; this.vel.z = this.dashDir.z * v; this.vel.y = damp(this.vel.y, 0, 8, dt); this.face(dt, true); if (c.fire) this.fire(); if (c.melee && this.st > 0.08 && this.rig.blades.length) { this.startMelee(); break; } if (this.st > 0.3) this.set('move'); break; }
+      case 'dash': { this.boosting = bst = true; const u = this.st / 0.3; const v = lerp(K.dash || 150, K.boost, u * u) * sp; this.vel.x = this.dashDir.x * v; this.vel.z = this.dashDir.z * v; this.vel.y = damp(this.vel.y, 0, 8, dt); this.face(dt, true); if (c.fire) this.fire(dt); if (c.melee && this.st > 0.08 && (this.rig.blades.length || this.ace && this.ramCd <= 0)) { this.startMelee(); break; } if (this.st > 0.3) this.set('move'); break; }
       case 'lunge': pose = POSES.lunge; bst = true; this.lunge(dt); break;
       case 'slash': pose = this.slash(dt, gv); break;
-      case 'cannon': pose = POSES.cannon; this.brake(dt, 5, gv); this.face(dt, false, 1.4); if (this.st > 0.5 && !this.shot) { this.shot = true; this.cannonShot(); } if (this.st > 1.0) this.set('move'); break;
+      case 'cannon': pose = POSES.cannon; this.brake(dt, 5, gv); this.face(dt, false, 1.4); { const w = this.cw.wind; if (!this.shot) { mount(this, this.ca); const u = clamp01(this.st / w); fx.quad(this.muz.x, this.muz.y, this.muz.z, u * this.cw.w * 4, u * this.cw.w * 4, 0, this.beamC.r * 2, this.beamC.g * 2, this.beamC.b * 2, 1, 1); fx.quad(this.muz.x, this.muz.y, this.muz.z, u * this.cw.w * 1.6, u * this.cw.w * 1.6, 1, 3, 3, 3, 1, 1); } if (this.st > w && !this.shot) { this.shot = true; this.cannonShot(); } if (this.st > w + 0.5) this.set('move'); } break;
       case 'stagger': pose = POSES.stagger; this.brake(dt, 3, gv); if (this.st > this.stun) this.set('move'); break;
-      case 'fly': pose = POSES.fly; this.vel.y -= 55 * Math.max(0.6, S.grav) * dt; this.vel.x *= 1 - 0.5 * dt; this.vel.z *= 1 - 0.5 * dt; if (this.ground && this.st > 0.15) { this.set('down'); audio.sfx('land', this.pos); fx.dust(this.pos, 1.7); if (this.player) game.shake(0.5); } break;
+      case 'fly': pose = POSES.fly; this.vel.y -= 55 * Math.max(0.6, S.grav) * dt; this.vel.x *= 1 - 0.5 * dt; this.vel.z *= 1 - 0.5 * dt; if (K.fly && (this.st > 0.9 || this.pos.y <= S.h(this.pos.x, this.pos.z) + 1)) { this.set('move'); this.vel.y = 12; this.inv = this.player ? 0.8 : 0.3; break; } if (this.ground && this.st > 0.15) { this.set('down'); audio.sfx('land', this.pos); fx.dust(this.pos, 1.7); if (this.player) game.shake(0.5); } break;
       case 'down': pose = POSES.down; this.brake(dt, 4, gv); if (this.st > (this.player ? 0.45 : 0.9)) { this.set('rise'); this.inv = this.player ? 1.3 : 0.5; } break;
       case 'rise': pose = POSES.rise; this.brake(dt, 6, gv); if (this.st > 0.5) this.set('move'); break;
       case 'awaken': pose = POSES.roar; this.brake(dt, 6, gv); this.inv = 0.2; if (this.st > 0.85 && !this.shot) { this.shot = true; this.burst(); } if (this.st > 1.15) this.set('move'); break;
-      case 'ult': pose = this.ult(dt); break;
-      case 'drop': pose = this.st < this.dropT - 0.25 ? POSES.fly : null; this.vel.set(0, 0, 0); { const u = clamp01(this.st / this.dropT), h = S.h(this.pos.x, this.pos.z); this.pos.y = h + (1 - u) * 190; bst = u > 0.6; if (u >= 1) { this.set('move'); this.ground = true; this.landV = 1; audio.sfx('land', this.pos, 1.3); fx.dust(this.pos, 2.4); fx.add({ x: this.pos.x, y: this.pos.y + 0.6, z: this.pos.z, life: 0.7, s0: 8, s1: 70, cell: 3, c: C_DUST, a: 0.8, add: 0.3, flat: 1, ease: 1 }); game.shake(this.player ? 1 : 0.35); } } break;
+      case 'ult': pose = this.ace && VEH[this.veh].gun ? this.ultGun(dt) : this.ult(dt); break;
+      case 'drop': pose = this.st < this.dropT - 0.25 ? POSES.fly : null; this.vel.set(0, 0, 0); { const u = clamp01(this.st / this.dropT), h = S.h(this.pos.x, this.pos.z); this.pos.y = h + (1 - u) * 190; bst = u > 0.6; if (K.fly) { this.pos.y += u * 24; } if (u >= 1) { this.set('move'); this.ground = !K.fly; this.landV = 1; audio.sfx('land', this.pos, 1.3); fx.dust(this.pos, 2.4); fx.add({ x: this.pos.x, y: this.pos.y + 0.6, z: this.pos.z, life: 0.7, s0: 8, s1: 70, cell: 3, c: C_DUST, a: 0.8, add: 0.3, flat: 1, ease: 1 }); game.shake(this.player ? 1 : 0.35); } } break;
     }
     if (!this.alive || this.gone) return;
     this.boosting = bst;
     // エネルギー回復
-    if (!bst && this.enWait <= 0 && !this.guard) { this.en = Math.min(this.maxEn, this.en + (this.ground ? 42 : 6) * sp * dt); if (this.heat && this.en > this.maxEn * 0.45) this.heat = false; }
+    if (!bst && this.enWait <= 0 && !this.guard) { this.en = Math.min(this.maxEn, this.en + (this.ground || K.fly ? 42 : 6) * sp * dt); if (this.heat && this.en > this.maxEn * 0.45) this.heat = false; }
     // 移動と衝突
     if (this.state !== 'drop' && this.state !== 'ult') {
       const vy0 = this.vel.y; this.pos.x += this.vel.x * dt; this.pos.z += this.vel.z * dt; this.pos.y += this.vel.y * dt; const R = hyp(this.pos.x, this.pos.z); if (R > S.R) { this.pos.x *= S.R / R; this.pos.z *= S.R / R; if (this.player) hud.edge = 1; }
-      const f = S.collide(this.pos, K.r * 0.85, this.ground ? 2.2 : 0.8), ob = S.lastHit; this.block = ob; if (ob && ob.hp < 1e8) { const v = hyp(this.vel.x, this.vel.z); if (v > 48 && !ob.stood) { S.damageOb(ob, dt * v * 3.4 + (this.state === 'dash' ? dt * 700 : 0)); if (Math.random() < 0.3) fx.sparks(_v0.set(this.pos.x, this.pos.y + 7, this.pos.z), 2, 26, C_FIRE); } } if (ob) ob.stood = false;
+      const f = S.collide(this.pos, K.r * 0.85, this.ground ? 2.2 : 0.8), ob = S.lastHit; this.block = ob; this.wall = ob && !ob.stood ? ob : null; if (ob && ob.hp < 1e8) { const v = hyp(this.vel.x, this.vel.z); if (v > 48 && !ob.stood) { S.damageOb(ob, dt * v * 3.4 + (this.state === 'dash' ? dt * 700 : 0)); if (Math.random() < 0.3) fx.sparks(_v0.set(this.pos.x, this.pos.y + 7, this.pos.z), 2, 26, C_FIRE); } } if (ob) ob.stood = false;
       if (this.pos.y <= f) { if (!this.ground && vy0 < -6) { this.landV = clamp(-vy0 / 50, 0.25, 1); audio.sfx('land', this.pos, clamp(-vy0 / 60, 0.3, 1)); fx.dust(this.pos, 0.7 + this.landV); if (this.player) game.shake(0.15 + this.landV * 0.35); if (ob && ob.hp < 120) S.damageOb(ob, 999); } this.pos.y = f; if (this.vel.y < 0) this.vel.y = 0; this.ground = !K.fly; } else if (this.pos.y > f + 0.6) this.ground = false; else if (this.ground) this.pos.y = f;
       if (this.pos.y > f + 130) { this.pos.y = f + 130; this.vel.y = Math.min(0, this.vel.y); }
     }
@@ -124,37 +114,23 @@ class Mech {
   }
   brake(dt, k, gv) { this.vel.x = damp(this.vel.x, 0, k, dt); this.vel.z = damp(this.vel.z, 0, k, dt); if (!this.ground) this.vel.y -= gv * dt; else this.vel.y = 0; }
   useEn(v) { if (this.awake > 0) v *= 0.25; if (!this.ace) return; this.en -= v; this.enWait = 0.3; if (this.en <= 0) this.overheat(); }
-  face(dt, bst, k = 1) { const c = this.ctrl; let y = this.yaw; if (this.tgt || this.faceAim || this.aimHold > 0) y = Math.atan2(this.aim.x - this.pos.x, this.aim.z - this.pos.z); else if (hyp(c.mx, c.mz) > 0.1) y = Math.atan2(c.mx, c.mz); this.yaw = turnTo(this.yaw, y, this.K.turn * k * dt); }
+  face(dt, bst, k = 1) { const c = this.ctrl; let y = this.yaw; if (this.K.turret) { if (hyp(c.mx, c.mz) > 0.1) this.yaw = turnTo(this.yaw, Math.atan2(c.mx, c.mz), this.K.turn * k * dt); return; } if (this.tgt || this.faceAim || this.aimHold > 0) y = Math.atan2(this.aim.x - this.pos.x, this.aim.z - this.pos.z); else if (hyp(c.mx, c.mz) > 0.1) y = Math.atan2(c.mx, c.mz); this.yaw = turnTo(this.yaw, y, this.K.turn * k * dt); }
   dash() {
     const c = this.ctrl; let x = c.mx, z = c.mz; if (hyp(x, z) < 0.1) { x = Math.sin(this.yaw); z = Math.cos(this.yaw); } const l = hyp(x, z); this.dashDir.set(x / l, 0, z / l); this.set('dash'); this.guard = false; this.inv = 0.24; this.useEn(this.awake > 0 ? 6 : 15); audio.sfx('dash', this.pos); if (this.ground) fx.dust(this.pos, 1); if (this.player) game.fovKick = 9;
     fx.add({ x: this.center.x - x * 3, y: this.center.y, z: this.center.z - z * 3, life: 0.22, s0: 6, s1: 20, cell: 3, c: this.beamC, k: 1.8, a: 0.8, ease: 1 });
   }
-  // ── 射撃 ──
-  fire() {
-    if (this.fireCd > 0 || !this.ace) return; const W = MAIN[this.main]; if (this.ammo <= 0) { if (this.player && this.t - (this.eT || 0) > 0.35) { this.eT = this.t; audio.sfx('empty'); } return; }
-    if (Math.abs(angDiff(this.yaw, Math.atan2(this.aim.x - this.pos.x, this.aim.z - this.pos.z))) > 1.4) return; this.aimHold = 0.9; if ((this.rig.aim || 0) < 0.55) return;
-    this.ammo--; this.rel = 0; this.fireCd = W.cd / (this.awake > 0 ? 1.3 : 1); this.recoil = W.shell ? 0.35 : 1; this.rig.muzzle(this.muz); const d = _v1.subVectors(this.aim, this.muz).normalize(); if (W.spread) { d.x += randS(W.spread); d.y += randS(W.spread); d.z += randS(W.spread); d.normalize(); }
-    shots.add({ p: this.muz.clone(), d: d.clone(), spd: W.spd, dmg: W.dmg * this.fireMul * this.dmgMul * (this.awake > 0 ? 1.35 : 1), st: W.st, r: W.splash ? 2.2 : 1.3, src: this, c: this.beamC, w: W.w, len: W.len, splash: W.splash, tgt: this.tgt, turn: W.turn, shell: W.shell, life: 2.4 });
-    audio.sfx(W.sfx, this.muz); fx.add({ x: this.muz.x, y: this.muz.y, z: this.muz.z, life: 0.07, s0: W.shell ? 5 : 8, s1: 3, cell: W.shell ? 11 : 4, c: W.shell ? C_FIRE : this.beamC, k: 2.6 }); fx.flash(this.muz, W.shell ? 500 : 1300, this.beamC); if (this.player && !W.shell) game.shake(W.splash ? 0.32 : 0.1);
-    if (W.shell && Math.random() < 0.5) fx.add({ x: this.pos.x, y: this.center.y, z: this.pos.z, vx: randS(6), vy: 12, vz: randS(6), g: 40, life: 0.8, s0: 0.5, cell: 7, c: C_BRASS, add: 0, floor: 1 }); if (W.splash) { this.vel.x -= d.x * 9; this.vel.z -= d.z * 9; }
-  }
-  fireSub() {
-    if (this.sub === 'missile') { this.subCd = SUB.missile.cd; const T = this.player ? game.foesInView(6) : this.tgt ? [this.tgt] : []; for (let i = 0; i < 6; i++) game.later(i * 0.075, () => { if (!this.alive) return; const s = i % 2 ? 1 : -1; this.rig.worldOf(s > 0 ? 'shoulderL' : 'shoulderR', 0.9 * s + randS(0.5), 2 + randS(0.3), 1.4, this.muz); shots.missile(this, this.muz, T.length ? T[i % T.length] : null, 46 * this.fireMul * this.dmgMul); }); }
-    else if (this.sub === 'cannon') { this.subCd = SUB.cannon.cd; this.shot = false; this.set('cannon'); audio.sfx('charge', this.center); }
-    else { this.subCd = SUB.drone.cd; for (let i = 0; i < 4; i++) this.drones.push({ p: this.center.clone().add(_v0.set(randS(3), 5, randS(3))), i, t: 0, cd: 0.7 + i * 0.16, n: 6, d: V3(0, 0, 1) }); audio.sfx('dash', this.center); }
-  }
-  cannonShot() { for (const s of [-1, 1]) { this.rig.worldOf('pack', 1.1 * s, 2.2, 6.8, this.muz); const d = _v1.subVectors(this.aim, this.muz).normalize(); shots.add({ p: this.muz.clone(), d: d.clone(), spd: 470, dmg: 165 * this.fireMul * this.dmgMul, st: 100, r: 2.6, src: this, c: this.beamC, w: 4.6, len: 46, pierce: true, big: true, life: 1.8, splash: 9, sdmg: 40 }); fx.flash(this.muz, 3600, this.beamC); fx.add({ x: this.muz.x, y: this.muz.y, z: this.muz.z, life: 0.16, s0: 18, s1: 9, cell: 4, c: this.beamC, k: 3 }); } audio.sfx('bigbeam', this.center); this.recoil = 1.4; this.vel.x -= Math.sin(this.yaw) * 20; this.vel.z -= Math.cos(this.yaw) * 20; if (this.player) game.shake(0.7); }
+  // ── 射撃（武器の中身は 09b-arms.js） ──
   updateDrones(dt) {
     for (let i = this.drones.length - 1; i >= 0; i--) { const d = this.drones[i]; d.t += dt; const T = this.tgt && this.tgt.alive ? this.tgt : null, a = d.i * (PI / 2) + d.t * 1.5, home = d.n <= 0 || d.t > 9; if (home) { _v0.copy(this.center); _v0.y += 4; } else if (T) _v0.set(T.pos.x + Math.sin(a) * 19, T.pos.y + 7 + Math.sin(d.t * 3 + d.i) * 5, T.pos.z + Math.cos(a) * 19); else _v0.set(this.center.x + Math.sin(a) * 8, this.center.y + 6, this.center.z + Math.cos(a) * 8);
       const l = d.p.distanceTo(_v0); d.p.lerp(_v0, 1 - Math.exp(-(home ? 7 : 5) * dt)); if (T && !home) d.d.subVectors(T.pos, d.p).normalize(); d.cd -= dt; fx.quad(d.p.x, d.p.y, d.p.z, 4.2, 1.5, 6, 0.3, 0.32, 0.35, 1, 0, 1, d.d.x, d.d.y, d.d.z); fx.streak(_v1.copy(d.p).addScaledVector(d.d, -2.4), d.d, 3.4, 1.1, this.beamC, 2);
-      if (T && d.cd <= 0 && !home && l < 14) { d.cd = 0.62; d.n--; shots.add({ p: d.p.clone(), d: d.d.clone(), spd: 330, dmg: 25 * this.fireMul * this.dmgMul, st: 9, r: 1.2, src: this, c: this.beamC, w: 0.8, len: 10, life: 0.6 }); audio.sfx('spark', d.p); } if (home && l < 3) this.drones.splice(i, 1); }
+      if (T && d.cd <= 0 && !home && l < 14) { d.cd = 0.62; d.n--; shots.add({ p: d.p.clone(), d: d.d.clone(), spd: 330, dmg: d.dmg * power(this), st: 9, r: 1.2, src: this, c: this.beamC, w: 0.8, len: 10, life: 0.6 }); audio.sfx('spark', d.p); } if (home && l < 3) this.drones.splice(i, 1); }
   }
   // ── 格闘 ──
-  startMelee() { this.guard = false; this.combo = 0; this.queued = false; this.mt = this.tgt && this.tgt.alive ? this.tgt : null; const d = this.mt ? this.gap(this.mt) : 99; audio.sfx('draw', this.center); if (this.mt && d < 95 && d > 7) this.set('lunge'); else this.beginSlash(0); }
+  startMelee() { this.guard = false; this.combo = 0; this.queued = false; this.mt = this.tgt && this.tgt.alive ? this.tgt : null; const d = this.mt ? this.gap(this.mt) : 99; audio.sfx('draw', this.center); if (!this.rig.blades.length) { if (this.mt && d < 100) this.set('lunge'); else { this.ramCd = 0.5; this.dash(); } return; } if (this.mt && d < 95 && d > 7) this.set('lunge'); else this.beginSlash(0); }
   gap(p) { return hyp(p.pos.x - this.pos.x, p.pos.z - this.pos.z) - p.r - this.K.r; }
   lunge(dt) {
-    const T = this.mt; if (!T || !T.alive) { this.beginSlash(0); return; } const dx = T.pos.x - this.pos.x, dz = T.pos.z - this.pos.z, l = hyp(dx, dz) || 1, v = (this.player ? 145 : 105) * (this.awake > 0 ? 1.25 : 1), ty = T.pos.y - this.K.h * 0.6; this.yaw = turnTo(this.yaw, Math.atan2(dx, dz), 14 * dt); this.vel.set((dx / l) * v, clamp((ty - this.pos.y) * 6, -80, 80), (dz / l) * v); if (this.vel.y > 2) this.ground = false; this.useEn(9 * dt);
-    if (this.gap(T) < 5.5 || this.st > 0.8) this.beginSlash(0);
+    const T = this.mt; if (!T || !T.alive) { if (this.rig.blades.length) this.beginSlash(0); else this.set('move'); return; } const dx = T.pos.x - this.pos.x, dz = T.pos.z - this.pos.z, l = hyp(dx, dz) || 1, v = Math.min(this.K.ram || 999, this.player ? 145 : 105) * (this.awake > 0 ? 1.25 : 1), ty = T.pos.y - this.K.h * 0.6; this.yaw = turnTo(this.yaw, Math.atan2(dx, dz), 14 * dt); this.vel.set((dx / l) * v, clamp((ty - this.pos.y) * 6, -80, 80), (dz / l) * v); if (this.vel.y > 2) this.ground = false; this.useEn(9 * dt);
+    if (this.gap(T) < 5.5 || this.st > (this.K.heavy ? 1.2 : 0.8)) { if (this.rig.blades.length) this.beginSlash(0); else this.ramHit(); }
   }
   beginSlash(i) { this.set('slash'); this.combo = i; this.queued = false; this.hitSet.clear(); this.swung = false; this.seq = SLASH[i]; const T = this.mt; if (T && T.alive) this.yaw = Math.atan2(T.pos.x - this.pos.x, T.pos.z - this.pos.z); if (!this.ribbon) this.ribbon = new Ribbon(SIDE[this.side].blade); }
   slash(dt, gv) {
@@ -173,9 +149,9 @@ class Mech {
     _v3.lerpVectors(this.center, part.pos, 0.72); fx.hit(_v3, this.beamC, Q.heavy ? 1.8 : 1.2); fx.sparks(_v3, Q.heavy ? 34 : 20, 58, C_FIRE, 3); audio.sfx('slash', _v3); const a = Math.atan2(part.pos.x - this.pos.x, part.pos.z - this.pos.z); void a; if (this.player) { game.hitstop(Q.heavy ? 0.13 : 0.075); game.shake(Q.heavy ? 0.75 : 0.4); }
   }
   // ── リミッター解除と必殺技 ──
-  tryAwaken() { if (!this.ace) return; if (this.awake > 0) { if (this.player || this.awake < 8) this.startUlt(); return; } if (this.gauge < 100) return; this.set('awaken'); this.shot = false; this.guard = false; audio.sfx('awaken', this.center); if (this.player) hud.cut('リミッター解除', SIDE[this.side].aceEn); }
-  burst() { this.awake = 14; this.gauge = 100; this.en = this.maxEn; this.heat = false; this.ammo = MAIN[this.main].ammo; const p = this.center; fx.add({ x: p.x, y: p.y, z: p.z, life: 0.6, s0: 10, s1: 95, cell: 3, c: this.beamC, k: 2.4, ease: 1 }); fx.add({ x: p.x, y: p.y, z: p.z, life: 0.22, s0: 40, s1: 14, cell: 0, c: C_WHITE, k: 1.6 }); fx.flash(p, 6000, this.beamC); fx.dust(this.pos, 2.6); game.shake(1); for (const e of game.ents) if (e.team !== this.team && e.alive && e.pos.distanceTo(this.pos) < 38) e.damage(40, { src: this, from: this.pos, st: 200, push: 45 }); }
-  startUlt() { const T = this.tgt && this.tgt.alive ? this.tgt : game.bestFoe(this); if (!T) return; this.mt = T; this.set('ult'); this.ultS = 0; this.guard = false; this.yaw = Math.atan2(T.pos.x - this.pos.x, T.pos.z - this.pos.z); audio.sfx('charge', this.center, 1.6); if (this.player) { game.focus = { by: this, t: 0 }; hud.cut('オーバードライブ', '一閃'); } this.ultA = this.pos.clone(); if (!this.ribbon) this.ribbon = new Ribbon(SIDE[this.side].blade); }
+  tryAwaken() { if (!this.ace) return; if (this.awake > 0) { if (this.player || this.awake < 8) this.startUlt(); return; } if (this.gauge < 100) return; this.set('awaken'); this.shot = false; this.guard = false; audio.sfx('awaken', this.center); if (this.player) hud.cut('リミッター解除', vehEn(this.side, this.veh)); }
+  burst() { this.awake = 14; this.gauge = 100; this.en = this.maxEn; this.heat = false; for (const A of this.arms) { A.n = A.W.ammo; A.cd = 0; } const p = this.center; fx.add({ x: p.x, y: p.y, z: p.z, life: 0.6, s0: 10, s1: 95, cell: 3, c: this.beamC, k: 2.4, ease: 1 }); fx.add({ x: p.x, y: p.y, z: p.z, life: 0.22, s0: 40, s1: 14, cell: 0, c: C_WHITE, k: 1.6 }); fx.flash(p, 6000, this.beamC); fx.dust(this.pos, 2.6); game.shake(1); for (const e of game.ents) if (e.team !== this.team && e.alive && e.pos.distanceTo(this.pos) < 38) e.damage(40, { src: this, from: this.pos, st: 200, push: 45 }); }
+  startUlt() { const T = this.tgt && this.tgt.alive ? this.tgt : game.bestFoe(this); if (!T) return; this.mt = T; this.set('ult'); this.ultS = 0; this.guard = false; this.yaw = Math.atan2(T.pos.x - this.pos.x, T.pos.z - this.pos.z); audio.sfx('charge', this.center, 1.6); if (this.player) { game.focus = { by: this, t: 0 }; hud.cut('オーバードライブ', VEH[this.veh].ult); } this.ultA = this.pos.clone(); if (!this.ribbon) this.ribbon = new Ribbon(SIDE[this.side].blade); }
   ult(dt) {
     const T = this.mt; this.vel.set(0, 0, 0); this.inv = 0.3; if (this.ultS === 0) { if (Math.random() < 0.8) { _v0.copy(this.center).add(_v1.set(randS(9), randS(9), randS(9))); fx.arc(this.center, _v0, this.beamC, 3, 4); } if (this.st > 0.75) { this.ultS = 1; this.st = 0; this.ultA.copy(this.pos); const a = this.yaw, d = Math.min(230, hyp(T.pos.x - this.pos.x, T.pos.z - this.pos.z) + 42); this.ultB = V3(this.pos.x + Math.sin(a) * d, 0, this.pos.z + Math.cos(a) * d); const R = hyp(this.ultB.x, this.ultB.z); if (R > game.stage.R - 8) { this.ultB.x *= (game.stage.R - 8) / R; this.ultB.z *= (game.stage.R - 8) / R; } this.ultB.y = Math.max(game.stage.h(this.ultB.x, this.ultB.z), this.pos.y > 6 ? this.pos.y : -99); audio.sfx('dash', this.center, 2); audio.sfx('swing', this.center, 2); } return POSES.ultra; }
     if (this.ultS === 1) { const u = easeOut(this.st / 0.16); this.pos.lerpVectors(this.ultA, this.ultB, u); const h = game.stage.h(this.pos.x, this.pos.z); if (this.pos.y < h) this.pos.y = h; if (this.st > 0.16) { this.ultS = 2; this.st = 0; const A = this.ultA.clone(), B = this.pos.clone(); A.y += 9; B.y += 9; this.ultL = [A, B]; } return seqPose(SLASH[0].keys, 0.25); }
@@ -195,22 +171,22 @@ class Mech {
   animate(dt, pose) {
     const R = this.rig, g = R.group; g.position.copy(this.pos); g.rotation.y = this.yaw; const u = R.mat.userData.u, aw = this.awake > 0; u.uFlash.value = this.flashV; u.uTint.value.copy(this.beamC).multiplyScalar(aw ? 0.5 + 0.18 * Math.sin(this.t * 22) : 0); u.uGlow.value = aw ? 3.4 : 2.2; u.uBurn.value = clamp01(0.55 - (this.hp / this.maxHp) * 0.9) * 1.1;
     if (this.aimHold > 0) this.aimHold -= dt; if (this.kind === 'turret') { this.animTurret(dt); return; }
-    const v = hyp(this.vel.x, this.vel.z), s = Math.sin(this.yaw), c = Math.cos(this.yaw), f = v > 0.5 ? (this.vel.x * s + this.vel.z * c) / v : 1, l = v > 0.5 ? (this.vel.x * c - this.vel.z * s) / v : 0, ax = this.aim.x - this.pos.x, az = this.aim.z - this.pos.z, ay = this.aim.y - (this.pos.y + 11), slash = this.state === 'slash' || this.state === 'lunge' || this.state === 'ult';
-    R.animate(dt, { speed: v, dirX: l, dirZ: f, ground: this.ground, boost: this.boosting && v > K_BOOST, dash: this.state === 'dash', vy: this.vel.y, aiming: (this.aimHold > 0 || this.windup > 0) && !pose, aimYaw: angDiff(this.yaw, Math.atan2(ax, az)), aimPitch: Math.atan2(ay, hyp(ax, az)), recoil: this.recoil, land: this.landV, guard: this.guard, awaken: aw, jolt: this.jolt, pose });
+    const v = hyp(this.vel.x, this.vel.z), s = Math.sin(this.yaw), c = Math.cos(this.yaw), f = v > 0.5 ? (this.vel.x * s + this.vel.z * c) / v : 1, l = v > 0.5 ? (this.vel.x * c - this.vel.z * s) / v : 0, ax = this.aim.x - this.pos.x, az = this.aim.z - this.pos.z, ay = this.aim.y - (this.pos.y + (this.K.eye || 11)), slash = this.state === 'slash' || this.state === 'lunge' || this.state === 'ult';
+    R.animate(dt, { st: this.state, sel: this.ace ? this.arm.id : '', both: this.K.both && this.ace && this.arm.id === 'quad', claw: this.arkT > 0 || this.ace && this.arm.id === 'chain' && this.aimHold > 0, speed: v, dirX: l, dirZ: f, ground: this.ground || this.climbT > 0, boost: this.boosting && v > K_BOOST, dash: this.state === 'dash', vy: this.vel.y, aiming: (this.aimHold > 0 || this.windup > 0) && !pose, aimYaw: angDiff(this.yaw, Math.atan2(ax, az)), aimPitch: Math.atan2(ay, hyp(ax, az)), recoil: this.recoil, land: this.landV, guard: this.guard, awaken: aw, jolt: this.jolt, pose });
     if (this.rig.blades.length) R.setBlades(slash, dt); g.updateMatrixWorld(true);
-    if (R.stepped && this.ground && this.state === 'move') { const k = this.player ? 0.9 : 0.6; audio.sfx('step', this.pos, k * K_STEP[this.kind]); const sd = R.stepped === 1 ? 'footL' : 'footR'; R.worldOf(sd, 0, -1, 1, _v0); _v0.y = game.stage.h(_v0.x, _v0.z); fx.dust(_v0, 0.42); if (this.player) game.shake(0.05); else if (this.kind === 'heavy') game.shake(clamp(0.25 - this.pos.distanceTo(camera.position) / 500, 0, 0.2)); }
+    if (R.stepped && this.ground && this.state === 'move') { const k = this.player ? 0.9 : 0.6; audio.sfx('step', this.pos, k * (this.K.heavy ? 1.6 : R.stepped === 3 ? 0.55 : K_STEP[this.kind])); if (R.stepped === 3) _v0.copy(R.stepP); else R.worldOf(R.stepped === 1 ? 'footL' : 'footR', 0, -1, 1, _v0); _v0.y = game.stage.h(_v0.x, _v0.z); fx.dust(_v0, 0.42); if (this.player) game.shake(this.K.heavy ? 0.2 : R.stepped === 3 ? 0 : 0.05); else if (this.kind === 'heavy') game.shake(clamp(0.25 - this.pos.distanceTo(camera.position) / 500, 0, 0.2)); }
     if (this.ribbon) { if (slash && R.blades[0].on > 0.6) { R.bladeEnds(); this.ribbon.push(R.blades[0].root, R.blades[0].tip, true); } else this.ribbon.push(null, null, false); this.ribbon.update(dt); }
     // 噴射炎
-    const pw = this.state === 'dash' ? 1.6 : this.boosting ? 1 : this.K.fly ? 0.55 : aw ? 0.35 : 0; this.pw = damp(this.pw || 0, pw, 14, dt); if (this.pw > 0.06) for (const n of this.model.nozzles) { if (n.bone[0] === 's' && this.pw < 0.5) continue; const b = R.bone(n.bone); _v0.set(n.x, n.y, n.z).applyMatrix4(b.matrixWorld); _v1.copy(n.dir).transformDirection(b.matrixWorld); const L = n.r * this.K.scale * (5 + 11 * this.pw) * rand(0.8, 1.15), w = n.r * 2.6 * this.K.scale; fx.quad(_v0.x + _v1.x * L * 0.42, _v0.y + _v1.y * L * 0.42, _v0.z + _v1.z * L * 0.42, L, w, 5, this.beamC.r * 1.7 + 0.35, this.beamC.g * 1.7 + 0.35, this.beamC.b * 1.7 + 0.35, 0.9, 1, 1, -_v1.x, -_v1.y, -_v1.z); }
+    const pw = this.state === 'dash' ? 1.6 : this.boosting ? 1 : this.K.fly || this.K.hover ? 0.55 : aw ? 0.35 : 0; this.pw = damp(this.pw || 0, pw, 14, dt); if (this.pw > 0.06) for (const n of this.model.nozzles) { if (n.bone[0] === 's' && this.pw < 0.5) continue; const b = R.bone(n.bone); _v0.set(n.x, n.y, n.z).applyMatrix4(b.matrixWorld); _v1.copy(n.dir).transformDirection(b.matrixWorld); const L = n.r * this.K.scale * (5 + 11 * this.pw) * rand(0.8, 1.15), w = n.r * 2.6 * this.K.scale; fx.quad(_v0.x + _v1.x * L * 0.42, _v0.y + _v1.y * L * 0.42, _v0.z + _v1.z * L * 0.42, L, w, 5, this.beamC.r * 1.7 + 0.35, this.beamC.g * 1.7 + 0.35, this.beamC.b * 1.7 + 0.35, 0.9, 1, 1, -_v1.x, -_v1.y, -_v1.z); }
     if (this.boosting && this.ground && Math.random() < dt * 26) { const p = this.pos; fx.add({ x: p.x - this.vel.x * 0.03 + randS(3), y: p.y + 1, z: p.z - this.vel.z * 0.03 + randS(3), vx: -this.vel.x * 0.12 + randS(6), vz: -this.vel.z * 0.12 + randS(6), vy: rand(2, 7), drag: 1.6, life: rand(0.5, 1), s0: 3, s1: rand(8, 13), cell: 2, c: fx.dustC, a: 0.4, add: 0, ease: 1, spin: randS(1) }); }
     if (aw) { if (Math.random() < dt * 26) { _v0.copy(this.center).add(_v2.set(randS(6), randS(8), randS(6))); _v1.copy(this.center).add(_v2.set(randS(6), randS(8), randS(6))); fx.arc(_v0, _v1, this.beamC, 2.6, 2.6); } if (v > 30) this.ghost(dt); } if (this.state === 'dash') this.ghost(dt);
-    if (this.guard) { const a = this.gT < 0.24 ? 1 : 0.42 + this.shieldV * 0.6; _v0.set(this.pos.x + s * 6.5, this.pos.y + 9, this.pos.z + c * 6.5); fx.quad(_v0.x, _v0.y, _v0.z, 19, 19, 12, this.beamC.r * 1.5, this.beamC.g * 1.5, this.beamC.b * 1.5, a, 1); fx.quad(_v0.x, _v0.y, _v0.z, 21, 21, 0, this.beamC.r, this.beamC.g, this.beamC.b, a * 0.25, 1); }
+    if (this.guard) { const a = this.gT < 0.24 ? 1 : 0.42 + this.shieldV * 0.6; const gs = Math.max(19, this.K.h * 1.25, this.K.r * 3); _v0.set(this.pos.x + s * (this.K.r + 2.3), this.pos.y + this.K.h * 0.56, this.pos.z + c * (this.K.r + 2.3)); fx.quad(_v0.x, _v0.y, _v0.z, gs, gs, 12, this.beamC.r * 1.5, this.beamC.g * 1.5, this.beamC.b * 1.5, a, 1); fx.quad(_v0.x, _v0.y, _v0.z, gs * 1.1, gs * 1.1, 0, this.beamC.r, this.beamC.g, this.beamC.b, a * 0.25, 1); }
     if (this.hp < this.maxHp * 0.3 && this.alive && Math.random() < dt * 7) { const p = this.center; fx.add({ x: p.x + randS(2), y: p.y + 1, z: p.z + randS(2), vy: rand(7, 13), vx: randS(2), vz: randS(2), life: rand(0.8, 1.5), s0: 2, s1: 8, cell: 2, c: C_SOOT, a: 0.6, add: 0, spin: 1 }); if (Math.random() < 0.3) fx.sparks(p, 3, 16, this.beamC); }
   }
-  ghost(dt) { this.gh = (this.gh || 0) - dt; if (this.gh > 0) return; this.gh = 0.028; for (const n of ['chest', 'hips', 'footL', 'footR', 'binderL', 'binderR']) { this.rig.worldOf(n, 0, 0.5, 0, _v0); fx.add({ x: _v0.x, y: _v0.y, z: _v0.z, life: 0.26, s0: n === 'chest' ? 8 : 4.4, s1: 1, cell: 0, c: this.beamC, k: 0.9, a: 0.5 }); } }
+  ghost(dt) { this.gh = (this.gh || 0) - dt; if (this.gh > 0) return; this.gh = 0.028; for (const n of GHOST) { if (!this.rig.has(n)) continue; this.rig.worldOf(n, 0, 0.5, 0, _v0); fx.add({ x: _v0.x, y: _v0.y, z: _v0.z, life: 0.26, s0: n === 'chest' ? 8 : 4.4, s1: 1, cell: 0, c: this.beamC, k: 0.9, a: 0.5 }); } }
   animTurret(dt) { const R = this.rig, y = Math.atan2(this.aim.x - this.pos.x, this.aim.z - this.pos.z); this.tY = turnTo(this.tY || 0, y, 0.9 * dt); const d = hyp(this.aim.x - this.pos.x, this.aim.z - this.pos.z); R.group.rotation.y = 0; R.bone('chest').rotation.y = this.tY; R.bone('rifle').rotation.x = -clamp(Math.atan2(this.aim.y - this.pos.y - 13.6, d), -0.3, 0.9); R.bone('rifle').position.z = 3 - this.recoil * 1.6; R.group.updateMatrixWorld(true); }
 }
-const K_BOOST = 20, K_STEP = { ace: 1, grunt: 0.8, elite: 0.9, heavy: 1.5, flyer: 0.2, turret: 0 }, C_BRASS = col('#c8a04a');
+const GHOST = ['chest', 'hips', 'footL', 'footR', 'binderL', 'binderR', 'wingL', 'wingR', 'armL', 'armR', 'knee0', 'knee1', 'pad2', 'pad3'], K_BOOST = 20, K_STEP = { ace: 1, grunt: 0.8, elite: 0.9, heavy: 1.5, flyer: 0.2, turret: 0 }, C_BRASS = col('#c8a04a');
 const burntMat = () => { if (!burntMat.m) { burntMat.m = armorMaterial(); burntMat.m.userData.u.uBurn.value = 0.7; } return burntMat.m; };
 
 // ───────── 弾 ─────────
@@ -221,7 +197,7 @@ const shots = {
   missile(src, p, tgt, dmg, o = {}) { const d = _v0.set(Math.sin(src.yaw) * 0.6 + randS(0.5), rand(0.7, 1.2), Math.cos(src.yaw) * 0.6 + randS(0.5)).normalize(); audio.sfx('missile', p); return this.add({ p: p.clone(), d: d.clone(), spd: 60, v1: 165, dmg, st: 26, r: 1.4, src, c: src.beamC || C_FIRE, tgt, ms: true, life: 5, splash: 8, turn: 3.4, wob: rand(TAU), delay: 0.28, ...o }); },
   update(dt) {
     const L = this.list, S = game.stage; let w = 0;
-    for (const o of L) { o.t += dt; let dead = o.t > o.life;
+    for (let n = 0; n < L.length; n++) { const o = L[n]; o.t += dt; if (o.f) { if (!o.f(o, dt)) L[w++] = o; continue; } let dead = o.t > o.life; if (dead && o.onEnd) o.onEnd(o); if (!dead && o.tick && o.tick(o, dt)) dead = true;
       if (!dead) {
         if (o.ms) { o.spd = damp(o.spd, o.v1, 2.4, dt); if (o.t > o.delay) { const T = o.tgt && o.tgt.alive ? o.tgt.pos : o.pt; if (T) { _v0.subVectors(T, o.p); const l = _v0.length(); _v0.divideScalar(l || 1); _v0.x += Math.sin(o.t * 7 + o.wob) * 0.22 * clamp01(l / 60); _v0.y += Math.cos(o.t * 6 + o.wob) * 0.2 * clamp01(l / 60) + (l > 60 ? 0.1 : 0); this.steer(o, _v0.normalize(), o.turn * dt * (o.t < 2.6 ? 1 : 0.35)); } } }
         else if (o.tgt && o.turn && o.tgt.alive && o.t < 0.7) { _v0.subVectors(o.tgt.pos, o.p).normalize(); if (_v0.dot(o.d) > 0.7) this.steer(o, _v0, o.turn * dt); } if (o.g) { o.d.y -= o.g * dt; }
@@ -233,18 +209,20 @@ const shots = {
   steer(o, to, max) { const d = clamp(o.d.dot(to), -1, 1), a = Math.acos(d); if (a < 0.001) return; const t = Math.min(1, max / a); o.d.lerp(to, t).normalize(); },
   test(o, S) {
     for (const e of game.ents) { if (e.team === o.team || !e.alive) continue; if (o.hits && o.hits.has(e)) continue; const part = e.hitTest(o.p, o.r); if (!part) continue;
-      const r = e.damage(o.dmg, { src: o.src, from: o.src.pos, st: o.st, push: o.splash ? 18 : 3, type: 'shot', part, launch: o.launch, pierce: o.big });
+      const r = e.damage(o.dmg, { src: o.src, from: o.src.pos, st: o.st, push: o.push || (o.splash ? 18 : 3), type: 'shot', part, launch: o.launch, pierce: o.big });
       if (r === -1) { // はね返す
         o.team = e.team; const old = o.src; o.src = e; o.tgt = old.parts ? old.parts[0] : null; if (o.tgt) o.d.subVectors(o.tgt.pos, o.p).normalize(); o.dmg *= 3; o.t = 0; o.c = e.beamC || o.c; if (o.hits) o.hits.clear(); return false; }
-      if (r === 0 && !o.splash) { if (o.hits) { o.hits.add(e); return false; } return false; } if (r > 0) { fx.hit(o.p, o.c, clamp(0.45 + o.w * 0.3 || 0.7, 0.4, 2)); audio.sfx('hit', o.p, o.shell ? 0.5 : 1); } if (o.hits) { o.hits.add(e); return false; } this.end(o, e); return true; }
+      if (r === 0 && !o.splash) { if (o.hits) { o.hits.add(e); return false; } return false; } if (r > 0) { fx.hit(o.p, o.c, clamp(0.45 + o.w * 0.3 || 0.7, 0.4, 2)); audio.sfx('hit', o.p, o.shell ? 0.5 : 1); if (o.onHit) o.onHit(o, e, part); } if (o.hits) { o.hits.add(e); return false; } this.end(o, e); return true; }
     const g = S.h(o.p.x, o.p.z); if (o.p.y < g) { o.p.y = g + 0.3; if (!o.splash) { fx.dust(o.p, 0.45); fx.sparks(o.p, 3, 22, o.c); } this.end(o); return true; } const b = S.hitPoint(o.p.x, o.p.y, o.p.z); if (b && !(b.round && b.h === 10)) { S.damageOb(b, o.dmg * 0.8); if (!o.splash) { fx.hit(o.p, o.c, 0.6); if (Math.random() < 0.5) fx.chunk(o.p, 2, 0.7, 16, '#77736c'); } if (o.big) return false; this.end(o); return true; } return false;
   },
   end(o, hit) {
-    if (!o.splash) return; const k = o.splash / 14; fx.boom(o.p, k, { colors: ['#4a4640', '#2e2c2a'] }); audio.sfx('boom', o.p, clamp(k, 0.35, 1.2)); game.stage.blast(o.p, o.splash, (o.sdmg || o.dmg) * 1.1); if (k > 0.8) game.shake(clamp(0.7 - camera.position.distanceTo(o.p) / 160, 0, 0.6));
-    for (const e of game.ents) { if (e === hit || !e.alive || e.team === o.team) continue; let best = null, bd = 1e9; for (const p of e.parts) if (p.alive) { const d = p.pos.distanceTo(o.p) - p.r; if (d < bd) { bd = d; best = p; } } if (best && bd < o.splash) e.damage((o.sdmg || o.dmg) * (1 - clamp01(bd / o.splash) * 0.6) * 0.7, { src: o.src, from: o.p, st: o.st * 0.8, push: 16, part: best, type: 'blast' }); }
+    if (o.onEnd) o.onEnd(o, hit); if (!o.splash) return; const k = o.splash / 14; fx.boom(o.p, k, { colors: ['#4a4640', '#2e2c2a'] }); audio.sfx('boom', o.p, clamp(k, 0.35, 1.2)); game.stage.blast(o.p, o.splash, (o.sdmg || o.dmg) * 1.1); if (k > 0.8) game.shake(clamp(0.7 - camera.position.distanceTo(o.p) / 160, 0, 0.6));
+    hitArea(o.src, o.team, o.p, o.splash, (o.sdmg || o.dmg) * 0.7, { st: o.st * 0.8, push: 16 }, hit);
   },
   draw(o, dt) {
     if (o.ms) { fx.quad(o.p.x, o.p.y, o.p.z, 3.4, 1.0, 6, 0.7, 0.7, 0.7, 1, 0, 1, o.d.x, o.d.y, o.d.z); fx.streak(_v0.copy(o.p).addScaledVector(o.d, -3), o.d, 6, 1.8, C_FIRE, 2.6); o.sm = (o.sm || 0) - dt; if (o.sm < 0) { o.sm = 0.028; fx.add({ x: o.p.x, y: o.p.y, z: o.p.z, life: 0.75, s0: 1.2, s1: 3.8, cell: 2, c: C_SMOKE, a: 0.5, add: 0, spin: 1 }); } return; }
+    if (o.net) { const s = 7 + o.t * 14; fx.quad(o.p.x, o.p.y, o.p.z, s, s, 12, o.c.r * 2, o.c.g * 2, o.c.b * 2, 1, 1); return; }
+    if (o.bomb || o.rkt) { const l = o.rkt ? 3.6 : 2.6 * o.w * 0.7, L = _v1.copy(o.d).normalize(); fx.quad(o.p.x, o.p.y, o.p.z, l, l * 0.42, 6, 0.55, 0.55, 0.58, 1, 0, 1, L.x, L.y, L.z); fx.streak(_v0.copy(o.p).addScaledVector(L, -l * 0.8), L, l * 1.7, o.w * 1.5, o.rkt ? C_FIRE : o.c, 2.6); o.sm = (o.sm || 0) - dt; if (o.sm < 0) { o.sm = 0.04; fx.add({ x: o.p.x, y: o.p.y, z: o.p.z, life: 0.5, s0: 1.2, s1: 3.6, cell: 2, c: C_SMOKE, a: 0.42, add: 0, spin: 1 }); } return; }
     _v0.copy(o.p).addScaledVector(o.d, -Math.min(o.len * 0.5, o.t * o.spd * 0.5)); const L = Math.min(o.len, o.t * o.spd + 3); if (o.orb) { fx.quad(o.p.x, o.p.y, o.p.z, o.w * 2.4, o.w * 2.4, 0, o.c.r * 2, o.c.g * 2, o.c.b * 2, 1, 1); fx.quad(o.p.x, o.p.y, o.p.z, o.w, o.w, 1, 2.2, 2.2, 2.2, 1, 1); return; }
     fx.streak(_v0, o.d, L * 1.12, o.w * 3.1, o.c, 1.5, 5, 0.85); fx.streak(_v0, o.d, L, o.w * 1.05, C_WHITE, 2.4);
   },

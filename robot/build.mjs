@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const root = dirname(fileURLToPath(import.meta.url));
 const lib = await build({ entryPoints: [join(root, 'lib.entry.js')], bundle: true, minify: true, format: 'iife', globalName: 'THREE', write: false, legalComments: 'none', target: 'es2020' });
 const read = (f) => readFileSync(join(root, 'src', f), 'utf8');
-const js = readdirSync(join(root, 'src')).filter((f) => /^\d\d-.*\.js$/.test(f)).sort().map((f) => `// ════════ ${f} ════════\n${read(f)}`).join('\n');
+const js = readdirSync(join(root, 'src')).filter((f) => /^\d\d[a-z]?-.*\.js$/.test(f)).sort().map((f) => `// ════════ ${f} ════════\n${read(f)}`).join('\n');
 const safe = (s) => s.replace(/<\/script/gi, '<\\/script');
 const html = read('page.html')
   .replace('/*__CSS__*/', () => read('style.css'))

@@ -36,7 +36,7 @@ class Rig {
       core.frustumCulled = aura.frustumCulled = false; core.add(aura); this.bone(b).add(core);
       this.blades.push({ core, aura, bone: b, len, tip: V3(), root: V3(), on: 0 });
     }
-    this.show('saber', false); this.show('saberL', false);
+    this.show('saber', false); this.show('saberL', false); this.hold('');
   }
   bone(n) { return this.bones[this.model.idx[n]]; }
   has(n) { return this.model.idx[n] !== undefined; }
@@ -54,6 +54,7 @@ class Rig {
   }
 
   animate(dt, s) {
+    if (this.model.o.anim) return ANIM[this.model.o.anim](this, dt, s);
     this.t += dt;
     const P = {}, t = this.t, len = this.L1 + this.L2, bodyLen = len * 0.985;
     const mv = clamp01(s.speed / 14), run = clamp01((s.speed - 18) / 26);
@@ -98,6 +99,8 @@ class Rig {
     // 左腕（盾）
     if (s.guard) { P.shoulderL = [-0.35, -0.2, 0.1]; P.armL = [-0.75, -0.95, 0.2]; P.foreL = [-1.25, 0, 0]; P.handL = [0, 0, 0]; P.chest[1] -= 0.25; drop += 0.5; } else {
       const lx = lerp(-0.12 - sway * 0.32 + air * 0.15, -0.55, aim * 0.6); P.shoulderL = [lx * 0.25, 0, 0.04]; P.armL = [lx * 0.8, -0.18, 0.2 + air * 0.16]; P.foreL = [-0.62 - aim * 0.35, 0, 0]; P.handL = [0, 0, 0];
+      if (s.both) { P.shoulderL = [rx * 0.25, 0, 0.04]; P.armL = [rx * 0.75, 0, 0.12 - aim * 0.07]; P.foreL = [rf, 0, 0]; } // 両腕で撃つ機体
+      if (s.claw) { P.shoulderL = [-0.4, 0, 0.05]; P.armL = [-1.1 - ap * 0.7, 0, 0.1]; P.foreL = [-0.1, 0, 0]; } // 左手から電撃を出す
     }
     // 背中の翼
     const spread = s.dash ? 1 : s.boost || (!s.ground && s.vy > 2) ? 0.65 : s.awaken ? 0.55 : 0;
@@ -110,8 +113,10 @@ class Rig {
     if (s.jolt) { P.chest[0] -= s.jolt * 0.35; P.head[0] -= s.jolt * 0.3; }
     for (const b in P) { const c = this.cur[b]; if (!c) continue; const q = P[b], kk = b[0] === 't' || b[0] === 's' && b[1] === 'h' && b[2] === 'i' || b[0] === 'f' && b[2] === 'o' ? Math.max(k, 24) : k; for (let i = 0; i < 3; i++) c[i] = damp(c[i], q[i], kk, dt); this.bone(b).rotation.set(c[0], c[1], c[2]); }
     this.hipY = damp(this.hipY, hy, 16, dt); this.hz = damp(this.hz || 0, hz, 14, dt);
-    const h = this.bone('hips'); h.position.set(0, this.hip0 + this.hipY - this.bd, this.hz);
+    const h = this.bone('hips'); h.position.set(0, this.hip0 + this.hipY - this.bd, this.hz); if (this.model.o.post) POST[this.model.o.post](this, dt, s);
   }
+  // 腕の銃を持ち替える
+  hold(id) { const A = this.model.arms; if (this.held && !A[id]) return; const on = A[id] ? id : Object.keys(A)[0]; for (const k in A) this.show(A[k], k === on); this.held = on; }
   setBlades(on, dt, color) {
     for (const b of this.blades) {
       b.on = damp(b.on, on ? 1 : 0, on ? 26 : 14, dt); const v = b.on > 0.03; b.core.visible = v;

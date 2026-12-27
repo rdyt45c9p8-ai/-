@@ -150,7 +150,7 @@ class MechKit {
     geo.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint16Array(SI), 4)); geo.setAttribute('skinWeight', f32(SW, 4));
     const chunks = {};
     for (const k in per) { const L = per[k], h = new THREE.BufferGeometry(); h.setAttribute('position', f32(L.p, 3)); h.setAttribute('normal', f32(L.n, 3)); h.setAttribute('uv', f32(L.u, 2)); h.setAttribute('color', f32(L.c, 3)); h.setAttribute('aGlow', f32(L.g, 1)); h.computeBoundingSphere(); chunks[k] = h; }
-    return { geo, chunks, muzzle: this.muzzle, o: this.o || {}, bones: this.bones, idx: this.idx, nozzles: this.nozzles || [], tris: P.length / 9 };
+    return { geo, chunks, muzzle: this.muzzle, mz: this.mz || {}, arms: this.arms || {}, o: this.o || {}, bones: this.bones, idx: this.idx, nozzles: this.nozzles || [], tris: P.length / 9 };
   }
 }
 

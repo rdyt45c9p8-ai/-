@@ -69,7 +69,7 @@ const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in win
 const SAVE_KEY = 'arkaion-save-v1';
 const save = {
   side: 'republic', cleared: { republic: 0, empire: 0 }, money: 0, best: {}, survival: 0,
-  main: 'rifle', sub: 'missile', paint: 0,
+  veh: 'ace', paint: 0,
   up: { armor: 0, gen: 0, fire: 0, blade: 0 },
   opt: { bgm: 7, se: 8, sens: 5, quality: 'auto', invertY: false, shake: true, level: 1 },
   load() {
@@ -77,14 +77,14 @@ const save = {
       const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
       if (!d) return;
       for (const k of ['money', 'survival', 'paint']) if (typeof d[k] === 'number') this[k] = d[k];
-      for (const k of ['main', 'sub', 'side']) if (typeof d[k] === 'string') this[k] = d[k];
+      for (const k of ['veh', 'side']) if (typeof d[k] === 'string') this[k] = d[k];
       Object.assign(this.cleared, d.cleared); Object.assign(this.best, d.best); Object.assign(this.up, d.up); Object.assign(this.opt, d.opt);
     } catch (e) { /* 保存が読めない環境では初期値のまま遊べる */ }
   },
   store() {
     try {
-      const { side, cleared, money, best, survival, main, sub, paint, up, opt } = this;
-      localStorage.setItem(SAVE_KEY, JSON.stringify({ side, cleared, money, best, survival, main, sub, paint, up, opt }));
+      const { side, cleared, money, best, survival, veh, paint, up, opt } = this;
+      localStorage.setItem(SAVE_KEY, JSON.stringify({ side, cleared, money, best, survival, veh, paint, up, opt }));
     } catch (e) { /* 保存できない環境では何もしない */ }
   },
 };
