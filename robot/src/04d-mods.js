@@ -255,6 +255,12 @@ const vehModel = (side, v, paint = 0, kit = {}, look = null) => {
 };
 // 調整の効果を、部品の効果に重ねる（1つ上げるごとに、よくなる所と悪くなる所がある）
 const tuned = (M, t) => { if (!t || !t.some(Boolean)) return M; const [w, f, e] = t, m = { ...M }; m.hp *= 1 + w * 0.07; m.poise *= 1 + w * 0.08; m.walk *= 1 - w * 0.06; m.boost *= 1 - w * 0.06; m.dashV *= 1 - w * 0.03; m.fire = 1 + f * 0.06; m.slash = 1 - f * 0.1; m.en *= 1 + e * 0.12; m.regen *= 1 - e * 0.13; return m; };
-const KIT0 = { o: 0, a: 0, s: 0, b: 0, w: [0, 1, 2, 3, 4] };
-// 敵と味方の部品はでたらめに選ぶ。武器は、もとの武器とカタログの武器をまぜる
-const randKit = () => { const r = (n) => (Math.random() * n) | 0, w = [0, 1, 2, 3, 4]; for (let i = 0; i < 5; i++) if (Math.random() < 0.4) { const q = 5 + r(KITN.w - 5); if (!w.includes(q)) w[i] = q; } return { o: r(KITN.o), a: r(KITN.a), s: r(KITN.s), b: r(KITN.b), w }; };
+const KIT0 = { o: 0, a: 0, s: 0, b: 0, w: null };
+// はじめから付いている武器。[メイン, サブ]、特殊車両は [メイン, サブ, 肩]
+const GUN0 = { u0: [0, 3], u1: [0, 3], u2: [0, 4], u3: [0, 3], u4: [0, 3], u5: [0, 1], u6: [0, 1], u7: [0, 4], u8: [1, 3], u9: [0, 1], u10: [0, 2], ace: [0, 1, 4], tank: [0, 1, 2], jet: [0, 3, 1], spider: [0, 3, 4], wheel: [0, 3, 1], titan: [0, 4, 3] };
+// その機体で使える番号だけでできていれば、選んだ武器を返す
+const gunsOf = (v, kit) => { const D = GUN0[v], N = MODS[v] ? KITN.w : 5, w = kit && kit.w; return w && w.length === D.length && w.every((i) => i < N) ? w : D; };
+// 敵と味方の部品はでたらめに選ぶ。武器は、もとの武器とカタログの武器をまぜる。近くでしか使えない武器だけにはしない
+const randKit = (v) => {
+  const r = (n) => (Math.random() * n) | 0, g = () => (Math.random() < 0.4 ? 5 + r(KITN.w - 5) : r(5)), far = (i) => { const W = wId(v, i); return WPN[W].k !== 'melee' && WPN[W].rng[1] >= 100; }, w = [g(), g()]; if (MODS[v]) for (let i = 0; i < 40 && (w[0] === w[1] || !w.some(far)); i++) w[i % 2] = g(); return { o: r(KITN.o), a: r(KITN.a), s: r(KITN.s), b: r(KITN.b), w: MODS[v] ? w : null };
+};

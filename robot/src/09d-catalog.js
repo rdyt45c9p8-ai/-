@@ -5,7 +5,7 @@ const segDist = (p, a, b) => { _v0.subVectors(b, a); const L = _v0.lengthSq() ||
 Object.assign(FIRE, {
   // 横に広い光の刃。敵の弾も、並んだ敵も切りながら進む
   slice(m, W, A) {
-    mount(m, A.id); const P = power(m), d = V3().subVectors(m.aim, m.muz).normalize(), R = V3(d.z, 0, -d.x).normalize(), hit = new Set(), cut = new Set(), a = V3(), b = V3(), c = V3(); audio.sfx('swing', m.muz, 1.4); audio.sfx('beam', m.muz, 0.7); flashAt(m, m.muz, 12, 1800); m.recoil = 1; if (m.player) game.shake(0.2, m);
+    mount(m, A.id); const P = power(m), d = V3().subVectors(m.aim, m.muz).normalize(), R = V3(d.z, 0, -d.x).normalize(), hit = new Set(), cut = new Set(), a = V3(), b = V3(), c = V3(); audio.sfx('swing', m.muz, 1.4); audio.sfx('beam', m.muz, 0.7); flashAt(m, m.muz, 12, 1800); m.kick(A, 1); if (m.player) game.shake(0.2, m);
     live(m, { p: m.muz.clone(), d, f(o, dt) {
       const S = game.stage, u = o.t / 1.05, w = lerp(4, 14, clamp01(o.t * 7)); if (u >= 1) return true; const n = Math.max(1, Math.ceil(W.spd * m.mod.spd * dt / 6)); for (let i = 0; i < n; i++) {
         o.p.addScaledVector(o.d, W.spd * m.mod.spd * dt / n); const g = S.h(o.p.x, o.p.z) + 2.5; if (o.p.y < g) o.p.y = g; a.copy(o.p).addScaledVector(R, -w); b.copy(o.p).addScaledVector(R, w);

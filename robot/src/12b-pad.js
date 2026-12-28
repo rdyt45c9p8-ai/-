@@ -2,7 +2,7 @@
 // ボタンの番号（標準の並び）
 const PB = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, VIEW: 8, MENU: 9, L3: 10, R3: 11, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15 };
 // 戦闘中の割り当て。変えるときは page.html の操作表も直す
-const PAD_PLAY = { [PB.RT]: 'fire', [PB.LT]: 'guard', [PB.A]: 'jump', [PB.B]: 'dash', [PB.L3]: 'dash', [PB.X]: 'melee', [PB.Y]: 'awaken', [PB.LB]: 'pod', [PB.RB]: 'swap', [PB.RIGHT]: 'swap', [PB.LEFT]: 'back', [PB.R3]: 'next', [PB.UP]: 'next', [PB.DOWN]: 'next' };
+const PAD_PLAY = { [PB.RT]: 'fire', [PB.LT]: 'guard', [PB.A]: 'jump', [PB.B]: 'dash', [PB.L3]: 'dash', [PB.X]: 'melee', [PB.Y]: 'awaken', [PB.LB]: 'pod', [PB.RB]: 'sub', [PB.R3]: 'next', [PB.RIGHT]: 'next', [PB.LEFT]: 'next', [PB.UP]: 'next', [PB.DOWN]: 'next' };
 // 画面の下に出す案内
 const PAD_KEYS = {
   title: [['A', '決定']],
@@ -34,7 +34,7 @@ const pad = {
   toast(t, s = 3.2) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(this.tt); this.tt = setTimeout(() => e.classList.remove('on'), s * 1000); },
   // 表示をコントローラー用にする
   use(v) {
-    if (input.padOn === v) return; input.padOn = v; input.mode(); $('podK').querySelector('small').textContent = v ? 'LB' : 'C'; if (!v) { this.mark(null); this.scr = null; if (this.lock && this.lock.release) this.lock.release().catch(() => {}); this.lock = null; return; }
+    if (input.padOn === v) return; input.padOn = v; input.mode(); hud.caps(); if (!v) { this.mark(null); this.scr = null; if (this.lock && this.lock.release) this.lock.release().catch(() => {}); this.lock = null; return; }
     input.free(); this.row(this.raw()); this.wake(); audio.start(); if (audio.ctx && audio.ctx.state !== 'running') setTimeout(() => { if (input.padOn && audio.ctx.state !== 'running') this.toast('画面を1回タップすると、音が出ます', 5); }, 900);
   },
   // さわらずに遊んでいても画面が消えないようにする
@@ -78,7 +78,7 @@ const pad = {
   // 一覧が作り直されたら、同じ番目を指し直す
   fix() { if (this.scr !== ui.cur) { this.from = this.scr; this.scr = ui.cur; this.mark(this.first() || null, ui.cur !== 'result' && ui.cur !== 'help'); return; } if (this.at && this.at.isConnected && this.at.offsetParent) return; const p = this.pos && $(this.pos[0]), L = p ? [...p.querySelectorAll('button')] : []; this.mark(L[Math.min(L.length - 1, Math.max(0, this.pos ? this.pos[1] : 0))] || this.first() || null); },
   hint() {
-    const L = (PAD_KEYS[ui.cur] || []).map((q) => q.slice()), a = this.at; if (a && L.length) { const f = L.find((q) => q[0] === 'A'); if (f) { if (a.matches('.m-row')) f[1] = '出撃'; if (a.matches('#hList .h-row')) f[1] = { veh: 'この機体に乗る', arm: MODS[save.veh] ? 'この枠に入れる' : '構えて見る', up: '強化する', fin: 'この仕上げにする', set: a.matches('.empty') ? '保存する' : '呼び出す' }[ui.tab] || '付ける'; if (a.matches('.hues button, .p-chip')) f[1] = 'この色にする'; if (a.matches('.w-slot')) f[1] = 'この枠を選ぶ'; if (a.matches('.c-chip')) f[1] = '選ぶ'; if (a.matches('.dots')) f[1] = '塗る、消す'; } if (a.matches('.v-chip') && f) f[1] = 'この機体にする'; if (a.matches('input[type="range"], select')) L.unshift(['LR', '変える']); }
+    const L = (PAD_KEYS[ui.cur] || []).map((q) => q.slice()), a = this.at; if (a && L.length) { const f = L.find((q) => q[0] === 'A'); if (f) { if (a.matches('.m-row')) f[1] = '出撃'; if (a.matches('#hList .h-row')) f[1] = { veh: 'この機体に乗る', m1: 'メインに付ける', m2: 'サブに付ける', s: '肩に付ける', up: '強化する', fin: 'この仕上げにする', set: a.matches('.empty') ? '保存する' : '呼び出す' }[ui.tab] || '付ける'; if (a.matches('.hues button, .p-chip')) f[1] = 'この色にする'; if (a.matches('.w-slot')) f[1] = 'ここを替える'; if (a.matches('.c-chip')) f[1] = '選ぶ'; if (a.matches('.dots')) f[1] = '塗る、消す'; } if (a.matches('.v-chip') && f) f[1] = 'この機体にする'; if (a.matches('input[type="range"], select')) L.unshift(['LR', '変える']); }
     const s = JSON.stringify(L), K = $('keys'); if (this.hs === s) return; this.hs = s; K.replaceChildren(...L.map(([k, t]) => { const w = el('span', 'key'); w.append(padKey(k)); if (t) w.append(t); return w; }));
   },
   // 押した向きで、いちばん近い項目へ移る
@@ -91,7 +91,7 @@ const pad = {
     }
     // 横に並んだメニューでも、上下で順に送れるようにする
     if (!best && v && a.closest('.menu, .m-btn')) { const I = this.items(); best = I[I.indexOf(a) + s]; }
-    if (!best) return; this.mark(best); if (best.matches('.pick') || (best.matches('.m-row') && !best.matches('.sel')) || (ui.tab === 'arm' && !MODS[save.veh] && best.matches('#hList .h-row'))) { best.click(); this.fix(); } else audio.sfx('ui', null, 0.45);
+    if (!best) return; this.mark(best); if (best.matches('.pick') || (best.matches('.m-row') && !best.matches('.sel'))) { best.click(); this.fix(); } else audio.sfx('ui', null, 0.45);
   },
   change(a, s, turn) {
     const fire = (n) => a.dispatchEvent(new Event(n, { bubbles: true }));

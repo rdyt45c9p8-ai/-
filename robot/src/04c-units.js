@@ -79,7 +79,7 @@ const GUN = {
     k.tips[id] = [b, [0, y - 0.6, 0.1], [0, y - L, 0.1]]; return [[b, 0, y - L * 0.7, 0.1]];
   },
   halberd(k, b) { const q = on(k, b), z = 0.1; q.t(0.2, 0.2, 11.5, 'f', 0, -1.6, z, 10).t(0.34, 0.26, 0.9, 'd', 0, 4.4, z, 10, 11).t(0.36, 0.36, 1.6, 'd', 0, -6.6, z, 12, 11).p([[0, 0], [1.7, 1.7], [2.7, 1.5], [2.3, -0.4], [2.6, -2.0], [1.4, -1.6], [0, -1.0]], 0.22, 'w', 0, -7.0, z + 0.2, 0, -PI / 2, 0).p([[0, 0], [-1.0, 1.1], [-1.9, 1.6], [-1.3, -0.4], [0, -0.9]], 0.22, 'w', 0, -7.0, z - 0.2, 0, -PI / 2, 0).p([[-0.4, 0], [0.4, 0], [0.24, -1.6], [0, -2.4], [-0.24, -1.6]], 0.24, 'w', 0, -7.6, z, 0, PI / 2, 0).x(0.6, 1.2, 1.0, 's', 0, -7.2, z, { c: 0.12 }); k.tips[o_id(b)] = [b, [0, -5.5, z], [0, -10, z]]; return [[b, 0, -9, z]]; },
-  cutter(k, b) { const q = on(k, b), z = 0.7; q.x(1.2, 2.2, 1.1, 's', 0, 0.2, z, { c: 0.3, t: 1 }).x(0.95, 3.0, 0.95, 'b', 0, -1.5, z + 0.5, { c: 0.16, t: 2 }).x(0.34, 4.8, 0.5, 'w', 0, -3.6, z - 0.3, { c: 0.1 }).x(0.5, 2.6, 0.24, 'm', 0, -2.2, z - 0.02, { c: 0.05 }); if (b.startsWith('gun_')) k.tips[o_id(b)] = [b, [0, -1.6, z], [0, -6, z]]; return [[b, 0, -5, z]]; },
+  cutter(k, b) { const q = on(k, b), z = 0.7; q.x(1.2, 2.2, 1.1, 's', 0, 0.2, z, { c: 0.3, t: 1 }).x(0.95, 3.0, 0.95, 'b', 0, -1.5, z + 0.5, { c: 0.16, t: 2 }).x(0.34, 4.8, 0.5, 'w', 0, -3.6, z - 0.3, { c: 0.1 }).x(0.5, 2.6, 0.24, 'm', 0, -2.2, z - 0.02, { c: 0.05 }); k.tips[o_id(b)] = [b, [0, -1.6, z], [0, -6, z]]; return [[b, 0, -5, z]]; },
   siege(k, b) { const q = on(k, b), z = 0.7; q.x(1.7, 3.2, 1.9, 's', 0, -0.6, z, { c: 0.3, t: 2 }).x(1.3, 1.6, 1.5, 'a', 0.3, -1.1, z - 1.3, { c: 0.2, t: 1 }).x(0.8, 1.2, 0.7, 'd', 0, -0.4, z + 1.2, { c: 0.12, t: 4 }).t(0.85, 0.95, 1.5, 'a', 0, -2.9, z, 18, 8).t(0.6, 0.66, 3.0, 's', 0, -5.0, z, 16).t(0.84, 0.84, 1.4, 'f', 0, -7.0, z, 18, 11).t(0.52, 0.52, 0.08, 'k', 0, -7.72, z, 14); return [[b, 0, -7.9, z]]; },
   demolaser(k, b) { const q = on(k, b), z = Z0 - 0.1; grip(q, z); q.x(1.25, 3.0, 1.7, 's', 0, -0.2, z, { c: 0.26, t: 2 }).x(1.32, 1.3, 0.5, 'c', 0, -0.2, z + 0.2, { c: 0.1 }).x(0.9, 1.0, 1.2, 'd', 0, 1.6, z, { tz: 0.7, c: 0.14 }); for (const s of [1, -1]) q.x(1.0, 4.8, 0.42, 's', 0, -4.0, z + s * 0.6, { c: 0.12, t: 8 }).x(1.06, 0.6, 0.5, 'd', 0, -6.2, z + s * 0.58, { c: 0.1 }); q.t(0.24, 0.24, 4.4, 'w', 0, -3.8, z, 12).x(0.5, 0.5, 0.5, 'c', 0, -6.0, z, { c: 0.1 }); scope(q, -0.6, z + 1.25, 1.4); return [[b, 0, -6.6, z]]; },
   lance(k, b) { const q = on(k, b), z = 0.2; q.t(0.22, 0.22, 7.0, 'f', 0, 1.6, z, 10).t(0.36, 0.3, 0.8, 's', 0, 5.0, z, 12, 11).t(0.5, 0.62, 1.4, 'd', 0, -1.4, z, 14, 11).t(0.52, 0.02, 8.4, 'w', 0, -6.2, z, 10); ring(4, 0.5, (x, y, i) => q.p([[0.2, 0.9], [1.4, 1.9], [1.2, 0.4], [0.3, -1.4]], 0.18, i % 2 ? 'd' : 'b', x, -1.6, z + y, 0, -(i * PI) / 2, 0)); k.tips[o_id(b)] = [b, [0, -2.5, z], [0, -10.4, z]]; return [[b, 0, -10, z]]; },
@@ -90,7 +90,7 @@ const GUN = {
   hammer(k, b) { const q = on(k, b), z = 0.1; q.t(0.24, 0.24, 8.6, 'r', 0, -1.4, z, 10).t(0.42, 0.32, 0.9, 'd', 0, 3.1, z, 12, 11).t(0.36, 0.36, 1.0, 'd', 0, -1.4, z, 12, 11).x(1.7, 1.9, 1.6, 's', 0, -6.6, z, { c: 0.2, t: 4 }).x(2.0, 2.3, 1.5, 'a', 0, -6.6, z + 1.8, { c: 0.34, t: 1 }).x(2.0, 2.3, 1.5, 'a', 0, -6.6, z - 1.8, { c: 0.34, t: 1 }).x(2.12, 0.5, 0.6, 'c', 0, -6.6, z + 1.5, { c: 0.08, t: 5 }).x(2.12, 0.5, 0.6, 'c', 0, -6.6, z - 1.5, { c: 0.08, t: 5 }); k.tips[o_id(b)] = [b, [0, -5, z], [0, -8, z]]; return [[b, 0, -7.5, z]]; },
   energy(k, b) { const q = on(k, b), z = 0.7, M = []; q.x(0.7, 1.6, 1.0, 'd', 0, -0.8, z - 0.2, { t: 4 }); for (const s of [-1, 1]) { const x = s * 0.72; q.x(1.12, 2.8, 1.6, 'a', x, -1.0, z, { c: 0.26, t: 2 }).x(1.18, 0.9, 0.34, 'w', x, -0.9, z + 0.1, { c: 0.05 }).x(0.24, 2.6, 0.24, 'w', x, -3.6, z, { c: 0.05 }); for (const u of [0.42, -0.42]) { q.t(0.25, 0.27, 3.6, 'm', x, -4.1, z + u, 12).t(0.35, 0.35, 0.6, 'f', x, -5.8, z + u, 12, 11); M.push([b, x, -6.2, z + u]); } } return M; },
 };
-const o_id = (b) => b.replace(/^gun_/, '');
+const o_id = (b) => b.replace(/^gu[nl]_/, '');
 
 // ── 頭の装備 ──
 const OPT = {
@@ -199,13 +199,15 @@ function unitBody(k, D, w) {
 // 設計図の機体を、選んだ部品で組み立てる
 function buildUnit(v, pal, kit) {
   const D = UNIT[v], w = D.W / D.H / (15 / 24), k = new MechKit(), M = MODS[v]; unitBody(k, D, w);
-  kitW(v, kit).forEach((id) => { const W = WPN[id], b = 'gun_' + id, [fn, o] = W.m; k.bone(b, 'rifle', 0, 0, 0); k.arms[id] = b; k.mz[id] = GUN[fn](k, b, o || {}); if (W.both) { const c = 'gul_' + id; k.bone(c, 'rifleL', 0, 0, 0); k.arms2[id] = c; k.mz[id].push(...GUN[fn](k, c, o || {})); } });
+  // メインは右手、サブは左手に持つ。両手で使う武器は両方に付く
+  const guns = kitW(v, kit), put = (id, left) => { const b = (left ? 'gul_' : 'gun_') + id, [fn, o] = WPN[id].m, t = k.tips[id]; k.bone(b, left ? 'rifleL' : 'rifle', 0, 0, 0); (left ? k.arms2 : k.arms)[id] = b; const z = GUN[fn](k, b, o || {}); if (t) k.tips[id] = t; (k.mz[id] = k.mz[id] || []).push(...z); };
+  guns.forEach((id, i) => { if (WPN[id].both) { put(id, 0); put(id, 1); } else put(id, i); }); k.o.guns = guns.map((id) => ({ id, two: !!WPN[id].both }));
   const pick5 = (g) => M[g][kit[g] || 0]; OPT[pick5('o').m[0]](k); { const q = pick5('a'), r = ARMOD[q.m[0]](k, q.m[1] || {}); if (r) k.mz.under = r; } { const q = pick5('s'); k.mz.pod = POD[q.m[0]](k, q.m[1] || {}); } { const q = pick5('b'); BACK[q.m[0]](k, q.m[1] || {}); }
   return k.build({ ...CAT_PAL, r: '#a8301f', w: D.pal.w, ...pal });
 }
 const unitCache = new Map();
 function unitModel(v, pal, kit, tag) {
-  const id = [v, tag, kit.o | 0, kit.a | 0, kit.s | 0, kit.b | 0, (kit.w || KIT0.w).join('.')].join(); let m = unitCache.get(id); if (m) { unitCache.delete(id); unitCache.set(id, m); return m; }
+  const id = [v, tag, kit.o | 0, kit.a | 0, kit.s | 0, kit.b | 0, gunsOf(v, kit).join('.')].join(); let m = unitCache.get(id); if (m) { unitCache.delete(id); unitCache.set(id, m); return m; }
   m = buildUnit(v, pal, kit); unitCache.set(id, m); return m;
 }
 // 使っていない形を捨てる（格納庫で付け替え続けても重くならないように）

@@ -1,7 +1,7 @@
 // ───────── 戦闘中の表示 ─────────
 const hud = {
   pops: [], warns: [], hurts: [], comms: [], edge: 0,
-  init(root = $('play')) { const get = (n) => (n === 'play' ? root : root.querySelector('#' + n)); this.root = root; this.cv = get('mark'); this.g = this.cv.getContext('2d'); this.el = {}; for (const n of ['hp', 'hpn', 'hpl', 'en', 'gauge', 'goal', 'comm', 'commN', 'commT', 'note', 'cut', 'cutA', 'cutB', 'boss', 'bossN', 'bossB', 'bossL', 'hurt', 'white', 'awk', 'rack', 'armN', 'play', 'mini', 'combo', 'podK', 'podB', 'barH', 'tag', 'padY', 'tip', 'duel']) this.el[n] = get(n); this.resize(); },
+  init(root = $('play')) { const get = (n) => (n === 'play' ? root : root.querySelector('#' + n)); this.root = root; this.cv = get('mark'); this.g = this.cv.getContext('2d'); this.el = {}; for (const n of ['hp', 'hpn', 'hpl', 'en', 'gauge', 'goal', 'comm', 'commN', 'commT', 'note', 'cut', 'cutA', 'cutB', 'boss', 'bossN', 'bossB', 'bossL', 'hurt', 'white', 'awk', 'rack', 'play', 'mini', 'combo', 'barH', 'tag', 'padY', 'tip', 'duel']) this.el[n] = get(n); this.resize(); },
   resize() { if (!this.cv) return; const d = Math.min(2, devicePixelRatio || 1); this.d = d; this.w = this.root.clientWidth || innerWidth; this.h = this.root.clientHeight || innerHeight; this.cv.width = this.w * d; this.cv.height = this.h * d; const cs = getComputedStyle(this.root), n = (v) => parseFloat(cs.getPropertyValue(v)) || 0; this.sat = n('--sat'); this.sar = n('--sar'); },
   reset() { this.pops.length = this.warns.length = this.hurts.length = this.comms.length = 0; this.cur = null; this.el.comm.classList.remove('on'); this.el.note.classList.remove('on'); this.el.cut.classList.remove('on'); this.el.boss.classList.remove('on'); this.el.hurt.style.opacity = 0; this.el.white.style.opacity = 0; this.wh = 0; this.goal(''); this.last = {}; this.hitN = 0; this.nt = 0; },
   pop(t, p, c = '#fff', k = 1) { this.pops.push({ t, p: p.clone(), c, k, u: 0, life: 0.9, up: 5 }); },
@@ -17,14 +17,25 @@ const hud = {
   say(n, t) { this.comms.push([n, t]); },
   get talking() { return !!this.cur || this.comms.length > 0; },
   boss(b) { this.B = b; if (b) { this.el.bossN.textContent = b.name; this.el.boss.classList.add('on'); } else this.el.boss.classList.remove('on'); },
-  // 武器の棚：1〜5の枠に名前と残り、たまり具合を出す
-  rack(m) { const R = this.el.rack; this.sl = m.arms.map((A, i) => { const b = R.children[i]; b.querySelector('b').textContent = A.W.s; b.setAttribute('aria-label', A.W.name); b.querySelector('em').textContent = ''; return { b, n: b.querySelector('em'), f: b.querySelector('i'), v: '', w: -1, on: null, z: null }; }); this.el.armN.textContent = m.arm.W.name; this.at = 2; const S = m.pod; this.P = null; for (const b of [this.el.podK, this.el.podB]) b.hidden = !S; if (S) { this.el.podK.querySelector('b').textContent = S.s; this.el.podK.setAttribute('aria-label', S.n); this.P = { v: null, w: -1, n: this.el.podK.querySelector('em'), f: this.el.podK.querySelector('i'), g: this.el.podB.querySelector('i'), t: this.el.podB.querySelector('span') }; } this.el.barH.hidden = !m.barMax; this.tag(''); },
-  podUsed() { this.el.armN.textContent = game.player.pod.n; this.at = 1.4; },
+  // メイン、サブ、肩の3つの枠と、タッチのボタン。名前、残りの弾、たまり具合を出す
+  rack(m) {
+    const R = this.el.rack, P = m.pod, L = [...m.arms.map((A) => ({ A, s: A.W.s, n: A.W.name })), ...(P ? [{ s: P.s, n: P.n }] : [])]; this.m = m; this.sl = PLACE.map((p, i) => { const q = L[i], T = [R.children[i], this.root.querySelector('.b-arm[data-act="' + ['fire', 'sub', 'pod'][i] + '"]')]; for (const b of T) { b.hidden = !q; b.classList.remove('dry', 'on'); if (!q) continue; b.querySelector('span').textContent = q.s; b.setAttribute('aria-label', p + '：' + q.n); } return q ? { i, A: q.A, T, v: null, w: -1, z: null, on: null } : null; }).filter(Boolean);
+    this.el.barH.hidden = !m.barMax; this.tag(''); this.caps();
+  },
+  // 枠に、いま使っている操作のボタンやキーを書く
+  caps() {
+    if (!this.m) return; const I = (this.m.seat && this.m.seat.inp) || input, d = I.dev, g = d === 'pad' || !d && input.padOn, K = g ? ['RT', 'RB', 'LB'] : d === 'keyL' ? ['F', 'Q', 'C'] : d === 'keyR' ? ['K', 'J', 'U'] : ['左クリック', '右クリック', 'C']; [...this.el.rack.children].forEach((b, i) => { const k = b.querySelector('kbd'); k.textContent = K[i]; k.className = g ? 'pk pk-' + K[i].toLowerCase() : ''; });
+  },
   // いま効いている効果の表示。t 秒で消える（0なら出したまま）
   tag(s, t = 0) { this.el.tag.textContent = s; this.el.tag.classList.toggle('on', !!s); this.tgT = s && t ? t : 0; },
-  armed() { const m = game.player; if (!m) return; this.el.armN.textContent = m.arm.W.name; this.at = 1.6; },
-  slots(m, dt) { this.sl.forEach((q, i) => { const A = m.arms[i], W = A.W, v = W.k === 'melee' ? '' : W.ammo === 1 ? (A.n ? '' : String(Math.ceil((W.rt - A.rel) / (m.awake > 0 ? 1.7 : 1)))) : String(A.n), w = Math.round(clamp01(W.ammo === 1 ? (A.n ? 1 : A.rel / W.rt) : (A.n + (A.n < W.ammo ? Math.min(1, A.rel / W.rt) : 0)) / W.ammo) * 60) / 60, on = i === m.sel, z = A.n <= 0; if (q.v !== v) q.n.textContent = q.v = v; if (q.w !== w) { q.w = w; q.f.style.transform = `scaleX(${w})`; } if (q.on !== on) { q.on = on; q.b.classList.toggle('on', on); } if (q.z !== z) { q.z = z; q.b.classList.toggle('dry', z); } }); const P = this.P; if (P) { const v = m.podT > 0 ? String(Math.ceil(m.podT)) : '', w = Math.round((1 - m.podT / (m.pod.cd * m.mod.pod)) * 60) / 60; if (P.v !== v) { P.v = v; P.n.textContent = v; P.t.textContent = v || m.pod.s; for (const b of [this.el.podK, this.el.podB]) b.classList.toggle('dry', !!v); } if (P.w !== w) { P.w = w; P.f.style.transform = `scaleX(${w})`; P.g.style.transform = `scaleY(${w})`; } } if (m.barMax) this.bar('barH', m.bar / m.barMax); if (this.tgT > 0 && (this.tgT -= dt) <= 0) this.tag('');
-    this.at = Math.max(0, (this.at || 0) - dt); const o = this.at > 0; if (this.last.arm !== o) { this.last.arm = o; this.el.armN.classList.toggle('on', o); } },
+  slots(m, dt) {
+    if (this.m !== m) this.rack(m);
+    for (const q of this.sl) {
+      const A = q.A, W = A && A.W; let v, w, z; if (!A) { const T = m.pod.cd * m.mod.pod; z = m.podT > 0; v = z ? String(Math.ceil(m.podT)) : ''; w = 1 - m.podT / T; } else if (W.k === 'melee') { v = ''; z = false; w = 1 - Math.max(0, A.cd) / W.cd; } else if (W.ammo === 1) { z = A.n <= 0; v = z ? String(Math.ceil((W.rt - A.rel) / (m.awake > 0 ? 1.7 : 1))) : ''; w = z ? A.rel / W.rt : 1; } else { z = A.dry || A.n <= 0; v = A.dry ? '装填' : String(A.n); w = (A.n + (A.n < W.ammo ? Math.min(1, A.rel / W.rt) : 0)) / W.ammo; }
+      w = Math.round(clamp01(w) * 60) / 60; const on = !!m.ctrl[TRIG[q.i]]; for (const b of q.T) { if (q.v !== v) b.querySelector('em').textContent = v; if (q.w !== w) b.querySelector('i').style.setProperty('--w', w); if (q.z !== z) b.classList.toggle('dry', z); if (q.on !== on) b.classList.toggle('on', on); } q.v = v; q.w = w; q.z = z; q.on = on;
+    }
+    if (m.barMax) this.bar('barH', m.bar / m.barMax); if (this.tgT > 0 && (this.tgT -= dt) <= 0) this.tag('');
+  },
   text(id, v) { if (this.last[id] !== v) { this.last[id] = v; this.el[id].textContent = v; } },
   bar(id, v) { v = Math.round(clamp01(v) * 500) / 500; if (this.last[id] !== v) { this.last[id] = v; this.el[id].style.transform = `scaleX(${v})`; } },
   cls(id, c, on) { const k = id + c; if (this.last[k] !== on) { this.last[k] = on; this.el[id].classList.toggle(c, on); } },

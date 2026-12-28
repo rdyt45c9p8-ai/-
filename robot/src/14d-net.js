@@ -1,7 +1,7 @@
 // ───────── オンライン対戦：部屋、2台の戦いのそろえ方 ─────────
 // 自分の機体は自分の端末で動かし、相手の機体は届いた位置と「撃った」「斬った」などの合図で動かす。
 // 当たったかどうかは、受ける側の端末で決める（自分の画面でよけた弾には当たらない）。勝ち負けと時間は、部屋を作った側が決める。
-const NET_V = 3, NOHUD = new Proxy({}, { get: () => () => {} });
+const NET_V = 4, NOHUD = new Proxy({}, { get: () => () => {} });
 const NST = ['move', 'dash', 'lunge', 'slash', 'cannon', 'stagger', 'fly', 'down', 'rise', 'awaken', 'ult', 'drop', 'dead'];
 const NF = { boost: 1, ground: 2, guard: 4, tgt: 8, decoy: 16, rel: 32, hidden: 64, jump: 128 };
 const num = (v, a, b, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? clamp(v, a, b) : d), r1 = (v) => Math.round(v * 10) / 10, r2 = (v) => Math.round(v * 100) / 100;
@@ -34,7 +34,7 @@ const net = {
   },
   // ── 送る ──
   emit(...a) { if (this.link) this.out.push({ id: ++this.eid, t: performance.now(), a }); },
-  mine() { const o = versus.machine(0); return [o.side, o.veh, o.paint, [o.kit.o, o.kit.a, o.kit.s, o.kit.b, ...(o.kit.w || KIT0.w)], packLook(o.look, o.mark, o.tune)]; },
+  mine() { const o = versus.machine(0); return [o.side, o.veh, o.paint, [o.kit.o, o.kit.a, o.kit.s, o.kit.b, ...gunsOf(o.veh, o.kit)], packLook(o.look, o.mark, o.tune)]; },
   pump(now) {
     const t = performance.now(); if (!this.link || this.phase === 'opening' || !now && t - this.sent < this.link.rate) return; this.sent = t; const V = game.vs, C = save.vs, o = { v: NET_V, n: ++this.n, a: this.got, f: this.f, k: this.ok ? 1 : 0 };
     if (!this.playing) o.l = this.mine(); if (this.host) o.r = [C.stage, C.need, C.time]; this.out = this.out.filter((e) => !'fcu'.includes(e.a[0]) || t - e.t < 800); let len = 0; o.e = []; for (const e of this.out) { const q = [e.id, ...e.a]; len += q.length * 5 + 8; if (len > 2400) break; o.e.push(q); }
@@ -53,11 +53,11 @@ const net = {
     const V = game.vs, live = this.playing && V.m[1]; if (live && Array.isArray(o.w)) { V.palRound = num(o.w[0], 0, 99) | 0; V.palReady = o.w[1] === 1; if (V.palRound === V.round) { if (!this.host && V.live && V.end === null) V.t = num(o.w[2], 0, 999); if (Array.isArray(o.m)) this.sync(V.m[1], o.m); } }
     if (Array.isArray(o.e)) for (const e of o.e.slice(0, 80)) { if (!Array.isArray(e) || !Number.isFinite(e[0]) || e[0] <= this.got || !this.link) continue; this.got = e[0]; const f = NEV[e[1]]; if (typeof e[1] === 'string' && Object.hasOwn(NEV, e[1])) f.call(this, e.slice(2)); }
   },
-  look(l) { if (!Array.isArray(l)) return null; const [side, veh, paint, k, x] = l; if (side !== 'republic' && side !== 'empire' || !vehsOf(side).includes(veh) || !Array.isArray(k)) return null; return { side, veh, paint: num(paint, 0, paintsOf(side, veh).length - 1) | 0, kit: fixKit({ o: k[0], a: k[1], s: k[2], b: k[3], w: k.slice(4, 9) }), ...openLook(x) }; },
+  look(l) { if (!Array.isArray(l)) return null; const [side, veh, paint, k, x] = l; if (side !== 'republic' && side !== 'empire' || !vehsOf(side).includes(veh) || !Array.isArray(k)) return null; return { side, veh, paint: num(paint, 0, paintsOf(side, veh).length - 1) | 0, kit: fixKit({ o: k[0], a: k[1], s: k[2], b: k[3], w: k.slice(4, 7) }), ...openLook(x) }; },
   // 届いた位置などを相手の機体に入れる
   sync(m, a) {
     const v = (i, k, d) => num(a[i], -k, k, d), N = m.N, F = num(a[10], 0, 1023) | 0; N.t = performance.now(); N.rel = !!(F & NF.rel); N.p.set(v(0, 900), v(1, 900), v(2, 900)); N.v.set(v(3, 400), v(4, 400), v(5, 400)); N.yaw = v(6, 7); N.a.set(v(7, 900), v(8, 900), v(9, 900)); N.F = F; N.on = true; const s = NST[num(a[11], 0, 12) | 0], sel = num(a[12], 0, m.arms.length - 1) | 0;
-    if (sel !== m.sel && !['cannon', 'ult'].includes(m.state)) { m.sel = sel; m.rig.hold(m.arm.id); } if (m.alive) { m.hp = num(a[13], 0, m.maxHp, m.hp); m.bar = num(a[14], 0, Math.max(m.barMax, m.maxHp * 0.3)); } if (!['awaken', 'ult'].includes(m.state)) m.awake = num(a[15], 0, 14); m.gauge = num(a[16], 0, 100); N.chg = num(a[17], 0, 1);
+    if (!['cannon', 'ult'].includes(m.state)) m.wield(sel); if (m.alive) { m.hp = num(a[13], 0, m.maxHp, m.hp); m.bar = num(a[14], 0, Math.max(m.barMax, m.maxHp * 0.3)); } if (!['awaken', 'ult'].includes(m.state)) m.awake = num(a[15], 0, 14); m.gauge = num(a[16], 0, 100); N.chg = num(a[17], 0, 1);
     // 斬る、撃つなどは合図で始まるので、ここでは動けない状態と、それが終わったことだけを合わせる
     if (m.state !== s && m.state !== 'drop' && m.alive && (['stagger', 'fly', 'down', 'rise'].includes(s) || s === 'move' && ['stagger', 'fly', 'down', 'rise', 'lunge'].includes(m.state))) { m.set(s); if (s === 'stagger') m.poise = 0; }
   },
@@ -71,14 +71,14 @@ const net = {
 // ── 合図 ── （this は net。戦う合図は、相手が降りている間は受け付けない）
 const foe = () => { const V = game.vs, m = net.playing && V.m[1]; return m && m.alive && m.state !== 'drop' ? m : null; }, act = (f) => (a) => { const m = foe(); if (m) { net.steer(m); f(m, a); } };
 const NEV = {
-  f: act((m, [i]) => { const A = m.arms[num(i, 0, m.arms.length - 1) | 0], W = A.W; if (W.k === 'melee' || W.k === 'charge' || !FIRE[W.k]) return; if (m.arm !== A) { m.sel = m.arms.indexOf(A); m.rig.hold(A.id); } A.cd = W.cd; m.aimHold = 0.9; if (!W.quiet) m.lastShot = m.t; FIRE[W.k](m, W, A); }),
-  c: act((m, [u]) => { if (m.arm.W.k !== 'charge') return; m.chg = num(u, 0, 1); m.aimHold = 0.9; m.chargeShot(); }),
+  f: act((m, [i]) => { i = num(i, 0, m.arms.length - 1) | 0; const A = m.arms[i], W = A.W; if (W.k === 'melee' || W.k === 'charge' || !FIRE[W.k]) return; m.wield(i); A.cd = W.cd; m.aimHold = A.hold = 0.9; if (!W.quiet) m.lastShot = m.t; FIRE[W.k](m, W, A); }),
+  c: act((m, [i, u]) => { i = num(i, 0, m.arms.length - 1) | 0; const A = m.arms[i]; if (A.W.k !== 'charge') return; A.chg = num(u, 0, 1); m.wield(i); m.aimHold = A.hold = 0.9; m.chargeShot(i); }),
   u: act((m) => { const U = m.under; if (U) FIRE[U.k](m, U, { id: 'under', sub: 1 }); }),
   p: act((m, [s]) => { if (!m.pod) return; m.sideD = s === 1 ? 1 : -1; m.podT = 0; m.usePod(); }),
   W: act((m) => { if (m.mod.winch && m.tgt) FIRE.anchor(m, WINCH, { id: 'under', sub: 1 }); }),
   D: act((m, [x, z]) => { m.ctrl.mx = num(x, -1, 1); m.ctrl.mz = num(z, -1, 1); m.dash(); }),
   L: act((m) => { m.guard = false; m.mt = m.tgt; audio.sfx('draw', m.center); m.set('lunge'); }),
-  S: act((m, [i, w, sn]) => { const A = m.arms[num(w, -1, 4, -1) | 0]; m.mw = A && A.W.k === 'melee' ? A.W : null; m.sneak = sn === 1; m.mt = m.tgt; m.guard = false; const n = (m.man ? (m.mw ? MOVES[m.mw.set] : PUNCH) : SLASH).length; if (m.slashy) m.beginSlash(num(i, 0, n - 1) | 0); }),
+  S: act((m, [i, w, sn]) => { const A = m.arms[num(w, -1, 2, -1) | 0]; m.swordOf(A && A.W.k === 'melee' ? A : null); if (m.mwA) m.wield(m.arms.indexOf(A)); m.sneak = sn === 1; m.mt = m.tgt; m.guard = false; const n = (m.man ? (m.mw ? MOVES[m.mw.set] : PUNCH) : SLASH).length; if (m.slashy) m.beginSlash(num(i, 0, n - 1) | 0); }),
   R: act((m) => { m.mt = m.tgt; if (!m.slashy) m.ramHit(); }),
   A: act((m) => { m.set('awaken'); m.shot = false; m.guard = false; audio.sfx('awaken', m.center); }),
   U: act((m) => m.startUlt()),
@@ -116,7 +116,7 @@ Object.assign(Mech.prototype, {
   netMove(dt) {
     const N = this.N; if (!N.on || this.state === 'ult') return; const P = game.vs.m[0], age = Math.min(0.22, (performance.now() - N.t) / 1000), o = _v4.copy(N.p); if (this.state === 'drop') { if (!N.rel) { this.pos.x = o.x; this.pos.z = o.z; } return; } if (N.rel) o.add(P.pos); else o.addScaledVector(N.v, age);
     if (this.state !== 'dash') this.vel.lerp(N.v, 1 - Math.exp(-20 * dt)); this.pos.addScaledVector(this.vel, dt); const d = this.pos.distanceTo(o); if (d > 45) this.pos.copy(o); else this.pos.lerp(o, 1 - Math.exp(-(N.rel ? 14 : 10) * dt)); const h = game.stage.h(this.pos.x, this.pos.z); if (this.pos.y < h) this.pos.y = h;
-    const g = !!(N.F & NF.ground); if (g && !this.ground && this.state !== 'fly') { this.landV = 0.7; audio.sfx('land', this.pos, 0.7); fx.dust(this.pos, 1.2); } this.ground = g; this.yaw = dampAng(this.yaw, N.yaw, 16, dt); this.hidden = !!(N.F & NF.hidden); if (N.chg > 0.05 && this.arm.W.k === 'charge') this.chargeFx(N.chg);
+    const g = !!(N.F & NF.ground); if (g && !this.ground && this.state !== 'fly') { this.landV = 0.7; audio.sfx('land', this.pos, 0.7); fx.dust(this.pos, 1.2); } this.ground = g; this.yaw = dampAng(this.yaw, N.yaw, 16, dt); this.hidden = !!(N.F & NF.hidden); if (N.chg > 0.05 && this.arm.W.k === 'charge') { this.arm.hold = 0.4; this.aimHold = 0.4; this.chargeFx(this.arm, N.chg); }
   },
   // 自分の攻撃が相手に当たって見えたとき。火花だけを出し、耐久は相手の端末が決める
   netHit(d, o) {

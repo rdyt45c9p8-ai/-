@@ -35,7 +35,7 @@ Object.assign(ui, {
   },
   names() { const y = this.vt; this.versus(); this.vt = y; },
   howTwo([a, b]) {
-    if (a === 'keyL') return '1P：W A S D 移動、F 射撃、G 格闘、左Shift ダッシュ、スペース 上昇、E シールド、R 解除、Q 武器、C 肩。2P：矢印キー 移動、K 射撃、L 格闘、右Shift ダッシュ、Enter 上昇、I シールド、O 解除、J 武器、U 肩。';
+    if (a === 'keyL') return '1P：W A S D 移動、F メイン、Q サブ、C 肩、G 格闘、左Shift ダッシュ、スペース 上昇、E シールド、R 解除。2P：矢印キー 移動、K メイン、J サブ、U 肩、L 格闘、右Shift ダッシュ、Enter 上昇、I シールド、O 解除。';
     if (a === 'touch' && b === 'touch') return '横向きに持つと、画面を左右に分ける。縦向きに置くと、上下で向かい合って遊べる。';
     return '画面を2つに分けて戦う。横向きは左が1P、縦向きは上が1P。コントローラーをつなぐと、ここで選べる。';
   },

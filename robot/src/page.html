@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>銀河戦線 ARKAION</title>
-<meta name="claude:search" content="帝国軍と共和国軍に分かれて戦う、大型ロボットの3Dアクションゲーム。1号機から10号機までの設計図の機体と、戦車や戦闘機などの特殊車両に乗る。武器は18種から5つを選んで持ち替え、頭、腕、肩、背中の部品も付け替える。色、模様、仕上げ、自分で描いた印で機体を飾り、組み合わせを8つまで保存できる。壊せる街、砂漠、氷原、月面を戦い抜く。陣営ごとに5つの作戦と、終わりのない無限戦線がある。CPUとの1対1の対戦、1台の画面を分けて遊ぶ2人対戦、部屋の番号でつなぐオンライン対戦もできる。スマホのタッチ操作、キーボードとマウス、Xboxのコントローラーで遊べる。">
+<meta name="claude:search" content="帝国軍と共和国軍に分かれて戦う、大型ロボットの3Dアクションゲーム。1号機から10号機までの設計図の機体と、戦車や戦闘機などの特殊車両に乗る。武器はメイン、サブ、肩に1つずつ付け、頭、腕、背中の部品も付け替える。色、模様、仕上げ、自分で描いた印で機体を飾り、組み合わせを8つまで保存できる。壊せる街、砂漠、氷原、月面を戦い抜く。陣営ごとに5つの作戦と、終わりのない無限戦線がある。CPUとの1対1の対戦、1台の画面を分けて遊ぶ2人対戦、部屋の番号でつなぐオンライン対戦もできる。スマホのタッチ操作、キーボードとマウス、Xboxのコントローラーで遊べる。">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -44,17 +44,18 @@
   <button id="btnPause" aria-label="一時停止"><i></i><i></i></button>
 
   <div id="btns">
-    <button data-act="fire" class="b-fire">射撃</button>
+    <button data-act="fire" class="b-arm b-fire"><i></i><b>メイン</b><span></span><em></em></button>
+    <button data-act="sub" class="b-arm b-sub"><i></i><b>サブ</b><span></span><em></em></button>
     <button data-act="melee" class="b-melee">格闘</button>
     <button data-act="dash" class="b-dash">ダッシュ</button>
     <button data-act="jump" class="b-jump">上昇</button>
     <button data-act="guard" class="b-guard">シールド</button>
     <button data-act="awaken" class="b-awk" id="awk">解除</button>
     <button data-act="next" class="b-next">標的</button>
-    <button data-act="pod" class="b-pod" id="podB"><i></i><b>肩</b><span></span></button>
+    <button data-act="pod" class="b-arm b-pod"><i></i><b>肩</b><span></span><em></em></button>
   </div>
-  <div id="arms"><span id="armN"></span><div id="rack"><button data-act="w0"><small>1</small><b></b><em></em><i></i></button><button data-act="w1"><small>2</small><b></b><em></em><i></i></button><button data-act="w2"><small>3</small><b></b><em></em><i></i></button><button data-act="w3"><small>4</small><b></b><em></em><i></i></button><button data-act="w4"><small>5</small><b></b><em></em><i></i></button><kbd class="pk pk-rb" id="rbK">RB</kbd><button data-act="pod" id="podK"><small>C</small><b></b><em></em><i></i></button></div></div>
-  <div id="padk"><span><kbd class="pk pk-lt">LT</kbd>シールド</span><span><kbd class="pk pk-rt">RT</kbd>射撃</span><span><kbd class="pk pk-x">X</kbd>格闘</span><span id="padY"><kbd class="pk pk-y">Y</kbd>解除</span><span><kbd class="pk pk-a">A</kbd>上昇</span><span><kbd class="pk pk-b">B</kbd>ダッシュ</span><span id="padW"><kbd class="pk pk-lb">LB</kbd>肩の装備</span><span id="padW2"><kbd class="pk pk-rb">RB</kbd>武器</span></div>
+  <div id="arms"><div id="rack"><div><b>メイン</b><kbd></kbd><span></span><em></em><i></i></div><div><b>サブ</b><kbd></kbd><span></span><em></em><i></i></div><div><b>肩</b><kbd></kbd><span></span><em></em><i></i></div></div></div>
+  <div id="padk"><span><kbd class="pk pk-lt">LT</kbd>シールド</span><span><kbd class="pk pk-x">X</kbd>格闘</span><span id="padY"><kbd class="pk pk-y">Y</kbd>解除</span><span><kbd class="pk pk-a">A</kbd>上昇</span><span><kbd class="pk pk-lr"></kbd>標的</span><span><kbd class="pk pk-b">B</kbd>ダッシュ</span></div>
   <div id="white"></div>
 </div>
 <div id="toast" role="status"></div>
@@ -115,27 +116,29 @@
       <tbody>
         <tr><th>移動</th><td>左側をなぞる</td><td>W A S D</td><td class="x">左スティック</td></tr>
         <tr><th>視点</th><td>右側をなぞる</td><td>マウス</td><td class="x">右スティック</td></tr>
-        <tr><th>射撃</th><td>射撃</td><td>左クリック</td><td class="x"><kbd class="pk pk-rt">RT</kbd></td></tr>
-        <tr><th>格闘</th><td>格闘</td><td>F・右クリック</td><td class="x"><kbd class="pk pk-x">X</kbd></td></tr>
+        <tr><th>メインの武器</th><td>メイン</td><td>左クリック</td><td class="x"><kbd class="pk pk-rt">RT</kbd></td></tr>
+        <tr><th>サブの武器</th><td>サブ</td><td>右クリック・Q</td><td class="x"><kbd class="pk pk-rb">RB</kbd></td></tr>
+        <tr><th>肩の装備</th><td>肩</td><td>C</td><td class="x"><kbd class="pk pk-lb">LB</kbd></td></tr>
+        <tr><th>格闘</th><td>格闘</td><td>F</td><td class="x"><kbd class="pk pk-x">X</kbd></td></tr>
         <tr><th>ダッシュ</th><td>ダッシュ（押し続けるとブースト）</td><td>Shift</td><td class="x"><kbd class="pk pk-b">B</kbd>・左スティックを押しこむ</td></tr>
         <tr><th>上昇</th><td>上昇</td><td>スペース</td><td class="x"><kbd class="pk pk-a">A</kbd></td></tr>
-        <tr><th>武器を持ち替える</th><td>下の1〜5の枠</td><td>1〜5・Q・ホイール</td><td class="x"><kbd class="pk pk-rb">RB</kbd>・十字キーの左右</td></tr>
-        <tr><th>肩の装備を使う</th><td>肩</td><td>C</td><td class="x"><kbd class="pk pk-lb">LB</kbd></td></tr>
         <tr><th>シールド</th><td>シールド</td><td>E</td><td class="x"><kbd class="pk pk-lt">LT</kbd></td></tr>
         <tr><th>リミッター解除</th><td>解除（もう一度で必殺技）</td><td>R</td><td class="x"><kbd class="pk pk-y">Y</kbd>（もう一度で必殺技）</td></tr>
-        <tr><th>標的を変える</th><td>標的</td><td>Tab・中クリック</td><td class="x">右スティックを押しこむ・十字キーの上下</td></tr>
+        <tr><th>標的を変える</th><td>標的</td><td>Tab・中クリック</td><td class="x">右スティックを押しこむ・十字キー</td></tr>
         <tr><th>一時停止</th><td>右上の印</td><td>Esc・P</td><td class="x">メニューボタン</td></tr>
       </tbody>
     </table>
     <ul>
       <li>コントローラーは、本体とBluetoothかケーブルでつなぎ、画面を1回タップしてから、どれかのボタンを押すと使える。</li>
-      <li>武器は1台に5つ。使っていない武器にも弾は戻るので、持ち替えながら撃つと途切れない。</li>
-      <li>撃ちつくして押し続けると、弾のある武器へ自動で持ち替える。</li>
-      <li>1〜10号機と標準機は、格納庫で武器と部品を付け替えられる。武器は枠を選んでから、入れるものを選ぶ。</li>
+      <li>装備は、メインの武器、サブの武器、肩、腕、頭、背中に1つずつ。どれも格納庫で付け替えられる。</li>
+      <li>1〜10号機と標準機は、右手にメイン、左手にサブを持つ。2つのボタンをいっしょに押すと、両手で撃てる。</li>
+      <li>両手で使う武器と、アルカイオンが右腕に持つ武器どうしは、同時には撃てない。両方押すとサブが先に出る。</li>
+      <li>弾は撃っていない間に戻る。撃ちつくすと装填に入り、半分まで戻ると撃てる。その間はもう一方で戦う。</li>
+      <li>特殊車両は、その車両の5種の武器から3つを選んで、メイン、サブ、肩に付ける。頭、腕、背中の部品はない。</li>
       <li>格納庫の「調整」で、軽さと硬さ、格闘と射撃のつり合いを変えられる。上げた分だけ、もう一方が下がる。</li>
       <li>格納庫の「塗装」と「印」で、色、模様、仕上げ、印、番号を決められる。印は12×12のます目で自分でも描ける。</li>
       <li>気に入った組み合わせは、格納庫の「保存」に8つまで取っておける。対戦でも選べる。</li>
-      <li>剣や槍を持っているときは「射撃」でも斬れる。銃を持っているときの「格闘」は、左腕の装備で戦う。</li>
+      <li>剣や槍をメインかサブに付けると、そのボタンで斬る。「格闘」のボタンは、腕の装備で戦う。</li>
       <li>特殊車両の格闘は、体当たりになる。</li>
       <li>ダッシュの出だしは攻撃をすり抜ける。</li>
       <li>当たる直前にシールドを張ると、弾をはね返し、格闘の相手をよろけさせる。</li>
@@ -154,9 +157,9 @@
     <table class="keys2">
       <thead><tr><th>キーボード1つで2人のとき</th><th>1P</th><th>2P</th></tr></thead>
       <tbody>
-        <tr><th>移動</th><td>W A S D</td><td>矢印</td></tr><tr><th>射撃</th><td>F</td><td>K</td></tr><tr><th>格闘</th><td>G</td><td>L</td></tr>
+        <tr><th>移動</th><td>W A S D</td><td>矢印</td></tr><tr><th>メインの武器</th><td>F</td><td>K</td></tr><tr><th>サブの武器</th><td>Q</td><td>J</td></tr><tr><th>肩の装備</th><td>C</td><td>U</td></tr><tr><th>格闘</th><td>G</td><td>L</td></tr>
         <tr><th>ダッシュ</th><td>左のShift</td><td>右のShift</td></tr><tr><th>上昇</th><td>スペース</td><td>Enter</td></tr><tr><th>シールド</th><td>E</td><td>I</td></tr>
-        <tr><th>解除と必殺技</th><td>R</td><td>O</td></tr><tr><th>武器の持ち替え</th><td>Q</td><td>J</td></tr><tr><th>肩の装備</th><td>C</td><td>U</td></tr><tr><th>標的</th><td>Tab</td><td>/</td></tr>
+        <tr><th>解除と必殺技</th><td>R</td><td>O</td></tr><tr><th>標的</th><td>Tab</td><td>/</td></tr>
       </tbody>
     </table>
     <button class="go" data-go="over-back">閉じる</button></div>

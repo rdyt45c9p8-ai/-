@@ -88,17 +88,18 @@ class Rig {
     }
     P.hips = [hipsX, L, hipsZ];
     // 上半身：照準
-    const ay = clamp(s.aimYaw || 0, -1.3, 1.3), ap = clamp(s.aimPitch || 0, -0.9, 0.9), aim = (this.aim = damp(this.aim || 0, s.aiming ? 1 : 0, s.aiming ? 22 : 5, dt)), rec = s.recoil || 0;
-    P.waist[1] += ay * 0.35; P.chest[1] += ay * 0.5 + aim * 0.12; P.chest[0] -= ap * 0.35 + rec * 0.06;
+    const ay = clamp(s.aimYaw || 0, -1.3, 1.3), ap = clamp(s.aimPitch || 0, -0.9, 0.9), aim = (this.aim = damp(this.aim || 0, s.aiming ? 1 : 0, s.aiming ? 22 : 5, dt)), rec = s.recoil || 0, aimL = (this.aimL = damp(this.aimL || 0, s.aimL ? 1 : 0, s.aimL ? 22 : 5, dt)), recL = s.recoilL || 0;
+    P.waist[1] += ay * 0.35; P.chest[1] += ay * 0.5 + (aim - aimL) * 0.12; P.chest[0] -= ap * 0.35 + Math.max(rec, recL) * 0.06;
     P.head = [-ap * 0.5 - hipsX * 0.2, ay * 0.25 - aim * 0.1, 0];
     const sway = Math.sin(this.phase + PI) * mv * (s.ground && !s.boost ? 1 : 0);
     const air = s.ground && !s.boost ? 0 : 1;
     // 右腕（銃）
     const rx = lerp(-0.18 + sway * 0.3 + air * 0.1, -1.46 - ap * 0.7 + rec * 0.26, aim), rf = lerp(-1.02 - air * 0.12, -0.14 - rec * 0.35, aim);
     P.shoulderR = [rx * 0.25, 0, -0.04 - aim * 0.02]; P.armR = [rx * 0.75, lerp(0.12, 0.0, aim), lerp(-0.16 - air * 0.12, -0.05, aim)]; P.foreR = [rf, 0, 0]; P.handR = [0, 0, 0];
-    // 左腕（盾）
+    // 左腕（盾、サブの武器）
     if (s.guard) { P.shoulderL = [-0.35, -0.2, 0.1]; P.armL = [-0.75, -0.95, 0.2]; P.foreL = [-1.25, 0, 0]; P.handL = [0, 0, 0]; P.chest[1] -= 0.25; drop += 0.5; } else {
       const lx = lerp(-0.12 - sway * 0.32 + air * 0.15, -0.55, aim * 0.6); P.shoulderL = [lx * 0.25, 0, 0.04]; P.armL = [lx * 0.8, -0.18, 0.2 + air * 0.16]; P.foreL = [-0.62 - aim * 0.35, 0, 0]; P.handL = [0, 0, 0];
+      if (aimL > 0.01) { const r = -1.46 - ap * 0.7 + recL * 0.26, to = (p, x, y, z) => { p[0] = lerp(p[0], x, aimL); p[1] = lerp(p[1], y, aimL); p[2] = lerp(p[2], z, aimL); }; to(P.shoulderL, r * 0.25, 0, 0.06); to(P.armL, r * 0.75, 0, 0.05); to(P.foreL, -0.14 - recL * 0.35, 0, 0); }
       if (s.both) { P.shoulderL = [rx * 0.25, 0, 0.04]; P.armL = [rx * 0.75, 0, 0.12 - aim * 0.07]; P.foreL = [rf, 0, 0]; } // 両腕で撃つ機体
       if (s.claw) { P.shoulderL = [-0.4, 0, 0.05]; P.armL = [-1.1 - ap * 0.7, 0, 0.1]; P.foreL = [-0.1, 0, 0]; } // 左手から電撃を出す
     }
@@ -115,10 +116,13 @@ class Rig {
     this.hipY = damp(this.hipY, hy, 16, dt); this.hz = damp(this.hz || 0, hz, 14, dt);
     const h = this.bone('hips'); h.position.set(0, this.hip0 + this.hipY - this.bd, this.hz); if (this.model.o.post) POST[this.model.o.post](this, dt, s);
   }
-  // 腕の銃を持ち替える
-  hold(id) { const A = this.model.arms, B = this.model.arms2 || {}; if (this.held && !A[id]) return; const on = A[id] ? id : Object.keys(A)[0]; for (const k in A) this.show(A[k], k === on); for (const k in B) this.show(B[k], k === on); this.held = on; if (this.model.o.man) this.show('shield', !B[on]); }
+  // 持っている武器を見せる。右手のメインと左手のサブは出したままで、両手で使う武器のときだけ、もう一方をしまう。fist は左腕で殴るとき
+  hold(id, fist = false) {
+    const A = this.model.arms, B = this.model.arms2 || {}, G = this.model.o.guns; this.fist = fist; if (G) { const on = G.find((q) => q.id === id) || G[0], [M, S] = G; this.show(A[M.id], !S.two || on === M); this.show(B[S.id], (!M.two || on === S) && !fist); if (M.two) this.show(B[M.id], on === M && !fist); if (S.two) this.show(A[S.id], on === S); this.show('shield', !on.two || fist); this.held = on.id; return; }
+    if (this.held && !A[id]) return; const on = A[id] ? id : Object.keys(A)[0]; for (const k in A) this.show(A[k], k === on); this.held = on;
+  }
   // ガトリングの銃身は、骨ごと少し揺らして回っているように見せる
-  spinGun(id, a) { const b = this.model.arms[id]; if (b) { const B = this.bone(b); this.sg = (this.sg || 0) + a; B.position.x = Math.sin(this.sg * 3) * Math.min(0.05, a * 0.1); } }
+  spinGun(id, a) { const b = this.model.arms[id] || (this.model.arms2 || {})[id]; if (b) { const B = this.bone(b); this.sg = (this.sg || 0) + a; B.position.x = Math.sin(this.sg * 3) * Math.min(0.05, a * 0.1); } }
   setBlades(on, dt, color) {
     for (const b of this.blades) {
       b.on = damp(b.on, on ? 1 : 0, on ? 26 : 14, dt); const v = b.on > 0.03; b.core.visible = v;

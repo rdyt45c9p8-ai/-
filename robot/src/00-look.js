@@ -14,9 +14,13 @@ const isHex = (s) => typeof s === 'string' && /^#[0-9a-f]{6}$/.test(s), whole = 
 const fixLook = (q) => { const o = { ...LOOK0, c: {} }; if (!q || typeof q !== 'object') return o; if (q.c && typeof q.c === 'object') for (const [k] of TINTS) if (isHex(q.c[k])) o.c[k] = q.c[k]; o.p = whole(q.p, 0, PATTERNS.length - 1); o.pc = isHex(q.pc) ? q.pc : ''; o.ps = whole(q.ps, 0, 2, 1); o.f = whole(q.f, 0, FINISH.length - 1); return o; };
 const fixMark = (q) => { const o = { ...MARK0 }; if (!q || typeof q !== 'object') return o; o.d = typeof q.d === 'string' && /^[0-9a-f]{36}$/.test(q.d) && /[1-9a-f]/.test(q.d) ? q.d : ''; o.i = q.i === OWN && o.d ? OWN : q.i === OWN ? 0 : whole(q.i, 0, MARKS.length); if (isHex(q.c)) o.c = q.c; if (isHex(q.kc)) o.kc = q.kc; o.k = whole(q.k, 0, BACKS.length - 1); o.n = whole(q.n, -1, 99, -1); o.at = whole(q.at, 0, 2); return o; };
 const fixTune = (q) => [0, 1, 2].map((i) => whole(Array.isArray(q) ? q[i] : 0, -2, 2, 0));
-// 部品の数（その機体の5種＋カタログ）。w は5つの武器の枠に入れたものの番号
+// 部品の数（その機体の5種＋カタログ）。w は [メイン, サブ]、特殊車両では [メイン, サブ, 肩] の番号。null はもとの組み合わせ
 const KITN = { o: 11, a: 18, s: 18, b: 12, w: 18 };
-const fixKit = (q) => { const o = {}; for (const g of 'oasb') o[g] = q && q[g] >= 0 && q[g] < KITN[g] ? q[g] | 0 : 0; const w = q && Array.isArray(q.w) && q.w.length === 5 ? q.w.map((i) => (i >= 0 && i < KITN.w ? i | 0 : -1)) : []; o.w = w.length && new Set(w).size === 5 && !w.includes(-1) ? w : [0, 1, 2, 3, 4]; return o; };
+const fixKit = (q) => {
+  const o = {}; for (const g of 'oasb') o[g] = q && q[g] >= 0 && q[g] < KITN[g] ? q[g] | 0 : 0; let w = q && Array.isArray(q.w) && q.w.every((i) => i >= 0 && i < KITN.w) ? q.w.map((i) => i | 0) : null;
+  // 3.0までの「5つの枠」からの引き継ぎ：1番の枠をメインに、サブにはカタログから付けた武器（なければ2番の枠）を入れる
+  if (w && w.length === 5) w = w.every((i, j) => i === j) ? null : [w[0], w.slice(1).find((i) => i > 4) ?? w[1]]; if (w && (w.length < 2 || w.length > 3 || new Set(w).size !== w.length)) w = null; o.w = w; return o;
+};
 // 自分で決めた色だけを並べた文字。何も決めていなければ空
 const lookTag = (l) => (l && l.c ? TINTS.map(([k]) => (l.c[k] ? k + l.c[k] : '')).join('') : '');
 // オンラインで送る短い形と、その逆

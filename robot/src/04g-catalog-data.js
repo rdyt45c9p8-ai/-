@@ -2,17 +2,17 @@
 const noted = (L, h) => L.map((q, i) => ({ ...q, no: h + String(i + 1).padStart(2, '0') }));
 // 主武装。spin=撃ち続けると速くなる, ramp=当て続けると強くなる, prc=盾と敵を貫く, refund=当てた弾が戻る確率, nth=何発めが大きな弾か
 const CATW = noted([
-  wp('cRotary', {}, 'rotary', '重回転機関砲', '重機関砲', '撃ち続けるほど回転が上がり、連射が速くなる', { ammo: 130, cd: 0.048, rt: 0.066, dmg: 17.5, spin: 1, w: 0.7 }),
+  wp('cRotary', {}, 'rotary', '重回転機関砲', '重機関砲', '撃ち続けるほど回転が上がり、連射が速くなる', { ammo: 140, cd: 0.048, rt: 0.064, dmg: 21, spin: 1, w: 0.7 }),
   wp('cShotgun', {}, 'scatter', 'プラズマ散弾銃', 'プラズマ', '熱い弾を8発まとめて撃つ。当たった敵は燃える', { n: 8, dmg: 25, burn: 2, spread: 0.066 }),
-  wp('cLaser', {}, 'beam', '高出力レーザー砲', 'レーザー', '同じ敵に当て続けると、光が太くなり威力が2倍以上に上がる', { ammo: 56, dmg: 14.5, ramp: 1.25 }),
+  wp('cLaser', {}, 'beam', '高出力レーザー砲', 'レーザー', '同じ敵に当て続けると、光が太くなり威力が2倍以上に上がる', { ammo: 66, dmg: 18, ramp: 1.25 }),
   wp('cRail', {}, 'rail', 'リニアレールガン', 'レール', '一瞬で届く重い弾。敵も壁もまとめて貫く', { ammo: 2, rt: 2.8, cd: 1.1, dmg: 290, st: 130, kick: 18 }),
-  wp('cCarbine', {}, 'auto', '戦術カービン', 'カービン', '速い連射。当てた弾の4割がそのまま戻ってくる', { ammo: 36, rt: 0.13, cd: 0.1, dmg: 25, spd: 410, st: 12, w: 0.85, spread: 0.012, refund: 0.4 }),
+  wp('cCarbine', {}, 'auto', '戦術カービン', 'カービン', '速い連射。当てた弾の4割がそのまま戻ってくる', { ammo: 38, rt: 0.13, cd: 0.1, dmg: 28, spd: 410, st: 12, w: 0.85, spread: 0.012, refund: 0.4 }),
   wp('cGauss', {}, 'canon', 'ガウスライフル', 'ガウス', '1発ずつ撃つ速い弾。盾も敵も貫いて飛ぶ', { ammo: 10, rt: 0.62, cd: 0.34, spd: 640, dmg: 84, st: 40, w: 1.2, len: 24, splash: 0, kick: 5, prc: 1, turn: 0.5, sfx: 'beam', rng: [0, 220], ai: 2 }),
-  wp('cFlamer', {}, 'rotary', '重火炎放射器', '火炎放射', '遠くまで届く炎。火がつくと5秒燃え続ける', { k: 'flame', ammo: 110, rt: 0.06, cd: 0.075, dmg: 15.5, st: 7, rg: 50, burn: 5, shell: 0, rng: [0, 42], ai: 2.8 }),
+  wp('cFlamer', {}, 'rotary', '重火炎放射器', '火炎放射', '遠くまで届く炎。火がつくと5秒燃え続ける', { k: 'flame', ammo: 110, rt: 0.06, cd: 0.075, dmg: 20.5, st: 7, rg: 56, burn: 5, shell: 0, rng: [0, 42], ai: 2.8 }),
   wp('cCutter', {}, 'canon', 'プラズマカッター', 'カッター', '横に広い光の刃を飛ばす。敵の弾も、並んだ敵もまとめて切る', { k: 'slice', ammo: 5, rt: 1.15, cd: 0.6, spd: 185, dmg: 145, st: 70, kick: 0, splash: 0, rng: [0, 130], ai: 2 }),
   wp('cScatter', {}, 'scatter', '四連散弾砲', '四連散弾', '4本の銃身から16発を同時に撃ち、敵を大きく押し返す', { all: 1, n: 4, ammo: 4, rt: 1.55, cd: 0.85, dmg: 18, st: 15, push: 8, kick: 20, spread: 0.08, w: 0.85, rng: [0, 46] }),
   wp('cSniper', {}, 'charge', 'ビーム狙撃銃', '狙撃', '押し続けて狙いを拡大し、離すと撃つ。最大で敵を貫く', { ammo: 3, rt: 1.9, cd: 0.6, ct: 1.3, dmg: 132, spd: 780, len: 36, w: 1.8, zoom: 1, rng: [40, 330] }),
-  wp('cPulse', {}, 'carb', 'パルスライフル', 'パルス', '3連射。6発ごとに、爆発する大きな橙の弾が出る', { ammo: 14, rt: 0.56, cd: 0.4, dmg: 28, nth: 6, nk: 3.8, nsp: 11 }),
+  wp('cPulse', {}, 'carb', 'パルスライフル', 'パルス', '3連射。6発ごとに、爆発する大きな橙の弾が出る', { ammo: 14, rt: 0.56, cd: 0.4, dmg: 33, nth: 6, nk: 3.8, nsp: 11 }),
   wp('cArc', {}, 'rotary', 'アークキャノン', 'アーク', '電撃が5機まで飛び移る。当て続けると敵の動きを止める', { k: 'chain', ammo: 64, rt: 0.075, cd: 0.1, dmg: 18, st: 9, hops: 5, stun: 20, shell: 0, rng: [0, 80], ai: 1.8 }),
   wp('cRocket', {}, 'canon', 'ロケットランチャー', 'ロケット', '敵を追いかける大きなロケット。広い範囲が爆発する', { ammo: 3, rt: 2.6, cd: 1.05, spd: 150, dmg: 285, st: 140, w: 3.2, len: 8, splash: 21, turn: 2.1, trk: 3, rkt: 1, big3: 1, kick: 16, rng: [20, 200], ai: 1.6 }),
 ], 'W');
@@ -77,4 +77,4 @@ Object.assign(BK, {
 }
 // 武器の番号：0〜4 はその機体の武器、5 からはカタログの武器
 const wId = (v, i) => (i < 5 ? v + 'w' + (i + 1) : 'cw' + (i - 4));
-const kitW = (v, kit) => ((kit && kit.w) || KIT0.w).map((i) => wId(v, i));
+const kitW = (v, kit) => gunsOf(v, kit).map((i) => wId(v, i));
