@@ -31,10 +31,15 @@ function drawMark(g, m, s, back = true) {
 }
 const markIcon = (m, s = 64, back = true) => { const c = makeCanvas(s, s, (g) => { g.translate(s * 0.03, s * 0.03); drawMark(g, m, s * 0.94, back); }); c.className = 'mk'; return c; };
 // 左半分に印、右半分に番号を描いた1枚の絵。使い終わったものから捨てる
+const markDraw = (g, m, S) => { g.save(); g.translate(S * 0.04, S * 0.04); drawMark(g, m, S * 0.92); g.restore(); if (m.n >= 0) { const x = String(m.n); g.font = `900 ${x.length > 1 ? 236 : 262}px "Big Shoulders Stencil","Arial Narrow",Impact,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; if (m.k) { g.strokeStyle = m.kc; g.lineWidth = 26; g.strokeText(x, S * 1.5, S * 0.53, S * 0.86); } g.fillStyle = m.c; g.fillText(x, S * 1.5, S * 0.53, S * 0.86); } };
 const markTexs = new Map();
+// 番号の書体があとから届いたら、描き直す
+const redoMarks = () => { for (const t of markTexs.values()) { const g = t.image.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, t.image.width, t.image.height); markDraw(g, t.userData.m, t.userData.S); t.needsUpdate = true; } };
+if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', redoMarks);
 function markTex(m) {
   const id = JSON.stringify(m), old = markTexs.get(id); if (old) return old; const S = 256;
-  const t = new THREE.CanvasTexture(makeCanvas(S * 2, S, (g) => { g.save(); g.translate(S * 0.04, S * 0.04); drawMark(g, m, S * 0.92); g.restore(); if (m.n >= 0) { const x = String(m.n); g.font = `900 ${x.length > 1 ? 236 : 262}px "Big Shoulders Stencil","Arial Narrow",Impact,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; if (m.k) { g.strokeStyle = m.kc; g.lineWidth = 26; g.strokeText(x, S * 1.5, S * 0.53, S * 0.86); } g.fillStyle = m.c; g.fillText(x, S * 1.5, S * 0.53, S * 0.86); } }));
+  const t = new THREE.CanvasTexture(makeCanvas(S * 2, S, (g) => markDraw(g, m, S)));
+  t.userData.m = JSON.parse(id); t.userData.S = S;
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; if (markTexs.size > 5) { const [k, q] = markTexs.entries().next().value; markTexs.delete(k); q.dispose(); } markTexs.set(id, t); return t;
 }
 // 印を貼れる平らな場所を探す。横、後ろ、前から見た奥行きの地図を作り、いちばんよい四角を選ぶ

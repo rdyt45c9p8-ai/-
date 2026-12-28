@@ -5045,10 +5045,15 @@ function drawMark(g, m, s, back = true) {
 }
 const markIcon = (m, s = 64, back = true) => { const c = makeCanvas(s, s, (g) => { g.translate(s * 0.03, s * 0.03); drawMark(g, m, s * 0.94, back); }); c.className = 'mk'; return c; };
 // 左半分に印、右半分に番号を描いた1枚の絵。使い終わったものから捨てる
+const markDraw = (g, m, S) => { g.save(); g.translate(S * 0.04, S * 0.04); drawMark(g, m, S * 0.92); g.restore(); if (m.n >= 0) { const x = String(m.n); g.font = `900 ${x.length > 1 ? 236 : 262}px "Big Shoulders Stencil","Arial Narrow",Impact,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; if (m.k) { g.strokeStyle = m.kc; g.lineWidth = 26; g.strokeText(x, S * 1.5, S * 0.53, S * 0.86); } g.fillStyle = m.c; g.fillText(x, S * 1.5, S * 0.53, S * 0.86); } };
 const markTexs = new Map();
+// 番号の書体があとから届いたら、描き直す
+const redoMarks = () => { for (const t of markTexs.values()) { const g = t.image.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, t.image.width, t.image.height); markDraw(g, t.userData.m, t.userData.S); t.needsUpdate = true; } };
+if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', redoMarks);
 function markTex(m) {
   const id = JSON.stringify(m), old = markTexs.get(id); if (old) return old; const S = 256;
-  const t = new THREE.CanvasTexture(makeCanvas(S * 2, S, (g) => { g.save(); g.translate(S * 0.04, S * 0.04); drawMark(g, m, S * 0.92); g.restore(); if (m.n >= 0) { const x = String(m.n); g.font = `900 ${x.length > 1 ? 236 : 262}px "Big Shoulders Stencil","Arial Narrow",Impact,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; if (m.k) { g.strokeStyle = m.kc; g.lineWidth = 26; g.strokeText(x, S * 1.5, S * 0.53, S * 0.86); } g.fillStyle = m.c; g.fillText(x, S * 1.5, S * 0.53, S * 0.86); } }));
+  const t = new THREE.CanvasTexture(makeCanvas(S * 2, S, (g) => markDraw(g, m, S)));
+  t.userData.m = JSON.parse(id); t.userData.S = S;
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; if (markTexs.size > 5) { const [k, q] = markTexs.entries().next().value; markTexs.delete(k); q.dispose(); } markTexs.set(id, t); return t;
 }
 // 印を貼れる平らな場所を探す。横、後ろ、前から見た奥行きの地図を作り、いちばんよい四角を選ぶ
@@ -8239,6 +8244,8 @@ Object.assign(ui, {
     const put = (i, v) => { const x = i % DOT, y = i - x; D[i] = v; if (this.sym) D[y + DOT - 1 - x] = v; }, done = () => { const s = undots(D); m.d = /[1-9a-f]/.test(s) ? s : ''; m.i = m.d ? OWN : 0; this.refitH(true); }; let on = -1, last = -1;
     const at = (e) => { const r = C.getBoundingClientRect(), x = Math.floor(((e.clientX - r.left) / r.width) * DOT), y = Math.floor(((e.clientY - r.top) / r.height) * DOT); return x < 0 || y < 0 || x >= DOT || y >= DOT ? -1 : y * DOT + x; };
     B.addEventListener('pointerdown', (e) => { const i = at(e); if (i < 0) return; e.preventDefault(); B.setPointerCapture(e.pointerId); on = D[i] ? 0 : 1; last = i; put(i, on); paint(); }); B.addEventListener('pointermove', (e) => { if (on < 0) return; const i = at(e); if (i < 0 || i === last) return; const [x0, y0, x1, y1] = [last % DOT, Math.floor(last / DOT), i % DOT, Math.floor(i / DOT)], n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let k = 1; k <= n; k++) put(Math.round(y0 + ((y1 - y0) * k) / n) * DOT + Math.round(x0 + ((x1 - x0) * k) / n), on); last = i; paint(); }); for (const t of ['pointerup', 'pointercancel']) B.addEventListener(t, () => { if (on < 0) return; on = -1; done(); });
+    // 勢いよく描いた直後のタップを、ブラウザが無視しないようにする
+    B.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
     // コントローラー：十字キーで動かし、Aで塗る
     B.move = (d) => { let x = this.cur2 % DOT, y = Math.floor(this.cur2 / DOT); if (d === 'left') x--; if (d === 'right') x++; if (d === 'up') y--; if (d === 'down') y++; if (x < 0 || y < 0 || x >= DOT || y >= DOT) return false; this.cur2 = y * DOT + x; paint(); return true; }; B.flip = () => { put(this.cur2, D[this.cur2] ? 0 : 1); audio.sfx('ui'); paint(); done(); };
     const A = el('div', 'd-acts'), s = this.act('左右対称', () => { this.sym = !this.sym; audio.sfx('ui'); this.hangar(); }); s.setAttribute('aria-pressed', this.sym); A.append(s, this.act('裏返す', () => { D.forEach((v, i) => { D[i] = v ? 0 : 1; }); audio.sfx('ui'); paint(); done(); }), this.act('全部消す', () => { D.fill(0); audio.sfx('ui'); paint(); done(); }));
