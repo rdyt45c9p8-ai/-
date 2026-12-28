@@ -58,6 +58,6 @@ Object.assign(ui, {
     if (net.phase === 'opening') { L.append(p('つないでいます', 'r-big'), btn('やめる', 'r-in', () => { net.leave(); this.versus(); })); return; }
     L.append(p('部屋の番号', 'r-or'), p(sp(net.code), 'r-code')); if (net.on) L.append(p('相手とつながっている。機体を選んで、2人とも「準備できた」を押すと始まる。')); else L.append(p(net.host ? 'この番号を相手に伝えて、入ってもらう。相手が入るまで、この画面のまま待つ。' : '部屋に入った。相手の返事を待っている。')); const B = el('div', 'r-keys two'); if (net.host && !net.on) B.append(btn(k === 'rtc' && location.protocol.startsWith('http') ? '招待のリンクをコピー' : '番号をコピー', 'r-in', (b) => this.invite(b))); B.append(btn('部屋を出る', 'key', () => { net.leave(); this.refit(); })); L.append(B);
   },
-  digit(c) { this.num = c ? (this.num + c).slice(0, 6) : this.num.slice(0, -1); this.versus(); },
+  digit(c) { if (net.msg) { net.msg = ''; if (c) this.num = ''; } this.num = c ? (this.num + c).slice(0, 6) : this.num.slice(0, -1); this.versus(); },
   async invite(b) { const t = net.kind() === 'rtc' && location.protocol.startsWith('http') ? location.href.split('#')[0] + '#room=' + net.code : net.code; try { await navigator.clipboard.writeText(t); b.textContent = 'コピーした'; } catch (_) { pad.toast('コピーできなかった。番号を伝えて。'); } },
 });

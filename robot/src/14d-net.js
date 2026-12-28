@@ -15,20 +15,21 @@ const net = {
   // ── 部屋を作る、入る、出る ──
   async open(code) {
     this.leave(); const host = !code, my = (this.job = {}); this.host = host; this.code = code || String(100000 + Math.floor(Math.random() * 900000)); this.phase = 'opening'; this.msg = ''; ui.netUp();
-    try { const L = await this.make(); if (this.job !== my) return; this.fresh(); L.get = (o) => this.take(o); L.end = (w) => this.lost(w); this.link = L; await L.open(this.code, host); if (this.job !== my) { L.close(); return; } if (this.phase === 'opening') this.phase = 'wait'; this.wait = performance.now(); ui.netUp(); this.beat(); }
+    try { await this.gone; const L = await this.make(); if (this.job !== my) return; this.fresh(); L.get = (o) => this.take(o); L.end = (w) => this.lost(w); this.link = L; await L.open(this.code, host); if (this.job !== my) { L.close(); return; } if (this.phase === 'opening') this.phase = 'wait'; this.wait = performance.now(); ui.netUp(); this.beat(); }
     catch (e) { if (this.job !== my) return; if (!e.net) console.error(e); this.shut(); this.msg = NET_ERR[e.net || 'server']; ui.netUp(); }
   },
   fresh() { this.out = []; this.eid = this.got = this.n = this.sent = 0; this.rx = null; this.pal = null; this.ok = false; this.rxT = performance.now(); },
   shut() { if (this.link) this.link.close(); this.link = null; this.phase = 'off'; this.pal = null; this.ok = false; clearInterval(this.iv); this.menu = false; },
-  leave() { if (this.link && this.on) { this.emit('x'); this.pump(true); } this.job = null; this.shut(); this.msg = ''; },
+  // 「出た」が相手に届くように、少し待ってから切る
+  leave() { const L = this.link; if (L && this.on) { this.emit('x'); this.pump(true); this.link = null; L.get = L.end = () => {}; this.gone = new Promise((r) => setTimeout(() => { L.close(); r(); }, 300)); } this.job = null; this.shut(); this.msg = ''; },
   // 相手がいなくなった。部屋を作った側は、部屋を開いたまま次の人を待つ
   lost(why) {
     const was = this.playing, msg = NET_ERR[why] || NET_ERR.lost; if (this.host && this.link && !this.link.dead) { this.link.next(); this.fresh(); this.phase = 'wait'; this.menu = false; } else this.shut(); this.msg = msg; if (was && !(game.over && game.state === 'result')) versus.abort(game, msg); else ui.netUp(true);
   },
-  // 画面が止まっているとき（裏に回ったとき）も、ときどき送る
+  // 作った側は、相手がいない間も一覧を見直す。画面が止まっているとき（裏に回ったとき）も、ときどき送る
   beat() { clearInterval(this.iv); this.iv = setInterval(() => { this.pump(); this.watch(); }, 250); },
   watch() {
-    const t = performance.now(), q = t - this.rxT; if (this.phase === 'wait') { if (!this.host && t - this.wait > 12000) this.lost('lost'); return; } if (!this.on) return; if (q > 12000 || this.playing && t - this.liveT > 15000) return this.lost('lost');
+    const t = performance.now(), q = t - this.rxT; if (this.phase === 'wait') { if (this.host && this.link.R) this.link.scan(this.link.R.peers()); if (!this.host && t - this.wait > 12000) this.lost('lost'); return; } if (!this.on) return; if (q > 12000 || this.playing && t - this.liveT > 15000) return this.lost('lost');
     if (this.playing && game.state === 'play' && !game.over && Math.max(q, t - this.liveT) > 2500 && t - (this.warn || 0) > 2600) { this.warn = t; hud.note('相手の応答を待っています'); }
   },
   // ── 送る ──
