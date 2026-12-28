@@ -186,6 +186,19 @@
     <button class="go" data-go="over-back">閉じる</button></div>
 </section>
 
+<section class="screen panel" id="s-cmd">
+  <form class="sheet" id="cmdF" autocomplete="off"><h2>コマンド</h2>
+    <input type="text" class="cmd" id="cmdT" aria-label="コマンド" maxlength="60" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+    <p id="cmdR" role="status"></p>
+    <div class="m-btn"><button class="go" type="submit">実行</button><button type="button" data-go="cmd-back">閉じる</button></div></form>
+</section>
+
+<section class="screen panel" id="s-admin">
+  <div class="sheet a-sheet"><div class="a-top"><i id="aFace"></i><h2>管理者パネル</h2><button type="button" data-go="admin-back">閉じる</button></div>
+    <div class="tabs" role="tablist"><button role="tab" data-at="go">出撃</button><button role="tab" data-at="war">戦闘</button><button role="tab" data-at="rec">記録</button><button role="tab" data-at="cmd">コマンド</button></div>
+    <div id="aList" class="scroll"></div></div>
+</section>
+
 <section class="screen panel" id="s-pause">
   <div class="sheet"><h2 id="pHead">一時停止</h2><p id="pNote" hidden>オンラインの対戦は止まらない。機体は無防備になる。</p><nav class="menu"><button class="go" data-go="resume">戦闘に戻る</button><button data-go="retry">最初からやり直す</button><button data-go="help">操作のしかた</button><button data-go="settings">設定</button><button data-go="quit">作戦をやめる</button></nav></div>
 </section>
@@ -198,6 +211,7 @@
   <div class="sheet res scroll"><h2 id="wHead"></h2><p id="wName"></p><table id="wTable"></table><p id="wNote"></p><div class="m-btn"><button class="go" data-go="retry">もう一度対戦</button><button data-go="versus">機体を選び直す</button><button data-go="title">タイトルへ</button></div></div>
 </section>
 
+<button id="btnAdmin" type="button" hidden aria-label="管理者パネル"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><path d="M5 12l8 7 7-12 7 12 8-7-3.4 17H8.4z"/><path d="M8.6 31h22.8v3.6H8.6z"/></svg></button>
 <script type="text/plain" id="peerlib">/*__PEER__*/</script>
 <script>/*__LIB__*/</script>
 <script>/*__GAME__*/</script>

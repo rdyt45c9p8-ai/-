@@ -15,9 +15,11 @@ const PAD_KEYS = {
   result: [['A', '決定']],
   versus: [['LB', ''], ['RB', '項目を替える'], ['A', '決定'], ['X', '対戦を始める'], ['B', '戻る']],
   'versus-end': [['A', '決定']],
+  cmd: [['A', '決定'], ['B', '閉じる']],
+  admin: [['LB', ''], ['RB', '項目を替える'], ['A', '決定'], ['B', '閉じる']],
 };
 // 一覧の箱（中だけがスクロールする）
-const LISTS = '#hList, #mList, #vList';
+const LISTS = '#hList, #mList, #vList, #aList';
 const pad = {
   id: -1, was: [], on: [], mv: { x: 0, y: 0 }, lk: { x: 0, y: 0 }, at: null, scr: null, mem: {}, rep: 0, dir: '',
   init() {
@@ -65,20 +67,20 @@ const pad = {
     if (game.state === 'play' && !net.menu) { this.play(hit, was, input); return; } if (game.state !== 'boot') this.menu(hit, R, dt);
   },
   play(hit, was, I) {
-    if (hit(PB.MENU) || hit(PB.VIEW)) { ui.togglePause(); return; }
+    if (hit(PB.VIEW) && admin.on && !game.duo) { ui.admin(); return; } if (hit(PB.MENU) || hit(PB.VIEW)) { ui.togglePause(); return; }
     for (const i in PAD_PLAY) { const n = PAD_PLAY[i]; if (hit(i)) I.press(n); else if (was[i] && !(I === input ? this : I).on[i]) I.release(n); } if (game.cine) I.tap = {};
   },
   // ── メニュー ──
-  items() { const s = $('s-' + ui.cur); return s ? [...s.querySelectorAll('button, input, select')].filter((e) => !e.disabled && !e.matches('[data-tab], [data-vt], [data-leaf], [type="color"]') && e.offsetParent !== null) : []; },
+  items() { const s = $('s-' + ui.cur); return s ? [...s.querySelectorAll('button, input, select')].filter((e) => !e.disabled && !e.matches('[data-tab], [data-vt], [data-leaf], [data-at], [type="color"]') && e.offsetParent !== null) : []; },
   mark(e, scroll = true) { if (this.at !== e) { if (this.at) this.at.classList.remove('at'); this.at = e; } if (!e) return; e.classList.add('at'); const p = e.closest(LISTS); this.pos = p ? [p.id, [...p.querySelectorAll('button')].indexOf(e)] : null; this.mem[ui.cur] = e; if (scroll) (e.closest('label') || e).scrollIntoView({ block: 'nearest' }); if (e.closest('#hTop') && e.matches('.pl-f')) $('hList').scrollTop = 0; this.hint(); },
   first() {
     const n = ui.cur, I = this.items().filter((e) => !e.hidden), q = (s) => I.find((e) => e.matches(s)), m = this.mem[n];
-    if (n === 'versus') return q('.v-chip.sel') || q('.f-chip.sel') || q('#vList .go') || q('.key') || q('#vList select') || I[0]; if (n === 'side') return q('[aria-pressed="true"]'); if (n === 'missions') return q('.m-row.sel') || q('[data-go="launch"]'); if (n === 'hangar') return q('.dots') || q('.pl-f.sel') || q('#hList .sel') || q('#hList button'); if (n === 'pause' && this.from !== 'help' && this.from !== 'settings') return q('.go'); if (n === 'settings') return I[0]; return (n !== 'result' && m && I.includes(m) && m) || q('.go') || I[0];
+    if (n === 'admin') return q('#aList button') || I[0]; if (n === 'cmd') return I[0]; if (n === 'versus') return q('.v-chip.sel') || q('.f-chip.sel') || q('#vList .go') || q('.key') || q('#vList select') || I[0]; if (n === 'side') return q('[aria-pressed="true"]'); if (n === 'missions') return q('.m-row.sel') || q('[data-go="launch"]'); if (n === 'hangar') return q('.dots') || q('.pl-f.sel') || q('#hList .sel') || q('#hList button'); if (n === 'pause' && this.from !== 'help' && this.from !== 'settings') return q('.go'); if (n === 'settings') return I[0]; return (n !== 'result' && m && I.includes(m) && m) || q('.go') || I[0];
   },
   // 一覧が作り直されたら、同じ番目を指し直す
   fix() { if (this.scr !== ui.cur) { this.from = this.scr; this.scr = ui.cur; this.mark(this.first() || null, ui.cur !== 'result' && ui.cur !== 'help'); return; } if (this.at && this.at.isConnected && this.at.offsetParent) return; const p = this.pos && $(this.pos[0]), L = p ? [...p.querySelectorAll('button')] : []; this.mark(L[Math.min(L.length - 1, Math.max(0, this.pos ? this.pos[1] : 0))] || this.first() || null); },
   hint() {
-    const L = (PAD_KEYS[ui.cur] || []).map((q) => q.slice()), a = this.at; if (a && L.length) { const f = L.find((q) => q[0] === 'A'); if (f) { if (a.matches('.m-row')) f[1] = '出撃'; if (a.matches('#hList .h-row')) f[1] = { veh: 'この機体に乗る', m1: 'メインに付ける', m2: 'サブに付ける', s: '肩に付ける', up: '強化する', fin: 'この仕上げにする', set: a.matches('.empty') ? '保存する' : '呼び出す' }[ui.tab] || '付ける'; if (a.matches('.hues button, .p-chip')) f[1] = 'この色にする'; if (a.matches('.w-slot')) f[1] = 'ここを替える'; if (a.matches('.pl-f')) f[1] = 'この人を乗せる'; if (a.matches('.pl-ab')) f[1] = '養成する'; if (a.matches('.c-chip')) f[1] = '選ぶ'; if (a.matches('.dots')) f[1] = '塗る、消す'; } if (a.matches('.v-chip') && f) f[1] = 'この機体にする'; if (a.matches('.f-chip') && f) f[1] = 'この形式にする'; if (a.matches('.s-row') && f) f[1] = 'この席に移る'; if (a.matches('input[type="range"], select')) L.unshift(['LR', '変える']); }
+    const L = (PAD_KEYS[ui.cur] || []).map((q) => q.slice()), a = this.at; if (admin.on && L.length && !['admin', 'cmd'].includes(ui.cur)) L.push(['VIEW', '管理者']); if (a && L.length) { const f = L.find((q) => q[0] === 'A'); if (f) { if (a.matches('.m-row')) f[1] = '出撃'; if (a.matches('#hList .h-row')) f[1] = { veh: 'この機体に乗る', m1: 'メインに付ける', m2: 'サブに付ける', s: '肩に付ける', up: '強化する', fin: 'この仕上げにする', set: a.matches('.empty') ? '保存する' : '呼び出す' }[ui.tab] || '付ける'; if (a.matches('.hues button, .p-chip')) f[1] = 'この色にする'; if (a.matches('.w-slot')) f[1] = 'ここを替える'; if (a.matches('.pl-f')) f[1] = 'この人を乗せる'; if (a.matches('.pl-ab')) f[1] = '養成する'; if (a.matches('.c-chip')) f[1] = '選ぶ'; if (a.matches('.dots')) f[1] = '塗る、消す'; } if (a.matches('.v-chip') && f) f[1] = 'この機体にする'; if (a.matches('.f-chip') && f) f[1] = 'この形式にする'; if (a.matches('.s-row') && f) f[1] = 'この席に移る'; if (a.matches('input[type="range"], select')) L.unshift(['LR', '変える']); }
     const s = JSON.stringify(L), K = $('keys'); if (this.hs === s) return; this.hs = s; K.replaceChildren(...L.map(([k, t]) => { const w = el('span', 'key'); w.append(padKey(k)); if (t) w.append(t); return w; }));
   },
   // 押した向きで、いちばん近い項目へ移る
@@ -106,11 +108,12 @@ const pad = {
     // 右スティックで読み進める。操作の説明は、左スティックと十字キーでも動く
     const x = R.a[0], y = R.a[1], o = this.on, up = o[PB.UP] || (y < -0.55 && -y > Math.abs(x)), dn = o[PB.DOWN] || (y > 0.55 && y > Math.abs(x)), lf = o[PB.LEFT] || (x < -0.55 && -x >= Math.abs(y)), rt = o[PB.RIGHT] || (x > 0.55 && x >= Math.abs(y)); if (sc) { const v = this.lk.y + (n === 'help' ? dn - up : 0); if (v) sc.scrollTop += v * 900 * dt; }
     const d = n === 'help' ? '' : up ? 'up' : dn ? 'down' : lf ? 'left' : rt ? 'right' : ''; if (d !== this.dir) { this.dir = d; this.rep = 0.36; if (d) this.move(d); } else if (d && (this.rep -= dt) <= 0) { this.rep = 0.1; this.move(d); }
-    if (hit(PB.A)) { const a = this.at; if (n === 'help') go('[data-go="over-back"]'); else if (!a) return; else if (a.matches('.pick')) go('#sideGo'); else if (a.matches('.m-row')) go('[data-go="launch"]'); else if (a.flip) a.flip(); else if (!a.matches('input, select') || !this.change(a, 1, true)) a.click(); return; }
-    if (hit(PB.B)) { if (n === 'pause') { audio.sfx('ui'); ui.resume(); } else if (n === 'result') go('[data-go="missions"]'); else if (n === 'versus-end') go('[data-go="versus"]'); else go('.back, [data-go="over-back"]'); return; }
+    if (hit(PB.A)) { const a = this.at; if (n === 'help') go('[data-go="over-back"]'); else if (!a) return; else if (a.matches('.pick')) go('#sideGo'); else if (a.matches('.m-row')) go('[data-go="launch"]'); else if (a.flip) a.flip(); else if (a.matches('input[type="text"]')) a.focus(); else if (!a.matches('input, select') || !this.change(a, 1, true)) a.click(); return; }
+    if (hit(PB.B)) { if (n === 'pause') { audio.sfx('ui'); ui.resume(); } else if (n === 'result') go('[data-go="missions"]'); else if (n === 'versus-end') go('[data-go="versus"]'); else go('.back, [data-go$="-back"]'); return; }
     if (hit(PB.MENU)) { if (n === 'pause') { audio.sfx('ui'); ui.resume(); } else if (n === 'title') go('.go'); return; }
-    if (n === 'missions' && hit(PB.Y)) go('[data-go="hangar"]'); if (n !== 'hangar' && n !== 'versus') return; if (hit(PB.X)) { go('#hTry, #vGo'); return; }
-    const t = hit(PB.RB) ? 1 : hit(PB.LB) ? -1 : 0; if (t && n === 'hangar') { ui.stepTab(t); this.mark(this.first() || null); } else if (t) { const T = [...s.querySelectorAll('[data-tab], [data-vt]')].filter((b) => !b.hidden), i = T.findIndex((b) => b.getAttribute('aria-selected') === 'true'); T[(i + t + T.length) % T.length].click(); this.mark(this.first() || null); }
+    if (admin.on && hit(PB.VIEW)) { ui.admin(); return; } if (n === 'title' && [PB.LB, PB.RB, PB.LT, PB.RT].every((i) => o[i])) { if ((this.quad = (this.quad || 0) + dt) > 0.8) { this.quad = -99; ui.secret(); return; } } else this.quad = 0;
+    if (n === 'missions' && hit(PB.Y)) go('[data-go="hangar"]'); if (n !== 'hangar' && n !== 'versus' && n !== 'admin') return; if (n !== 'admin' && hit(PB.X)) { go('#hTry, #vGo'); return; }
+    const t = hit(PB.RB) ? 1 : hit(PB.LB) ? -1 : 0; if (t && n === 'hangar') { ui.stepTab(t); this.mark(this.first() || null); } else if (t) { const T = [...s.querySelectorAll('[data-tab], [data-vt], [data-at]')].filter((b) => !b.hidden), i = T.findIndex((b) => b.getAttribute('aria-selected') === 'true'); T[(i + t + T.length) % T.length].click(); this.mark(this.first() || null); }
   },
   // ── 振動。強さは画面の揺れと同じ数字で受け取る ──
   rumble(k, s = game.seat) {
@@ -122,4 +125,4 @@ const pad = {
   still() { for (const s of game.seats) { s.buzzT = 0; const g = this.of(s), v = g && g.vibrationActuator; try { if (v && v.reset) { const r = v.reset(); if (r && r.catch) r.catch(() => {}); } } catch (_) { /* 同上 */ } } },
 };
 // ボタンの絵。戦闘中の案内と、画面下の案内で同じものを使う
-function padKey(k) { const e = el('kbd', 'pk pk-' + k.toLowerCase(), k === 'LR' ? '' : k); if (k === 'LR') e.setAttribute('aria-label', '左右'); return e; }
+function padKey(k) { const e = el('kbd', 'pk pk-' + k.toLowerCase(), k === 'LR' || k === 'VIEW' ? '' : k); if (k === 'LR') e.setAttribute('aria-label', '左右'); if (k === 'VIEW') e.setAttribute('aria-label', '表示ボタン'); return e; }

@@ -65,6 +65,12 @@ function* endless(g) {
   yield 1.4; for (let w = 1; ; w++) { g.waveNo = w; hud.note(`第 ${w} 波`); audio.play(w % 5 === 0 ? 'rival' : 'battle'); const k = 1 + w * 0.05, L = []; let pts = 2 + w * 1.1; if (w % 5 === 0) { const R = g.rival(900 + w * 90); g.waveX = R; pts *= 0.4; } const C = [['grunt', 1, 1], ['flyer', 1.2, 2], ['elite', 2, 3], ['heavy', 2.4, 4], ['unit', 2.8, 3]].filter((c) => c[2] <= w); while (pts > 0.8 && L.length < 7) { const c = pick(C); L.push([c[0], 1]); pts -= c[1]; } yield g.wave(L, k); yield () => !g.foes().length; g.score += 100 * w; g.heal(0.35); if (w > save.survival) { save.survival = w; save.store(); } yield 2; }
 }
 // 試し撃ち：撃ち返してこない的が、倒してもまた出てくる
+// 管理者パネルから出撃する、専用機との決闘
+function* kingDuel(g) {
+  yield 1.2; say(g, 'op', '所属のわからない機体が、こちらへ来ます。……速い！'); yield 2; audio.play('rival'); const P = g.player, R = g.king(1, g.free(P.pos.x, P.pos.z, 66, 90, g.camYaw, 0.35)); hud.boss(R); g.later(3.6, () => bark(R, 'go'));
+  yield () => R.hp < R.maxHp * 0.5; if (R.alive) { R.gauge = 100; g.heal(0.35); bark(R, 'low'); } yield () => !R.alive; hud.boss(null); bark(R, 'lose'); yield 2.4;
+}
+const KINGM = { stage: 'night', name: 'ソブリンと戦う', brief: '王を名乗る黒と金の機体が、街に降りてくる。', goal: 'ソブリンを倒す', song: 'battle', extra: true, run: kingDuel };
 const TRAIN = { stage: 'desert', name: '試し撃ち', brief: '', goal: '武器を試す。終わるときは一時停止から', song: 'hangar', train: true, run: range };
 function* range(g) {
   yield 0.6; const P = g.player, put = (k, d, a) => { const y = g.camYaw + a, q = g.free(P.pos.x + Math.sin(y) * d, P.pos.z + Math.cos(y) * d, 0, 8, 0, PI), m = g.spawn(k, g.foe, 1, q.x, q.z, { dropT: 0.8 }); m.brain = null; m.dummy = [k, q]; return m; };

@@ -66,7 +66,7 @@ function canvasTex(w, h, draw, o = {}) {
 const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 
 // ───────── セーブ（この端末のブラウザに保存。使えないときも動く） ─────────
-const SAVE_KEY = 'arkaion-save-v1', VEH_OK = { republic: ['u1', 'u2', 'u3', 'u4', 'u5'], empire: ['u6', 'u7', 'u8', 'u9', 'u10'] }; for (const k in VEH_OK) VEH_OK[k].push('u0', 'u11', 'u12', 'u13', 'u14', 'ace', 'tank', 'jet', 'spider', 'wheel', 'titan');
+const SAVE_KEY = 'arkaion-save-v1', VEH_OK = { republic: ['u1', 'u2', 'u3', 'u4', 'u5'], empire: ['u6', 'u7', 'u8', 'u9', 'u10'] }; for (const k in VEH_OK) VEH_OK[k].push('u0', 'u11', 'u12', 'u13', 'u14', 'u15', 'ace', 'tank', 'jet', 'spider', 'wheel', 'titan');
 const save = {
   side: 'republic', cleared: { republic: 0, empire: 0 }, money: 0, best: {}, survival: 0,
   // 機体は陣営ごと、部品と塗装は機体ごとに覚える
@@ -93,7 +93,7 @@ const save = {
       for (const k of ['money', 'survival']) if (typeof d[k] === 'number') this[k] = d[k];
       for (const k of ['side']) if (typeof d[k] === 'string') this[k] = d[k];
       Object.assign(this.cleared, d.cleared); Object.assign(this.best, d.best); Object.assign(this.up, d.up); Object.assign(this.opt, d.opt); for (const k of ['vehs', 'kits', 'paints']) if (d[k] && typeof d[k] === 'object') Object.assign(this[k], d[k]); for (const v in this.kits) this.kits[v] = fixKit(this.kits[v]);
-      if (d.crew && typeof d.crew === 'object') for (const k in d.crew) if (/^(republic|empire)(-\w{2,6})?$/.test(k)) this.crew[k] = whole(d.crew[k], 1, 14); if (d.train && typeof d.train === 'object') for (let p = 1; p < 15; p++) if (Array.isArray(d.train[p])) this.train[p] = [0, 1, 2, 3, 4, 5].map((i) => whole(d.train[p][i], 0, 5));
+      if (d.crew && typeof d.crew === 'object') for (const k in d.crew) if (/^(republic|empire)(-\w{2,6})?$/.test(k)) this.crew[k] = whole(d.crew[k], 1, 15); if (d.train && typeof d.train === 'object') for (let p = 1; p < 16; p++) if (Array.isArray(d.train[p])) this.train[p] = [0, 1, 2, 3, 4, 5].map((i) => whole(d.train[p][i], 0, 5));
       for (const k of ['looks', 'tunes']) if (d[k] && typeof d[k] === 'object') for (const v in d[k]) this[k][v] = (k === 'looks' ? fixLook : fixTune)(d[k][v]); this.mark = fixMark(d.mark);
       if (Array.isArray(d.sets)) this.sets = this.sets.map((_, i) => { const q = d.sets[i]; return q && typeof q.veh === 'string' && typeof q.side === 'string' ? { side: q.side, veh: q.veh, paint: whole(q.paint, 0, 99), kit: fixKit(q.kit), look: fixLook(q.look), tune: fixTune(q.tune) } : null; });
       if (d.vs && typeof d.vs === 'object') for (const k in this.vs) { const a = this.vs[k], b = d.vs[k]; if (Array.isArray(a)) { if (Array.isArray(b)) this.vs[k] = a.map((q, i) => (typeof b[i] === 'string' ? b[i] : q)); } else if (typeof b === typeof a) this.vs[k] = b; }

@@ -15,7 +15,7 @@ for (const k in cells) cells[k].i = 'data:image/webp;base64,' + readFileSync(joi
 // 設計図のない機体の小さな絵（blueprints/thumbs.cjs で、ゲームの形から作る）
 const th = JSON.parse(readFileSync(join(root, 'blueprints', 'thumbs.json'), 'utf8')), TH = { k: th, n: th.length, i: 'data:image/webp;base64,' + readFileSync(join(root, 'blueprints', 'thumbs.webp')).toString('base64') };
 // パイロットの顔、せりふの文、声（pilots/ の中。声は pilots/voices.py で作る）
-const says = Object.fromEntries(Object.entries(JSON.parse(readFileSync(join(root, 'pilots', 'lines.json'), 'utf8'))).map(([k, v]) => [k, Object.fromEntries(Object.entries(v.l).map(([n, q]) => [n, q[0]]))])), face = 'data:image/webp;base64,' + readFileSync(join(root, 'pilots', 'portraits.webp')).toString('base64'), vdir = join(root, 'pilots', 'voice'), snd = {};
+const says = Object.fromEntries(Object.entries(JSON.parse(readFileSync(join(root, 'pilots', 'lines.json'), 'utf8'))).map(([k, v]) => [k, Object.fromEntries(Object.entries(v.l).map(([n, q]) => [n, q[0]]))])), face = 'data:image/webp;base64,' + readFileSync(join(root, 'pilots', 'portraits.webp')).toString('base64'), king = 'data:image/webp;base64,' + readFileSync(join(root, 'pilots', 'king.webp')).toString('base64'), vdir = join(root, 'pilots', 'voice'), snd = {};
 if (existsSync(vdir)) for (const f of readdirSync(vdir).sort()) { const m = /^(\w+)_(\w+)\.mp3$/.exec(f); if (m) (snd[m[1]] ||= {})[m[2]] = readFileSync(join(vdir, f)).toString('base64'); }
 // オンライン対戦で、ブラウザどうしをつなぐときだけ読みこむ
 const peer = '/* PeerJS 1.5.4 — Copyright (c) 2015 Michelle Bu and Eric Zhang — MIT License — https://peerjs.com */\n' + readFileSync(join(root, 'node_modules/peerjs/dist/peerjs.min.js'), 'utf8').replace(/\/\/# sourceMappingURL.*/, '');
@@ -24,6 +24,6 @@ const html = read('page.html')
   .replace('/*__CSS__*/', () => read('style.css'))
   .replace('/*__LIB__*/', () => '/* three.js r170 — MIT License — https://threejs.org */\n' + safe(lib.outputFiles[0].text))
   .replace('/*__PEER__*/', () => safe(peer))
-  .replace('/*__GAME__*/', () => `(() => {\n'use strict';\nconst BP = ${JSON.stringify(cells)}, TH = ${JSON.stringify(TH)}, FACES = ${JSON.stringify(face)}, SAYS = ${JSON.stringify(says)}, VOICE = ${JSON.stringify(snd)};\n${safe(js)}\n})();`);
+  .replace('/*__GAME__*/', () => `(() => {\n'use strict';\nconst BP = ${JSON.stringify(cells)}, TH = ${JSON.stringify(TH)}, FACES = ${JSON.stringify(face)}, KINGART = ${JSON.stringify(king)}, SAYS = ${JSON.stringify(says)}, VOICE = ${JSON.stringify(snd)};\n${safe(js)}\n})();`);
 writeFileSync(join(root, 'index.html'), html);
 console.log('index.html', (html.length / 1024).toFixed(0) + ' KB');

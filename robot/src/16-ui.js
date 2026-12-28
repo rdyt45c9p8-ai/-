@@ -9,11 +9,11 @@ const ui = {
     { const C = save.vs; C.side.forEach((sd, i) => { if (!SIDE[sd]) C.side[i] = sd = i % 3 ? 'empire' : 'republic'; if (!vehsOf(sd).includes(C.veh[i])) C.veh[i] = sd === 'republic' ? 'u1' : 'u10'; }); if (C.stage && !VS_STAGES.includes(C.stage)) C.stage = ''; if (![1, 2, 3].includes(C.need)) C.need = 2; if (![0, 60, 90].includes(C.time)) C.time = 90; if (!LEVEL[C.lv]) C.lv = 1; if (!Object.hasOwn(FORMS, C.form)) C.form = '1v1'; if (C.pair !== 'ally') C.pair = 'foe'; }
     document.addEventListener('click', (e) => { audio.start(); const b = e.target.closest('[data-go]'); if (b && !b.disabled) { audio.sfx('ui'); this.go(b.dataset.go); } });
     for (const b of document.querySelectorAll('[data-side-pick]')) b.addEventListener('click', () => { save.side = b.dataset.sidePick; save.store(); this.side(); });
-    save.sets = save.sets.map((q) => (q && SIDE[q.side] && vehsOf(q.side).includes(q.veh) ? q : null)); this.initHangar();
+    save.sets = save.sets.map((q) => (q && SIDE[q.side] && vehsOf(q.side, true).includes(q.veh) ? q : null)); this.initHangar();
     const O = save.opt; for (const n of ['bgm', 'se', 'voice', 'sens']) { const i = $('o-' + n), v = $('v-' + n); i.value = O[n]; v.textContent = O[n]; i.addEventListener('input', () => { O[n] = +i.value; v.textContent = i.value; audio.volumes(); save.store(); if (n === 'se') audio.sfx('ui'); }); if (n === 'voice') i.addEventListener('change', () => { voice.stop(); voice.play('p' + riderOf(save.side, save.veh), 'k2', { pri: 9 }); }); }
     for (const n of ['quality', 'level']) { const i = $('o-' + n); i.value = String(O[n]); i.addEventListener('change', () => { O[n] = n === 'level' ? +i.value : i.value; save.store(); if (n === 'quality') { gfx.level = { high: 3, mid: 2, low: 0 }[i.value] ?? (isTouch ? 2 : 3); gfx.apply(); } }); }
     for (const n of ['invertY', 'shake', 'rumble']) { const i = $('o-' + n); i.checked = O[n]; i.addEventListener('change', () => { O[n] = i.checked; save.store(); }); }
-    $('btnPause').addEventListener('click', () => this.pause()); this.initVs();
+    $('btnPause').addEventListener('click', () => this.pause()); this.initVs(); this.initAdmin();
   },
   screen(n) { for (const s of document.querySelectorAll('.screen')) s.classList.toggle('on', s.id === 's-' + n); this.cur = n; document.body.dataset.screen = n || 'play'; document.body.dataset.side = game.vs ? game.side : save.side; const s = n && $('s-' + n); if (s) { const f = s.querySelector('.scroll'); if (f) f.scrollTop = 0; } },
   go(n) {
@@ -27,6 +27,8 @@ const ui = {
       case 'vs-start': if (save.vs.net) { if (net.on) net.ready(!net.ok); break; } this.launch(versus.mission(), 9); break;
       case 'help': case 'settings': this.over = this.cur; this.screen(n); break;
       case 'over-back': this.screen(this.over || 'title'); break;
+      case 'cmd-back': this.screen('title'); break;
+      case 'admin-back': this.adminBack(); break;
       case 'launch': this.launch(this.sel < 5 ? MISSIONS[save.side][this.sel] : SURVIVAL, this.sel); break;
       case 'resume': this.resume(); break;
       case 'retry': if (game.mission.versus && save.vs.net) { this.go('versus'); net.ready(true); break; } this.launch(game.mission, game.idx); break;
@@ -51,7 +53,7 @@ const ui = {
   // オンラインでは、メニューを開いても対戦は止まらない
   pause() { if (game.state !== 'play' || game.over) return; const on = net.playing; $('pHead').textContent = on ? 'メニュー' : '一時停止'; $('pNote').hidden = !on; const q = (n) => document.querySelector(`#s-pause [data-go="${n}"]`); q('retry').hidden = on; q('quit').textContent = game.vs ? '対戦をやめる' : '作戦をやめる'; if (on) { net.menu = true; pad.still(); input.resetAll(); input.free(); this.screen('pause'); return; } game.state = 'pause'; pad.still(); input.resetAll(); input.mode(); input.free(); audio.thruster(0); this.screen('pause'); },
   resume() { net.menu = false; if (game.duo && game.vs) versus.fixDevs(game); this.screen(null); input.resetAll(); game.last = performance.now(); game.state = 'play'; input.mode(); },
-  togglePause() { if (this.cur === 'pause') this.resume(); else if (game.state === 'play' && !net.menu) this.pause(); },
+  togglePause() { if (this.cur === 'admin') this.adminBack(); else if (this.cur === 'cmd') this.screen('title'); else if (this.cur === 'pause') this.resume(); else if (game.state === 'play' && !net.menu) this.pause(); },
   result(r) {
     const S = MISSIONS[save.side], sv = game.mission.survival; $('rHead').textContent = sv ? '戦線、崩壊' : r.win ? '作戦成功' : '作戦失敗'; $('rRank').textContent = sv ? String(r.wave) : r.win ? r.rank : '—'; $('rRankL').textContent = sv ? '到達した波' : '評価'; const T = $('rTable'); T.replaceChildren(); for (const [a, b] of [['時間', `${Math.floor(r.t / 60)}分${String(Math.floor(r.t % 60)).padStart(2, '0')}秒`], ['撃破', r.kills + ' 機'], ['与えたダメージ', r.dealt.toLocaleString('ja-JP')], ['受けたダメージ', r.taken.toLocaleString('ja-JP')], ['獲得したコイン', r.pay.toLocaleString('ja-JP')]]) { const d = el('div'); d.append(el('dt', '', a), el('dd', '', b)); T.append(d); }
     const last = game.idx >= 4, n = $('rNext'); n.hidden = sv || !r.win || last; $('rNote').textContent = r.win && r.first && last ? `${SIDE[save.side].name}の戦いは終わった。もう一方の陣営から見ると、戦争は違って見える。` : r.win && r.first ? `次の作戦「${S[game.idx + 1].name}」に出撃できる。` : r.win ? '' : r.pay ? 'コインは手に入った。格納庫で機体を強化するか、パイロットを養成してから再挑戦できる。' : '難しければ、設定で難しさを変えられる。'; $('rRetry').classList.toggle('go', n.hidden); $('s-result').classList.toggle('lost', !r.win && !sv); this.screen('result'); audio.play(r.win ? 'win' : 'lose');

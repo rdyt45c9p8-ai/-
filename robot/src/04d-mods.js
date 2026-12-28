@@ -270,7 +270,7 @@ uv(14, 'ベルセルク', 'BERSERK', 'both', '14号機・格闘', '撃つ武器�
 const RIVAL = { republic: 'u5', empire: 'u10' };
 // 陣営で選べる機体の順番（中量、軽量、重量、特殊車両）
 const CLS = { M: ['中量機', 'つり合いがよく、扱いやすい'], L: ['軽量機', '速いが、もろい。武器は少ない'], H: ['重量機', '硬くて武器が多いが、遅い'], S: ['特殊車両', 'その車両の武器5種から選ぶ'] };
-const vehsOf = (side) => (side === 'republic' ? ['u1', 'u5', 'u4', 'u0', 'u14', 'u2', 'u12', 'u3', 'u13', 'u11'] : ['u10', 'u8', 'u0', 'u14', 'u7', 'u12', 'u6', 'u9', 'u13', 'u11']).concat('ace', 'wheel', 'jet', 'spider', 'tank', 'titan');
+const KING = 15, vehsOf = (side, all = admin.on) => (all ? ['u15'] : []).concat(side === 'republic' ? ['u1', 'u5', 'u4', 'u0', 'u14', 'u2', 'u12', 'u3', 'u13', 'u11'] : ['u10', 'u8', 'u0', 'u14', 'u7', 'u12', 'u6', 'u9', 'u13', 'u11'], 'ace', 'wheel', 'jet', 'spider', 'tank', 'titan');
 const paintsOf = (side, v) => (UNIT[v] ? [UNIT[v].name ? { ...UNIT[v].pal, name: UNIT[v].name } : UNIT[v].pal, ...PAINTS[side]] : PAINTS[side]);
 // 自分で決めた色を、選んだ塗装に重ねる。関節の色は暗い部分にも、目の色は噴射口にも使う
 const dyed = (pal, l) => { const o = { ...pal, ...l.c }; if (l.c.f) o.d = '#' + col(l.c.f).multiplyScalar(0.28).getHexString(); if (l.c.g) o.h = l.c.g; return o; };

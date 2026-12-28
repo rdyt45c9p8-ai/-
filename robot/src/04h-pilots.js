@@ -17,11 +17,13 @@ const PILOT = [null,
   { s: 'ニクス', name: 'ニクス・シグマ', note: '数字の名前で呼ばれてきた少女。敵の動きが先に見える。', ab: [4, 2, 5, 1, 4, 3], like: 'L', hate: 'H', trait: ['先読み', '攻撃をダッシュでよけると、エネルギーが戻る'], e: { evade: 40 } },
   { s: 'ドレイク', name: 'ゲオルグ・ドレイク', note: '帝国軍の司令官。前線に出ることをためらわない。', ab: [4, 2, 1, 4, 3, 5], like: 'S', hate: 'L', trait: ['総攻撃', '肩の装備と大きな武器の戻りが早くなる'], e: { pod: 0.65, reload: 1.1 } },
   { s: 'サイファー', name: 'サイファー', note: '名前も過去も消された兵士。敵を倒すことだけを考える。', ab: [5, 3, 3, 3, 2, 3], like: 'M', hate: 'S', trait: ['吸収', '与えたダメージの5%だけ、耐久が戻る'], e: { leech: 0.05 } },
+  // 管理者だけが選べる、ソブリンの専用パイロット
+  { s: 'レグルス', name: 'レグルス・オルド', note: '王の機体に選ばれた、ただ一人の操縦士。戦場では王のようにふるまう。', ab: [5, 5, 5, 5, 5, 5], like: 'M', hate: '', trait: ['王威', '与えたダメージの4%だけ耐久が戻り、エネルギーの戻りが20%速くなる'], e: { leech: 0.04, regen: 1.2 } },
 ];
 // gauge ゲージのたまり方、fury 追いこまれたときの攻撃、guts 耐える回数、evade よけたときに戻るエネルギー、leech 吸収
 Object.assign(MOD0, { gauge: 1, fury: 0, guts: 0, evade: 0, leech: 0 });
-const crewOf = (side) => (side === 'empire' ? [8, 9, 10, 11, 12, 13, 14] : [1, 2, 3, 4, 5, 6, 7]), crewOk = (side, p) => crewOf(side).includes(p), crewAny = (side) => pick(crewOf(side));
-const TR0 = [0, 0, 0, 0, 0, 0], TR_MAX = 5, trCost = (n) => [300, 600, 1000, 1500, 2200][n], growth = (p, i) => { const a = PILOT[p].ab[i]; return a > 3 ? 5 : a > 2 ? 4 : 3; };
+const crewOf = (side) => (side === 'empire' ? [8, 9, 10, 11, 12, 13, 14] : [1, 2, 3, 4, 5, 6, 7]), crewOk = (side, p, all = true) => crewOf(side).includes(p) || p === KING && all, crewMine = (side) => (admin.on ? [KING] : []).concat(crewOf(side)), crewAny = (side) => pick(crewOf(side));
+const TR0 = [0, 0, 0, 0, 0, 0], TR_KING = [-3, -3, -3, -3, -3, -3], /* 専用パイロットは能力が全部最高なので、対戦ではほかの人と同じくらいまで下げる */ TR_MAX = 5, trCost = (n) => [300, 600, 1000, 1500, 2200][n], growth = (p, i) => { const a = PILOT[p].ab[i]; return a > 3 ? 5 : a > 2 ? 4 : 3; };
 // 能力の数字（10〜75）と、文字の評価
 const abil = (p, i, T = TR0) => PILOT[p].ab[i] * 10 + (T[i] || 0) * growth(p, i), grade = (v) => 'EDCBAS'[clamp(Math.floor((v - 5) / 10), 0, 5)];
 // 数字ごとの効き目。30 で 1 倍
@@ -32,4 +34,4 @@ const piloted = (M, p, cls, T) => {
   if (!PILOT[p]) return M; const m = { ...M }, k = fit(p, cls), K = ABIL.map((_, i) => abk(p, i, T)); m.fire = (m.fire || 1) * K[0] * (1 + k * 0.08); m.slash = (m.slash || 1) * K[1] * (1 + k * 0.08); m.walk *= K[2] * (1 + k * 0.04); m.boost *= K[2] * (1 + k * 0.04); m.hp *= K[3]; m.poise *= K[3]; m.en *= 1 + (K[4] - 1) * 0.5; m.regen *= K[4]; m.reload *= K[5]; m.pod /= K[5]; return addMod(m, PILOT[p].e);
 };
 // この機体に乗せる人。決めていない機体には、最後に選んだ人が乗る
-const riderOf = (side, veh) => { const a = save.crew[side + '-' + veh], b = save.crew[side]; return crewOk(side, a) ? a : crewOk(side, b) ? b : side === 'empire' ? 8 : 1; };
+const riderOf = (side, veh) => { const a = save.crew[side + '-' + veh], b = save.crew[side]; return crewOk(side, a, admin.on) ? a : crewOk(side, b, admin.on) ? b : side === 'empire' ? 8 : 1; };
