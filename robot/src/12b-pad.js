@@ -69,24 +69,24 @@ const pad = {
     for (const i in PAD_PLAY) { const n = PAD_PLAY[i]; if (hit(i)) I.press(n); else if (was[i] && !(I === input ? this : I).on[i]) I.release(n); } if (game.cine) I.tap = {};
   },
   // ── メニュー ──
-  items() { const s = $('s-' + ui.cur); return s ? [...s.querySelectorAll('button, input, select')].filter((e) => !e.disabled && !e.matches('[data-tab], [data-vt]') && e.offsetParent !== null) : []; },
+  items() { const s = $('s-' + ui.cur); return s ? [...s.querySelectorAll('button, input, select')].filter((e) => !e.disabled && !e.matches('[data-tab], [data-vt], [data-leaf], [type="color"]') && e.offsetParent !== null) : []; },
   mark(e, scroll = true) { if (this.at !== e) { if (this.at) this.at.classList.remove('at'); this.at = e; } if (!e) return; e.classList.add('at'); const p = e.closest(LISTS); this.pos = p ? [p.id, [...p.querySelectorAll('button')].indexOf(e)] : null; this.mem[ui.cur] = e; if (scroll) (e.closest('label') || e).scrollIntoView({ block: 'nearest' }); this.hint(); },
   first() {
     const n = ui.cur, I = this.items().filter((e) => !e.hidden), q = (s) => I.find((e) => e.matches(s)), m = this.mem[n];
-    if (n === 'versus') return q('.v-chip.sel') || q('#vList .go') || q('.key') || q('#vList select') || I[0]; if (n === 'side') return q('[aria-pressed="true"]'); if (n === 'missions') return q('.m-row.sel') || q('[data-go="launch"]'); if (n === 'hangar') return q('.h-row.sel') || q('.h-row'); if (n === 'pause' && this.from !== 'help' && this.from !== 'settings') return q('.go'); if (n === 'settings') return I[0]; return (n !== 'result' && m && I.includes(m) && m) || q('.go') || I[0];
+    if (n === 'versus') return q('.v-chip.sel') || q('#vList .go') || q('.key') || q('#vList select') || I[0]; if (n === 'side') return q('[aria-pressed="true"]'); if (n === 'missions') return q('.m-row.sel') || q('[data-go="launch"]'); if (n === 'hangar') return q('.dots') || q('#hList .sel') || q('#hList button'); if (n === 'pause' && this.from !== 'help' && this.from !== 'settings') return q('.go'); if (n === 'settings') return I[0]; return (n !== 'result' && m && I.includes(m) && m) || q('.go') || I[0];
   },
   // 一覧が作り直されたら、同じ番目を指し直す
   fix() { if (this.scr !== ui.cur) { this.from = this.scr; this.scr = ui.cur; this.mark(this.first() || null, ui.cur !== 'result' && ui.cur !== 'help'); return; } if (this.at && this.at.isConnected && this.at.offsetParent) return; const p = this.pos && $(this.pos[0]), L = p ? [...p.querySelectorAll('button')] : []; this.mark(L[Math.min(L.length - 1, Math.max(0, this.pos ? this.pos[1] : 0))] || this.first() || null); },
   hint() {
-    const L = (PAD_KEYS[ui.cur] || []).map((q) => q.slice()), a = this.at; if (a && L.length) { const f = L.find((q) => q[0] === 'A'); if (f) { if (a.matches('.m-row')) f[1] = '出撃'; if (a.matches('#hList .h-row')) f[1] = { veh: 'この機体に乗る', arm: '構えて見る', up: '強化する', paint: 'この色にする' }[ui.tab] || '付ける'; } if (a.matches('.v-chip') && f) f[1] = 'この機体にする'; if (a.matches('input[type="range"], select')) L.unshift(['LR', '変える']); }
+    const L = (PAD_KEYS[ui.cur] || []).map((q) => q.slice()), a = this.at; if (a && L.length) { const f = L.find((q) => q[0] === 'A'); if (f) { if (a.matches('.m-row')) f[1] = '出撃'; if (a.matches('#hList .h-row')) f[1] = { veh: 'この機体に乗る', arm: '構えて見る', up: '強化する', fin: 'この仕上げにする', set: a.matches('.empty') ? '保存する' : '呼び出す' }[ui.tab] || '付ける'; if (a.matches('.hues button, .p-chip')) f[1] = 'この色にする'; if (a.matches('.c-chip')) f[1] = '選ぶ'; if (a.matches('.dots')) f[1] = '塗る、消す'; } if (a.matches('.v-chip') && f) f[1] = 'この機体にする'; if (a.matches('input[type="range"], select')) L.unshift(['LR', '変える']); }
     const s = JSON.stringify(L), K = $('keys'); if (this.hs === s) return; this.hs = s; K.replaceChildren(...L.map(([k, t]) => { const w = el('span', 'key'); w.append(padKey(k)); if (t) w.append(t); return w; }));
   },
   // 押した向きで、いちばん近い項目へ移る
   move(d) {
-    const a = this.at; if (!a) return; const v = d === 'up' || d === 'down', s = d === 'down' || d === 'right' ? 1 : -1; if (!v && this.change(a, s)) return;
-    const A = a.getBoundingClientRect(), box = a.closest(LISTS), S = (x0, x1, y0, y1) => Math.max(0, y0 - x1, x0 - y1); let best = null, bc = 1e9;
+    const a = this.at; if (!a) return; if (a.move && a.move(d)) return; const v = d === 'up' || d === 'down', s = d === 'down' || d === 'right' ? 1 : -1; if (!v && this.change(a, s)) return;
+    const at = (e) => (e.closest('.h-line') || e).getBoundingClientRect(), A = at(a), box = a.closest(LISTS), S = (x0, x1, y0, y1) => Math.max(0, y0 - x1, x0 - y1); let best = null, bc = 1e9;
     for (const e of this.items()) {
-      if (e === a) continue; const B = e.getBoundingClientRect(), p = e.closest(LISTS); if (p && p !== box) { const P = p.getBoundingClientRect(), y = (B.top + B.bottom) / 2; if (y < P.top || y > P.bottom) continue; }
+      if (e === a) continue; const B = at(e), p = e.closest(LISTS); if (p && p !== box) { const P = p.getBoundingClientRect(), y = (B.top + B.bottom) / 2; if (y < P.top || y > P.bottom) continue; }
       const f = v ? (s > 0 ? B.top - A.bottom : A.top - B.bottom) : s > 0 ? B.left - A.right : A.left - B.right; if (f < -8) continue; const g = v ? S(A.left, A.right, B.left, B.right) : S(A.top, A.bottom, B.top, B.bottom), m = v ? Math.abs(A.left - B.left) : Math.abs(A.top + A.bottom - B.top - B.bottom) / 2, c = Math.max(0, f) + g * 3 + m * 0.12 + (box && v && p !== box ? 4000 : 0); if (c < bc) { bc = c; best = e; }
     }
     // 横に並んだメニューでも、上下で順に送れるようにする
@@ -104,11 +104,11 @@ const pad = {
     // 右スティックで読み進める。操作の説明は、左スティックと十字キーでも動く
     const x = R.a[0], y = R.a[1], o = this.on, up = o[PB.UP] || (y < -0.55 && -y > Math.abs(x)), dn = o[PB.DOWN] || (y > 0.55 && y > Math.abs(x)), lf = o[PB.LEFT] || (x < -0.55 && -x >= Math.abs(y)), rt = o[PB.RIGHT] || (x > 0.55 && x >= Math.abs(y)); if (sc) { const v = this.lk.y + (n === 'help' ? dn - up : 0); if (v) sc.scrollTop += v * 900 * dt; }
     const d = n === 'help' ? '' : up ? 'up' : dn ? 'down' : lf ? 'left' : rt ? 'right' : ''; if (d !== this.dir) { this.dir = d; this.rep = 0.36; if (d) this.move(d); } else if (d && (this.rep -= dt) <= 0) { this.rep = 0.1; this.move(d); }
-    if (hit(PB.A)) { const a = this.at; if (n === 'help') go('[data-go="over-back"]'); else if (!a) return; else if (a.matches('.pick')) go('#sideGo'); else if (a.matches('.m-row')) go('[data-go="launch"]'); else if (!a.matches('input, select') || !this.change(a, 1, true)) a.click(); return; }
+    if (hit(PB.A)) { const a = this.at; if (n === 'help') go('[data-go="over-back"]'); else if (!a) return; else if (a.matches('.pick')) go('#sideGo'); else if (a.matches('.m-row')) go('[data-go="launch"]'); else if (a.flip) a.flip(); else if (!a.matches('input, select') || !this.change(a, 1, true)) a.click(); return; }
     if (hit(PB.B)) { if (n === 'pause') { audio.sfx('ui'); ui.resume(); } else if (n === 'result') go('[data-go="missions"]'); else if (n === 'versus-end') go('[data-go="versus"]'); else go('.back, [data-go="over-back"]'); return; }
     if (hit(PB.MENU)) { if (n === 'pause') { audio.sfx('ui'); ui.resume(); } else if (n === 'title') go('.go'); return; }
     if (n === 'missions' && hit(PB.Y)) go('[data-go="hangar"]'); if (n !== 'hangar' && n !== 'versus') return; if (hit(PB.X)) { go('#hTry, #vGo'); return; }
-    const t = hit(PB.RB) ? 1 : hit(PB.LB) ? -1 : 0; if (t) { const T = [...s.querySelectorAll('[data-tab], [data-vt]')].filter((b) => !b.hidden), i = T.findIndex((b) => b.getAttribute('aria-selected') === 'true'); T[(i + t + T.length) % T.length].click(); this.mark(this.first() || null); }
+    const t = hit(PB.RB) ? 1 : hit(PB.LB) ? -1 : 0; if (t && n === 'hangar') { ui.stepTab(t); this.mark(this.first() || null); } else if (t) { const T = [...s.querySelectorAll('[data-tab], [data-vt]')].filter((b) => !b.hidden), i = T.findIndex((b) => b.getAttribute('aria-selected') === 'true'); T[(i + t + T.length) % T.length].click(); this.mark(this.first() || null); }
   },
   // ── 振動。強さは画面の揺れと同じ数字で受け取る ──
   rumble(k, s = game.seat) {

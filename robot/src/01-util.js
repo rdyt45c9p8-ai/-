@@ -74,24 +74,30 @@ const save = {
   get veh() { return this.vehs[this.side]; }, set veh(v) { this.vehs[this.side] = v; },
   get paint() { return this.paints[this.veh] || 0; }, set paint(v) { this.paints[this.veh] = v; },
   get kit() { const v = this.veh; return this.kits[v] || (this.kits[v] = { o: 0, a: 0, s: 0, b: 0 }); },
+  // 見た目（色、模様、仕上げ）と調整は機体ごと、印は全部の機体で同じ。sets は保存した組み合わせ
+  looks: {}, tunes: {}, mark: { ...MARK0 }, sets: Array(SLOTS).fill(null),
+  get look() { const v = this.veh; return this.looks[v] || (this.looks[v] = fixLook()); },
+  get tune() { const v = this.veh; return this.tunes[v] || (this.tunes[v] = fixTune()); },
   up: { armor: 0, gen: 0, fire: 0, blade: 0 },
   opt: { bgm: 7, se: 8, sens: 5, quality: 'auto', invertY: false, shake: true, rumble: true, level: 1 },
   // 対戦の設定（0 が1P、1 が2PかCPU）
-  vs: { two: false, net: false, side: ['republic', 'empire'], veh: ['u1', 'u10'], stage: '', need: 2, time: 90, lv: 1, dev: ['', ''] },
+  vs: { two: false, net: false, side: ['republic', 'empire'], veh: ['u1', 'u10'], stage: '', need: 2, time: 90, lv: 1, dev: ['', ''], set: ['', ''] },
   load() {
     try {
       const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
       if (!d) return;
       for (const k of ['money', 'survival']) if (typeof d[k] === 'number') this[k] = d[k];
       for (const k of ['side']) if (typeof d[k] === 'string') this[k] = d[k];
-      Object.assign(this.cleared, d.cleared); Object.assign(this.best, d.best); Object.assign(this.up, d.up); Object.assign(this.opt, d.opt); for (const k of ['vehs', 'kits', 'paints']) if (d[k] && typeof d[k] === 'object') Object.assign(this[k], d[k]); for (const v in this.kits) { const q = this.kits[v] || {}, k = {}; for (const g of 'oasb') k[g] = q[g] >= 0 && q[g] < 5 ? q[g] | 0 : 0; this.kits[v] = k; }
+      Object.assign(this.cleared, d.cleared); Object.assign(this.best, d.best); Object.assign(this.up, d.up); Object.assign(this.opt, d.opt); for (const k of ['vehs', 'kits', 'paints']) if (d[k] && typeof d[k] === 'object') Object.assign(this[k], d[k]); for (const v in this.kits) this.kits[v] = fixKit(this.kits[v]);
+      for (const k of ['looks', 'tunes']) if (d[k] && typeof d[k] === 'object') for (const v in d[k]) this[k][v] = (k === 'looks' ? fixLook : fixTune)(d[k][v]); this.mark = fixMark(d.mark);
+      if (Array.isArray(d.sets)) this.sets = this.sets.map((_, i) => { const q = d.sets[i]; return q && typeof q.veh === 'string' && typeof q.side === 'string' ? { side: q.side, veh: q.veh, paint: whole(q.paint, 0, 99), kit: fixKit(q.kit), look: fixLook(q.look), tune: fixTune(q.tune) } : null; });
       if (d.vs && typeof d.vs === 'object') for (const k in this.vs) { const a = this.vs[k], b = d.vs[k]; if (Array.isArray(a) ? Array.isArray(b) && b.length === 2 && b.every((q) => typeof q === 'string') : typeof b === typeof a) this.vs[k] = b; }
     } catch (e) { /* 保存が読めない環境では初期値のまま遊べる */ }
   },
   store() {
     try {
-      const { side, cleared, money, best, survival, vehs, kits, paints, up, opt, vs } = this;
-      localStorage.setItem(SAVE_KEY, JSON.stringify({ side, cleared, money, best, survival, vehs, kits, paints, up, opt, vs }));
+      const { side, cleared, money, best, survival, vehs, kits, paints, looks, tunes, mark, sets, up, opt, vs } = this;
+      localStorage.setItem(SAVE_KEY, JSON.stringify({ side, cleared, money, best, survival, vehs, kits, paints, looks, tunes, mark, sets, up, opt, vs }));
     } catch (e) { /* 保存できない環境では何もしない */ }
   },
 };

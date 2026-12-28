@@ -1,0 +1,109 @@
+// ───────── 格納庫：乗る機体、武器、部品、性能、塗装、印、保存 ─────────
+// 上の項目 → 中の小さな項目
+const HTABS = [['機体', ['veh']], ['武器', ['arm']], ['部品', ['o', 'a', 's', 'b']], ['性能', ['up', 'tune']], ['塗装', ['paint', 'dye', 'pat', 'fin']], ['印', ['mark', 'draw']], ['保存', ['set']]];
+const HSUB = { o: '頭', a: '腕', s: '肩', b: '背中', up: '強化', tune: '調整', paint: 'おすすめ', dye: '部分の色', pat: '模様', fin: '仕上げ', mark: '印と番号', draw: '自分で描く' };
+const signed = (n) => (n > 0 ? '+' : n < 0 ? '−' : '±') + Math.abs(n) + '%';
+Object.assign(ui, {
+  part: 'a', mcol: 'c', sym: true, cur2: 0, leaf: {},
+  initHangar() {
+    const T = $('hTabs'); HTABS.forEach(([n, L], i) => { const b = el('button', '', n); b.dataset.tab = i; b.setAttribute('role', 'tab'); b.addEventListener('click', () => { audio.sfx('ui'); this.openTab(this.leaves(i).includes(this.leaf[i]) ? this.leaf[i] : this.leaves(i)[0]); }); T.append(b); void L; });
+  },
+  // いまの機体で開ける小さな項目（特殊車両には付け替える部品がない）
+  leaves(i) { return HTABS[i][1].filter((k) => k.length > 1 || MODS[save.veh]); },
+  openTab(k) { this.tab = k; this.armed = -1; this.show(k === 'arm' ? armsOf(save.side, save.veh)[0] : ''); this.hangar(); },
+  // コントローラーの LB と RB：小さな項目も順に送る
+  stepTab(d) { const A = HTABS.flatMap((_, i) => this.leaves(i)), i = A.indexOf(this.tab); audio.sfx('ui'); this.openTab(A[(i + d + A.length) % A.length]); },
+  // 機体を作り直して、一覧も書き直す。light のときは、色えらびの窓が閉じないように一覧はそのままにする
+  refitH(light) { save.store(); game.menu('hangar'); if (light) this.head(); else this.hangar(); },
+  head() { const N = $('hName'); N.textContent = vehName(save.side, save.veh); if (save.mark.i) N.prepend(markIcon(save.mark, 64)); },
+  hangar() {
+    const V = save.veh, S = save.side, g0 = HTABS.findIndex((q) => q[1].includes(this.tab)), g = this.leaves(g0).length ? g0 : 0; if (g !== g0) this.tab = 'veh'; this.leaf[g] = this.tab;
+    $('money').textContent = save.money.toLocaleString('ja-JP'); $('s-hangar').dataset.leaf = this.tab; this.head();
+    for (const b of $('hTabs').children) { b.setAttribute('aria-selected', +b.dataset.tab === g); b.hidden = !this.leaves(+b.dataset.tab).length; }
+    const U = $('hSub'), K = this.leaves(g); U.hidden = K.length < 2; U.replaceChildren(...(K.length < 2 ? [] : K.map((k) => { const b = el('button', '', HSUB[k]); b.dataset.leaf = k; b.setAttribute('aria-pressed', k === this.tab); b.addEventListener('click', () => { audio.sfx('ui'); this.openTab(k); }); return b; })));
+    const L = $('hList'), top = L.scrollTop; L.replaceChildren(); this[{ o: 'hPart', a: 'hPart', s: 'hPart', b: 'hPart' }[this.tab] || 'h_' + this.tab](L, V, S);
+    L.scrollTop = this.lt === this.tab ? top : 0; if (this.lt !== this.tab) { const q = L.querySelector('.h-row.sel'); if (q && q.offsetTop + q.offsetHeight > L.offsetTop + L.clientHeight) L.scrollTop = q.offsetTop - L.offsetTop - 6; } this.lt = this.tab;
+  },
+  // ── 部品：1行の項目、色の見本、選ぶボタンの並び ──
+  opt(L, on, name, note, f, extra, pre) { const b = el('button', 'h-row' + (on ? ' sel' : '') + (pre && pre.nodeType ? ' pic' : '')); if (pre) b.append(pre.nodeType ? pre : el('span', 'h-no', pre)); const w = el('span', 'h-t'); w.append(el('b', '', name), el('small', '', note)); b.append(w); if (extra) b.append(extra); b.addEventListener('click', f); L.append(b); return b; },
+  sep(L, t) { L.append(el('p', 'h-sep', t)); },
+  sw(p, keys = 'abc') { const s = el('span', 'sw'); for (const c of keys) { const q = el('i'); q.style.background = p[c]; s.append(q); } return s; },
+  seg(L, opts, v, f) { const s = el('div', 'seg'); for (const [k, t] of opts) { const b = el('button', '', t); b.setAttribute('aria-pressed', k === v); b.addEventListener('click', () => { audio.sfx('ui'); f(k); }); s.append(b); } L.append(s); return s; },
+  // 色の見本と「自由に選ぶ」。set(色) で1色を決める
+  hues(L, list, now, set, reset) {
+    const G = el('div', 'hues'); for (const h of list) { const b = el('button', h === now ? 'sel' : ''); b.style.setProperty('--c', h); b.setAttribute('aria-label', '色 ' + h); b.addEventListener('click', () => { set(h); audio.sfx('reload'); this.refitH(); }); G.append(b); } L.append(G);
+    const R = el('div', 'h-acts'), l = el('label', 'h-act', '自由に選ぶ'), c = el('input'); c.type = 'color'; c.value = now || '#888888'; let t = 0; c.addEventListener('input', () => { set(c.value.toLowerCase()); clearTimeout(t); t = setTimeout(() => { this.refitH(true); this.tint(); }, 90); }); l.append(c); R.append(l); if (reset) R.append(this.act('もとに戻す', reset)); L.append(R); return R;
+  },
+  act(t, f) { const b = el('button', 'h-act', t); b.addEventListener('click', () => f(b)); return b; },
+  tint() { for (const b of document.querySelectorAll('#hList [data-hue]')) b.style.setProperty('--c', this.hueOf(b.dataset.hue)); },
+  pal() { const L = paintsOf(save.side, save.veh), p = L[save.paint] || L[0]; return dyed({ w: UNIT[save.veh] ? UNIT[save.veh].pal.w : SIDE[save.side].beam, ...p }, save.look); },
+  hueOf(k) { return k === 'mk' ? save.mark.c : k === 'mkc' ? save.mark.kc : this.pal()[k]; },
+  // ── 機体・武器・部品・強化 ──
+  h_veh(L, V, S) { vehsOf(S).forEach((k) => { if (k === 'u' + (S === 'republic' ? 1 : 6)) this.sep(L, '設計図の機体。部品を付け替えられる'); if (k === 'ace') this.sep(L, '特殊車両'); const Q = VEH[k], x = el('span', 'h-bar'); ['装甲', '速さ', '火力'].forEach((n, j) => { const r = el('span', '', n), p = el('span', 'pips'); for (let q = 0; q < 5; q++) p.append(el('i', q < Q.bar[j] ? 'on' : '')); r.append(p); x.append(r); }); this.opt(L, V === k, vehName(S, k), Q.note, () => { save.veh = k; this.look = ''; audio.sfx('reload'); this.refitH(); }, x, MODS[k] ? this.pic(k, 'f', 0, 54, 72, true) : null).querySelector('b').append(el('i', 'h-type', Q.type)); }); },
+  h_arm(L, V, S) { armsOf(S, V).forEach((k, i) => this.opt(L, this.look === k, WPN[k].name, WPN[k].note, () => { this.show(k); audio.sfx('swap'); this.hangar(); }, null, MODS[V] ? this.pic(V, 'w', i, 90, 50) : String(i + 1))); },
+  hPart(L, V) { const g = this.tab; MODS[V][g].forEach((q, i) => this.opt(L, (save.kit[g] || 0) === i, q.n, q.t, () => { save.kit[g] = i; audio.sfx('reload'); this.refitH(); }, null, this.pic(V, g, i, 90, 50))); },
+  h_up(L) { for (const k in UPS) { const l = save.up[k], cost = upCost(l), x = el('span', 'h-up'), p = el('span', 'pips'); for (let i = 0; i < 5; i++) p.append(el('i', i < l ? 'on' : '')); x.append(p, el('em', '', l >= 5 ? '最大' : cost.toLocaleString('ja-JP'))); const b = this.opt(L, false, UPS[k][0], UPS[k][1], () => { if (l >= 5 || save.money < cost) { audio.sfx('no'); return; } save.money -= cost; save.up[k]++; audio.sfx('ok'); save.store(); this.hangar(); }, x); b.classList.toggle('poor', l < 5 && save.money < cost); } },
+  // ── 調整：どちらかを上げると、もう一方が下がる ──
+  h_tune(L) {
+    const t = save.tune, what = [(v) => `装甲 ${signed(v * 7)}　速さ ${signed(v * -6)}`, (v) => `射撃 ${signed(v * 6)}　格闘 ${signed(v * -10)}`, (v) => `量 ${signed(v * 12)}　戻る速さ ${signed(v * -13)}`];
+    TUNES.forEach(([a, b, x, y], i) => { const v = t[i], r = el('div', 't-row'), h = el('p'), s = el('div', 't-seg'); h.append(el('b', '', a), el('small', '', v ? what[i](v) : 'もとのまま'), el('b', '', b)); for (let k = -2; k <= 2; k++) { const q = el('button', k === v ? 'sel' : ''); q.append(el('i')); q.setAttribute('aria-label', k ? `${k < 0 ? a : b}に${Math.abs(k)}。${k < 0 ? x : y}` : 'もとのまま'); q.addEventListener('click', () => { t[i] = k; audio.sfx('ui'); save.store(); this.hangar(); }); s.append(q); } r.append(h, s); L.append(r); });
+    L.append(el('p', 'v-how', 'お金はかからない。機体ごとに覚えていて、対戦でも効く。'));
+  },
+  // ── 塗装 ──
+  h_paint(L, V, S) {
+    const own = lookTag(save.look), G = el('div', 'p-grid'); paintsOf(S, V).forEach((p, i) => { const b = el('button', 'p-chip' + (save.paint === i && !own ? ' sel' : '')); b.append(this.sw(p), el('b', '', p.name)); b.addEventListener('click', () => { save.paint = i; save.look.c = {}; audio.sfx('reload'); this.refitH(); }); G.append(b); }); L.append(G);
+    const R = el('div', 'h-acts'); R.append(this.act('おまかせで塗る', () => { this.dice(); audio.sfx('reload'); this.refitH(); })); L.append(R, el('p', 'v-how', own ? '今は、自分で決めた色になっている。上の色を選ぶと、そちらに塗り直す。' : '選んだ色をもとに、「部分の色」で細かく変えられる。'));
+  },
+  // 装甲の4色は、その機体で広く塗られている順に名前を付ける
+  h_dye(L) {
+    const P = this.pal(), T = el('div', 'c-grid'), A = game.show[0].model.area, O = [...'asbc'].sort((x, y) => A[y] - A[x]); if (!TINTS.some(([k]) => k === this.part)) this.part = 'a';
+    TINTS.forEach(([q, n], i) => { const k = O[i] || q, b = el('button', 'c-chip' + (this.part === k ? ' sel' : '')), d = el('i', save.look.c[k] ? 'own' : ''); d.dataset.hue = k; d.style.setProperty('--c', P[k]); b.append(d, el('b', '', n)); b.addEventListener('click', () => { this.part = k; audio.sfx('ui'); this.hangar(); }); T.append(b); }); const r = el('button', 'c-chip'); r.append(el('b', '', 'おまかせ')); r.addEventListener('click', () => { this.dice(); audio.sfx('reload'); this.refitH(); }); T.append(r); L.append(T);
+    const k = this.part; this.hues(L, 'gw'.includes(k) ? LIGHTS : HUES, P[k], (h) => { save.look.c[k] = h; }, () => { delete save.look.c[k]; audio.sfx('ui'); this.refitH(); });
+  },
+  // まとまって見える組み合わせを、くじ引きで作る
+  dice() { const c = save.look.c, D = HUES.slice(0, 6), N = HUES.slice(6), dark = () => pick(['#2b2d31', '#101114', '#5c6066', '#1f2f5c']), l = pick(LIGHTS); if (Math.random() < 0.6) { c.a = pick(D); c.b = pick(N); c.s = pick(D.filter((h) => h !== c.a)); } else { c.a = pick(N); c.b = pick(D); c.s = dark(); } c.c = pick(N.filter((h) => h !== c.a && h !== c.b)); c.f = dark(); c.g = l; c.w = Math.random() < 0.7 ? l : pick(LIGHTS); },
+  h_pat(L) {
+    const l = save.look, P = this.pal(), m = game.show[0].model.main, C = l.pc || P[m === 'b' ? 'a' : 'b'], G = el('div', 'g-grid'); PATTERNS.forEach((n, i) => { const b = el('button', 'g-chip' + (l.p === i ? ' sel' : '')); b.append(makeCanvas(96, 56, (g) => patIcon(g, i, P[m], C)), el('b', '', n)); b.addEventListener('click', () => { l.p = i; audio.sfx('reload'); this.refitH(); }); G.append(b); }); L.append(G); if (!l.p) return;
+    this.sep(L, '模様の色'); this.hues(L, HUES, C, (h) => { l.pc = h; }, () => { l.pc = ''; audio.sfx('ui'); this.refitH(); }); if (l.p < 5 || l.p === 7) { this.sep(L, '模様の大きさ'); this.seg(L, [[0, '細かい'], [1, 'ふつう'], [2, '大きい']], l.ps, (v) => { l.ps = v; this.refitH(); }); }
+  },
+  h_fin(L) { FINISH.forEach(([n, t], i) => this.opt(L, save.look.f === i, n, t, () => { save.look.f = i; audio.sfx('reload'); this.refitH(); })); },
+  // ── 印と番号 ──
+  h_mark(L) {
+    const m = save.mark, G = el('div', 'm-grid'), put = (o) => { Object.assign(m, o); audio.sfx('reload'); this.refitH(); }, cell = (i, name, ic) => { const b = el('button', 'm-chip' + (m.i === i ? ' sel' : '')); b.setAttribute('aria-label', name); b.append(ic); b.addEventListener('click', () => (i === OWN && !m.d ? this.openTab('draw') : put({ i }))); G.append(b); }; cell(0, '印なし', el('b', '', 'なし'));
+    MARKS.forEach((n, i) => cell(i + 1, n, markIcon({ ...MARK0, i: i + 1, c: m.i === i + 1 ? '#1b1c1e' : '#ebe6d9' }, 64, false))); cell(OWN, '自分で描いた印', m.d ? markIcon({ ...MARK0, i: OWN, d: m.d, c: m.i === OWN ? '#1b1c1e' : '#ebe6d9' }, 64, false) : el('b', '', '描く')); L.append(G);
+    const R = el('label', 'h-line', '番号'), s = el('select'); for (let n = -1; n < 100; n++) { const o = el('option', '', n < 0 ? 'なし' : String(n)); o.value = n; s.append(o); } s.value = m.n; s.addEventListener('change', () => { m.n = +s.value; this.refitH(true); }); R.append(s); L.append(R);
+    this.sep(L, '印の後ろの形'); this.seg(L, BACKS.map((n, i) => [i, n]), m.k, (k) => put({ k })).classList.add('small'); if (m.k) this.seg(L, [['c', '印の色'], ['kc', '後ろの色']], this.mcol, (k) => { this.mcol = k; this.hangar(); }); else { this.mcol = 'c'; this.sep(L, '印と番号の色'); }
+    this.hues(L, HUES, m[this.mcol], (h) => { m[this.mcol] = h; }); this.sep(L, '付ける所'); this.seg(L, [[0, '肩と背中と胸'], [1, '肩だけ'], [2, '背中だけ']], m.at, (at) => put({ at }));
+  },
+  // ── 自分で描く：12×12 のます目を指やマウスで塗る ──
+  h_draw(L) {
+    const m = save.mark, D = m.d ? dots(m.d) : Array(DOT * DOT).fill(0), W = el('div', 'd-wrap'), B = el('button', 'dots'), C = makeCanvas(DOT * 24, DOT * 24, () => {}), g = C.getContext('2d'); B.setAttribute('aria-label', '印を描くます目'); B.append(C); this.dotD = D;
+    const paint = () => { g.fillStyle = '#26272a'; g.fillRect(0, 0, C.width, C.height); D.forEach((v, i) => { const x = i % DOT, y = Math.floor(i / DOT); g.fillStyle = v ? m.c : (x + y) % 2 ? '#303236' : '#393b40'; g.fillRect(x * 24 + 1, y * 24 + 1, 22, 22); }); g.fillStyle = 'rgba(232,145,58,.5)'; g.fillRect(C.width / 2 - 1, 0, 2, C.height); g.fillRect(0, C.height / 2 - 1, C.width, 2); if (input.padOn) { g.strokeStyle = '#fff'; g.lineWidth = 4; g.strokeRect((this.cur2 % DOT) * 24 + 2, Math.floor(this.cur2 / DOT) * 24 + 2, 20, 20); } };
+    const put = (i, v) => { const x = i % DOT, y = i - x; D[i] = v; if (this.sym) D[y + DOT - 1 - x] = v; }, done = () => { const s = undots(D); m.d = /[1-9a-f]/.test(s) ? s : ''; m.i = m.d ? OWN : 0; this.refitH(true); }; let on = -1, last = -1;
+    const at = (e) => { const r = C.getBoundingClientRect(), x = Math.floor(((e.clientX - r.left) / r.width) * DOT), y = Math.floor(((e.clientY - r.top) / r.height) * DOT); return x < 0 || y < 0 || x >= DOT || y >= DOT ? -1 : y * DOT + x; };
+    B.addEventListener('pointerdown', (e) => { const i = at(e); if (i < 0) return; e.preventDefault(); B.setPointerCapture(e.pointerId); on = D[i] ? 0 : 1; last = i; put(i, on); paint(); }); B.addEventListener('pointermove', (e) => { if (on < 0) return; const i = at(e); if (i < 0 || i === last) return; const [x0, y0, x1, y1] = [last % DOT, Math.floor(last / DOT), i % DOT, Math.floor(i / DOT)], n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let k = 1; k <= n; k++) put(Math.round(y0 + ((y1 - y0) * k) / n) * DOT + Math.round(x0 + ((x1 - x0) * k) / n), on); last = i; paint(); }); for (const t of ['pointerup', 'pointercancel']) B.addEventListener(t, () => { if (on < 0) return; on = -1; done(); });
+    // コントローラー：十字キーで動かし、Aで塗る
+    B.move = (d) => { let x = this.cur2 % DOT, y = Math.floor(this.cur2 / DOT); if (d === 'left') x--; if (d === 'right') x++; if (d === 'up') y--; if (d === 'down') y++; if (x < 0 || y < 0 || x >= DOT || y >= DOT) return false; this.cur2 = y * DOT + x; paint(); return true; }; B.flip = () => { put(this.cur2, D[this.cur2] ? 0 : 1); audio.sfx('ui'); paint(); done(); };
+    const A = el('div', 'd-acts'), s = this.act('左右対称', () => { this.sym = !this.sym; audio.sfx('ui'); this.hangar(); }); s.setAttribute('aria-pressed', this.sym); A.append(s, this.act('裏返す', () => { D.forEach((v, i) => { D[i] = v ? 0 : 1; }); audio.sfx('ui'); paint(); done(); }), this.act('全部消す', () => { D.fill(0); audio.sfx('ui'); paint(); done(); }));
+    if (m.i && m.i !== OWN) A.append(this.act('印をもとに描く', () => { const q = makeCanvas(DOT * 4, DOT * 4, (h) => drawMark(h, { ...m, c: '#ffffff' }, DOT * 4, false)).getContext('2d').getImageData(0, 0, DOT * 4, DOT * 4).data; for (let i = 0; i < DOT * DOT; i++) { let a = 0; for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) a += q[((Math.floor(i / DOT) * 4 + y) * DOT * 4 + (i % DOT) * 4 + x) * 4 + 3]; D[i] = a > 2040 ? 1 : 0; } audio.sfx('reload'); done(); this.hangar(); }));
+    W.append(B, A); L.append(W); paint(); this.dotPaint = paint;
+  },
+  // ── 保存：機体、部品、塗装、調整をまとめて8つまで ──
+  h_set(L) {
+    save.sets.forEach((q, i) => {
+      const r = el('div', 's-row'), now = { side: save.side, veh: save.veh, paint: save.paint, kit: { ...save.kit }, look: fixLook(save.look), tune: [...save.tune] }, keep = () => { save.sets[i] = now; this.armed = -1; audio.sfx('ok'); save.store(); this.hangar(); pad.toast(`${i + 1}番に保存した`); };
+      if (!q) { this.opt(r, false, '空き', '今の機体をここに保存する', keep, null, String(i + 1)).classList.add('empty'); L.append(r); return; }
+      const P = paintsOf(q.side, q.veh), p = P[q.paint] || P[0], t = q.tune.some(Boolean); this.opt(r, JSON.stringify(q) === JSON.stringify(now), vehName(q.side, q.veh), `${SIDE[q.side].short}　${lookTag(q.look) ? '自分の色' : p.name}${t ? '　調整あり' : ''}`, () => { save.side = q.side; save.veh = q.veh; save.paint = q.paint; save.kits[q.veh] = { ...q.kit }; save.looks[q.veh] = fixLook(q.look); save.tunes[q.veh] = [...q.tune]; document.body.dataset.side = q.side; this.look = ''; this.armed = -1; audio.sfx('reload'); this.refitH(); }, this.sw(dyed(p, q.look)), String(i + 1));
+      const a = this.armed === i, b = el('button', 's-over' + (a ? ' sure' : ''), a ? 'もう一度で上書き' : '上書き'); b.addEventListener('click', () => { if (a) keep(); else { this.armed = i; audio.sfx('ui'); this.hangar(); } }); r.append(b); L.append(r);
+    });
+    L.append(el('p', 'v-how', '保存した組み合わせは、対戦の機体えらびにも出てくる。印は全部の機体で同じものを使う。'));
+  },
+});
+// 模様の見本
+function patIcon(g, t, a, b) {
+  const W = 96, H = 56, r = seeded(5); g.fillStyle = a; g.fillRect(0, 0, W, H); g.fillStyle = b;
+  if (t === 1) for (let i = 0; i < 11; i++) { g.beginPath(); g.ellipse(r(W), r(H), r(8, 19), r(5, 11), r(PI), 0, TAU); g.fill(); } if (t === 2) for (let y = 0; y < 7; y++) for (let x = 0; x < 12; x++) if (noise2(x * 0.45 + 3, y * 0.6) > 0.52) g.fillRect(x * 8, y * 8, 8, 8);
+  if (t === 3) for (let y = 4; y < H; y += 19) g.fillRect(0, y, W, 8); if (t === 4) for (let x = -H; x < W; x += 28) { g.beginPath(); g.moveTo(x, H); g.lineTo(x + 14, H); g.lineTo(x + 14 + H, 0); g.lineTo(x + H, 0); g.fill(); }
+  if (t === 5) g.fillRect(W / 2, 0, W / 2, H); if (t === 6) { const q = g.createLinearGradient(0, H, 0, 0); q.addColorStop(0.1, b); q.addColorStop(0.9, a); g.fillStyle = q; g.fillRect(0, 0, W, H); }
+  if (t === 7) { g.strokeStyle = b; g.lineWidth = 2.5; for (let y = 0; y < 5; y++) for (let x = 0; x < 6; x++) { g.beginPath(); for (let i = 0; i < 7; i++) { const [u, v] = pol((i * TAU) / 6, 12, x * 21 + (y % 2) * 10.5, y * 18); g.lineTo(u, v); } g.stroke(); } }
+}

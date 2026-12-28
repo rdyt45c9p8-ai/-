@@ -20,7 +20,7 @@ class Rig {
     model.bones.forEach((d, i) => (d.parent ? this.bones[model.idx[d.parent]] : this.group).add(this.bones[i]));
     const inv = model.bones.map((d) => new THREE.Matrix4().makeTranslation(-d.wx, -d.wy, -d.wz));
     this.skel = new THREE.Skeleton(this.bones, inv);
-    this.mat = armorMaterial();
+    this.mat = armorMaterial(); dress(this.mat, model, o.look, o.mark);
     this.mesh = new THREE.SkinnedMesh(model.geo, this.mat); this.mesh.bind(this.skel, new THREE.Matrix4());
     this.mesh.castShadow = true; this.mesh.receiveShadow = true; this.mesh.frustumCulled = false; this.group.add(this.mesh);
     this.cur = {}; for (const d of model.bones) this.cur[d.name] = [0, 0, 0];

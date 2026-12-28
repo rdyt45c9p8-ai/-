@@ -1,7 +1,7 @@
 // ───────── オンライン対戦：部屋、2台の戦いのそろえ方 ─────────
 // 自分の機体は自分の端末で動かし、相手の機体は届いた位置と「撃った」「斬った」などの合図で動かす。
 // 当たったかどうかは、受ける側の端末で決める（自分の画面でよけた弾には当たらない）。勝ち負けと時間は、部屋を作った側が決める。
-const NET_V = 1, NOHUD = new Proxy({}, { get: () => () => {} });
+const NET_V = 2, NOHUD = new Proxy({}, { get: () => () => {} });
 const NST = ['move', 'dash', 'lunge', 'slash', 'cannon', 'stagger', 'fly', 'down', 'rise', 'awaken', 'ult', 'drop', 'dead'];
 const NF = { boost: 1, ground: 2, guard: 4, tgt: 8, decoy: 16, rel: 32, hidden: 64, jump: 128 };
 const num = (v, a, b, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? clamp(v, a, b) : d), r1 = (v) => Math.round(v * 10) / 10, r2 = (v) => Math.round(v * 100) / 100;
@@ -34,10 +34,10 @@ const net = {
   },
   // ── 送る ──
   emit(...a) { if (this.link) this.out.push({ id: ++this.eid, t: performance.now(), a }); },
-  mine() { const o = versus.machine(0); return [o.side, o.veh, o.paint, [o.kit.o, o.kit.a, o.kit.s, o.kit.b]]; },
+  mine() { const o = versus.machine(0); return [o.side, o.veh, o.paint, [o.kit.o, o.kit.a, o.kit.s, o.kit.b], packLook(o.look, o.mark, o.tune)]; },
   pump(now) {
-    const t = performance.now(); if (!this.link || this.phase === 'opening' || !now && t - this.sent < this.link.rate) return; this.sent = t; const V = game.vs, C = save.vs, o = { v: NET_V, n: ++this.n, a: this.got, f: this.f, l: this.mine(), k: this.ok ? 1 : 0 };
-    if (this.host) o.r = [C.stage, C.need, C.time]; this.out = this.out.filter((e) => !'fcu'.includes(e.a[0]) || t - e.t < 800); let len = 0; o.e = []; for (const e of this.out) { const q = [e.id, ...e.a]; len += q.length * 5 + 8; if (len > 2400) break; o.e.push(q); }
+    const t = performance.now(); if (!this.link || this.phase === 'opening' || !now && t - this.sent < this.link.rate) return; this.sent = t; const V = game.vs, C = save.vs, o = { v: NET_V, n: ++this.n, a: this.got, f: this.f, k: this.ok ? 1 : 0 };
+    if (!this.playing) o.l = this.mine(); if (this.host) o.r = [C.stage, C.need, C.time]; this.out = this.out.filter((e) => !'fcu'.includes(e.a[0]) || t - e.t < 800); let len = 0; o.e = []; for (const e of this.out) { const q = [e.id, ...e.a]; len += q.length * 5 + 8; if (len > 2400) break; o.e.push(q); }
     if (this.playing && V.m[0]) { o.w = [V.round, V.ready ? 1 : 0, r2(V.t)]; o.m = this.pack(V.m[0], V.m[1]); } this.link.send(o);
   },
   // 自分の機体の今
@@ -48,12 +48,12 @@ const net = {
   // ── 受け取る。相手から届く値は信用せず、形と範囲を確かめてから使う ──
   take(o) {
     if (!this.link || !o || typeof o !== 'object' || !Number.isFinite(o.n)) return; if (o.v !== NET_V) { this.lost('ver'); this.shut(); this.msg = NET_ERR.ver; ui.netUp(true); return; } if (this.rx && o.n <= this.rx.n) return; const t = performance.now(), first = !this.on; if (!this.rx || o.f !== this.rx.f) this.liveT = t; this.rxT = t; this.rx = o;
-    const a = num(o.a, 0, 1e9); this.out = this.out.filter((e) => e.id > a); const P = this.look(o.l), key = JSON.stringify([P, o.k, o.r]); if (P) this.pal = P; this.palOk = o.k === 1; if (!this.host && Array.isArray(o.r)) this.rule = { stage: VS_STAGES.includes(o.r[0]) ? o.r[0] : '', need: num(o.r[1], 1, 3, 2) | 0, time: [0, 60, 90].includes(o.r[2]) ? o.r[2] : 90 };
+    const a = num(o.a, 0, 1e9); this.out = this.out.filter((e) => e.id > a); const P = this.look(o.l); if (P) this.pal = P; const key = JSON.stringify([this.pal, o.k, o.r]); this.palOk = o.k === 1; if (!this.host && Array.isArray(o.r)) this.rule = { stage: VS_STAGES.includes(o.r[0]) ? o.r[0] : '', need: num(o.r[1], 1, 3, 2) | 0, time: [0, 60, 90].includes(o.r[2]) ? o.r[2] : 90 };
     if (first && this.pal) { this.phase = 'room'; this.msg = ''; audio.sfx('ready'); } if (first || key !== this.key) { this.key = key; if (this.on) { ui.netUp(true); this.check(); } }
     const V = game.vs, live = this.playing && V.m[1]; if (live && Array.isArray(o.w)) { V.palRound = num(o.w[0], 0, 99) | 0; V.palReady = o.w[1] === 1; if (V.palRound === V.round) { if (!this.host && V.live && V.end === null) V.t = num(o.w[2], 0, 999); if (Array.isArray(o.m)) this.sync(V.m[1], o.m); } }
     if (Array.isArray(o.e)) for (const e of o.e.slice(0, 80)) { if (!Array.isArray(e) || !Number.isFinite(e[0]) || e[0] <= this.got || !this.link) continue; this.got = e[0]; const f = NEV[e[1]]; if (typeof e[1] === 'string' && Object.hasOwn(NEV, e[1])) f.call(this, e.slice(2)); }
   },
-  look(l) { if (!Array.isArray(l)) return null; const [side, veh, paint, k] = l; if (side !== 'republic' && side !== 'empire' || !vehsOf(side).includes(veh) || !Array.isArray(k)) return null; const q = (i) => num(k[i], 0, 4) | 0; return { side, veh, paint: num(paint, 0, paintsOf(side, veh).length - 1) | 0, kit: { o: q(0), a: q(1), s: q(2), b: q(3) } }; },
+  look(l) { if (!Array.isArray(l)) return null; const [side, veh, paint, k, x] = l; if (side !== 'republic' && side !== 'empire' || !vehsOf(side).includes(veh) || !Array.isArray(k)) return null; const q = (i) => num(k[i], 0, 4) | 0; return { side, veh, paint: num(paint, 0, paintsOf(side, veh).length - 1) | 0, kit: { o: q(0), a: q(1), s: q(2), b: q(3) }, ...openLook(x) }; },
   // 届いた位置などを相手の機体に入れる
   sync(m, a) {
     const v = (i, k, d) => num(a[i], -k, k, d), N = m.N, F = num(a[10], 0, 1023) | 0; N.t = performance.now(); N.rel = !!(F & NF.rel); N.p.set(v(0, 900), v(1, 900), v(2, 900)); N.v.set(v(3, 400), v(4, 400), v(5, 400)); N.yaw = v(6, 7); N.a.set(v(7, 900), v(8, 900), v(9, 900)); N.F = F; N.on = true; const s = NST[num(a[11], 0, 12) | 0], sel = num(a[12], 0, m.arms.length - 1) | 0;

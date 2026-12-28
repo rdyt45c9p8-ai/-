@@ -247,5 +247,12 @@ const RIVAL = { republic: 'u5', empire: 'u10' };
 // 陣営で選べる機体の順番
 const vehsOf = (side) => [...(side === 'republic' ? ['u1', 'u2', 'u3', 'u4', 'u5'] : ['u6', 'u7', 'u8', 'u9', 'u10']), 'u0', 'ace', 'tank', 'jet', 'spider', 'wheel', 'titan'];
 const paintsOf = (side, v) => (UNIT[v] ? [UNIT[v].pal, ...PAINTS[side]] : PAINTS[side]);
-const vehModel = (side, v, paint = 0, kit = {}) => { const L = paintsOf(side, v), i = L[paint] ? paint : 0; return UNIT[v] ? unitModel(v, L[i], kit, side + i) : aceModel(side, i, v); };
+// 自分で決めた色を、選んだ塗装に重ねる。関節の色は暗い部分にも、目の色は噴射口にも使う
+const dyed = (pal, l) => { const o = { ...pal, ...l.c }; if (l.c.f) o.d = '#' + col(l.c.f).multiplyScalar(0.28).getHexString(); if (l.c.g) o.h = l.c.g; return o; };
+const vehModel = (side, v, paint = 0, kit = {}, look = null) => {
+  const L = paintsOf(side, v), i = L[paint] ? paint : 0, t = lookTag(look); if (!t) return UNIT[v] ? unitModel(v, L[i], kit, side + i) : aceModel(side, i, v);
+  const pal = dyed(L[i], look); if (UNIT[v]) return unitModel(v, pal, kit, side + i + t); const id = [v, side + i + t].join(); let m = unitCache.get(id); if (m) { unitCache.delete(id); unitCache.set(id, m); return m; } m = (VEH[v].build || ACE_BUILD[side])(pal, side); unitCache.set(id, m); return m;
+};
+// 調整の効果を、部品の効果に重ねる（1つ上げるごとに、よくなる所と悪くなる所がある）
+const tuned = (M, t) => { if (!t || !t.some(Boolean)) return M; const [w, f, e] = t, m = { ...M }; m.hp *= 1 + w * 0.07; m.poise *= 1 + w * 0.08; m.walk *= 1 - w * 0.06; m.boost *= 1 - w * 0.06; m.dashV *= 1 - w * 0.03; m.fire = 1 + f * 0.06; m.slash = 1 - f * 0.1; m.en *= 1 + e * 0.12; m.regen *= 1 - e * 0.13; return m; };
 const KIT0 = { o: 0, a: 0, s: 0, b: 0 }, randKit = () => ({ o: (Math.random() * 5) | 0, a: (Math.random() * 5) | 0, s: (Math.random() * 5) | 0, b: (Math.random() * 5) | 0 });

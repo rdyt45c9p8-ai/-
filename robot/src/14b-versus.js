@@ -6,8 +6,13 @@ const CPU_DMG = [0.4, 0.62, 0.9], CPU_PAY = [300, 600, 1200], NET_PAY = 900, VS_
 const VS_STAGES = ['city', 'night', 'desert', 'ice', 'moon'];
 const versus = {
   mission() { return { versus: true, stage: save.vs.stage, name: '対戦', goal: `${(save.vs.net && net.rule || save.vs).need}本先取`, song: 'battle', run: match }; },
-  // i=0 は1P、1 は2P（CPU）の機体。部品と塗装は格納庫で付けたもの。同じ機体どうしのときは、2Pの色を変える
-  machine(i) { const C = save.vs; if (i && C.net) { const o = net.pal && { ...net.pal }; if (o && o.veh === C.veh[0] && o.side === C.side[0]) { const a = this.machine(0).paint; if (a === o.paint) o.paint = (a + 1) % paintsOf(o.side, o.veh).length; } return o; } const side = C.side[i], veh = C.veh[i], n = paintsOf(side, veh).length; let paint = save.paints[veh] || 0; if (paint >= n) paint = 0; if (i && veh === C.veh[0] && side === C.side[0]) paint = (paint + 1) % n; return { side, veh, paint, kit: save.kits[veh] || KIT0 }; },
+  // i=0 は1P、1 は2P（CPU）の機体。部品と塗装は、保存した組み合わせか、格納庫で付けたもの。印は1Pだけに付く
+  machine(i) {
+    const C = save.vs; if (i && C.net) return net.pal && this.differ({ ...net.pal }); const side = C.side[i], veh = C.veh[i], s = C.set[i] === '' ? null : save.sets[C.set[i]], q = s && s.side === side && s.veh === veh ? s : { paint: save.paints[veh] || 0, kit: save.kits[veh], look: save.looks[veh], tune: save.tunes[veh] };
+    const o = { side, veh, paint: q.paint < paintsOf(side, veh).length ? q.paint : 0, kit: q.kit || KIT0, look: q.look || LOOK0, tune: q.tune || TUNE0, mark: i ? null : save.mark }; return i ? this.differ(o) : o;
+  },
+  // 1Pと同じ機体で同じ色のときは、色を変える
+  differ(o) { const a = this.machine(0); if (o.veh !== a.veh || o.side !== a.side || o.paint !== a.paint || lookTag(o.look) !== lookTag(a.look)) return o; o.paint = (a.paint + 1) % paintsOf(o.side, o.veh).length; o.look = { ...o.look, c: {} }; return o; },
   // 2人の操作。選んでいない、または外れたときは、つながっている物から決める
   kinds() { const L = pad.list().map((g) => 'pad' + g.index); if (isTouch) L.push('touch'); if (!isTouch || matchMedia('(any-pointer: fine)').matches) L.push('key'); return L; },
   devs() {
