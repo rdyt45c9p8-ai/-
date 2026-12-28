@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>銀河戦線 ARKAION</title>
-<meta name="claude:search" content="帝国軍と共和国軍に分かれて戦う、大型ロボットの3Dアクションゲーム。1号機から10号機までの設計図の機体と、戦車や戦闘機などの特殊車両に乗る。1台に5種ずつの武器を持ち替え、頭、腕、肩、背中の部品も付け替えて、壊せる街、砂漠、氷原、月面を戦い抜く。陣営ごとに5つの作戦と、終わりのない無限戦線がある。スマホのタッチ操作、キーボードとマウス、ゲームパッドで遊べる。">
+<meta name="claude:search" content="帝国軍と共和国軍に分かれて戦う、大型ロボットの3Dアクションゲーム。1号機から10号機までの設計図の機体と、戦車や戦闘機などの特殊車両に乗る。1台に5種ずつの武器を持ち替え、頭、腕、肩、背中の部品も付け替えて、壊せる街、砂漠、氷原、月面を戦い抜く。陣営ごとに5つの作戦と、終わりのない無限戦線がある。スマホのタッチ操作、キーボードとマウス、Xboxのコントローラーで遊べる。">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -160,6 +160,23 @@ body[data-screen="play"] #play { opacity: 1; pointer-events: auto; } body[data-s
   .m-row { min-height: 46px; padding-top: 5px; padding-bottom: 5px; } .m-left h2 { font-size: 20px; margin: -40px 0 8px 130px; } .m-right { padding: 12px 18px 14px; } #mBrief { margin: 6px 0; font-size: 14px; line-height: 1.5; } .m-btn { margin-top: 8px; } .go { padding: 11px 24px; font-size: 18px; } #sideGo { align-self: flex-end; } #s-side .ask { margin-top: -40px; text-align: center; }
   .sheet { padding: 14px 22px 16px; } .sheet h2 { font-size: 24px; margin-bottom: 4px; } .r-top h2 { font-size: 34px; } .rank span { font-size: 78px; } #rTable { margin: 4px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 26px; } #s-pause .menu { flex-flow: row wrap; gap: 6px 24px; }
 }
+
+/* ── コントローラー ── */
+.pk { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; padding: 0 2px 1px; border-radius: 13px; background: #0f1011; box-shadow: inset 0 0 0 1.5px #5b5b58; color: var(--bone); font: 900 17px/1 var(--st); margin-right: 6px; vertical-align: middle; flex: none; }
+.pk-lb, .pk-rb, .pk-lt, .pk-rt { border-radius: 8px 8px 4px 4px; min-width: 32px; font-size: 16px; } .pk-lt, .pk-rt { border-radius: 12px 12px 4px 4px; } .pk-a { color: #8ccf4d; } .pk-b { color: #ff6a55; } .pk-x { color: #62b2f2; } .pk-y { color: #ffd23c; }
+.pk-lr::before, .pk-lr::after { content: ""; border: 5px solid transparent; } .pk-lr::before { border-right-color: var(--bone); margin-right: 3px; } .pk-lr::after { border-left-color: var(--bone); margin-left: 3px; }
+#keys, #padk, #rbK, #padW, #padW2 { display: none; } body.pad, body.pad * { cursor: none; }
+.pad #keys { display: flex; flex-wrap: wrap; gap: 4px 20px; position: fixed; left: calc(28px + var(--sal)); bottom: calc(12px + var(--sab)); font-weight: 700; font-size: 15px; line-height: 26px; text-shadow: 0 1px 8px #000; pointer-events: none; z-index: 2; } #keys .key { display: inline-flex; align-items: center; white-space: nowrap; } #keys .key:has(.pk-lb) { margin-right: -20px; } body.pad[data-screen="play"] #keys, body.pad[data-screen="load"] #keys { display: none; }
+.pad .screen { padding-bottom: calc(50px + var(--sab)); }
+.pad .at { outline: 3px solid var(--bone); outline-offset: -3px; } .pad .go.at, .pad #hTry.at { outline: 4px solid var(--soot); outline-offset: -8px; filter: brightness(1.18); } .pad .sel.at { outline-color: var(--paint); }
+.pad .menu button:not(.go).at, .pad .m-btn button:not(.go).at, .pad .back.at { background: var(--bone); color: var(--soot); outline: 0; text-shadow: none; box-shadow: -10px 0 0 var(--bone), 12px 0 0 var(--bone); } .pad .sheet label:has(.at) { background: #35363a; box-shadow: -10px 0 0 #35363a, 10px 0 0 #35363a; } .pad .sheet label .at { outline-offset: 3px; } .pad .sheet label { scroll-margin: 14px 0 26px; }
+.pad .sheet thead th:not(.x):not(:first-child), .pad .sheet td:not(.x) { display: none; } .pad .sheet .x { width: 62%; }
+.pad[data-screen="play"] #padk { display: grid; grid-template-columns: auto auto; gap: 5px 14px; position: absolute; right: calc(16px + var(--sar)); bottom: calc(14px + var(--sab)); font-weight: 700; font-size: 13px; line-height: 26px; text-shadow: 0 1px 6px #000; pointer-events: none; white-space: nowrap; } #padY { opacity: .5; } #padY.ready { opacity: 1; color: #ffd23c; } #padY.ready .pk { background: #ffd23c; color: var(--soot); animation: ready 1s infinite alternate; } .cine #padk { opacity: 0; }
+.pad #rack small { display: none; } .pad #rack #podK small { display: flex; opacity: 1; left: 5px; bottom: 5px; align-items: center; justify-content: center; width: 27px; height: 19px; font-size: 14px; border-radius: 6px 6px 3px 3px; background: #0f1011; box-shadow: inset 0 0 0 1.5px #5b5b58; } .pad #rbK { display: inline-flex; align-self: center; margin: 0 4px; }
+#toast { position: fixed; left: 50%; top: calc(14px + var(--sat)); transform: translate(-50%, -16px); background: var(--bone); color: var(--soot); font-weight: 700; font-size: 15px; line-height: 1.4; padding: 9px 20px; width: max-content; max-width: 86vw; text-align: center; opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none; z-index: 3; } #toast.on { opacity: 1; transform: translate(-50%, 0); }
+@media (orientation: landscape) and (max-width: 980px) { .pad #rack button { width: 72px; } .pad #rack b { font-size: 11.5px; letter-spacing: -.04em; } .pad #arms { left: calc(16px + var(--sal)); transform: none; text-align: left; } .pad #keys { left: calc(28px + var(--sal)); bottom: calc(8px + var(--sab)); font-size: 14px; } .pad .screen { padding-bottom: calc(42px + var(--sab)); } }
+@media (orientation: portrait) { .pad #keys { left: calc(20px + var(--sal)); right: calc(20px + var(--sar)); gap: 4px 16px; font-size: 14px; } .pad #arms { bottom: calc(16px + var(--sab)); } .pad #rack button { width: calc((100vw - 48px) / 6); } .pad #rack b { font-size: 11px; letter-spacing: -.05em; } .pad #rack button { padding: 5px 4px 0 5px; } .pad #rbK { display: none; } #padk #padW, #padk #padW2 { display: inline; } #play:has(#podK[hidden]) #padk #padW { display: none; } .pad[data-screen="play"] #padk { bottom: calc(104px + var(--sab)); } .pad #tip { bottom: calc(242px + var(--sab)); } .pad #s-hangar { padding-bottom: calc(80px + var(--sab)); } }
+
 @media (prefers-reduced-motion: reduce) { #note.on, #cut div, #btns .b-awk.ready { animation-duration: .01s; animation-iteration-count: 1; } }
 
 </style>
@@ -199,9 +216,12 @@ body[data-screen="play"] #play { opacity: 1; pointer-events: auto; } body[data-s
     <button data-act="next" class="b-next">標的</button>
     <button data-act="pod" class="b-pod" id="podB"><i></i><b>肩</b><span></span></button>
   </div>
-  <div id="arms"><span id="armN"></span><div id="rack"><button data-act="w0"><small>1</small><b></b><em></em><i></i></button><button data-act="w1"><small>2</small><b></b><em></em><i></i></button><button data-act="w2"><small>3</small><b></b><em></em><i></i></button><button data-act="w3"><small>4</small><b></b><em></em><i></i></button><button data-act="w4"><small>5</small><b></b><em></em><i></i></button><button data-act="pod" id="podK"><small>C</small><b></b><em></em><i></i></button></div></div>
+  <div id="arms"><span id="armN"></span><div id="rack"><button data-act="w0"><small>1</small><b></b><em></em><i></i></button><button data-act="w1"><small>2</small><b></b><em></em><i></i></button><button data-act="w2"><small>3</small><b></b><em></em><i></i></button><button data-act="w3"><small>4</small><b></b><em></em><i></i></button><button data-act="w4"><small>5</small><b></b><em></em><i></i></button><kbd class="pk pk-rb" id="rbK">RB</kbd><button data-act="pod" id="podK"><small>C</small><b></b><em></em><i></i></button></div></div>
+  <div id="padk"><span><kbd class="pk pk-lt">LT</kbd>シールド</span><span><kbd class="pk pk-rt">RT</kbd>射撃</span><span><kbd class="pk pk-x">X</kbd>格闘</span><span id="padY"><kbd class="pk pk-y">Y</kbd>解除</span><span><kbd class="pk pk-a">A</kbd>上昇</span><span><kbd class="pk pk-b">B</kbd>ダッシュ</span><span id="padW"><kbd class="pk pk-lb">LB</kbd>肩の装備</span><span id="padW2"><kbd class="pk pk-rb">RB</kbd>武器</span></div>
   <div id="white"></div>
 </div>
+<div id="toast" role="status"></div>
+<div id="keys"></div>
 
 <section class="screen on" id="s-load"><div class="load"><h2 id="ldName">起動中</h2><p id="ldGoal">機体と戦場を組み立てています</p></div></section>
 
@@ -241,22 +261,24 @@ body[data-screen="play"] #play { opacity: 1; pointer-events: auto; } body[data-s
 <section class="screen panel" id="s-help">
   <div class="sheet scroll"><h2>操作のしかた</h2>
     <table>
-      <thead><tr><th></th><th>タッチ</th><th>キーボード</th><th>ゲームパッド</th></tr></thead>
+      <thead><tr><th></th><th>タッチ</th><th>キーボード</th><th class="x">Xboxコントローラー</th></tr></thead>
       <tbody>
-        <tr><th>移動</th><td>左側をなぞる</td><td>W A S D</td><td>左スティック</td></tr>
-        <tr><th>視点</th><td>右側をなぞる</td><td>マウス</td><td>右スティック</td></tr>
-        <tr><th>射撃</th><td>射撃</td><td>左クリック</td><td>R2</td></tr>
-        <tr><th>格闘</th><td>格闘</td><td>F・右クリック</td><td>□ / X</td></tr>
-        <tr><th>ダッシュ</th><td>ダッシュ（押し続けるとブースト）</td><td>Shift</td><td>○ / B</td></tr>
-        <tr><th>上昇</th><td>上昇</td><td>スペース</td><td>× / A</td></tr>
-        <tr><th>武器を持ち替える</th><td>下の1〜5の枠</td><td>1〜5・Q・ホイール</td><td>L1・十字キー左右</td></tr>
-        <tr><th>肩の装備を使う</th><td>肩</td><td>C</td><td>右スティック押しこみ・十字キー上</td></tr>
-        <tr><th>シールド</th><td>シールド</td><td>E</td><td>L2</td></tr>
-        <tr><th>リミッター解除</th><td>解除（もう一度で必殺技）</td><td>R</td><td>△ / Y</td></tr>
-        <tr><th>標的を変える</th><td>標的</td><td>Tab・中クリック</td><td>R1</td></tr>
+        <tr><th>移動</th><td>左側をなぞる</td><td>W A S D</td><td class="x">左スティック</td></tr>
+        <tr><th>視点</th><td>右側をなぞる</td><td>マウス</td><td class="x">右スティック</td></tr>
+        <tr><th>射撃</th><td>射撃</td><td>左クリック</td><td class="x"><kbd class="pk pk-rt">RT</kbd></td></tr>
+        <tr><th>格闘</th><td>格闘</td><td>F・右クリック</td><td class="x"><kbd class="pk pk-x">X</kbd></td></tr>
+        <tr><th>ダッシュ</th><td>ダッシュ（押し続けるとブースト）</td><td>Shift</td><td class="x"><kbd class="pk pk-b">B</kbd>・左スティックを押しこむ</td></tr>
+        <tr><th>上昇</th><td>上昇</td><td>スペース</td><td class="x"><kbd class="pk pk-a">A</kbd></td></tr>
+        <tr><th>武器を持ち替える</th><td>下の1〜5の枠</td><td>1〜5・Q・ホイール</td><td class="x"><kbd class="pk pk-rb">RB</kbd>・十字キーの左右</td></tr>
+        <tr><th>肩の装備を使う</th><td>肩</td><td>C</td><td class="x"><kbd class="pk pk-lb">LB</kbd></td></tr>
+        <tr><th>シールド</th><td>シールド</td><td>E</td><td class="x"><kbd class="pk pk-lt">LT</kbd></td></tr>
+        <tr><th>リミッター解除</th><td>解除（もう一度で必殺技）</td><td>R</td><td class="x"><kbd class="pk pk-y">Y</kbd>（もう一度で必殺技）</td></tr>
+        <tr><th>標的を変える</th><td>標的</td><td>Tab・中クリック</td><td class="x">右スティックを押しこむ・十字キーの上下</td></tr>
+        <tr><th>一時停止</th><td>右上の印</td><td>Esc・P</td><td class="x">メニューボタン</td></tr>
       </tbody>
     </table>
     <ul>
+      <li>コントローラーは、本体とBluetoothかケーブルでつなぎ、画面を1回タップしてから、どれかのボタンを押すと使える。</li>
       <li>武器は1台に5種。使っていない武器にも弾は戻るので、持ち替えながら撃つと途切れない。</li>
       <li>撃ちつくして押し続けると、弾のある武器へ自動で持ち替える。</li>
       <li>格納庫で、頭、腕、肩、背中の部品を付け替えられる。部品ごとに効果がちがう。</li>
@@ -279,6 +301,7 @@ body[data-screen="play"] #play { opacity: 1; pointer-events: auto; } body[data-s
     <label>画質<select id="o-quality"><option value="auto">自動</option><option value="high">きれい</option><option value="mid">ふつう</option><option value="low">軽い</option></select></label>
     <label>視点の上下を逆にする<input type="checkbox" id="o-invertY"></label>
     <label>画面の揺れ<input type="checkbox" id="o-shake"></label>
+    <label id="rumbleRow" hidden>コントローラーの振動<input type="checkbox" id="o-rumble"></label>
     <button class="go" data-go="over-back">閉じる</button></div>
 </section>
 
@@ -4369,7 +4392,7 @@ const save = {
   get paint() { return this.paints[this.veh] || 0; }, set paint(v) { this.paints[this.veh] = v; },
   get kit() { const v = this.veh; return this.kits[v] || (this.kits[v] = { o: 0, a: 0, s: 0, b: 0 }); },
   up: { armor: 0, gen: 0, fire: 0, blade: 0 },
-  opt: { bgm: 7, se: 8, sens: 5, quality: 'auto', invertY: false, shake: true, level: 1 },
+  opt: { bgm: 7, se: 8, sens: 5, quality: 'auto', invertY: false, shake: true, rumble: true, level: 1 },
   load() {
     try {
       const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
@@ -7091,7 +7114,7 @@ class Boss {
 const BODY = [['chest', 0, 6, 8, 11], ['chest', 0, 6, -6, 12], ['chest', 7, 7, 0, 9], ['chest', -7, 7, 0, 9], ['head', 0, 3, 0, 5], ['hips', 0, 0, 0, 10]];
 
 // ════════ 12-input.js ════════
-// ───────── 操作：キーボードとマウス・タッチ・ゲームパッド ─────────
+// ───────── 操作：キーボードとマウス・タッチ（コントローラーは 12b-pad.js） ─────────
 const input = {
   keys: {}, mx: 0, mz: 0, lx: 0, ly: 0, hold: {}, tap: {}, touch: isTouch, stick: null, look: null, locked: false, padOn: false,
   press(n) { if (!this.hold[n]) this.tap[n] = true; this.hold[n] = true; },
@@ -7118,25 +7141,138 @@ const input = {
     for (const t of ['touchstart', 'touchmove']) $('play').addEventListener(t, (e) => { if (e.cancelable && !e.target.closest('#btnPause')) e.preventDefault(); }, { passive: false }); for (const t of ['gesturestart', 'dblclick']) document.addEventListener(t, (e) => e.preventDefault()); this.setTouch(isTouch);
   },
   button(b) { const n = b.dataset.act; let last = null; b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); audio.start(); this.setTouch(e.pointerType !== 'mouse' || this.touch); this.press(n); b.classList.add('down'); last = [e.pointerId, e.clientX, e.clientY]; try { b.setPointerCapture(e.pointerId); } catch (_) { /* 古い端末 */ } }); b.addEventListener('pointermove', (e) => { if (last && e.pointerId === last[0] && n === 'fire') { this.lx += (e.clientX - last[1]) * 0.0062; this.ly += (e.clientY - last[2]) * 0.0044; last[1] = e.clientX; last[2] = e.clientY; } }); const off = (e) => { if (last && e.pointerId !== last[0]) return; last = null; this.release(n); b.classList.remove('down'); }; b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off); },
-  setTouch(v) { this.touch = v; document.body.classList.toggle('touch', v); },
+  setTouch(v) { this.touch = v; this.mode(); },
+  // 画面に出すボタンの種類を切り替える
+  mode() { const c = document.body.classList; c.toggle('touch', this.touch && !this.padOn); c.toggle('pad', this.padOn); if (this.padOn && this.stick) { this.stick = null; $('stick').classList.remove('on'); } },
+  // 操作の説明文を、いま使っている操作に合わせて選ぶ
+  how(touch, key, padText) { return this.padOn ? padText : this.touch ? touch : key; },
   knob(x, y) { $('knob').style.transform = `translate(${x}px,${y}px)`; },
   free() { if (document.pointerLockElement) { this.freeing = true; document.exitPointerLock(); } },
-  pad() {
-    const g = navigator.getGamepads ? [...navigator.getGamepads()].find((q) => q && q.connected) : null; if (!g) return null; const dz = (v) => (Math.abs(v) < 0.16 ? 0 : v), B = (i) => !!(g.buttons[i] && g.buttons[i].pressed), M = { 7: 'fire', 2: 'melee', 0: 'jump', 1: 'dash', 4: 'swap', 6: 'guard', 3: 'awaken', 5: 'next', 14: 'back', 15: 'swap', 11: 'pod', 12: 'pod' }; this.pb = this.pb || {}; if (g.buttons.some((b) => b.pressed)) audio.start();
-    for (const i in M) { const on = B(i); if (on && !this.pb[i]) this.press(M[i]); if (!on && this.pb[i]) this.release(M[i]); this.pb[i] = on; } if (B(9) && !this.pb[9]) ui.togglePause(); this.pb[9] = B(9); return { x: dz(g.axes[0] || 0), y: -dz(g.axes[1] || 0), lx: dz(g.axes[2] || 0), ly: dz(g.axes[3] || 0) };
-  },
   // カメラの向きを基準にした入力を機体へ渡す
   apply(m, dt) {
-    const k = this.keys, c = m.ctrl, H = this.hold, t = this.tap, g = this.pad(); let x = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0), y = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0); if (this.stick) { x = this.sx || 0; y = this.sy || 0; } if (g) { if (g.x || g.y) { x = g.x; y = g.y; } this.lx += g.lx * 2.7 * dt; this.ly += g.ly * 1.8 * dt; }
+    const k = this.keys, c = m.ctrl, H = this.hold, t = this.tap; let x = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0), y = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0); if (this.stick) { x = this.sx || 0; y = this.sy || 0; } if (this.padOn) { const g = pad.mv, q = pad.lk; if (g.x || g.y) { x = g.x; y = g.y; } this.lx += q.x * 2.9 * dt; this.ly += q.y * 1.9 * dt; }
     const l = hyp(x, y); if (l > 1) { x /= l; y /= l; } const s = Math.sin(game.camYaw), q = Math.cos(game.camYaw); m.resetCtrl(); c.mx = s * y - q * x; c.mz = q * y + s * x; c.fire = !!(H.fire || t.fire); c.melee = !!t.melee; c.dash = !!t.dash; c.boost = !!H.dash; c.jump = !!(H.jump || t.jump); c.guard = !!H.guard; c.awaken = !!t.awaken; c.pod = !!t.pod; if (t.next) game.nextTarget(); const n = m.arms.length; if (t.swap) c.arm = (m.sel + 1) % n; if (t.back) c.arm = (m.sel + n - 1) % n; for (let i = 0; i < n; i++) if (t['w' + i]) c.arm = i; this.tap = {};
   },
 };
+
+// ════════ 12b-pad.js ════════
+// ───────── Xboxコントローラー：つなぐ・読む・メニューの移動・振動 ─────────
+// ボタンの番号（標準の並び）
+const PB = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, VIEW: 8, MENU: 9, L3: 10, R3: 11, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15 };
+// 戦闘中の割り当て。変えるときは page.html の操作表も直す
+const PAD_PLAY = { [PB.RT]: 'fire', [PB.LT]: 'guard', [PB.A]: 'jump', [PB.B]: 'dash', [PB.L3]: 'dash', [PB.X]: 'melee', [PB.Y]: 'awaken', [PB.LB]: 'pod', [PB.RB]: 'swap', [PB.RIGHT]: 'swap', [PB.LEFT]: 'back', [PB.R3]: 'next', [PB.UP]: 'next', [PB.DOWN]: 'next' };
+// 画面の下に出す案内
+const PAD_KEYS = {
+  title: [['A', '決定']],
+  side: [['A', 'この軍で戦う'], ['B', '戻る']],
+  missions: [['A', '決定'], ['Y', '格納庫'], ['B', '戻る']],
+  hangar: [['LB', ''], ['RB', '項目を替える'], ['A', '選ぶ'], ['X', '試し撃ち'], ['B', '戻る']],
+  help: [['B', '閉じる']],
+  settings: [['A', '決定'], ['B', '閉じる']],
+  pause: [['A', '決定'], ['B', '戦闘に戻る']],
+  result: [['A', '決定']],
+};
+const pad = {
+  id: -1, was: [], on: [], mv: { x: 0, y: 0 }, lk: { x: 0, y: 0 }, at: null, scr: null, mem: {}, rep: 0, dir: '', buzz: 0, buzzT: 0,
+  init() {
+    addEventListener('gamepadconnected', (e) => { this.id = e.gamepad.index; this.toast('コントローラーがつながりました'); this.row(e.gamepad); });
+    addEventListener('gamepaddisconnected', (e) => { if (e.gamepad.index === this.id) this.lost(); });
+    // 音は、画面を1回さわるまで鳴らせない端末がある
+    for (const t of ['touchend', 'pointerup']) addEventListener(t, () => audio.start(), { passive: true });
+    // 指、マウス、キーを使ったら、その操作の表示へ戻す
+    addEventListener('pointerdown', () => this.use(false), true); addEventListener('keydown', () => this.use(false), true);
+    addEventListener('mousemove', (e) => { if (Math.abs(e.movementX) + Math.abs(e.movementY) > 6) this.use(false); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) this.lock = null; });
+  },
+  lost() { this.id = -1; this.was = []; this.on = []; this.mv = { x: 0, y: 0 }; this.lk = { x: 0, y: 0 }; if (!input.padOn) return; this.use(false); input.reset(); if (game.state === 'play') ui.pause(); this.toast('コントローラーが切れました'); },
+  toast(t, s = 3.2) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(this.tt); this.tt = setTimeout(() => e.classList.remove('on'), s * 1000); },
+  // 表示をコントローラー用にする
+  use(v) {
+    if (input.padOn === v) return; input.padOn = v; input.mode(); $('podK').querySelector('small').textContent = v ? 'LB' : 'C'; if (!v) { this.mark(null); this.scr = null; if (this.lock && this.lock.release) this.lock.release().catch(() => {}); this.lock = null; return; }
+    input.free(); this.row(this.raw()); this.wake(); audio.start(); if (audio.ctx && audio.ctx.state !== 'running') setTimeout(() => { if (input.padOn && audio.ctx.state !== 'running') this.toast('画面を1回タップすると、音が出ます', 5); }, 900);
+  },
+  // さわらずに遊んでいても画面が消えないようにする
+  wake() { if (this.lock || !navigator.wakeLock) return; this.lock = {}; try { navigator.wakeLock.request('screen').then((l) => { if (input.padOn) this.lock = l; else l.release(); }).catch(() => {}); } catch (_) { /* 使えない環境 */ } },
+  row(g) { $('rumbleRow').hidden = !(g && g.vibrationActuator && g.vibrationActuator.playEffect); },
+  list() { try { return navigator.getGamepads ? [...navigator.getGamepads()].filter((g) => g && g.connected !== false && g.buttons.length > 3) : []; } catch (_) { return []; } },
+  raw() { const L = this.list(); return L.find((g) => g.index === this.id) || L[0] || null; },
+  // 並びがちがう環境（一部のLinuxなど）も、標準の並びへそろえる
+  read(g) {
+    const v = (i) => { const b = g.buttons[i]; return b ? (typeof b === 'number' ? b : Math.max(b.value || 0, b.pressed && !b.value ? 1 : 0)) : 0; }, a = (i) => g.axes[i] || 0;
+    if (g.mapping !== 'standard' && g.axes.length >= 8) { const t = (x) => (x ? (x + 1) / 2 : 0); return { b: [v(0), v(1), v(2), v(3), v(4), v(5), t(a(2)), t(a(5)), v(6), v(7), v(9), v(10), +(a(7) < -0.5), +(a(7) > 0.5), +(a(6) < -0.5), +(a(6) > 0.5)], a: [a(0), a(1), a(3), a(4)] }; }
+    return { b: Array.from({ length: 16 }, (_, i) => v(i)), a: [a(0), a(1), a(2), a(3)] };
+  },
+  // 中心の遊びを丸く取り、傾けた量をなめらかに返す
+  curve(x, y, pow) { const l = hyp(x, y); if (l < 0.17) return { x: 0, y: 0 }; const k = Math.pow(Math.min(1, (l - 0.17) / 0.76), pow) / l; return { x: x * k, y: y * k }; },
+  poll(dt) {
+    if (this.buzzT > 0) this.buzzT -= dt; const L = this.list(); if (!L.length) { if (this.id >= 0) this.lost(); return; }
+    // 2台つながっているときは、最後に押した方を使う
+    for (const g of L) if (g.index !== this.id && (this.id < 0 || g.buttons.some((b) => b.pressed))) { if (this.id < 0 || !L.some((q) => q.index === this.id && q.buttons.some((b) => b.pressed))) { this.id = g.index; this.row(g); } }
+    const g = this.raw(), R = this.read(g), was = this.on; this.on = R.b.map((v, i) => (was[i] ? v > 0.2 : v > 0.36)); const hit = (i) => this.on[i] && !was[i], any = this.on.some((v, i) => v && !was[i]);
+    if (any || Math.max(...R.a.map(Math.abs)) > 0.55) this.use(true); if (!input.padOn) return; if (any) audio.start(); this.mv = this.curve(R.a[0], -R.a[1], 1); this.lk = this.curve(R.a[2], R.a[3], 1.7);
+    if (game.state === 'play') { this.play(hit, was); return; } if (game.state !== 'boot') this.menu(hit, R, dt);
+  },
+  play(hit, was) {
+    if (hit(PB.MENU) || hit(PB.VIEW)) { ui.togglePause(); return; }
+    for (const i in PAD_PLAY) { const n = PAD_PLAY[i]; if (hit(i)) input.press(n); else if (was[i] && !this.on[i]) input.release(n); } if (game.cine) input.tap = {};
+  },
+  // ── メニュー ──
+  items() { const s = $('s-' + ui.cur); return s ? [...s.querySelectorAll('button, input, select')].filter((e) => !e.disabled && !e.matches('[data-tab]') && e.offsetParent !== null) : []; },
+  mark(e, scroll = true) { if (this.at !== e) { if (this.at) this.at.classList.remove('at'); this.at = e; } if (!e) return; e.classList.add('at'); const p = e.closest('#hList, #mList'); this.pos = p ? [p.id, [...p.querySelectorAll('button')].indexOf(e)] : null; this.mem[ui.cur] = e; if (scroll) (e.closest('label') || e).scrollIntoView({ block: 'nearest' }); this.hint(); },
+  first() {
+    const n = ui.cur, I = this.items(), q = (s) => I.find((e) => e.matches(s)), m = this.mem[n];
+    if (n === 'side') return q('[aria-pressed="true"]'); if (n === 'missions') return q('.m-row.sel') || q('[data-go="launch"]'); if (n === 'hangar') return q('.h-row.sel') || q('.h-row'); if (n === 'pause' && this.from !== 'help' && this.from !== 'settings') return q('.go'); if (n === 'settings') return I[0]; return (n !== 'result' && m && I.includes(m) && m) || q('.go') || I[0];
+  },
+  // 一覧が作り直されたら、同じ番目を指し直す
+  fix() { if (this.scr !== ui.cur) { this.from = this.scr; this.scr = ui.cur; this.mark(this.first() || null, ui.cur !== 'result' && ui.cur !== 'help'); return; } if (this.at && this.at.isConnected && this.at.offsetParent) return; const p = this.pos && $(this.pos[0]), L = p ? [...p.querySelectorAll('button')] : []; this.mark(L[Math.min(L.length - 1, Math.max(0, this.pos ? this.pos[1] : 0))] || this.first() || null); },
+  hint() {
+    const L = (PAD_KEYS[ui.cur] || []).map((q) => q.slice()), a = this.at; if (a && L.length) { const f = L.find((q) => q[0] === 'A'); if (f) { if (a.matches('.m-row')) f[1] = '出撃'; if (a.matches('#hList .h-row')) f[1] = { veh: 'この機体に乗る', arm: '構えて見る', up: '強化する', paint: 'この色にする' }[ui.tab] || '付ける'; } if (a.matches('input[type="range"], select')) L.unshift(['LR', '変える']); }
+    const s = JSON.stringify(L), K = $('keys'); if (this.hs === s) return; this.hs = s; K.replaceChildren(...L.map(([k, t]) => { const w = el('span', 'key'); w.append(padKey(k)); if (t) w.append(t); return w; }));
+  },
+  // 押した向きで、いちばん近い項目へ移る
+  move(d) {
+    const a = this.at; if (!a) return; const v = d === 'up' || d === 'down', s = d === 'down' || d === 'right' ? 1 : -1; if (!v && this.change(a, s)) return;
+    const A = a.getBoundingClientRect(), box = a.closest('#hList, #mList'), S = (x0, x1, y0, y1) => Math.max(0, y0 - x1, x0 - y1); let best = null, bc = 1e9;
+    for (const e of this.items()) {
+      if (e === a) continue; const B = e.getBoundingClientRect(), p = e.closest('#hList, #mList'); if (p && p !== box) { const P = p.getBoundingClientRect(), y = (B.top + B.bottom) / 2; if (y < P.top || y > P.bottom) continue; }
+      const f = v ? (s > 0 ? B.top - A.bottom : A.top - B.bottom) : s > 0 ? B.left - A.right : A.left - B.right; if (f < -8) continue; const g = v ? S(A.left, A.right, B.left, B.right) : S(A.top, A.bottom, B.top, B.bottom), m = v ? Math.abs(A.left - B.left) : Math.abs(A.top + A.bottom - B.top - B.bottom) / 2, c = Math.max(0, f) + g * 3 + m * 0.12 + (box && v && p !== box ? 4000 : 0); if (c < bc) { bc = c; best = e; }
+    }
+    // 横に並んだメニューでも、上下で順に送れるようにする
+    if (!best && v && a.closest('.menu, .m-btn')) { const I = this.items(); best = I[I.indexOf(a) + s]; }
+    if (!best) return; this.mark(best); if (best.matches('.pick') || (best.matches('.m-row') && !best.matches('.sel')) || (ui.tab === 'arm' && best.matches('#hList .h-row'))) { best.click(); this.fix(); } else audio.sfx('ui', null, 0.45);
+  },
+  change(a, s, turn) {
+    const fire = (n) => a.dispatchEvent(new Event(n, { bubbles: true }));
+    if (a.matches('input[type="range"]')) { const v = clamp(+a.value + s, +a.min, +a.max); if (v !== +a.value) { a.value = v; fire('input'); if (a.id !== 'o-se') audio.sfx('ui', null, 0.45); } return true; }
+    if (a.matches('select')) { const n = a.options.length, i = turn ? (a.selectedIndex + 1) % n : clamp(a.selectedIndex + s, 0, n - 1); if (i !== a.selectedIndex) { a.selectedIndex = i; fire('change'); audio.sfx('ui'); } return true; }
+    if (a.matches('input[type="checkbox"]')) { a.click(); audio.sfx('ui'); if (a.id === 'o-rumble' && a.checked) this.rumble(0.9); return true; } return false;
+  },
+  menu(hit, R, dt) {
+    if (!ui.cur || ui.cur === 'load') return; this.fix(); const s = $('s-' + ui.cur), n = ui.cur, go = (q) => { const b = s.querySelector(q); if (b) b.click(); }, sc = (this.at && this.at.closest('.scroll')) || s.querySelector('.scroll');
+    // 右スティックで読み進める。操作の説明は、左スティックと十字キーでも動く
+    const x = R.a[0], y = R.a[1], o = this.on, up = o[PB.UP] || (y < -0.55 && -y > Math.abs(x)), dn = o[PB.DOWN] || (y > 0.55 && y > Math.abs(x)), lf = o[PB.LEFT] || (x < -0.55 && -x >= Math.abs(y)), rt = o[PB.RIGHT] || (x > 0.55 && x >= Math.abs(y)); if (sc) { const v = this.lk.y + (n === 'help' ? dn - up : 0); if (v) sc.scrollTop += v * 900 * dt; }
+    const d = n === 'help' ? '' : up ? 'up' : dn ? 'down' : lf ? 'left' : rt ? 'right' : ''; if (d !== this.dir) { this.dir = d; this.rep = 0.36; if (d) this.move(d); } else if (d && (this.rep -= dt) <= 0) { this.rep = 0.1; this.move(d); }
+    if (hit(PB.A)) { const a = this.at; if (n === 'help') go('[data-go="over-back"]'); else if (!a) return; else if (a.matches('.pick')) go('#sideGo'); else if (a.matches('.m-row')) go('[data-go="launch"]'); else if (!a.matches('input, select') || !this.change(a, 1, true)) a.click(); return; }
+    if (hit(PB.B)) { if (n === 'pause') { audio.sfx('ui'); ui.resume(); } else if (n === 'result') go('[data-go="missions"]'); else go('.back, [data-go="over-back"]'); return; }
+    if (hit(PB.MENU)) { if (n === 'pause') { audio.sfx('ui'); ui.resume(); } else if (n === 'title') go('.go'); return; }
+    if (n === 'missions' && hit(PB.Y)) go('[data-go="hangar"]'); if (n !== 'hangar') return; if (hit(PB.X)) { go('#hTry'); return; }
+    const t = hit(PB.RB) ? 1 : hit(PB.LB) ? -1 : 0; if (t) { const T = [...document.querySelectorAll('[data-tab]')].filter((b) => !b.hidden), i = T.findIndex((b) => b.dataset.tab === ui.tab); T[(i + t + T.length) % T.length].click(); this.mark(this.first() || null); }
+  },
+  // ── 振動。強さは画面の揺れと同じ数字で受け取る ──
+  rumble(k) {
+    if (!input.padOn || !save.opt.rumble || k < 0.05) return; k = Math.min(1, k); if (this.buzzT > 0 && k <= this.buzz + 0.05) return; const g = this.raw(), v = g && g.vibrationActuator; if (!v || !v.playEffect) return; const ms = 70 + k * 230; this.buzz = k; this.buzzT = ms / 1000;
+    try { const r = v.playEffect('dual-rumble', { startDelay: 0, duration: ms, strongMagnitude: k * k * 0.9, weakMagnitude: Math.min(1, k * 0.9 + 0.08) }); if (r && r.catch) r.catch(() => {}); } catch (_) { /* 振動のない機種 */ }
+  },
+  still() { this.buzzT = 0; const g = input.padOn && this.raw(), v = g && g.vibrationActuator; try { if (v && v.reset) { const r = v.reset(); if (r && r.catch) r.catch(() => {}); } } catch (_) { /* 同上 */ } },
+};
+// ボタンの絵。戦闘中の案内と、画面下の案内で同じものを使う
+function padKey(k) { const e = el('kbd', 'pk pk-' + k.toLowerCase(), k === 'LR' ? '' : k); if (k === 'LR') e.setAttribute('aria-label', '左右'); return e; }
 
 // ════════ 13-hud.js ════════
 // ───────── 戦闘中の表示 ─────────
 const hud = {
   pops: [], warns: [], hurts: [], comms: [], edge: 0,
-  init() { this.cv = $('mark'); this.g = this.cv.getContext('2d'); this.el = {}; for (const n of ['hp', 'hpn', 'hpl', 'en', 'gauge', 'goal', 'comm', 'commN', 'commT', 'note', 'cut', 'cutA', 'cutB', 'boss', 'bossN', 'bossB', 'bossL', 'hurt', 'white', 'awk', 'rack', 'armN', 'play', 'mini', 'combo', 'podK', 'podB', 'barH', 'tag']) this.el[n] = $(n); this.resize(); },
+  init() { this.cv = $('mark'); this.g = this.cv.getContext('2d'); this.el = {}; for (const n of ['hp', 'hpn', 'hpl', 'en', 'gauge', 'goal', 'comm', 'commN', 'commT', 'note', 'cut', 'cutA', 'cutB', 'boss', 'bossN', 'bossB', 'bossL', 'hurt', 'white', 'awk', 'rack', 'armN', 'play', 'mini', 'combo', 'podK', 'podB', 'barH', 'tag', 'padY']) this.el[n] = $(n); this.resize(); },
   resize() { if (!this.cv) return; const d = Math.min(2, devicePixelRatio || 1); this.d = d; this.w = innerWidth; this.h = innerHeight; this.cv.width = this.w * d; this.cv.height = this.h * d; const cs = getComputedStyle(document.documentElement), n = (v) => parseFloat(cs.getPropertyValue(v)) || 0; this.sat = n('--sat'); this.sar = n('--sar'); },
   reset() { this.pops.length = this.warns.length = this.hurts.length = this.comms.length = 0; this.cur = null; this.el.comm.classList.remove('on'); this.el.note.classList.remove('on'); this.el.cut.classList.remove('on'); this.el.boss.classList.remove('on'); this.el.hurt.style.opacity = 0; this.el.white.style.opacity = 0; this.wh = 0; this.goal(''); this.last = {}; this.hitN = 0; this.nt = 0; },
   pop(t, p, c = '#fff', k = 1) { this.pops.push({ t, p: p.clone(), c, k, u: 0, life: 0.9, up: 5 }); },
@@ -7164,7 +7300,7 @@ const hud = {
   proj(p, o) { _v4.copy(p).project(camera); o.x = (_v4.x * 0.5 + 0.5) * this.w; o.y = (-_v4.y * 0.5 + 0.5) * this.h; o.b = _v4.z > 1; o.in = !o.b && o.x > 0 && o.x < this.w && o.y > 0 && o.y < this.h; return o; },
   update(dt) {
     const m = game.player; if (!m) return; const L = this.last;
-    this.text('hpn', String(Math.ceil(m.hp))); this.bar('hp', m.hp / m.maxHp); this.hl = damp(this.hl ?? 1, m.hp / m.maxHp, 3, dt); this.bar('hpl', this.hl); this.bar('en', m.en / m.maxEn); this.cls('en', 'heat', m.heat); this.cls('hp', 'low', m.hp < m.maxHp * 0.3); const aw = m.awake > 0, g = aw ? m.awake / 14 : m.gauge / 100; this.bar('gauge', g); this.cls('gauge', 'full', aw || g >= 1); this.cls('awk', 'ready', aw || g >= 1); this.slots(m, dt); void L;
+    this.text('hpn', String(Math.ceil(m.hp))); this.bar('hp', m.hp / m.maxHp); this.hl = damp(this.hl ?? 1, m.hp / m.maxHp, 3, dt); this.bar('hpl', this.hl); this.bar('en', m.en / m.maxEn); this.cls('en', 'heat', m.heat); this.cls('hp', 'low', m.hp < m.maxHp * 0.3); const aw = m.awake > 0, g = aw ? m.awake / 14 : m.gauge / 100; this.bar('gauge', g); this.cls('gauge', 'full', aw || g >= 1); this.cls('awk', 'ready', aw || g >= 1); this.cls('padY', 'ready', aw || g >= 1); this.slots(m, dt); void L;
     if (this.B) { const B = this.B; this.bar('bossB', B.hp / B.maxHp); this.bl = damp(this.bl ?? 1, B.hp / B.maxHp, 2.5, dt); this.bar('bossL', this.bl); if (B.gone) this.boss(null); }
     this.hv = damp(this.hv || 0, m.hp < m.maxHp * 0.25 && m.alive ? 0.32 + 0.12 * Math.sin(game.time * 6) : 0, 4, dt); const hv = Math.round(this.hv * 50) / 50; if (L.hv !== hv) { L.hv = hv; this.el.hurt.style.opacity = hv; } if (this.wh > 0 || L.wh) { this.wh = Math.max(0, this.wh - dt * 0.8); this.el.white.style.opacity = this.wh; L.wh = this.wh > 0; }
     if (this.nt > 0 && (this.nt -= dt) <= 0) this.el.note.classList.remove('on'); if (this.ct > 0 && (this.ct -= dt) <= 0) this.el.cut.classList.remove('on');
@@ -7232,11 +7368,11 @@ const LINES = {
 };
 const say = (g, who, t) => hud.say(CAST[g.side][who], t.replace('{me}', g.player.name));
 function* opening(g) {
-  yield 1.6; say(g, 'op', LINES.opening[g.side][0]); const T = input.touch; yield g.wave([['grunt', 1]]);
-  hud.tip(T ? '左を指でなぞって移動。右の空いた所をなぞると向きが変わる' : 'WASDで移動、マウスで向きを変える', 6); g.heal(0.2); say(g, 'boss', LINES.opening[g.side][1]);
-  yield g.wave([['grunt', 2]]); g.heal(0.25); hud.tip(T ? '下の1〜5の枠を押すと、武器を持ち替える' : '1〜5の数字キーかホイールで、武器を持ち替える', 6);
-  yield g.wave([['grunt', 2], ['flyer', 1]]); g.heal(0.25); const B = g.player.slashy ? '斬る。続けて押すと3段まで出る' : '体当たりする'; hud.tip((T ? '「格闘」で敵へ飛びこんで' : 'Fか右クリックで敵へ飛びこんで') + B, 5); yield 5; hud.tip(T ? '黄色い「!」が出たら「ダッシュ」でよけるか、「シールド」で受ける' : '黄色い「!」が出たらShiftでよけるか、Eで受ける', 6); yield 1.5;
-  say(g, 'op', '増援を確認。大きい反応がひとつ混じっています。'); if (g.player.pod) { hud.tip(T ? '「肩」を押すと、肩の装備を使う' : 'Cで肩の装備を使う', 5); yield 5; } hud.tip(T ? 'ゲージが満ちたら「解除」。もう一度押すと必殺技' : 'ゲージが満ちたらRでリミッター解除。もう一度押すと必殺技', 7); yield g.wave([['heavy', 1], ['grunt', 2]]); g.heal(0.3);
+  yield 1.6; say(g, 'op', LINES.opening[g.side][0]); const H = (...a) => input.how(...a); hud.tip(H('左を指でなぞって移動。右の空いた所をなぞると向きが変わる', 'WASDで移動、マウスで向きを変える', '左スティックで移動、右スティックで向きを変える。撃つのはRT'), 8); yield g.wave([['grunt', 1]]);
+  g.heal(0.2); say(g, 'boss', LINES.opening[g.side][1]);
+  yield g.wave([['grunt', 2]]); g.heal(0.25); hud.tip(H('下の1〜5の枠を押すと、武器を持ち替える', '1〜5の数字キーかホイールで、武器を持ち替える', 'RBか十字キーの左右で、武器を持ち替える'), 6);
+  yield g.wave([['grunt', 2], ['flyer', 1]]); g.heal(0.25); const B = g.player.slashy ? '斬る。続けて押すと3段まで出る' : '体当たりする'; hud.tip(H('「格闘」で敵へ飛びこんで', 'Fか右クリックで敵へ飛びこんで', 'Xで敵へ飛びこんで') + B, 5); yield 5; hud.tip(H('黄色い「!」が出たら「ダッシュ」でよけるか、「シールド」で受ける', '黄色い「!」が出たらShiftでよけるか、Eで受ける', '黄色い「!」が出たらBでよけるか、LTで受ける'), 6); yield 1.5;
+  say(g, 'op', '増援を確認。大きい反応がひとつ混じっています。'); if (g.player.pod) { hud.tip(H('「肩」を押すと、肩の装備を使う', 'Cで肩の装備を使う', 'LBで肩の装備を使う'), 5); yield 5; } hud.tip(H('ゲージが満ちたら「解除」。もう一度押すと必殺技', 'ゲージが満ちたらRでリミッター解除。もう一度押すと必殺技', 'ゲージが満ちたらYでリミッター解除。もう一度押すと必殺技'), 7); yield g.wave([['heavy', 1], ['grunt', 2]]); g.heal(0.3);
   yield g.wave([['unit', 1], ['grunt', 2], ['flyer', 1]]); say(g, 'op', '敵の反応、すべて消えました。'); yield 2.4;
 }
 function* turrets(g) {
@@ -7265,7 +7401,7 @@ function* endless(g) {
 const TRAIN = { stage: 'desert', name: '試し撃ち', brief: '', goal: '武器を試す。終わるときは一時停止から', song: 'hangar', train: true, run: range };
 function* range(g) {
   yield 0.6; const P = g.player, put = (k, d, a) => { const y = g.camYaw + a, q = g.free(P.pos.x + Math.sin(y) * d, P.pos.z + Math.cos(y) * d, 0, 8, 0, PI), m = g.spawn(k, g.foe, 1, q.x, q.z, { dropT: 0.8 }); m.brain = null; m.dummy = [k, q]; return m; };
-  const T = [put('grunt', 58, 0), put('grunt', 66, 0.28), put('grunt', 66, -0.28), put('heavy', 96, 0.1), put('flyer', 84, -0.5), put('elite', 84, 0.6)]; hud.tip(input.touch ? '下の1〜5の枠で武器が替わる。的は撃ち返してこない' : '1〜5の数字キーで武器が替わる。的は撃ち返してこない', 7);
+  const T = [put('grunt', 58, 0), put('grunt', 66, 0.28), put('grunt', 66, -0.28), put('heavy', 96, 0.1), put('flyer', 84, -0.5), put('elite', 84, 0.6)]; hud.tip(input.how('下の1〜5の枠で武器が替わる。的は撃ち返してこない', '1〜5の数字キーで武器が替わる。的は撃ち返してこない', 'RBで武器が替わる。的は撃ち返してこない'), 7);
   for (;;) { yield 0.5; P.hp = P.maxHp; T.forEach((m, i) => { if (!m.alive && !m.wait) { m.wait = true; g.later(1.6, () => { const [k, q] = m.dummy, n = (T[i] = g.spawn(k, g.foe, 1, q.x, q.z, { dropT: 0.8 })); n.brain = null; n.dummy = [k, q]; }); } }); }
 }
 
@@ -7275,7 +7411,7 @@ function* range(g) {
 const HANGAR_CAM = { o: [0.55, 0.52, 0.82], a: [1.25, 0.72, 0.5], s: [0.75, 0.66, 0.76], b: [-0.4, 0.8, 0.6], arm: [-0.55, 0.95, 0.5] };
 const game = {
   state: 'boot', time: 0, props: new Set(), decoys: [], ents: [], timers: [], procs: [], stage: null, player: null, camYaw: 0, camPitch: 0, shk: 0, stop: 0, fovKick: 0, side: 'republic', foe: 'empire', dealt: 0, taken: 0, score: 0, kills: 0, slow: 0, look: 9, dist: 36, last: 0,
-  shake(v) { if (save.opt.shake) this.shk = Math.min(1.5, Math.max(this.shk, v)); },
+  shake(v) { pad.rumble(v); if (save.opt.shake) this.shk = Math.min(1.5, Math.max(this.shk, v)); },
   hitstop(t) { this.stop = Math.max(this.stop, t); },
   later(t, f) { this.timers.push({ t, f }); },
   foes() { return this.ents.filter((e) => e.team === 1 && e.alive); }, allies() { return this.ents.filter((e) => e.team === 0 && e.alive && e !== this.player); },
@@ -7355,7 +7491,7 @@ const game = {
   frame(now) {
     requestAnimationFrame((t) => game.frame(t)); const ms = now - this.last; this.last = now; if (document.hidden || this.manual) return; this.step(Math.min(0.05, Math.max(0.001, ms / 1000))); gfx.watch(ms, this.state === 'play');
   },
-  step(dt) { if (this.state === 'play') this.tick(dt); else if (this.state === 'menu') this.menuTick(dt); else if (this.state === 'boot') return; if (this.state !== 'play') audio.thruster(0); fx.flush(); gfx.render(); },
+  step(dt) { pad.poll(dt); if (this.state === 'play') this.tick(dt); else if (this.state === 'menu') this.menuTick(dt); else if (this.state === 'boot') return; if (this.state !== 'play') audio.thruster(0); fx.flush(); gfx.render(); },
 };
 const _heal = col('#7af09a');
 
@@ -7373,7 +7509,7 @@ const ui = {
     for (const b of document.querySelectorAll('[data-tab]')) b.addEventListener('click', () => { this.tab = b.dataset.tab; audio.sfx('ui'); this.show(this.tab === 'arm' ? armsOf(save.side, save.veh)[0] : ''); this.hangar(); });
     const O = save.opt; for (const n of ['bgm', 'se', 'sens']) { const i = $('o-' + n), v = $('v-' + n); i.value = O[n]; v.textContent = O[n]; i.addEventListener('input', () => { O[n] = +i.value; v.textContent = i.value; audio.volumes(); save.store(); if (n === 'se') audio.sfx('ui'); }); }
     for (const n of ['quality', 'level']) { const i = $('o-' + n); i.value = String(O[n]); i.addEventListener('change', () => { O[n] = n === 'level' ? +i.value : i.value; save.store(); if (n === 'quality') { gfx.level = { high: 3, mid: 2, low: 0 }[i.value] ?? (isTouch ? 2 : 3); gfx.apply(); } }); }
-    for (const n of ['invertY', 'shake']) { const i = $('o-' + n); i.checked = O[n]; i.addEventListener('change', () => { O[n] = i.checked; save.store(); }); }
+    for (const n of ['invertY', 'shake', 'rumble']) { const i = $('o-' + n); i.checked = O[n]; i.addEventListener('change', () => { O[n] = i.checked; save.store(); }); }
     $('btnPause').addEventListener('click', () => this.pause());
   },
   screen(n) { for (const s of document.querySelectorAll('.screen')) s.classList.toggle('on', s.id === 's-' + n); this.cur = n; document.body.dataset.screen = n || 'play'; document.body.dataset.side = save.side; const s = n && $('s-' + n); if (s) { const f = s.querySelector('.scroll'); if (f) f.scrollTop = 0; } },
@@ -7414,7 +7550,7 @@ const ui = {
     else paintsOf(S, V).forEach((p, i) => { const s = el('span', 'sw'); for (const c of ['a', 'b', 'c']) { const q = el('i'); q.style.background = p[c]; s.append(q); } opt(save.paint === i, p.name, '', () => { save.paint = i; audio.sfx('reload'); refit(); }, s); }); L.scrollTop = this.lt === this.tab ? top : 0; if (this.lt !== this.tab) { const q = L.querySelector('.sel'); if (q && q.offsetTop + q.offsetHeight > L.offsetTop + L.clientHeight) L.scrollTop = q.offsetTop - L.offsetTop - 6; } this.lt = this.tab;
   },
   launch(M, i) { this.screen('load'); $('ldName').textContent = M.name; $('ldGoal').textContent = M.goal || 'できるだけ長く戦い続ける'; audio.stop(); game.state = 'boot'; input.free(); setTimeout(() => { try { game.start(M, i); this.screen(null); } catch (e) { console.error(e); this.go('missions'); } }, 60); },
-  pause() { if (game.state !== 'play' || game.over) return; game.state = 'pause'; input.reset(); input.free(); audio.thruster(0); this.screen('pause'); },
+  pause() { if (game.state !== 'play' || game.over) return; game.state = 'pause'; pad.still(); input.reset(); input.free(); audio.thruster(0); this.screen('pause'); },
   resume() { this.screen(null); input.reset(); game.last = performance.now(); game.state = 'play'; },
   togglePause() { if (game.state === 'play') this.pause(); else if (this.cur === 'pause') this.resume(); },
   result(r) {
@@ -7427,10 +7563,10 @@ const ui = {
 // ───────── 起動 ─────────
 (() => {
   try { gfx.init(); } catch (e) { $('s-load').classList.add('on'); $('ldName').textContent = '3Dを表示できません'; $('ldGoal').textContent = 'WebGLが使えるブラウザ（SafariかChromeの新しい版）で開いてください。'; return; }
-  fx.init(); hud.init(); input.init(); ui.init(); canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); let n = 0; try { n = +sessionStorage.getItem('ark-lost') || 0; sessionStorage.setItem('ark-lost', n + 1); } catch (_) { n = 9; } if (n < 2) { save.opt.quality = 'low'; save.store(); location.reload(); } else { game.state = 'boot'; ui.screen('load'); $('ldName').textContent = '描画が止まりました'; $('ldGoal').textContent = 'ほかのアプリやタブを閉じてから、もう一度開いてください。'; } });
+  fx.init(); hud.init(); input.init(); ui.init(); pad.init(); canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); let n = 0; try { n = +sessionStorage.getItem('ark-lost') || 0; sessionStorage.setItem('ark-lost', n + 1); } catch (_) { n = 9; } if (n < 2) { save.opt.quality = 'low'; save.store(); location.reload(); } else { game.state = 'boot'; ui.screen('load'); $('ldName').textContent = '描画が止まりました'; $('ldGoal').textContent = 'ほかのアプリやタブを閉じてから、もう一度開いてください。'; } });
   const boot = () => { ui.go('title'); game.last = performance.now(); requestAnimationFrame((t) => game.frame(t)); }; setTimeout(boot, 30);
   // 動作確認用の入口（#debug を付けて開いたときだけ）
-  if (location.hash === '#debug') window.ARK = { game, ui, hud, input, save, gfx, shots, fx, audio, camera, MISSIONS, SURVIVAL, scene, renderer: () => renderer, Mech, Boss, Brain, V3, VEH, WPN, ARMS, MODS, UNIT, TRAIN, unitCache, unitModel, vehsOf, KIT0 };
+  if (location.hash === '#debug') window.ARK = { game, ui, hud, input, pad, save, gfx, shots, fx, audio, camera, MISSIONS, SURVIVAL, scene, renderer: () => renderer, Mech, Boss, Brain, V3, VEH, WPN, ARMS, MODS, UNIT, TRAIN, unitCache, unitModel, vehsOf, KIT0 };
 })();
 
 })();</script>

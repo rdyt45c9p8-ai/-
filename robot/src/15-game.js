@@ -3,7 +3,7 @@
 const HANGAR_CAM = { o: [0.55, 0.52, 0.82], a: [1.25, 0.72, 0.5], s: [0.75, 0.66, 0.76], b: [-0.4, 0.8, 0.6], arm: [-0.55, 0.95, 0.5] };
 const game = {
   state: 'boot', time: 0, props: new Set(), decoys: [], ents: [], timers: [], procs: [], stage: null, player: null, camYaw: 0, camPitch: 0, shk: 0, stop: 0, fovKick: 0, side: 'republic', foe: 'empire', dealt: 0, taken: 0, score: 0, kills: 0, slow: 0, look: 9, dist: 36, last: 0,
-  shake(v) { if (save.opt.shake) this.shk = Math.min(1.5, Math.max(this.shk, v)); },
+  shake(v) { pad.rumble(v); if (save.opt.shake) this.shk = Math.min(1.5, Math.max(this.shk, v)); },
   hitstop(t) { this.stop = Math.max(this.stop, t); },
   later(t, f) { this.timers.push({ t, f }); },
   foes() { return this.ents.filter((e) => e.team === 1 && e.alive); }, allies() { return this.ents.filter((e) => e.team === 0 && e.alive && e !== this.player); },
@@ -83,6 +83,6 @@ const game = {
   frame(now) {
     requestAnimationFrame((t) => game.frame(t)); const ms = now - this.last; this.last = now; if (document.hidden || this.manual) return; this.step(Math.min(0.05, Math.max(0.001, ms / 1000))); gfx.watch(ms, this.state === 'play');
   },
-  step(dt) { if (this.state === 'play') this.tick(dt); else if (this.state === 'menu') this.menuTick(dt); else if (this.state === 'boot') return; if (this.state !== 'play') audio.thruster(0); fx.flush(); gfx.render(); },
+  step(dt) { pad.poll(dt); if (this.state === 'play') this.tick(dt); else if (this.state === 'menu') this.menuTick(dt); else if (this.state === 'boot') return; if (this.state !== 'play') audio.thruster(0); fx.flush(); gfx.render(); },
 };
 const _heal = col('#7af09a');

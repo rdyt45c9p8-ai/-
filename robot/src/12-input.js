@@ -1,4 +1,4 @@
-// ───────── 操作：キーボードとマウス・タッチ・ゲームパッド ─────────
+// ───────── 操作：キーボードとマウス・タッチ（コントローラーは 12b-pad.js） ─────────
 const input = {
   keys: {}, mx: 0, mz: 0, lx: 0, ly: 0, hold: {}, tap: {}, touch: isTouch, stick: null, look: null, locked: false, padOn: false,
   press(n) { if (!this.hold[n]) this.tap[n] = true; this.hold[n] = true; },
@@ -25,16 +25,16 @@ const input = {
     for (const t of ['touchstart', 'touchmove']) $('play').addEventListener(t, (e) => { if (e.cancelable && !e.target.closest('#btnPause')) e.preventDefault(); }, { passive: false }); for (const t of ['gesturestart', 'dblclick']) document.addEventListener(t, (e) => e.preventDefault()); this.setTouch(isTouch);
   },
   button(b) { const n = b.dataset.act; let last = null; b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); audio.start(); this.setTouch(e.pointerType !== 'mouse' || this.touch); this.press(n); b.classList.add('down'); last = [e.pointerId, e.clientX, e.clientY]; try { b.setPointerCapture(e.pointerId); } catch (_) { /* 古い端末 */ } }); b.addEventListener('pointermove', (e) => { if (last && e.pointerId === last[0] && n === 'fire') { this.lx += (e.clientX - last[1]) * 0.0062; this.ly += (e.clientY - last[2]) * 0.0044; last[1] = e.clientX; last[2] = e.clientY; } }); const off = (e) => { if (last && e.pointerId !== last[0]) return; last = null; this.release(n); b.classList.remove('down'); }; b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off); },
-  setTouch(v) { this.touch = v; document.body.classList.toggle('touch', v); },
+  setTouch(v) { this.touch = v; this.mode(); },
+  // 画面に出すボタンの種類を切り替える
+  mode() { const c = document.body.classList; c.toggle('touch', this.touch && !this.padOn); c.toggle('pad', this.padOn); if (this.padOn && this.stick) { this.stick = null; $('stick').classList.remove('on'); } },
+  // 操作の説明文を、いま使っている操作に合わせて選ぶ
+  how(touch, key, padText) { return this.padOn ? padText : this.touch ? touch : key; },
   knob(x, y) { $('knob').style.transform = `translate(${x}px,${y}px)`; },
   free() { if (document.pointerLockElement) { this.freeing = true; document.exitPointerLock(); } },
-  pad() {
-    const g = navigator.getGamepads ? [...navigator.getGamepads()].find((q) => q && q.connected) : null; if (!g) return null; const dz = (v) => (Math.abs(v) < 0.16 ? 0 : v), B = (i) => !!(g.buttons[i] && g.buttons[i].pressed), M = { 7: 'fire', 2: 'melee', 0: 'jump', 1: 'dash', 4: 'swap', 6: 'guard', 3: 'awaken', 5: 'next', 14: 'back', 15: 'swap', 11: 'pod', 12: 'pod' }; this.pb = this.pb || {}; if (g.buttons.some((b) => b.pressed)) audio.start();
-    for (const i in M) { const on = B(i); if (on && !this.pb[i]) this.press(M[i]); if (!on && this.pb[i]) this.release(M[i]); this.pb[i] = on; } if (B(9) && !this.pb[9]) ui.togglePause(); this.pb[9] = B(9); return { x: dz(g.axes[0] || 0), y: -dz(g.axes[1] || 0), lx: dz(g.axes[2] || 0), ly: dz(g.axes[3] || 0) };
-  },
   // カメラの向きを基準にした入力を機体へ渡す
   apply(m, dt) {
-    const k = this.keys, c = m.ctrl, H = this.hold, t = this.tap, g = this.pad(); let x = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0), y = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0); if (this.stick) { x = this.sx || 0; y = this.sy || 0; } if (g) { if (g.x || g.y) { x = g.x; y = g.y; } this.lx += g.lx * 2.7 * dt; this.ly += g.ly * 1.8 * dt; }
+    const k = this.keys, c = m.ctrl, H = this.hold, t = this.tap; let x = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0), y = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0); if (this.stick) { x = this.sx || 0; y = this.sy || 0; } if (this.padOn) { const g = pad.mv, q = pad.lk; if (g.x || g.y) { x = g.x; y = g.y; } this.lx += q.x * 2.9 * dt; this.ly += q.y * 1.9 * dt; }
     const l = hyp(x, y); if (l > 1) { x /= l; y /= l; } const s = Math.sin(game.camYaw), q = Math.cos(game.camYaw); m.resetCtrl(); c.mx = s * y - q * x; c.mz = q * y + s * x; c.fire = !!(H.fire || t.fire); c.melee = !!t.melee; c.dash = !!t.dash; c.boost = !!H.dash; c.jump = !!(H.jump || t.jump); c.guard = !!H.guard; c.awaken = !!t.awaken; c.pod = !!t.pod; if (t.next) game.nextTarget(); const n = m.arms.length; if (t.swap) c.arm = (m.sel + 1) % n; if (t.back) c.arm = (m.sel + n - 1) % n; for (let i = 0; i < n; i++) if (t['w' + i]) c.arm = i; this.tap = {};
   },
 };

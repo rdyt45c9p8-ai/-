@@ -1,0 +1,111 @@
+// ───────── Xboxコントローラー：つなぐ・読む・メニューの移動・振動 ─────────
+// ボタンの番号（標準の並び）
+const PB = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, VIEW: 8, MENU: 9, L3: 10, R3: 11, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15 };
+// 戦闘中の割り当て。変えるときは page.html の操作表も直す
+const PAD_PLAY = { [PB.RT]: 'fire', [PB.LT]: 'guard', [PB.A]: 'jump', [PB.B]: 'dash', [PB.L3]: 'dash', [PB.X]: 'melee', [PB.Y]: 'awaken', [PB.LB]: 'pod', [PB.RB]: 'swap', [PB.RIGHT]: 'swap', [PB.LEFT]: 'back', [PB.R3]: 'next', [PB.UP]: 'next', [PB.DOWN]: 'next' };
+// 画面の下に出す案内
+const PAD_KEYS = {
+  title: [['A', '決定']],
+  side: [['A', 'この軍で戦う'], ['B', '戻る']],
+  missions: [['A', '決定'], ['Y', '格納庫'], ['B', '戻る']],
+  hangar: [['LB', ''], ['RB', '項目を替える'], ['A', '選ぶ'], ['X', '試し撃ち'], ['B', '戻る']],
+  help: [['B', '閉じる']],
+  settings: [['A', '決定'], ['B', '閉じる']],
+  pause: [['A', '決定'], ['B', '戦闘に戻る']],
+  result: [['A', '決定']],
+};
+const pad = {
+  id: -1, was: [], on: [], mv: { x: 0, y: 0 }, lk: { x: 0, y: 0 }, at: null, scr: null, mem: {}, rep: 0, dir: '', buzz: 0, buzzT: 0,
+  init() {
+    addEventListener('gamepadconnected', (e) => { this.id = e.gamepad.index; this.toast('コントローラーがつながりました'); this.row(e.gamepad); });
+    addEventListener('gamepaddisconnected', (e) => { if (e.gamepad.index === this.id) this.lost(); });
+    // 音は、画面を1回さわるまで鳴らせない端末がある
+    for (const t of ['touchend', 'pointerup']) addEventListener(t, () => audio.start(), { passive: true });
+    // 指、マウス、キーを使ったら、その操作の表示へ戻す
+    addEventListener('pointerdown', () => this.use(false), true); addEventListener('keydown', () => this.use(false), true);
+    addEventListener('mousemove', (e) => { if (Math.abs(e.movementX) + Math.abs(e.movementY) > 6) this.use(false); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) this.lock = null; });
+  },
+  lost() { this.id = -1; this.was = []; this.on = []; this.mv = { x: 0, y: 0 }; this.lk = { x: 0, y: 0 }; if (!input.padOn) return; this.use(false); input.reset(); if (game.state === 'play') ui.pause(); this.toast('コントローラーが切れました'); },
+  toast(t, s = 3.2) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(this.tt); this.tt = setTimeout(() => e.classList.remove('on'), s * 1000); },
+  // 表示をコントローラー用にする
+  use(v) {
+    if (input.padOn === v) return; input.padOn = v; input.mode(); $('podK').querySelector('small').textContent = v ? 'LB' : 'C'; if (!v) { this.mark(null); this.scr = null; if (this.lock && this.lock.release) this.lock.release().catch(() => {}); this.lock = null; return; }
+    input.free(); this.row(this.raw()); this.wake(); audio.start(); if (audio.ctx && audio.ctx.state !== 'running') setTimeout(() => { if (input.padOn && audio.ctx.state !== 'running') this.toast('画面を1回タップすると、音が出ます', 5); }, 900);
+  },
+  // さわらずに遊んでいても画面が消えないようにする
+  wake() { if (this.lock || !navigator.wakeLock) return; this.lock = {}; try { navigator.wakeLock.request('screen').then((l) => { if (input.padOn) this.lock = l; else l.release(); }).catch(() => {}); } catch (_) { /* 使えない環境 */ } },
+  row(g) { $('rumbleRow').hidden = !(g && g.vibrationActuator && g.vibrationActuator.playEffect); },
+  list() { try { return navigator.getGamepads ? [...navigator.getGamepads()].filter((g) => g && g.connected !== false && g.buttons.length > 3) : []; } catch (_) { return []; } },
+  raw() { const L = this.list(); return L.find((g) => g.index === this.id) || L[0] || null; },
+  // 並びがちがう環境（一部のLinuxなど）も、標準の並びへそろえる
+  read(g) {
+    const v = (i) => { const b = g.buttons[i]; return b ? (typeof b === 'number' ? b : Math.max(b.value || 0, b.pressed && !b.value ? 1 : 0)) : 0; }, a = (i) => g.axes[i] || 0;
+    if (g.mapping !== 'standard' && g.axes.length >= 8) { const t = (x) => (x ? (x + 1) / 2 : 0); return { b: [v(0), v(1), v(2), v(3), v(4), v(5), t(a(2)), t(a(5)), v(6), v(7), v(9), v(10), +(a(7) < -0.5), +(a(7) > 0.5), +(a(6) < -0.5), +(a(6) > 0.5)], a: [a(0), a(1), a(3), a(4)] }; }
+    return { b: Array.from({ length: 16 }, (_, i) => v(i)), a: [a(0), a(1), a(2), a(3)] };
+  },
+  // 中心の遊びを丸く取り、傾けた量をなめらかに返す
+  curve(x, y, pow) { const l = hyp(x, y); if (l < 0.17) return { x: 0, y: 0 }; const k = Math.pow(Math.min(1, (l - 0.17) / 0.76), pow) / l; return { x: x * k, y: y * k }; },
+  poll(dt) {
+    if (this.buzzT > 0) this.buzzT -= dt; const L = this.list(); if (!L.length) { if (this.id >= 0) this.lost(); return; }
+    // 2台つながっているときは、最後に押した方を使う
+    for (const g of L) if (g.index !== this.id && (this.id < 0 || g.buttons.some((b) => b.pressed))) { if (this.id < 0 || !L.some((q) => q.index === this.id && q.buttons.some((b) => b.pressed))) { this.id = g.index; this.row(g); } }
+    const g = this.raw(), R = this.read(g), was = this.on; this.on = R.b.map((v, i) => (was[i] ? v > 0.2 : v > 0.36)); const hit = (i) => this.on[i] && !was[i], any = this.on.some((v, i) => v && !was[i]);
+    if (any || Math.max(...R.a.map(Math.abs)) > 0.55) this.use(true); if (!input.padOn) return; if (any) audio.start(); this.mv = this.curve(R.a[0], -R.a[1], 1); this.lk = this.curve(R.a[2], R.a[3], 1.7);
+    if (game.state === 'play') { this.play(hit, was); return; } if (game.state !== 'boot') this.menu(hit, R, dt);
+  },
+  play(hit, was) {
+    if (hit(PB.MENU) || hit(PB.VIEW)) { ui.togglePause(); return; }
+    for (const i in PAD_PLAY) { const n = PAD_PLAY[i]; if (hit(i)) input.press(n); else if (was[i] && !this.on[i]) input.release(n); } if (game.cine) input.tap = {};
+  },
+  // ── メニュー ──
+  items() { const s = $('s-' + ui.cur); return s ? [...s.querySelectorAll('button, input, select')].filter((e) => !e.disabled && !e.matches('[data-tab]') && e.offsetParent !== null) : []; },
+  mark(e, scroll = true) { if (this.at !== e) { if (this.at) this.at.classList.remove('at'); this.at = e; } if (!e) return; e.classList.add('at'); const p = e.closest('#hList, #mList'); this.pos = p ? [p.id, [...p.querySelectorAll('button')].indexOf(e)] : null; this.mem[ui.cur] = e; if (scroll) (e.closest('label') || e).scrollIntoView({ block: 'nearest' }); this.hint(); },
+  first() {
+    const n = ui.cur, I = this.items(), q = (s) => I.find((e) => e.matches(s)), m = this.mem[n];
+    if (n === 'side') return q('[aria-pressed="true"]'); if (n === 'missions') return q('.m-row.sel') || q('[data-go="launch"]'); if (n === 'hangar') return q('.h-row.sel') || q('.h-row'); if (n === 'pause' && this.from !== 'help' && this.from !== 'settings') return q('.go'); if (n === 'settings') return I[0]; return (n !== 'result' && m && I.includes(m) && m) || q('.go') || I[0];
+  },
+  // 一覧が作り直されたら、同じ番目を指し直す
+  fix() { if (this.scr !== ui.cur) { this.from = this.scr; this.scr = ui.cur; this.mark(this.first() || null, ui.cur !== 'result' && ui.cur !== 'help'); return; } if (this.at && this.at.isConnected && this.at.offsetParent) return; const p = this.pos && $(this.pos[0]), L = p ? [...p.querySelectorAll('button')] : []; this.mark(L[Math.min(L.length - 1, Math.max(0, this.pos ? this.pos[1] : 0))] || this.first() || null); },
+  hint() {
+    const L = (PAD_KEYS[ui.cur] || []).map((q) => q.slice()), a = this.at; if (a && L.length) { const f = L.find((q) => q[0] === 'A'); if (f) { if (a.matches('.m-row')) f[1] = '出撃'; if (a.matches('#hList .h-row')) f[1] = { veh: 'この機体に乗る', arm: '構えて見る', up: '強化する', paint: 'この色にする' }[ui.tab] || '付ける'; } if (a.matches('input[type="range"], select')) L.unshift(['LR', '変える']); }
+    const s = JSON.stringify(L), K = $('keys'); if (this.hs === s) return; this.hs = s; K.replaceChildren(...L.map(([k, t]) => { const w = el('span', 'key'); w.append(padKey(k)); if (t) w.append(t); return w; }));
+  },
+  // 押した向きで、いちばん近い項目へ移る
+  move(d) {
+    const a = this.at; if (!a) return; const v = d === 'up' || d === 'down', s = d === 'down' || d === 'right' ? 1 : -1; if (!v && this.change(a, s)) return;
+    const A = a.getBoundingClientRect(), box = a.closest('#hList, #mList'), S = (x0, x1, y0, y1) => Math.max(0, y0 - x1, x0 - y1); let best = null, bc = 1e9;
+    for (const e of this.items()) {
+      if (e === a) continue; const B = e.getBoundingClientRect(), p = e.closest('#hList, #mList'); if (p && p !== box) { const P = p.getBoundingClientRect(), y = (B.top + B.bottom) / 2; if (y < P.top || y > P.bottom) continue; }
+      const f = v ? (s > 0 ? B.top - A.bottom : A.top - B.bottom) : s > 0 ? B.left - A.right : A.left - B.right; if (f < -8) continue; const g = v ? S(A.left, A.right, B.left, B.right) : S(A.top, A.bottom, B.top, B.bottom), m = v ? Math.abs(A.left - B.left) : Math.abs(A.top + A.bottom - B.top - B.bottom) / 2, c = Math.max(0, f) + g * 3 + m * 0.12 + (box && v && p !== box ? 4000 : 0); if (c < bc) { bc = c; best = e; }
+    }
+    // 横に並んだメニューでも、上下で順に送れるようにする
+    if (!best && v && a.closest('.menu, .m-btn')) { const I = this.items(); best = I[I.indexOf(a) + s]; }
+    if (!best) return; this.mark(best); if (best.matches('.pick') || (best.matches('.m-row') && !best.matches('.sel')) || (ui.tab === 'arm' && best.matches('#hList .h-row'))) { best.click(); this.fix(); } else audio.sfx('ui', null, 0.45);
+  },
+  change(a, s, turn) {
+    const fire = (n) => a.dispatchEvent(new Event(n, { bubbles: true }));
+    if (a.matches('input[type="range"]')) { const v = clamp(+a.value + s, +a.min, +a.max); if (v !== +a.value) { a.value = v; fire('input'); if (a.id !== 'o-se') audio.sfx('ui', null, 0.45); } return true; }
+    if (a.matches('select')) { const n = a.options.length, i = turn ? (a.selectedIndex + 1) % n : clamp(a.selectedIndex + s, 0, n - 1); if (i !== a.selectedIndex) { a.selectedIndex = i; fire('change'); audio.sfx('ui'); } return true; }
+    if (a.matches('input[type="checkbox"]')) { a.click(); audio.sfx('ui'); if (a.id === 'o-rumble' && a.checked) this.rumble(0.9); return true; } return false;
+  },
+  menu(hit, R, dt) {
+    if (!ui.cur || ui.cur === 'load') return; this.fix(); const s = $('s-' + ui.cur), n = ui.cur, go = (q) => { const b = s.querySelector(q); if (b) b.click(); }, sc = (this.at && this.at.closest('.scroll')) || s.querySelector('.scroll');
+    // 右スティックで読み進める。操作の説明は、左スティックと十字キーでも動く
+    const x = R.a[0], y = R.a[1], o = this.on, up = o[PB.UP] || (y < -0.55 && -y > Math.abs(x)), dn = o[PB.DOWN] || (y > 0.55 && y > Math.abs(x)), lf = o[PB.LEFT] || (x < -0.55 && -x >= Math.abs(y)), rt = o[PB.RIGHT] || (x > 0.55 && x >= Math.abs(y)); if (sc) { const v = this.lk.y + (n === 'help' ? dn - up : 0); if (v) sc.scrollTop += v * 900 * dt; }
+    const d = n === 'help' ? '' : up ? 'up' : dn ? 'down' : lf ? 'left' : rt ? 'right' : ''; if (d !== this.dir) { this.dir = d; this.rep = 0.36; if (d) this.move(d); } else if (d && (this.rep -= dt) <= 0) { this.rep = 0.1; this.move(d); }
+    if (hit(PB.A)) { const a = this.at; if (n === 'help') go('[data-go="over-back"]'); else if (!a) return; else if (a.matches('.pick')) go('#sideGo'); else if (a.matches('.m-row')) go('[data-go="launch"]'); else if (!a.matches('input, select') || !this.change(a, 1, true)) a.click(); return; }
+    if (hit(PB.B)) { if (n === 'pause') { audio.sfx('ui'); ui.resume(); } else if (n === 'result') go('[data-go="missions"]'); else go('.back, [data-go="over-back"]'); return; }
+    if (hit(PB.MENU)) { if (n === 'pause') { audio.sfx('ui'); ui.resume(); } else if (n === 'title') go('.go'); return; }
+    if (n === 'missions' && hit(PB.Y)) go('[data-go="hangar"]'); if (n !== 'hangar') return; if (hit(PB.X)) { go('#hTry'); return; }
+    const t = hit(PB.RB) ? 1 : hit(PB.LB) ? -1 : 0; if (t) { const T = [...document.querySelectorAll('[data-tab]')].filter((b) => !b.hidden), i = T.findIndex((b) => b.dataset.tab === ui.tab); T[(i + t + T.length) % T.length].click(); this.mark(this.first() || null); }
+  },
+  // ── 振動。強さは画面の揺れと同じ数字で受け取る ──
+  rumble(k) {
+    if (!input.padOn || !save.opt.rumble || k < 0.05) return; k = Math.min(1, k); if (this.buzzT > 0 && k <= this.buzz + 0.05) return; const g = this.raw(), v = g && g.vibrationActuator; if (!v || !v.playEffect) return; const ms = 70 + k * 230; this.buzz = k; this.buzzT = ms / 1000;
+    try { const r = v.playEffect('dual-rumble', { startDelay: 0, duration: ms, strongMagnitude: k * k * 0.9, weakMagnitude: Math.min(1, k * 0.9 + 0.08) }); if (r && r.catch) r.catch(() => {}); } catch (_) { /* 振動のない機種 */ }
+  },
+  still() { this.buzzT = 0; const g = input.padOn && this.raw(), v = g && g.vibrationActuator; try { if (v && v.reset) { const r = v.reset(); if (r && r.catch) r.catch(() => {}); } } catch (_) { /* 同上 */ } },
+};
+// ボタンの絵。戦闘中の案内と、画面下の案内で同じものを使う
+function padKey(k) { const e = el('kbd', 'pk pk-' + k.toLowerCase(), k === 'LR' ? '' : k); if (k === 'LR') e.setAttribute('aria-label', '左右'); return e; }

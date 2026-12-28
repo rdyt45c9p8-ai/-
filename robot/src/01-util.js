@@ -75,7 +75,7 @@ const save = {
   get paint() { return this.paints[this.veh] || 0; }, set paint(v) { this.paints[this.veh] = v; },
   get kit() { const v = this.veh; return this.kits[v] || (this.kits[v] = { o: 0, a: 0, s: 0, b: 0 }); },
   up: { armor: 0, gen: 0, fire: 0, blade: 0 },
-  opt: { bgm: 7, se: 8, sens: 5, quality: 'auto', invertY: false, shake: true, level: 1 },
+  opt: { bgm: 7, se: 8, sens: 5, quality: 'auto', invertY: false, shake: true, rumble: true, level: 1 },
   load() {
     try {
       const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');

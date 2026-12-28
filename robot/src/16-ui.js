@@ -11,7 +11,7 @@ const ui = {
     for (const b of document.querySelectorAll('[data-tab]')) b.addEventListener('click', () => { this.tab = b.dataset.tab; audio.sfx('ui'); this.show(this.tab === 'arm' ? armsOf(save.side, save.veh)[0] : ''); this.hangar(); });
     const O = save.opt; for (const n of ['bgm', 'se', 'sens']) { const i = $('o-' + n), v = $('v-' + n); i.value = O[n]; v.textContent = O[n]; i.addEventListener('input', () => { O[n] = +i.value; v.textContent = i.value; audio.volumes(); save.store(); if (n === 'se') audio.sfx('ui'); }); }
     for (const n of ['quality', 'level']) { const i = $('o-' + n); i.value = String(O[n]); i.addEventListener('change', () => { O[n] = n === 'level' ? +i.value : i.value; save.store(); if (n === 'quality') { gfx.level = { high: 3, mid: 2, low: 0 }[i.value] ?? (isTouch ? 2 : 3); gfx.apply(); } }); }
-    for (const n of ['invertY', 'shake']) { const i = $('o-' + n); i.checked = O[n]; i.addEventListener('change', () => { O[n] = i.checked; save.store(); }); }
+    for (const n of ['invertY', 'shake', 'rumble']) { const i = $('o-' + n); i.checked = O[n]; i.addEventListener('change', () => { O[n] = i.checked; save.store(); }); }
     $('btnPause').addEventListener('click', () => this.pause());
   },
   screen(n) { for (const s of document.querySelectorAll('.screen')) s.classList.toggle('on', s.id === 's-' + n); this.cur = n; document.body.dataset.screen = n || 'play'; document.body.dataset.side = save.side; const s = n && $('s-' + n); if (s) { const f = s.querySelector('.scroll'); if (f) f.scrollTop = 0; } },
@@ -52,7 +52,7 @@ const ui = {
     else paintsOf(S, V).forEach((p, i) => { const s = el('span', 'sw'); for (const c of ['a', 'b', 'c']) { const q = el('i'); q.style.background = p[c]; s.append(q); } opt(save.paint === i, p.name, '', () => { save.paint = i; audio.sfx('reload'); refit(); }, s); }); L.scrollTop = this.lt === this.tab ? top : 0; if (this.lt !== this.tab) { const q = L.querySelector('.sel'); if (q && q.offsetTop + q.offsetHeight > L.offsetTop + L.clientHeight) L.scrollTop = q.offsetTop - L.offsetTop - 6; } this.lt = this.tab;
   },
   launch(M, i) { this.screen('load'); $('ldName').textContent = M.name; $('ldGoal').textContent = M.goal || 'できるだけ長く戦い続ける'; audio.stop(); game.state = 'boot'; input.free(); setTimeout(() => { try { game.start(M, i); this.screen(null); } catch (e) { console.error(e); this.go('missions'); } }, 60); },
-  pause() { if (game.state !== 'play' || game.over) return; game.state = 'pause'; input.reset(); input.free(); audio.thruster(0); this.screen('pause'); },
+  pause() { if (game.state !== 'play' || game.over) return; game.state = 'pause'; pad.still(); input.reset(); input.free(); audio.thruster(0); this.screen('pause'); },
   resume() { this.screen(null); input.reset(); game.last = performance.now(); game.state = 'play'; },
   togglePause() { if (game.state === 'play') this.pause(); else if (this.cur === 'pause') this.resume(); },
   result(r) {

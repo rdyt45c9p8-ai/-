@@ -32,11 +32,11 @@ const LINES = {
 };
 const say = (g, who, t) => hud.say(CAST[g.side][who], t.replace('{me}', g.player.name));
 function* opening(g) {
-  yield 1.6; say(g, 'op', LINES.opening[g.side][0]); const T = input.touch; yield g.wave([['grunt', 1]]);
-  hud.tip(T ? '左を指でなぞって移動。右の空いた所をなぞると向きが変わる' : 'WASDで移動、マウスで向きを変える', 6); g.heal(0.2); say(g, 'boss', LINES.opening[g.side][1]);
-  yield g.wave([['grunt', 2]]); g.heal(0.25); hud.tip(T ? '下の1〜5の枠を押すと、武器を持ち替える' : '1〜5の数字キーかホイールで、武器を持ち替える', 6);
-  yield g.wave([['grunt', 2], ['flyer', 1]]); g.heal(0.25); const B = g.player.slashy ? '斬る。続けて押すと3段まで出る' : '体当たりする'; hud.tip((T ? '「格闘」で敵へ飛びこんで' : 'Fか右クリックで敵へ飛びこんで') + B, 5); yield 5; hud.tip(T ? '黄色い「!」が出たら「ダッシュ」でよけるか、「シールド」で受ける' : '黄色い「!」が出たらShiftでよけるか、Eで受ける', 6); yield 1.5;
-  say(g, 'op', '増援を確認。大きい反応がひとつ混じっています。'); if (g.player.pod) { hud.tip(T ? '「肩」を押すと、肩の装備を使う' : 'Cで肩の装備を使う', 5); yield 5; } hud.tip(T ? 'ゲージが満ちたら「解除」。もう一度押すと必殺技' : 'ゲージが満ちたらRでリミッター解除。もう一度押すと必殺技', 7); yield g.wave([['heavy', 1], ['grunt', 2]]); g.heal(0.3);
+  yield 1.6; say(g, 'op', LINES.opening[g.side][0]); const H = (...a) => input.how(...a); hud.tip(H('左を指でなぞって移動。右の空いた所をなぞると向きが変わる', 'WASDで移動、マウスで向きを変える', '左スティックで移動、右スティックで向きを変える。撃つのはRT'), 8); yield g.wave([['grunt', 1]]);
+  g.heal(0.2); say(g, 'boss', LINES.opening[g.side][1]);
+  yield g.wave([['grunt', 2]]); g.heal(0.25); hud.tip(H('下の1〜5の枠を押すと、武器を持ち替える', '1〜5の数字キーかホイールで、武器を持ち替える', 'RBか十字キーの左右で、武器を持ち替える'), 6);
+  yield g.wave([['grunt', 2], ['flyer', 1]]); g.heal(0.25); const B = g.player.slashy ? '斬る。続けて押すと3段まで出る' : '体当たりする'; hud.tip(H('「格闘」で敵へ飛びこんで', 'Fか右クリックで敵へ飛びこんで', 'Xで敵へ飛びこんで') + B, 5); yield 5; hud.tip(H('黄色い「!」が出たら「ダッシュ」でよけるか、「シールド」で受ける', '黄色い「!」が出たらShiftでよけるか、Eで受ける', '黄色い「!」が出たらBでよけるか、LTで受ける'), 6); yield 1.5;
+  say(g, 'op', '増援を確認。大きい反応がひとつ混じっています。'); if (g.player.pod) { hud.tip(H('「肩」を押すと、肩の装備を使う', 'Cで肩の装備を使う', 'LBで肩の装備を使う'), 5); yield 5; } hud.tip(H('ゲージが満ちたら「解除」。もう一度押すと必殺技', 'ゲージが満ちたらRでリミッター解除。もう一度押すと必殺技', 'ゲージが満ちたらYでリミッター解除。もう一度押すと必殺技'), 7); yield g.wave([['heavy', 1], ['grunt', 2]]); g.heal(0.3);
   yield g.wave([['unit', 1], ['grunt', 2], ['flyer', 1]]); say(g, 'op', '敵の反応、すべて消えました。'); yield 2.4;
 }
 function* turrets(g) {
@@ -65,6 +65,6 @@ function* endless(g) {
 const TRAIN = { stage: 'desert', name: '試し撃ち', brief: '', goal: '武器を試す。終わるときは一時停止から', song: 'hangar', train: true, run: range };
 function* range(g) {
   yield 0.6; const P = g.player, put = (k, d, a) => { const y = g.camYaw + a, q = g.free(P.pos.x + Math.sin(y) * d, P.pos.z + Math.cos(y) * d, 0, 8, 0, PI), m = g.spawn(k, g.foe, 1, q.x, q.z, { dropT: 0.8 }); m.brain = null; m.dummy = [k, q]; return m; };
-  const T = [put('grunt', 58, 0), put('grunt', 66, 0.28), put('grunt', 66, -0.28), put('heavy', 96, 0.1), put('flyer', 84, -0.5), put('elite', 84, 0.6)]; hud.tip(input.touch ? '下の1〜5の枠で武器が替わる。的は撃ち返してこない' : '1〜5の数字キーで武器が替わる。的は撃ち返してこない', 7);
+  const T = [put('grunt', 58, 0), put('grunt', 66, 0.28), put('grunt', 66, -0.28), put('heavy', 96, 0.1), put('flyer', 84, -0.5), put('elite', 84, 0.6)]; hud.tip(input.how('下の1〜5の枠で武器が替わる。的は撃ち返してこない', '1〜5の数字キーで武器が替わる。的は撃ち返してこない', 'RBで武器が替わる。的は撃ち返してこない'), 7);
   for (;;) { yield 0.5; P.hp = P.maxHp; T.forEach((m, i) => { if (!m.alive && !m.wait) { m.wait = true; g.later(1.6, () => { const [k, q] = m.dummy, n = (T[i] = g.spawn(k, g.foe, 1, q.x, q.z, { dropT: 0.8 })); n.brain = null; n.dummy = [k, q]; }); } }); }
 }
