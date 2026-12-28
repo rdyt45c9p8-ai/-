@@ -25,7 +25,7 @@ const gfx = {
     const L = this.level, cap = [1, 1.25, 1.6, 2][L]; this.dpr = Math.min(window.devicePixelRatio || 1, cap);
     const sm = [0, 1024, 1536, 2048][L]; renderer.shadowMap.enabled = sm > 0; sun.castShadow = sm > 0;
     if (sm) { sun.shadow.mapSize.set(sm, sm); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } const c = sun.shadow.camera, s = L > 2 ? 130 : 105; c.left = c.bottom = -s; c.right = c.top = s; c.near = 10; c.far = 700; c.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.35; }
-    if (composer) { composer.renderTarget1.dispose(); composer.renderTarget2.dispose(); composer = null; }
+    if (composer) { for (const p of composer.passes) p.dispose(); composer.renderTarget1.dispose(); composer.renderTarget2.dispose(); composer = null; }
     if (L > 0) {
       const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: L === 3 ? 4 : 2 });
       composer = new THREE.EffectComposer(renderer, rt); renderPass = new THREE.RenderPass(scene, camera);

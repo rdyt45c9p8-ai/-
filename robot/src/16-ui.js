@@ -6,7 +6,7 @@ const ui = {
   cur: null, tab: 'veh', sel: 0, look: '',
   init() {
     for (const sd of ['republic', 'empire']) if (!vehsOf(sd).includes(save.vehs[sd])) save.vehs[sd] = sd === 'republic' ? 'u1' : 'u10';
-    { const C = save.vs; C.side.forEach((sd, i) => { if (!SIDE[sd]) C.side[i] = sd = i ? 'empire' : 'republic'; if (!vehsOf(sd).includes(C.veh[i])) C.veh[i] = sd === 'republic' ? 'u1' : 'u10'; }); if (C.stage && !VS_STAGES.includes(C.stage)) C.stage = ''; if (![1, 2, 3].includes(C.need)) C.need = 2; if (![0, 60, 90].includes(C.time)) C.time = 90; if (!LEVEL[C.lv]) C.lv = 1; }
+    { const C = save.vs; C.side.forEach((sd, i) => { if (!SIDE[sd]) C.side[i] = sd = i % 3 ? 'empire' : 'republic'; if (!vehsOf(sd).includes(C.veh[i])) C.veh[i] = sd === 'republic' ? 'u1' : 'u10'; }); if (C.stage && !VS_STAGES.includes(C.stage)) C.stage = ''; if (![1, 2, 3].includes(C.need)) C.need = 2; if (![0, 60, 90].includes(C.time)) C.time = 90; if (!LEVEL[C.lv]) C.lv = 1; if (!Object.hasOwn(FORMS, C.form)) C.form = '1v1'; if (C.pair !== 'ally') C.pair = 'foe'; }
     document.addEventListener('click', (e) => { audio.start(); const b = e.target.closest('[data-go]'); if (b && !b.disabled) { audio.sfx('ui'); this.go(b.dataset.go); } });
     for (const b of document.querySelectorAll('[data-side-pick]')) b.addEventListener('click', () => { save.side = b.dataset.sidePick; save.store(); this.side(); });
     save.sets = save.sets.map((q) => (q && SIDE[q.side] && vehsOf(q.side).includes(q.veh) ? q : null)); this.initHangar();
@@ -23,7 +23,7 @@ const ui = {
       case 'missions': this.fresh('side'); this.sel = Math.min(4, save.cleared[save.side]); this.missions(); this.screen('missions'); break;
       case 'hangar': this.back = this.cur === 'pause' ? this.back : this.cur; this.tab = 'veh'; this.look = ''; this.fresh('hangar'); this.hangar(); this.screen('hangar'); audio.play('hangar'); break;
       case 'hangar-back': this.go(this.back === 'missions' || this.back === 'result' ? 'missions' : 'title'); break;
-      case 'versus': this.fresh('versus'); this.versus(); this.screen('versus'); audio.play('hangar'); break;
+      case 'versus': this.fresh('versus'); if (save.vs.net && net.phase === 'off') this.vt = 'n'; this.versus(); this.screen('versus'); audio.play('hangar'); break;
       case 'vs-start': if (save.vs.net) { if (net.on) net.ready(!net.ok); break; } this.launch(versus.mission(), 9); break;
       case 'help': case 'settings': this.over = this.cur; this.screen(n); break;
       case 'over-back': this.screen(this.over || 'title'); break;
@@ -45,7 +45,7 @@ const ui = {
   show(id) { this.look = id; const r = game.show && game.show[0]; if (r) { r.sel = id; r.hold(id || armsOf(save.side, save.veh, save.kit)[0]); } },
   // 設計図から切り出した絵
   pic(v, g, i, w, h, tall) { const B = BP[v], q = g === 'f' ? B.f : B[g][i], k = Math.min(w / q[2], h / q[3]), box = el('span', 'h-pic' + (tall ? ' tall' : '')), p = el('i', 'bp'); p.style.cssText = `width:${q[2] * k}px;height:${q[3] * k}px;background-size:${B.W * k}px ${B.H * k}px;background-position:${-q[0] * k}px ${-q[1] * k}px;background-image:url(${B.i})`; box.append(p); return box; },
-  launch(M, i) { this.screen('load'); $('ldName').textContent = M.name; $('ldGoal').textContent = M.goal || 'できるだけ長く戦い続ける'; audio.stop(); game.state = 'boot'; input.free(); setTimeout(() => { try { game.start(M, i); this.screen(null); } catch (e) { console.error(e); this.go(M.versus ? 'versus' : 'missions'); } }, 60); },
+  launch(M, i) { const gone = () => M.versus && save.vs.net && !net.live; this.screen('load'); $('ldName').textContent = M.name; $('ldGoal').textContent = M.goal || 'できるだけ長く戦い続ける'; audio.stop(); game.state = 'boot'; input.free(); setTimeout(() => { if (gone()) return this.go('versus'); try { game.start(M, i); this.screen(null); } catch (e) { console.error(e); this.go(M.versus ? 'versus' : 'missions'); } }, 60); },
   // オンラインでは、メニューを開いても対戦は止まらない
   pause() { if (game.state !== 'play' || game.over) return; const on = net.playing; $('pHead').textContent = on ? 'メニュー' : '一時停止'; $('pNote').hidden = !on; const q = (n) => document.querySelector(`#s-pause [data-go="${n}"]`); q('retry').hidden = on; q('quit').textContent = game.vs ? '対戦をやめる' : '作戦をやめる'; if (on) { net.menu = true; pad.still(); input.resetAll(); input.free(); this.screen('pause'); return; } game.state = 'pause'; pad.still(); input.resetAll(); input.mode(); input.free(); audio.thruster(0); this.screen('pause'); },
   resume() { net.menu = false; if (game.duo && game.vs) versus.fixDevs(game); this.screen(null); input.resetAll(); game.last = performance.now(); game.state = 'play'; input.mode(); },

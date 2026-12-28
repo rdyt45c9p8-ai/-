@@ -80,8 +80,8 @@ const save = {
   get tune() { const v = this.veh; return this.tunes[v] || (this.tunes[v] = fixTune()); },
   up: { armor: 0, gen: 0, fire: 0, blade: 0 },
   opt: { bgm: 7, se: 8, sens: 5, quality: 'auto', invertY: false, shake: true, rumble: true, level: 1 },
-  // 対戦の設定（0 が1P、1 が2PかCPU）
-  vs: { two: false, net: false, side: ['republic', 'empire'], veh: ['u1', 'u10'], stage: '', need: 2, time: 90, lv: 1, dev: ['', ''], set: ['', ''] },
+  // 対戦の設定（side、veh、set は、0 が1P、1 が2Pか1台目のCPU、2 と 3 がほかのCPU）。pair：2Pは敵か味方か、hc：ハンデ
+  vs: { two: false, net: false, form: '1v1', pair: 'foe', hc: true, side: ['republic', 'empire', 'empire', 'republic'], veh: ['u1', 'u10', 'u6', 'u3'], stage: '', need: 2, time: 90, lv: 1, dev: ['', ''], set: ['', '', '', ''] },
   load() {
     try {
       const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
@@ -91,7 +91,7 @@ const save = {
       Object.assign(this.cleared, d.cleared); Object.assign(this.best, d.best); Object.assign(this.up, d.up); Object.assign(this.opt, d.opt); for (const k of ['vehs', 'kits', 'paints']) if (d[k] && typeof d[k] === 'object') Object.assign(this[k], d[k]); for (const v in this.kits) this.kits[v] = fixKit(this.kits[v]);
       for (const k of ['looks', 'tunes']) if (d[k] && typeof d[k] === 'object') for (const v in d[k]) this[k][v] = (k === 'looks' ? fixLook : fixTune)(d[k][v]); this.mark = fixMark(d.mark);
       if (Array.isArray(d.sets)) this.sets = this.sets.map((_, i) => { const q = d.sets[i]; return q && typeof q.veh === 'string' && typeof q.side === 'string' ? { side: q.side, veh: q.veh, paint: whole(q.paint, 0, 99), kit: fixKit(q.kit), look: fixLook(q.look), tune: fixTune(q.tune) } : null; });
-      if (d.vs && typeof d.vs === 'object') for (const k in this.vs) { const a = this.vs[k], b = d.vs[k]; if (Array.isArray(a) ? Array.isArray(b) && b.length === 2 && b.every((q) => typeof q === 'string') : typeof b === typeof a) this.vs[k] = b; }
+      if (d.vs && typeof d.vs === 'object') for (const k in this.vs) { const a = this.vs[k], b = d.vs[k]; if (Array.isArray(a)) { if (Array.isArray(b)) this.vs[k] = a.map((q, i) => (typeof b[i] === 'string' ? b[i] : q)); } else if (typeof b === typeof a) this.vs[k] = b; }
     } catch (e) { /* 保存が読めない環境では初期値のまま遊べる */ }
   },
   store() {

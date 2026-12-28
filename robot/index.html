@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>銀河戦線 ARKAION</title>
-<meta name="claude:search" content="帝国軍と共和国軍に分かれて戦う、大型ロボットの3Dアクションゲーム。1号機から10号機までの設計図の機体と、戦車や戦闘機などの特殊車両に乗る。武器はメイン、サブ、肩に1つずつ付け、頭、腕、背中の部品も付け替える。色、模様、仕上げ、自分で描いた印で機体を飾り、組み合わせを8つまで保存できる。壊せる街、砂漠、氷原、月面を戦い抜く。陣営ごとに5つの作戦と、終わりのない無限戦線がある。CPUとの1対1の対戦、1台の画面を分けて遊ぶ2人対戦、部屋の番号でつなぐオンライン対戦もできる。スマホのタッチ操作、キーボードとマウス、Xboxのコントローラーで遊べる。">
+<meta name="claude:search" content="帝国軍と共和国軍に分かれて戦う、大型ロボットの3Dアクションゲーム。1号機から10号機までの設計図の機体と、戦車や戦闘機などの特殊車両に乗る。武器はメイン、サブ、肩に1つずつ付け、頭、腕、背中の部品も付け替える。色、模様、仕上げ、自分で描いた印で機体を飾り、組み合わせを8つまで保存できる。壊せる街、砂漠、氷原、月面を戦い抜く。陣営ごとに5つの作戦と、終わりのない無限戦線がある。1対1、1対1対1、2対1、2対2など6つの形式の対戦があり、CPUと、1台の画面を分けて2人で、部屋の番号でつないだオンラインで最大4人まで戦える。スマホのタッチ操作、キーボードとマウス、Xboxのコントローラーで遊べる。">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -201,22 +201,33 @@ body[data-screen="play"] #play { opacity: 1; pointer-events: auto; } body[data-s
 #vList { flex: 1; min-height: 0; } #vList .seg { margin-bottom: 8px; } #vList .seg button { min-height: 40px; font-size: 14px; }
 .v-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; } .v-chip { display: flex; align-items: center; gap: 8px; min-height: 60px; padding: 4px 6px 4px 4px; text-align: left; background: rgba(235, 230, 217, .08); border-left: 4px solid transparent; line-height: 1.25; min-width: 0; } .v-chip:not(:has(.h-pic)) { padding-left: 12px; } .v-chip .h-pic { width: 38px; height: 52px; } .v-chip b { display: block; font-weight: 900; font-size: clamp(13px, 1.65vw, 15px); letter-spacing: -.03em; white-space: nowrap; } .v-chip small { font-size: 12px; opacity: .8; white-space: nowrap; } .v-chip.sel { background: var(--bone); color: var(--soot); border-left-color: var(--paint); }
 .v-how { font-size: 13px; line-height: 1.6; color: var(--dim); margin-top: 10px; } #vGo { flex: none; margin-top: 10px; }
-.v-name { position: absolute !important; bottom: calc(24px + var(--sab)); width: calc(50% - min(430px, 50vw) / 2 - 40px); line-height: 1.25; text-shadow: 0 1px 10px #000; } #vA { left: calc(28px + var(--sal)); } #vB { right: calc(28px + var(--sar)); text-align: right; }
+.v-name { position: absolute !important; bottom: calc(24px + var(--sab)); width: calc(50% - min(430px, 50vw) / 2 - 40px); line-height: 1.25; text-shadow: 0 1px 10px #000; display: flex; flex-direction: column; gap: 10px; } .v-name.more { gap: 7px; text-shadow: 0 0 3px rgba(0, 0, 0, .9), 0 1px 10px #000; } #vA { left: calc(28px + var(--sal)); } #vB { right: calc(28px + var(--sar)); text-align: right; }
 .v-name b { display: block; font: 900 44px/1 var(--st); color: var(--paint); } .v-name span { display: block; font-weight: 900; font-size: clamp(15px, 1.86vw, 28px); white-space: nowrap; letter-spacing: -.02em; } .v-name small { display: block; font-size: 13px; margin-top: 2px; opacity: .85; }
+.v-name.more b { font-size: 25px; } .v-name.more span { font-size: clamp(14px, 1.6vw, 21px); line-height: 1.2; } .v-name.more small { font-size: 12px; margin: 0; } .v-one:empty { display: none; }
+body.pad .v-name.more { bottom: calc(48px + var(--sab)); } /* 形式を選ぶ絵 */
+.f-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 6px; } .f-chip { min-height: 62px; padding: 7px 4px 6px; background: rgba(235, 230, 217, .08); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; } .f-chip b { font-weight: 900; font-size: 15px; line-height: 1.2; white-space: nowrap; letter-spacing: -.02em; } .f-chip.sel { background: var(--bone); color: var(--soot); } .f-chip:disabled { opacity: .35; }
+.f-pic { display: flex; gap: 11px; } .f-pic span { display: flex; gap: 3px; } .f-pic i { width: 11px; height: 17px; clip-path: polygon(28% 0, 72% 0, 72% 26%, 100% 26%, 100% 68%, 82% 68%, 82% 100%, 58% 100%, 58% 74%, 42% 74%, 42% 100%, 18% 100%, 18% 68%, 0 68%, 0 26%, 28% 26%); } .f-chip.sel i { filter: saturate(1.5) brightness(.72); }
+/* 部屋の席 */
+.s-list { display: grid; gap: 4px; margin: 4px 0 8px; } #vList .s-row { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 12px; text-align: left; background: rgba(235, 230, 217, .1); border-left: 5px solid var(--c); } .s-row b { font-weight: 900; font-size: 16px; color: var(--c); min-width: 3em; white-space: nowrap; } .s-row span { flex: 1; font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .s-row small { font-size: 13px; white-space: nowrap; color: var(--dim); } .s-row:not(:disabled) small { color: var(--bone); } .s-row.me { background: rgba(235, 230, 217, .2); } .s-vs { font: 700 13px/1 var(--jp); font-style: normal; text-align: center; color: var(--dim); padding: 1px 0; } #vList .r-make { font-size: 18px; } .r-web { display: block; padding: 12px; margin: 10px 0 4px; text-align: center; font-weight: 900; font-size: 16px; background: var(--bone); color: var(--soot); text-decoration: none; }
 /* オンラインの部屋 */
 .r-msg { background: var(--bone); color: var(--soot); font-weight: 700; font-size: 14px; line-height: 1.5; padding: 8px 12px; margin-bottom: 10px; } .r-or { font-size: 14px; color: var(--dim); margin: 14px 0 8px; } .r-big { font-weight: 900; font-size: 20px; margin: 12px 0 18px; } #vList > .go { width: 100%; }
 .r-num { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; margin-bottom: 8px; } .r-num span { height: 46px; display: grid; place-items: center; font: 900 32px/1 var(--st); background: rgba(8, 9, 10, .5); border-bottom: 3px solid rgba(235, 230, 217, .3); } .r-num .now { border-bottom-color: var(--paint); }
 .r-keys { display: grid; grid-template-columns: repeat(5, 1fr) 1.3fr; gap: 5px; margin-bottom: 5px; } .r-keys button { min-height: 46px; background: rgba(235, 230, 217, .12); font-weight: 800; } .r-keys:not(.two) .key { font: 800 24px/1 var(--st); } .r-keys.two { grid-template-columns: 1fr 1fr; } .r-keys.two :only-child { grid-column: 1 / -1; } #vList .r-in { background: var(--bone); color: var(--soot); font-weight: 900; min-height: 46px; padding: 0 16px; } #vList .r-keys:not(.two) .r-in { padding: 0; font-size: 16px; } .r-del { font-size: 14px; } #vList .r-in:disabled { opacity: .35; } .r-code { font: 900 62px/1 var(--st); letter-spacing: .02em; color: var(--paint); } #vList .r-code { margin: 0 0 10px; }
-.rule label b { font-weight: 800; } #pNote { font-size: 14px; color: var(--dim); margin: -4px 0 12px; }
+.rule label b { font-weight: 800; margin-left: auto; } #vList .r-no { width: 100%; margin-top: 4px; } #pNote { font-size: 14px; color: var(--dim); margin: -4px 0 12px; }
 /* 結果 */
-#s-versus-end .sheet { width: min(560px, 100%); } #wHead { font-size: clamp(34px, 8vh, 60px); margin: 0; } #wName { font-weight: 700; color: var(--paint); } #wTable { margin: 8px 0; } #wTable th { text-align: center; font-weight: 500; color: var(--dim); } #wTable td { width: 30%; font: 800 23px/1.35 var(--st); opacity: .7; } #wTable td:last-child { text-align: right; padding-right: 0; } #wTable .hi { opacity: 1; } #wTable .big td { font-size: 42px; line-height: 1.1; } #wTable .w-who td { font-size: 20px; opacity: 1; } #wNote { font-size: 14px; }
+#s-versus-end .sheet { width: min(560px, 100%); } #wHead { font-size: clamp(34px, 8vh, 60px); margin: 0; } #wName { font-weight: 700; color: var(--paint); } #wTable { margin: 8px 0; } #wTable th { text-align: center; font-weight: 500; color: var(--dim); } #wTable td { width: 30%; font: 800 23px/1.35 var(--st); opacity: .7; } #wTable td:last-child { text-align: right; padding-right: 0; } #wTable .hi { opacity: 1; } #wTable .big td { font-size: 42px; line-height: 1.1; } #wTable .w-who td { font-size: 20px; opacity: 1; } #wTable.wide th { text-align: left; font-size: 13px; padding-right: 4px; } #wTable.wide td { width: auto; text-align: right; padding: 4px 0 4px 8px; font-size: 20px; } #wTable.wide .big td { font-size: 32px; } #wTable.wide .w-who td { font: 900 17px/1.3 var(--jp); white-space: nowrap; } #wNote { font-size: 14px; }
 
 /* ── 対戦中の表示 ── */
 #duel { position: absolute; left: 50%; top: calc(12px + var(--sat)); transform: translateX(-50%); display: none; align-items: center; gap: 10px; pointer-events: none; text-shadow: 0 1px 8px #000; } #duel.on { display: flex; } #duel b { font: 900 38px/1 var(--st); min-width: 46px; text-align: center; } #duel b:empty { min-width: 10px; } #duel b.low { color: #ff6a4a; } #duel span { display: flex; gap: 5px; } #duel span:first-child { flex-direction: row-reverse; } #duel i { width: 15px; height: 15px; box-shadow: inset 0 0 0 2px rgba(235, 230, 217, .8); transform: rotate(45deg); background: rgba(16, 17, 18, .5); } #duel i.on { background: #ffd23c; box-shadow: none; } #duel.on ~ #comm { top: calc(110px + var(--sat)); }
+#duel u { min-width: 26px; padding: 1px 6px 0; font: 900 24px/1.05 var(--st); text-align: center; text-decoration: none; text-shadow: none; color: var(--soot); }
+/* 3台以上：ほかの機体の耐久と、観戦中の表示 */
+#crew { position: absolute; left: 50%; top: calc(56px + var(--sat)); width: min(400px, 36vw); transform: translateX(-50%); display: none; gap: 8px; pointer-events: none; text-shadow: 0 1px 6px #000; } #crew.on { display: flex; } #crew div { flex: 1; min-width: 0; } #crew b { display: table; font-weight: 900; font-size: 13px; line-height: 1.3; color: var(--c); white-space: nowrap; background: rgba(16, 17, 18, .62); padding: 0 6px; } #crew span { display: block; height: 7px; background: rgba(16, 17, 18, .62); } #crew i { display: block; height: 100%; background: var(--c); transform-origin: left; } #crew .dead { opacity: .4; } #crew .dead b { text-decoration: line-through; }
+#watch { position: absolute; left: 50%; bottom: calc(26px + var(--sab)); transform: translateX(-50%); display: none; background: var(--bone); color: var(--soot); font-weight: 900; font-size: 15px; line-height: 1.4; padding: 5px 16px; white-space: nowrap; pointer-events: none; } #watch.on { display: block; } .cine #crew, .cine #watch { opacity: 0; }
+.out #arms, .out #padk { opacity: 0; } .out #stat { opacity: .35; } .out #btns button:not(.b-next) { visibility: hidden; }
 #play:has(#duel.on) #boss { top: calc(54px + var(--sat)); width: min(420px, 33vw); } .cine #duel, .cine #boss { opacity: 0 !important; }
 /* 2つに分けた画面 */
 body.split #play { background: none; } #play.duo { overflow: hidden; container-type: size; } #play.duo.atL { right: 50%; border-right: 2px solid #0c0d0e; --sar: 0px; } #play.duo.atR { left: 50%; border-left: 2px solid #0c0d0e; --sal: 0px; } #play.duo.atT { bottom: 50%; border-bottom: 2px solid #0c0d0e; --sab: 0px; } #play.duo.atB { top: 50%; border-top: 2px solid #0c0d0e; --sat: 0px; } #play.duo.flip { transform: rotate(180deg); --sab: env(safe-area-inset-top, 0px); --sat: 0px; border-bottom: 0; border-top: 2px solid #0c0d0e; }
-.duo #stat { width: 34cqw; max-width: 240px; left: calc(12px + var(--sal)); top: calc(8px + var(--sat)); } .duo #hpn { font-size: 28px; } .duo .bar.hp { height: 9px; } .duo #goal, .duo #comm, .duo #boss, .duo #combo { display: none; } .duo #tag { font-size: 12px; padding: 1px 8px; }
+.duo #stat { width: 34cqw; max-width: 240px; left: calc(12px + var(--sal)); top: calc(8px + var(--sat)); } .duo #hpn { font-size: 28px; } .duo .bar.hp { height: 9px; } .duo #goal, .duo #comm, .duo #boss, .duo #combo, .duo #crew { display: none; } .duo #watch { font-size: 13px; padding: 3px 10px; bottom: calc(10px + var(--sab)); left: 50cqw; } .duo #duel u { min-width: 20px; padding: 1px 4px 0; font-size: 18px; } .duo #tag { font-size: 12px; padding: 1px 8px; }
 .duo #duel { top: calc(8px + var(--sat)); gap: 7px; left: 52cqw; } .duo #duel b { font-size: 28px; min-width: 34px; } .duo #duel i { width: 11px; height: 11px; } .duo #duel span { gap: 4px; }
 .duo #btnPause { right: calc(78px + var(--sar)); top: calc(6px + var(--sat)); width: 36px; height: 40px; } .duo:not(.touch) #btnPause { display: none; }
 .duo #note { font-size: clamp(22px, 9cqw, 48px); top: 30cqh; } .duo #cut div { bottom: 16cqh; padding: 6px 14%; gap: 14px; } .duo #cut span { font-size: clamp(22px, 10cqw, 70px); } .duo #cut small { font-size: clamp(16px, 5.4cqw, 38px); }
@@ -231,10 +242,10 @@ body.split #play { background: none; } #play.duo { overflow: hidden; container-t
 @media (orientation: portrait) {
   .v-wrap { left: 0; right: 0; width: auto; transform: none; top: auto; bottom: 0; height: 57%; padding: 12px 16px calc(16px + var(--sab)); clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%); } .v-name { bottom: 58.5%; width: 46%; } #vA { left: calc(16px + var(--sal)); } #vB { right: calc(16px + var(--sar)); } .v-name b { font-size: 34px; } #duel { top: calc(12px + var(--sat)); left: 50%; }
   .pad .v-wrap { padding-bottom: calc(66px + var(--sab)); }
-  #play:not(.duo):has(#duel.on) #boss { top: calc(116px + var(--sat)); width: calc(100% - 150px); } #play:not(.duo) #duel { top: calc(84px + var(--sat)); left: calc(50% - 60px); }
+  #play:not(.duo):has(#duel.on) #boss { top: calc(116px + var(--sat)); width: calc(100% - 150px); } #play:not(.duo) #crew { top: calc(122px + var(--sat)); left: 16px; width: calc(100% - 150px); transform: none; } .v-name.more, body.pad .v-name.more { bottom: 58%; gap: 4px; } .v-name.more b { font-size: 20px; } .v-name.more span { font-size: 13px; } .v-name.more small { display: none; } #watch { bottom: calc(300px + var(--sab)); } #play:not(.duo) #duel { top: calc(84px + var(--sat)); left: calc(50% - 60px); }
 }
 @media (orientation: landscape) and (max-height: 480px) { .h-wrap { position: relative; padding-top: 10px; padding-bottom: 12px; } .h-head { min-height: 38px; padding-right: 108px; } .h-head h2 { font-size: 20px; white-space: nowrap; } #hTry { position: absolute; top: 10px; right: 18px; margin: 0; min-height: 38px; padding: 0 14px; font-size: 15px; } #s-hangar:not([data-leaf="up"]) .h-head > p { display: none; } #s-hangar[data-leaf="up"] .h-head h2 { display: none; } .h-wrap .tabs { margin: 4px 0 6px; } #hSub { margin-bottom: 6px; } .dots { width: min(100% - 130px, 206px); } }
-@media (orientation: landscape) and (max-height: 480px) { .v-wrap { top: calc(8px + var(--sat)); bottom: calc(8px + var(--sab)); padding: 8px 12px 10px; } #vGo { padding: 9px 20px; margin-top: 6px; } .v-wrap .tabs { margin: 4px 0 6px; } .v-name b { font-size: 34px; } .v-name { bottom: calc(14px + var(--sab)); } #wTable { margin: 2px 0; } #wTable td { font-size: 19px; line-height: 1.2; } #wTable .big td { font-size: 30px; } #wTable th, #wTable td { padding-top: 3px; padding-bottom: 3px; } .pad .v-name { bottom: calc(48px + var(--sab)); } .pad .v-wrap { bottom: calc(40px + var(--sab)); } }
+@media (orientation: landscape) and (max-height: 480px) { .v-wrap { top: calc(8px + var(--sat)); bottom: calc(8px + var(--sab)); padding: 8px 12px 10px; } #vGo { padding: 9px 20px; margin-top: 6px; } .v-wrap .tabs { margin: 4px 0 6px; } .v-name b { font-size: 34px; } .v-name { bottom: calc(14px + var(--sab)); } .v-name.more b { font-size: 21px; } .v-name.more small { display: none; } .f-chip { min-height: 54px; } #vList .r-code { font-size: 40px; margin: 0 0 6px; } #vList .r-or { margin: 2px 0; font-size: 13px; } #vList .s-row { min-height: 40px; padding: 2px 10px; } .s-list { gap: 3px; } .s-vs { display: none; } #wTable { margin: 2px 0; } #wTable.wide td { font-size: 16px; line-height: 1.1; padding-top: 2px; padding-bottom: 2px; } #wTable.wide th { padding-top: 2px; padding-bottom: 2px; line-height: 1.2; } #wTable.wide .big td { font-size: 21px; } #wTable.wide .w-who td { font-size: 15px; } #wTable td { font-size: 19px; line-height: 1.2; } #wTable .big td { font-size: 30px; } #wTable th, #wTable td { padding-top: 3px; padding-bottom: 3px; } .pad .v-name { bottom: calc(48px + var(--sab)); } .pad .v-wrap { bottom: calc(40px + var(--sab)); } }
 
 @media (prefers-reduced-motion: reduce) { #note.on, #cut div, #btns .b-awk.ready { animation-duration: .01s; animation-iteration-count: 1; } }
 @media (orientation: portrait) and (max-height: 720px) { #s-hangar[data-leaf="draw"] .h-wrap { height: 58%; } .h-wrap { position: relative; padding-top: 10px; padding-bottom: 12px; } .h-head { min-height: 38px; padding-right: 104px; } .h-head h2 { font-size: 20px; white-space: nowrap; } #hTry { position: absolute; top: 10px; right: 16px; margin: 0; min-height: 38px; padding: 0 14px; font-size: 15px; } #s-hangar:not([data-leaf="up"]) .h-head > p { display: none; } #s-hangar[data-leaf="up"] .h-head h2 { display: none; } }
@@ -260,6 +271,8 @@ body.split #play { background: none; } #play.duo { overflow: hidden; container-t
   </div>
   <div id="boss"><span id="bossN"></span><div class="bar"><i id="bossL"></i><i id="bossB"></i></div></div>
   <div id="duel"><span></span><b></b><span></span></div>
+  <div id="crew"></div>
+  <div id="watch"></div>
   <div id="comm"><b id="commN"></b><p id="commT"></p></div>
   <div id="tip"></div>
   <div id="note"></div>
@@ -324,10 +337,10 @@ body.split #play { background: none; } #play.duo { overflow: hidden; container-t
 
 <section class="screen" id="s-versus">
   <button class="back" data-go="title">戻る</button>
-  <p class="v-name" id="vA"><b></b><span></span><small></small></p><p class="v-name" id="vB"><b></b><span></span><small></small></p>
+  <div class="v-name" id="vA"></div><div class="v-name" id="vB"></div>
   <div class="v-wrap">
     <div class="seg"><button data-two="">CPUと対戦</button><button data-two="1">2人で対戦</button><button data-two="net">オンライン</button></div>
-    <div class="tabs" role="tablist"><button data-vt="0" role="tab">1Pの機体</button><button data-vt="1" role="tab">CPUの機体</button><button data-vt="2" role="tab">ルール</button></div>
+    <div class="tabs" role="tablist" id="vTabs"></div>
     <div id="vList" class="scroll"></div>
     <button class="go" id="vGo" data-go="vs-start">対戦を始める</button>
   </div>
@@ -372,10 +385,13 @@ body.split #play { background: none; } #play.duo { overflow: hidden; container-t
     <h3>対戦</h3>
     <ul>
       <li>タイトルの「対戦する」から始める。相手は、CPU、同じ端末の人、オンラインの人の3種類。</li>
+      <li>形式は6つ。1対1、1対1対1、1対1対1対1、2対1、1対2、2対2。「ルール」の上から選ぶ。</li>
+      <li>味方は緑、敵は組ごとに違う色で出る。倒れたあとは、残りの機体を観戦できる。「標的」で見る相手を替える。</li>
+      <li>2対1では、1機の側が互角になるように強くなる。ルールの「ハンデ」で止められる。</li>
       <li>2人で対戦：1つの画面を2つに分ける。端末をたてに置くと、向かい合って遊べる。</li>
       <li>コントローラーが2台あれば1人に1台ずつ、1台なら画面のタッチかキーボードと組み合わせる。</li>
-      <li>オンライン：1人が「部屋を作る」を押し、6けたの番号を相手に伝える。相手はその番号を入れて「入る」を押す。</li>
-      <li>時間が切れたときは、耐久の残りの割合が多いほうの勝ち。同じなら引き分けで、両方に1本入る。</li>
+      <li>オンライン：1人が「部屋を作る」を押し、6けたの番号を相手に伝える。相手はその番号を入れて「入る」を押す。形式によって4人まで入れて、足りない席はCPUが入る。</li>
+      <li>時間が切れたときは、耐久の残りの割合がいちばん多い組の勝ち。同じなら引き分けで、同じだった組に1本ずつ入る。</li>
       <li>対戦では格納庫の強化が効かない。武器、部品、塗装、調整はそのまま使える。</li>
     </ul>
     <table class="keys2">
@@ -4538,8 +4554,8 @@ const save = {
   get tune() { const v = this.veh; return this.tunes[v] || (this.tunes[v] = fixTune()); },
   up: { armor: 0, gen: 0, fire: 0, blade: 0 },
   opt: { bgm: 7, se: 8, sens: 5, quality: 'auto', invertY: false, shake: true, rumble: true, level: 1 },
-  // 対戦の設定（0 が1P、1 が2PかCPU）
-  vs: { two: false, net: false, side: ['republic', 'empire'], veh: ['u1', 'u10'], stage: '', need: 2, time: 90, lv: 1, dev: ['', ''], set: ['', ''] },
+  // 対戦の設定（side、veh、set は、0 が1P、1 が2Pか1台目のCPU、2 と 3 がほかのCPU）。pair：2Pは敵か味方か、hc：ハンデ
+  vs: { two: false, net: false, form: '1v1', pair: 'foe', hc: true, side: ['republic', 'empire', 'empire', 'republic'], veh: ['u1', 'u10', 'u6', 'u3'], stage: '', need: 2, time: 90, lv: 1, dev: ['', ''], set: ['', '', '', ''] },
   load() {
     try {
       const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
@@ -4549,7 +4565,7 @@ const save = {
       Object.assign(this.cleared, d.cleared); Object.assign(this.best, d.best); Object.assign(this.up, d.up); Object.assign(this.opt, d.opt); for (const k of ['vehs', 'kits', 'paints']) if (d[k] && typeof d[k] === 'object') Object.assign(this[k], d[k]); for (const v in this.kits) this.kits[v] = fixKit(this.kits[v]);
       for (const k of ['looks', 'tunes']) if (d[k] && typeof d[k] === 'object') for (const v in d[k]) this[k][v] = (k === 'looks' ? fixLook : fixTune)(d[k][v]); this.mark = fixMark(d.mark);
       if (Array.isArray(d.sets)) this.sets = this.sets.map((_, i) => { const q = d.sets[i]; return q && typeof q.veh === 'string' && typeof q.side === 'string' ? { side: q.side, veh: q.veh, paint: whole(q.paint, 0, 99), kit: fixKit(q.kit), look: fixLook(q.look), tune: fixTune(q.tune) } : null; });
-      if (d.vs && typeof d.vs === 'object') for (const k in this.vs) { const a = this.vs[k], b = d.vs[k]; if (Array.isArray(a) ? Array.isArray(b) && b.length === 2 && b.every((q) => typeof q === 'string') : typeof b === typeof a) this.vs[k] = b; }
+      if (d.vs && typeof d.vs === 'object') for (const k in this.vs) { const a = this.vs[k], b = d.vs[k]; if (Array.isArray(a)) { if (Array.isArray(b)) this.vs[k] = a.map((q, i) => (typeof b[i] === 'string' ? b[i] : q)); } else if (typeof b === typeof a) this.vs[k] = b; }
     } catch (e) { /* 保存が読めない環境では初期値のまま遊べる */ }
   },
   store() {
@@ -6548,7 +6564,7 @@ const gfx = {
     const L = this.level, cap = [1, 1.25, 1.6, 2][L]; this.dpr = Math.min(window.devicePixelRatio || 1, cap);
     const sm = [0, 1024, 1536, 2048][L]; renderer.shadowMap.enabled = sm > 0; sun.castShadow = sm > 0;
     if (sm) { sun.shadow.mapSize.set(sm, sm); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } const c = sun.shadow.camera, s = L > 2 ? 130 : 105; c.left = c.bottom = -s; c.right = c.top = s; c.near = 10; c.far = 700; c.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.35; }
-    if (composer) { composer.renderTarget1.dispose(); composer.renderTarget2.dispose(); composer = null; }
+    if (composer) { for (const p of composer.passes) p.dispose(); composer.renderTarget1.dispose(); composer.renderTarget2.dispose(); composer = null; }
     if (L > 0) {
       const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: L === 3 ? 4 : 2 });
       composer = new THREE.EffectComposer(renderer, rt); renderPass = new THREE.RenderPass(scene, camera);
@@ -6984,7 +7000,7 @@ const LEVEL = [{ name: 'やさしい', dmg: 0.5, hp: 0.85, atk: 0.7 }, { name: '
 
 class Mech {
   constructor(kind, side, team, x, z, o = {}) {
-    this.ace = kind === 'ace'; this.veh = o.veh || 'ace'; const K = (this.K = this.ace ? VEH[this.veh].K : KIND[kind]); this.kind = kind; this.side = side; this.team = team; this.player = !!o.player; this.net = !!o.net; this.wire = !!o.wire; if (this.net) this.N = { on: false, t: 0, rel: false, F: 0, yaw: 0, chg: 0, p: V3(), v: V3(), a: V3() }; this.sideD = 1; this.name = o.name || (this.ace ? vehName(side, this.veh) : SIDE[side].names[kind]);
+    this.ace = kind === 'ace'; this.veh = o.veh || 'ace'; const K = (this.K = this.ace ? VEH[this.veh].K : KIND[kind]); this.kind = kind; this.side = side; this.team = team; this.player = !!o.player; this.net = !!o.net; this.wire = !!o.wire; if (this.net) this.N = { on: false, t: 0, k: -1, b: -1, rel: false, F: 0, yaw: 0, chg: 0, p: V3(), v: V3(), a: V3() }; this.sideD = 1; this.name = o.name || (this.ace ? vehName(side, this.veh) : SIDE[side].names[kind]);
     const S = SIDE[side], kit = (this.kit = o.kit || KIT0); this.man = this.ace && !!MODS[this.veh]; this.mod = tuned(this.man ? modOf(this.veh, kit) : MOD0, o.tune); const own = o.look && o.look.c.w; this.beamC = col(own || (this.man ? UNIT[this.veh].pal.w : S.beam)); this.pod = this.man ? MODS[this.veh].s[kit.s] : null; this.under = this.man ? MODS[this.veh].a[kit.a].u : null; this.podT = 0; this.underT = 0; this.ecmT = 0; this.camoT = 0; this.markU = 0; this.lastShot = -9; this.hid = 0;
     this.model = this.ace ? vehModel(side, this.veh, o.paint || 0, kit, o.look) : foeModel(kind, side);
     this.rig = new Rig(this.model, K.scale, { blade: (this.ace ? VEH[this.veh].blade : kind === 'elite' || kind === 'grunt') ? own || S.blade : null, bladeLen: this.ace ? 12.5 : 9, look: o.look, mark: o.mark }); scene.add(this.rig.group);
@@ -7015,14 +7031,14 @@ class Mech {
     const src = o.src, sm = src && src.mod; if (sm && sm.crit && o.type !== 'melee' && Math.random() < sm.crit) { d *= 2; o.crit = true; } if (o.mark || sm && sm.smark && o.type === 'shot') this.markU = game.time + (o.mark || 6); if (game.time < this.markU) d *= 1.3; if (o.type === 'blast') d *= this.mod.blast; if (sm && sm.hunt && this.hp < this.maxHp * 0.5) d *= sm.hunt; const px = o.from ? o.from.x - this.pos.x : 0, pz = o.from ? o.from.z - this.pos.z : 1, front = o.from ? Math.abs(angDiff(this.yaw, Math.atan2(px, pz))) < 1.35 : false;
     if (front) d *= this.mod.front; if (this.guard && front && !o.pierce) {
       if (this.gT < Math.max(0.24, this.mod.jg)) { // ジャストガード
-        audio.sfx('parry', this.center); fx.add({ x: this.center.x, y: this.center.y, z: this.center.z, life: 0.35, s0: 10, s1: 40, cell: 3, c: C_WHITE, k: 2, ease: 1 }); if (this.stat) this.stat.jg++; if (src && src.net) this.tell('J', o.type === 'melee' ? 1 : 0); game.pop('ジャストガード', this.center, '#ffffff', 1.2); this.gain(12); if (this.mod.jgen) { this.en = this.maxEn; this.heat = false; } if (this.player) game.hitstop(0.09);
+        audio.sfx('parry', this.center); fx.add({ x: this.center.x, y: this.center.y, z: this.center.z, life: 0.35, s0: 10, s1: 40, cell: 3, c: C_WHITE, k: 2, ease: 1 }); if (this.stat) this.stat.jg++; this.tell('J', o.type === 'melee' ? 1 : 0, src && src.no >= 0 ? src.no : -1); game.pop('ジャストガード', this.center, '#ffffff', 1.2); this.gain(12); if (this.mod.jgen) { this.en = this.maxEn; this.heat = false; } if (this.player) game.hitstop(0.09);
         if (o.type === 'melee' && src && src.alive) src.stagger(1.5, this.pos, 30); return -1;
       }
       d *= 0.15; this.en -= d * 0.35 * this.mod.guardC; audio.sfx('guard', this.center); this.shieldV = 1; o.st = 0; o.launch = 0; o.push = (o.push || 0) * 0.5; if (this.en <= 0) this.overheat();
     }
     d = Math.max(1, d); if (this.mod.thorn && o.type === 'melee' && src && src.alive && !o.thorn) { const s = src; game.later(0.02, () => s.alive && s.damage(this.mod.thorn * this.dmgMul, { src: this, from: this.pos, st: 60, type: 'melee', thorn: 1 })); }
     if (this.bar > 0) { const k = Math.min(this.bar, d); this.bar -= k; this.barV = 1; d = Math.max(0.5, d - k); if (this.bar <= 0) { audio.sfx('guard', this.center); fx.sparks(this.center, 26, 40, this.beamC, 3); if (this.player) this.hud.note('バリア消失'); } }
-    this.hp -= d; this.flashV = Math.min(1, this.flashV + 0.35 + d / 400); this.jolt = Math.min(1, this.jolt + 0.3 + d / 260); this.gain(d * (this.player ? 0.05 : 0.02)); this.lastHit = this.t; if (src && src.net) this.tell('h', r1(d), o.crit ? 1 : 0);
+    this.hp -= d; this.flashV = Math.min(1, this.flashV + 0.35 + d / 400); this.jolt = Math.min(1, this.jolt + 0.3 + d / 260); this.gain(d * (this.player ? 0.05 : 0.02)); this.lastHit = this.t; if (src && src !== this && src.no >= 0) this.tell('h', r1(d), o.crit ? 1 : 0, src.no);
     if (src && src.gain && src !== this) src.gain(d * 0.045); if (src && src !== this && src.team !== this.team) { if (src.stat) { src.stat.dmg += d; src.stat.hit++; } if (src.player) { game.dealt += d; src.hud.damage(this.center, d, o.crit); } } if (this.player) { this.hud.hurt(d / this.maxHp, px, pz); game.taken += d; game.shake(0.2 + d / 260, this); }
     if (o.push) { const l = hyp(px, pz) || 1; this.vel.x -= (px / l) * o.push; this.vel.z -= (pz / l) * o.push; }
     if (this.minHp && this.hp < this.minHp) this.hp = this.minHp;
@@ -7035,7 +7051,7 @@ class Mech {
   launch(p, px, pz) { if (this.net || this.K.fixed) return; if (this.kind === 'heavy' || this.K.heavy) return this.stagger(this.K.heavy ? 0.8 : 1.3, null); const l = hyp(px, pz) || 1; this.poise = 0; this.set('fly'); this.ground = false; this.pos.y += 1; this.vel.set((-px / l) * p, 22 + p * 0.12, (-pz / l) * p); }
   overheat() { this.en = 0; this.heat = true; this.boosting = false; this.guard = false; if (this.player) { audio.sfx('overheat'); this.hud.note('オーバーヒート'); } }
   die(o = {}) {
-    if (!this.alive) return; if (this.wire) this.tell('K', game.vs.round); this.alive = false; this.part.alive = false; this.set('dead'); this.boosting = false; this.deathT = o.quick ? 0.01 : this.player ? 1.3 : this.ace ? 2.2 : rand(0.15, 0.5); this.rig.setBlades(false, 1); game.onKill(this, o);
+    if (!this.alive) return; this.tell('K', this.wire ? game.vs.round : 0, o.src && o.src.no >= 0 ? o.src.no : -1); this.alive = false; this.part.alive = false; this.set('dead'); this.boosting = false; this.deathT = o.quick ? 0.01 : this.player ? 1.3 : this.ace ? 2.2 : rand(0.15, 0.5); this.rig.setBlades(false, 1); game.onKill(this, o);
   }
   explode() {
     this.gone = true; const k = this.kind === 'heavy' || this.kind === 'turret' ? 1.7 : this.ace ? 2.1 : 1.25, p = _v3.copy(this.center); fx.boom(p, k); audio.sfx(k > 1.5 ? 'bigboom' : 'boom', p, 1.2); game.quake(p, 1.4, 160, 0.1, 1); game.stage.blast(p, 16 * k, 160 * k);
@@ -7130,7 +7146,7 @@ class Mech {
   // ── リミッター解除と必殺技 ──
   tryAwaken() { if (!this.ace) return; if (this.awake > 0) { if (this.player || this.awake < 8) this.startUlt(); return; } if (this.gauge < 100) return; this.set('awaken'); this.tell('A'); this.shot = false; this.guard = false; audio.sfx('awaken', this.center); if (this.player) this.hud.cut('リミッター解除', vehEn(this.side, this.veh)); }
   burst() { this.awake = 14; this.gauge = 100; this.en = this.maxEn; this.heat = false; for (const A of this.arms) { A.n = A.W.ammo; A.cd = 0; A.dry = false; } const p = this.center; fx.add({ x: p.x, y: p.y, z: p.z, life: 0.6, s0: 10, s1: 95, cell: 3, c: this.beamC, k: 2.4, ease: 1 }); fx.add({ x: p.x, y: p.y, z: p.z, life: 0.22, s0: 40, s1: 14, cell: 0, c: C_WHITE, k: 1.6 }); fx.flash(p, 6000, this.beamC); fx.dust(this.pos, 2.6); game.shake(1); for (const e of game.ents) if (e.team !== this.team && e.alive && e.pos.distanceTo(this.pos) < 38) e.damage(40, { src: this, from: this.pos, st: 200, push: 45 }); }
-  startUlt() { if (this.player && game.focus) return; const T = this.tgt && this.tgt.alive ? this.tgt : game.bestFoe(this); if (!T) return; this.mt = T; this.set('ult'); this.tell('U'); this.ultS = 0; this.guard = false; this.yaw = Math.atan2(T.pos.x - this.pos.x, T.pos.z - this.pos.z); audio.sfx('charge', this.center, 1.6); if (this.player) { game.focus = { by: this, t: 0 }; this.hud.cut('オーバードライブ', this.ultN); } this.ultA = this.pos.clone(); if (this.stat) this.stat.ult++; if (!this.ribbon) this.ribbon = new Ribbon(SIDE[this.side].blade); }
+  startUlt() { if (this.player && game.focus && !this.net) return; const T = this.tgt && this.tgt.alive ? this.tgt : game.bestFoe(this); if (!T) return; this.mt = T; this.set('ult'); this.tell('U'); this.ultS = 0; this.guard = false; this.yaw = Math.atan2(T.pos.x - this.pos.x, T.pos.z - this.pos.z); audio.sfx('charge', this.center, 1.6); if (this.player) { if (!game.focus) game.focus = { by: this, t: 0 }; this.hud.cut('オーバードライブ', this.ultN); } this.ultA = this.pos.clone(); if (this.stat) this.stat.ult++; if (!this.ribbon) this.ribbon = new Ribbon(SIDE[this.side].blade); }
   ult(dt) {
     const T = this.mt; this.vel.set(0, 0, 0); this.inv = 0.3; if (this.ultS === 0) { if (Math.random() < 0.8) { _v0.copy(this.center).add(_v1.set(randS(9), randS(9), randS(9))); fx.arc(this.center, _v0, this.beamC, 3, 4); } if (this.st > 0.75) { this.ultS = 1; this.st = 0; this.ultA.copy(this.pos); const a = this.yaw, d = Math.min(230, hyp(T.pos.x - this.pos.x, T.pos.z - this.pos.z) + 42); this.ultB = V3(this.pos.x + Math.sin(a) * d, 0, this.pos.z + Math.cos(a) * d); const R = hyp(this.ultB.x, this.ultB.z); if (R > game.stage.R - 8) { this.ultB.x *= (game.stage.R - 8) / R; this.ultB.z *= (game.stage.R - 8) / R; } this.ultB.y = Math.max(game.stage.h(this.ultB.x, this.ultB.z), this.pos.y > 6 ? this.pos.y : -99); audio.sfx('dash', this.center, 2); audio.sfx('swing', this.center, 2); } return this.ultHand(POSES.ultra); }
     if (this.ultS === 1) { const u = easeOut(this.st / 0.16); this.pos.lerpVectors(this.ultA, this.ultB, u); const h = game.stage.h(this.pos.x, this.pos.z); if (this.pos.y < h) this.pos.y = h; if (this.st > 0.16) { this.ultS = 2; this.st = 0; const A = this.ultA.clone(), B = this.pos.clone(); A.y += 9; B.y += 9; this.ultL = [A, B]; } return this.ultHand(seqPose(SLASH[0].keys, 0.25)); }
@@ -7554,7 +7570,7 @@ Object.assign(FIRE, {
   camo(m, W) { m.camoT = W.T; audio.sfx('swap', m.center, 1.3); pulse(m.center.clone(), 16, 0.5, m.beamC, 0); },
   // 敵が狙うおとり
   decoy(m, W) {
-    const a = m.yaw + PI / 2 * m.sideD, p = V3(m.pos.x + Math.sin(a) * 34, 0, m.pos.z + Math.cos(a) * 34); p.y = game.stage.h(p.x, p.z); const o = { team: m.team, alive: true, kind: 'decoy', pos: p, vel: V3(), state: 'move', decoy: true, K: m.K, name: m.name, hp: m.hp, maxHp: m.maxHp }, q = { owner: o, pos: V3(p.x, p.y + 9, p.z), r: 4, alive: true, main: true }; o.parts = [q]; o.center = q.pos; game.decoys.push(o); audio.sfx('dash', p); if (m.player) m.hud.tag('おとり展開中', W.T); for (const e of game.ents) if (e.brain && e.team !== m.team) { e.tgt = q; e.brain.re = W.T * rand(0.7, 1); } else if (e.player && e.team !== m.team) e.tgt = q;
+    const a = m.yaw + PI / 2 * m.sideD, p = V3(m.pos.x + Math.sin(a) * 34, 0, m.pos.z + Math.cos(a) * 34); p.y = game.stage.h(p.x, p.z); const o = { team: m.team, no: m.no, tag: m.tag, alive: true, kind: 'decoy', pos: p, vel: V3(), state: 'move', decoy: true, K: m.K, name: m.name, hp: m.hp, maxHp: m.maxHp }, q = { owner: o, pos: V3(p.x, p.y + 9, p.z), r: 4, alive: true, main: true }; o.parts = [q]; o.center = q.pos; game.decoys.push(o); audio.sfx('dash', p); if (m.player) m.hud.tag('おとり展開中', W.T); for (const e of game.ents) if (e.brain && e.team !== m.team) { e.tgt = q; e.brain.re = W.T * rand(0.7, 1); } else if (e.player && e.team !== m.team) e.tgt = q;
     let t = 0; game.procs.push((dt) => { t += dt; if (t > W.T || !m.alive) { o.alive = q.alive = false; game.decoys = game.decoys.filter((d) => d !== o); fx.sparks(q.pos, 30, 30, m.beamC); return false; } const f = Math.random() < 0.1 ? 0.3 : 0.85, c = m.beamC; for (const [y, w, h] of [[14, 3, 3], [10.5, 7, 6], [5, 5, 9]]) fx.quad(p.x, p.y + y, p.z, w * 1.7, h * 1.5, 12, c.r * 1.8, c.g * 1.8, c.b * 1.8, f, 1); fx.quad(p.x, p.y + 0.8, p.z, 17, 17, 3, c.r * 2, c.g * 2, c.b * 2, f, 1, 2); return true; });
   },
   leap(m, W) { m.set('move'); m.vel.y = 66 * Math.sqrt(game.stage.grav + 0.2); m.vel.x += Math.sin(m.yaw) * 26; m.vel.z += Math.cos(m.yaw) * 26; m.ground = false; m.pos.y += 1; m.inv = Math.max(m.inv, 0.4); const p = m.pos.clone(); p.y += 3; audio.sfx('dash', p, 1.8); audio.sfx('boom', p, 0.7); fx.dust(m.pos, 3); fx.boom(p, 0.9, { nochunk: true }); hitArea(m, m.team, p, 22, W.dmg * power(m), { st: 160, push: 40 }); if (m.player) game.shake(0.7, m); },
@@ -7621,10 +7637,10 @@ const FOE = {
 };
 class Brain {
   constructor(m) { this.m = m; this.cd = rand(1.4, 3.4); this.sd = pick([-1, 1]); this.swT = rand(1, 3); this.re = 0; this.q = null; this.mode = 'strafe'; this.modeT = 0; this.seen = 0; this.lead = 0.5; }
-  // 狙う相手を選ぶ
+  // 狙う相手を選ぶ。対戦では、もう狙われている機体を後まわしにして、1台に集まりすぎないようにする
   find() {
     const m = this.m; let best = null, bs = 1e9; for (const d of game.decoys) if (d.team !== m.team && d.alive) return d.parts[0];
-    for (const e of game.ents) { if (e.team === m.team || !e.alive || e.state === 'drop' || e.hidden && !(m.mod && m.mod.seek) && e.pos.distanceTo(m.pos) > 24) continue; for (const p of e.parts) { if (!p.alive || p.lock === false) continue; const s = p.pos.distanceTo(m.pos) * (e.player ? 0.62 : 1) * (p.weak ? 0.8 : 1); if (s < bs) { bs = s; best = p; } } }
+    for (const e of game.ents) { if (e.team === m.team || !e.alive || e.state === 'drop' || e.hidden && !(m.mod && m.mod.seek) && e.pos.distanceTo(m.pos) > 24) continue; let k = game.vs ? 1 : e.player ? 0.62 : 1; if (game.vs) for (const q of game.vs.m) if (q !== m && q.alive && q.tgt && q.tgt.owner === e) k *= 1.3; for (const p of e.parts) { if (!p.alive || p.lock === false) continue; const s = p.pos.distanceTo(m.pos) * k * (p.weak ? 0.8 : 1); if (s < bs) { bs = s; best = p; } } }
     return best;
   }
   token() { let n = 0; for (const e of game.ents) if (e !== this.m && e.brain && e.brain.q && e.tgt && e.tgt.owner === game.player) n++; return n < [2, 3, 5][game.lv]; }
@@ -7661,7 +7677,7 @@ class Brain {
   }
   // エース機どうしの戦い方
   ace(dt, T, O, ux, uz, d) {
-    const m = this.m, c = m.ctrl, foe = m.team === 1, lv = game.lv, rage = m.hp < m.maxHp * 0.5; this.modeT -= dt; if (this.gd > 0) { this.gd -= dt; c.guard = true; } if (this.bt === undefined) { this.bt = 1; this.ck = 0.6; }
+    const m = this.m, c = m.ctrl, foe = m.team === 1 || !!game.vs, lv = game.lv, rage = m.hp < m.maxHp * 0.5; this.modeT -= dt; if (this.gd > 0) { this.gd -= dt; c.guard = true; } if (this.bt === undefined) { this.bt = 1; this.ck = 0.6; }
     if (m.busy) { if (m.state === 'slash' && Math.random() < dt * 12) c.melee = true; return; }
     // 斬りかかられたら防ぐか、よける
     const att = O.mt && O.mt.owner === m && (O.state === 'lunge' || O.state === 'slash'); if (att && d < 42 && O.st !== this.last && !this.rx) { this.rx = 0.5; const r = Math.random(); if (r < [0.18, 0.32, 0.5][lv]) { this.gd = 0.55; c.guard = true; } else if (r < [0.4, 0.62, 0.8][lv]) { c.mx = -ux * 0.6 + uz * this.sd; c.mz = -uz * 0.6 - ux * this.sd; c.dash = true; } } if (this.rx > 0) this.rx -= dt; else this.rx = 0;
@@ -7908,12 +7924,12 @@ const pad = {
   mark(e, scroll = true) { if (this.at !== e) { if (this.at) this.at.classList.remove('at'); this.at = e; } if (!e) return; e.classList.add('at'); const p = e.closest(LISTS); this.pos = p ? [p.id, [...p.querySelectorAll('button')].indexOf(e)] : null; this.mem[ui.cur] = e; if (scroll) (e.closest('label') || e).scrollIntoView({ block: 'nearest' }); this.hint(); },
   first() {
     const n = ui.cur, I = this.items().filter((e) => !e.hidden), q = (s) => I.find((e) => e.matches(s)), m = this.mem[n];
-    if (n === 'versus') return q('.v-chip.sel') || q('#vList .go') || q('.key') || q('#vList select') || I[0]; if (n === 'side') return q('[aria-pressed="true"]'); if (n === 'missions') return q('.m-row.sel') || q('[data-go="launch"]'); if (n === 'hangar') return q('.dots') || q('#hList .sel') || q('#hList button'); if (n === 'pause' && this.from !== 'help' && this.from !== 'settings') return q('.go'); if (n === 'settings') return I[0]; return (n !== 'result' && m && I.includes(m) && m) || q('.go') || I[0];
+    if (n === 'versus') return q('.v-chip.sel') || q('.f-chip.sel') || q('#vList .go') || q('.key') || q('#vList select') || I[0]; if (n === 'side') return q('[aria-pressed="true"]'); if (n === 'missions') return q('.m-row.sel') || q('[data-go="launch"]'); if (n === 'hangar') return q('.dots') || q('#hList .sel') || q('#hList button'); if (n === 'pause' && this.from !== 'help' && this.from !== 'settings') return q('.go'); if (n === 'settings') return I[0]; return (n !== 'result' && m && I.includes(m) && m) || q('.go') || I[0];
   },
   // 一覧が作り直されたら、同じ番目を指し直す
   fix() { if (this.scr !== ui.cur) { this.from = this.scr; this.scr = ui.cur; this.mark(this.first() || null, ui.cur !== 'result' && ui.cur !== 'help'); return; } if (this.at && this.at.isConnected && this.at.offsetParent) return; const p = this.pos && $(this.pos[0]), L = p ? [...p.querySelectorAll('button')] : []; this.mark(L[Math.min(L.length - 1, Math.max(0, this.pos ? this.pos[1] : 0))] || this.first() || null); },
   hint() {
-    const L = (PAD_KEYS[ui.cur] || []).map((q) => q.slice()), a = this.at; if (a && L.length) { const f = L.find((q) => q[0] === 'A'); if (f) { if (a.matches('.m-row')) f[1] = '出撃'; if (a.matches('#hList .h-row')) f[1] = { veh: 'この機体に乗る', m1: 'メインに付ける', m2: 'サブに付ける', s: '肩に付ける', up: '強化する', fin: 'この仕上げにする', set: a.matches('.empty') ? '保存する' : '呼び出す' }[ui.tab] || '付ける'; if (a.matches('.hues button, .p-chip')) f[1] = 'この色にする'; if (a.matches('.w-slot')) f[1] = 'ここを替える'; if (a.matches('.c-chip')) f[1] = '選ぶ'; if (a.matches('.dots')) f[1] = '塗る、消す'; } if (a.matches('.v-chip') && f) f[1] = 'この機体にする'; if (a.matches('input[type="range"], select')) L.unshift(['LR', '変える']); }
+    const L = (PAD_KEYS[ui.cur] || []).map((q) => q.slice()), a = this.at; if (a && L.length) { const f = L.find((q) => q[0] === 'A'); if (f) { if (a.matches('.m-row')) f[1] = '出撃'; if (a.matches('#hList .h-row')) f[1] = { veh: 'この機体に乗る', m1: 'メインに付ける', m2: 'サブに付ける', s: '肩に付ける', up: '強化する', fin: 'この仕上げにする', set: a.matches('.empty') ? '保存する' : '呼び出す' }[ui.tab] || '付ける'; if (a.matches('.hues button, .p-chip')) f[1] = 'この色にする'; if (a.matches('.w-slot')) f[1] = 'ここを替える'; if (a.matches('.c-chip')) f[1] = '選ぶ'; if (a.matches('.dots')) f[1] = '塗る、消す'; } if (a.matches('.v-chip') && f) f[1] = 'この機体にする'; if (a.matches('.f-chip') && f) f[1] = 'この形式にする'; if (a.matches('.s-row') && f) f[1] = 'この席に移る'; if (a.matches('input[type="range"], select')) L.unshift(['LR', '変える']); }
     const s = JSON.stringify(L), K = $('keys'); if (this.hs === s) return; this.hs = s; K.replaceChildren(...L.map(([k, t]) => { const w = el('span', 'key'); w.append(padKey(k)); if (t) w.append(t); return w; }));
   },
   // 押した向きで、いちばん近い項目へ移る
@@ -7961,17 +7977,24 @@ function padKey(k) { const e = el('kbd', 'pk pk-' + k.toLowerCase(), k === 'LR' 
 // ───────── 戦闘中の表示 ─────────
 const hud = {
   pops: [], warns: [], hurts: [], comms: [], edge: 0,
-  init(root = $('play')) { const get = (n) => (n === 'play' ? root : root.querySelector('#' + n)); this.root = root; this.cv = get('mark'); this.g = this.cv.getContext('2d'); this.el = {}; for (const n of ['hp', 'hpn', 'hpl', 'en', 'gauge', 'goal', 'comm', 'commN', 'commT', 'note', 'cut', 'cutA', 'cutB', 'boss', 'bossN', 'bossB', 'bossL', 'hurt', 'white', 'awk', 'rack', 'play', 'mini', 'combo', 'barH', 'tag', 'padY', 'tip', 'duel']) this.el[n] = get(n); this.resize(); },
+  init(root = $('play')) { const get = (n) => (n === 'play' ? root : root.querySelector('#' + n)); this.root = root; this.cv = get('mark'); this.g = this.cv.getContext('2d'); this.el = {}; for (const n of ['hp', 'hpn', 'hpl', 'en', 'gauge', 'goal', 'comm', 'commN', 'commT', 'note', 'cut', 'cutA', 'cutB', 'boss', 'bossN', 'bossB', 'bossL', 'hurt', 'white', 'awk', 'rack', 'play', 'mini', 'combo', 'barH', 'tag', 'padY', 'tip', 'duel', 'crew', 'watch']) this.el[n] = get(n); this.resize(); },
   resize() { if (!this.cv) return; const d = Math.min(2, devicePixelRatio || 1); this.d = d; this.w = this.root.clientWidth || innerWidth; this.h = this.root.clientHeight || innerHeight; this.cv.width = this.w * d; this.cv.height = this.h * d; const cs = getComputedStyle(this.root), n = (v) => parseFloat(cs.getPropertyValue(v)) || 0; this.sat = n('--sat'); this.sar = n('--sar'); },
-  reset() { this.pops.length = this.warns.length = this.hurts.length = this.comms.length = 0; this.cur = null; this.el.comm.classList.remove('on'); this.el.note.classList.remove('on'); this.el.cut.classList.remove('on'); this.el.boss.classList.remove('on'); this.el.hurt.style.opacity = 0; this.el.white.style.opacity = 0; this.wh = 0; this.goal(''); this.last = {}; this.hitN = 0; this.nt = 0; },
+  reset() { this.pops.length = this.warns.length = this.hurts.length = this.comms.length = 0; this.cur = null; this.el.comm.classList.remove('on'); this.el.note.classList.remove('on'); this.el.cut.classList.remove('on'); this.el.boss.classList.remove('on'); this.el.hurt.style.opacity = 0; this.el.white.style.opacity = 0; this.wh = 0; this.goal(''); this.last = {}; this.hitN = 0; this.nt = 0; this.crew([]); this.see(''); this.el.play.classList.remove('out'); },
   pop(t, p, c = '#fff', k = 1) { this.pops.push({ t, p: p.clone(), c, k, u: 0, life: 0.9, up: 5 }); },
   damage(p, d, crit) { const now = game.time; const q = this.pops.find((o) => o.dmg && o.u < 0.22 && o.p.distanceTo(p) < 9); this.hitT = now; this.hitN = now - (this.lastH || -9) < 1.6 ? this.hitN + 1 : 1; this.lastH = now; if (q) { q.dmg += d; q.t = String(Math.round(q.dmg)); q.crit = q.crit || crit; q.u = 0.05; return; } this.pops.push({ t: String(Math.round(d)), dmg: d, p: p.clone().add(V3(randS(3), 4 + randS(2), randS(3))), c: '#fff', crit, k: 1, u: 0, life: 0.75, up: 7 }); if (this.pops.length > 26) this.pops.shift(); },
   hurt(f, x, z) { this.hurts.push({ a: Math.atan2(x, z), u: 0 }); this.hv = Math.min(1, (this.hv || 0) + 0.35 + f * 3); if (this.hurts.length > 5) this.hurts.shift(); },
   note(t) { const e = this.el.note; e.textContent = t; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); this.nt = 2.2; },
   cut(a, b) { const e = this.el.cut; this.el.cutA.textContent = a; this.el.cutB.textContent = b; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); this.ct = 1.25; },
   white(v) { this.wh = v; },
-  // 対戦の表示：自分の勝ち、残り時間、相手の勝ち
-  duel(me, foe, need, t) { const k = me + '/' + foe + '/' + need + '/' + t, e = this.el.duel; if (this.dk === k) return; this.dk = k; e.classList.add('on'); const pips = (n) => Array.from({ length: need }, (_, i) => el('i', i < n ? 'on' : '')); e.children[0].replaceChildren(...pips(me)); e.children[1].textContent = t; e.children[1].classList.toggle('low', t !== '' && t <= 10); e.children[2].replaceChildren(...pips(foe)); },
+  // 対戦の表示：自分の組の取った数、残り時間、ほかの組の取った数。3組以上のときは色と数字で出す
+  duel(L, need, t) {
+    const k = L.join('/') + '/' + need + '/' + t, e = this.el.duel; if (this.dk === k) return; this.dk = k; e.classList.add('on'); const pips = ([n, c]) => { if (!c) return Array.from({ length: need }, (_, i) => el('i', i < n ? 'on' : '')); const u = el('u', '', String(n)); u.style.background = c; return [u]; };
+    e.children[0].replaceChildren(...pips(L[0])); e.children[1].textContent = t; e.children[1].classList.toggle('low', t !== '' && t <= 10); e.children[2].replaceChildren(...L.slice(1).flatMap(pips));
+  },
+  // 3台以上の対戦：ほかの機体の耐久を並べて出す
+  crew(L, me) { const E = this.el.crew; this.cw = L.map((m) => { const d = el('div'), w = el('span'), i = el('i'); d.style.setProperty('--c', game.tint(m.team, me)); w.append(i); d.append(el('b', '', m.tag), w); return { m, d, i, v: -1, on: null }; }); E.replaceChildren(...this.cw.map((q) => q.d)); E.classList.toggle('on', !!L.length); },
+  // 倒れたあとの「観戦中」の表示
+  see(t) { if (this.wt === t) return; this.wt = t; this.el.watch.textContent = t; this.el.watch.classList.toggle('on', !!t); },
   warn(m) { this.warns.push({ m, u: 0 }); if (this.warns.length > 4) this.warns.shift(); audio.sfx('alert'); },
   goal(t) { if (this.el.goal.textContent !== t) this.el.goal.textContent = t; },
   say(n, t) { this.comms.push([n, t]); },
@@ -8008,29 +8031,29 @@ const hud = {
     if (this.nt > 0 && (this.nt -= dt) <= 0) this.el.note.classList.remove('on'); if (this.ct > 0 && (this.ct -= dt) <= 0) this.el.cut.classList.remove('on');
     // 通信は1文字ずつ
     const c = this.cur; if (c) { c.u += dt; const n = Math.min(c.t.length, Math.floor(c.u * 26)); if (n !== c.n) { c.n = n; this.el.commT.textContent = c.t.slice(0, n); if (n % 3 === 1) audio.sfx('talk'); } if (c.u > c.t.length / 26 + 1.5 + c.t.length * 0.035) { this.cur = null; if (!this.comms.length) this.el.comm.classList.remove('on'); } } else if (this.comms.length) { const [n, t] = this.comms.shift(); this.cur = { t, u: 0, n: 0 }; this.el.commN.textContent = n; this.el.commT.textContent = ''; this.el.comm.classList.add('on'); }
-    const hn = this.hitN > 2 && game.time - this.lastH < 1.6 ? this.hitN + ' ヒット' : ''; this.text('combo', hn); this.draw(dt, m);
+    const hn = this.hitN > 2 && game.time - this.lastH < 1.6 ? this.hitN + ' ヒット' : ''; this.text('combo', hn); for (const q of this.cw) { const v = Math.round(clamp01(q.m.hp / q.m.maxHp) * 100) / 100, on = q.m.alive; if (q.v !== v) { q.v = v; q.i.style.transform = `scaleX(${v})`; } if (q.on !== on) { q.on = on; q.d.classList.toggle('dead', !on); } } this.cls('play', 'out', !!game.vs && game.vs.n > 2 && !m.alive); this.draw(dt, game.watch || m);
   },
   draw(dt, m) {
-    const g = this.g, W = this.w, H = this.h, s = _o1; g.setTransform(this.d, 0, 0, this.d, 0, 0); g.clearRect(0, 0, W, H); if (game.cine) return; const ink = '#f1ecdf', hot = m.side === 'republic' ? '#ff5b3c' : '#6cc6ff'; g.lineJoin = 'miter'; g.textAlign = 'center';
+    const g = this.g, W = this.w, H = this.h, s = _o1; g.setTransform(this.d, 0, 0, this.d, 0, 0); g.clearRect(0, 0, W, H); if (game.cine) return; const ink = '#f1ecdf', me = game.player, many = !!game.vs && game.vs.n > 2, hot = me.side === 'republic' ? '#ff5b3c' : '#6cc6ff', C = (e) => (many ? game.tint(e.team) : e.team === me.team ? ALLY_C : hot); g.lineJoin = 'miter'; g.textAlign = 'center';
     const F = (px, w = 700) => `${w} ${px}px "Big Shoulders Stencil","Zen Kaku Gothic New",sans-serif`;
-    for (const e of game.ents) { if (e === m || !e.alive || e.state === 'drop' && e.st < 0.3 || game.unseen(e)) continue; const foe = e.team !== m.team, tp = m.tgt && m.tgt.owner === e ? m.tgt : null; const p = tp || e.parts.find((q) => q.alive) || e.parts[0]; this.proj(p.pos, s); if (s.in) { if (tp) continue; const top = _v3.copy(p.pos); top.y += p.r + 7; this.proj(top, s); g.fillStyle = foe ? hot : '#9fd8a8'; g.globalAlpha = 0.85; g.beginPath(); g.moveTo(s.x - 6, s.y - 9); g.lineTo(s.x + 6, s.y - 9); g.lineTo(s.x, s.y); g.fill(); g.globalAlpha = 1; } else if (foe) this.arrow(g, e, s, hot, W, H); }
+    for (const e of game.ents) { if (e === m || !e.alive || e.state === 'drop' && e.st < 0.3 || game.unseen(e)) continue; const foe = e.team !== me.team, tp = m.tgt && m.tgt.owner === e ? m.tgt : null, c = C(e); const p = tp || e.parts.find((q) => q.alive) || e.parts[0]; this.proj(p.pos, s); if (s.in) { if (tp) continue; const top = _v3.copy(p.pos); top.y += p.r + 7; this.proj(top, s); g.fillStyle = c; g.globalAlpha = 0.85; g.beginPath(); g.moveTo(s.x - 6, s.y - 9); g.lineTo(s.x + 6, s.y - 9); g.lineTo(s.x, s.y); g.fill(); if (many && e.tag) { const y = s.y - 17; g.fillStyle = 'rgba(16,17,18,.62)'; g.fillRect(s.x - 22, y, 44, 4); g.fillStyle = c; g.fillRect(s.x - 22, y, 44 * clamp01(e.hp / e.maxHp), 4); g.font = F(13, 700); g.fillStyle = ink; g.shadowColor = 'rgba(0,0,0,.75)'; g.shadowBlur = 5; g.fillText(e.tag, s.x, y - 5); g.shadowBlur = 0; } g.globalAlpha = 1; } else if (foe || many) this.arrow(g, e, s, c, W, H); }
     // 印をつけた敵
-    for (const e of game.ents) if (e.alive && e.team !== m.team && game.time < (e.markU || 0)) { this.proj(e.kind === 'boss' ? e.core.pos : e.center, s); if (!s.in) continue; const r = 13 + Math.sin(game.time * 7) * 2; g.strokeStyle = '#ffd23c'; g.lineWidth = 2.6; g.beginPath(); g.moveTo(s.x, s.y - r); g.lineTo(s.x + r, s.y); g.lineTo(s.x, s.y + r); g.lineTo(s.x - r, s.y); g.closePath(); g.stroke(); }
+    for (const e of game.ents) if (e.alive && e.team !== me.team && game.time < (e.markU || 0)) { this.proj(e.kind === 'boss' ? e.core.pos : e.center, s); if (!s.in) continue; const r = 13 + Math.sin(game.time * 7) * 2; g.strokeStyle = '#ffd23c'; g.lineWidth = 2.6; g.beginPath(); g.moveTo(s.x, s.y - r); g.lineTo(s.x + r, s.y); g.lineTo(s.x, s.y + r); g.lineTo(s.x - r, s.y); g.closePath(); g.stroke(); }
     // ロック中の相手
     const T = m.tgt; if (T && T.alive) { this.proj(T.pos, s); if (s.in) { const d = T.pos.distanceTo(camera.position), r = clamp((T.r * 1.55 * H) / (d * 2 * Math.tan((camera.fov * PI) / 360)), 20, H * 0.3); this.tr = damp(this.tr || 60, r, 14, dt); const R = this.tr, k = R * 0.36, O = T.owner; g.strokeStyle = ink; g.lineWidth = 2.4; g.beginPath(); for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { g.moveTo(s.x + a * R, s.y + b * (R - k)); g.lineTo(s.x + a * R, s.y + b * R); g.lineTo(s.x + a * (R - k), s.y + b * R); } g.stroke();
-      const hv = T.max < 1e8 && T.max ? T.hp / T.max : O.hp / O.maxHp, w = clamp(R * 2, 70, 130), y = s.y - R - 14; g.fillStyle = 'rgba(16,17,18,.62)'; g.fillRect(s.x - w / 2, y, w, 5); g.fillStyle = hot; g.fillRect(s.x - w / 2, y, w * clamp01(hv), 5); g.font = F(14, 700); g.fillStyle = ink; g.shadowColor = 'rgba(0,0,0,.75)'; g.shadowBlur = 5; g.fillText(T.max ? T.name : O.name, s.x, y - 6); g.font = F(15, 700); g.fillText(Math.round(T.pos.distanceTo(m.center) * 1.2) + ' m', s.x, s.y + R + 17); g.shadowBlur = 0; } else this.arrow(g, T.owner, s, ink, W, H, true); }
+      const hv = T.max < 1e8 && T.max ? T.hp / T.max : O.hp / O.maxHp, w = clamp(R * 2, 70, 130), y = s.y - R - 14; g.fillStyle = 'rgba(16,17,18,.62)'; g.fillRect(s.x - w / 2, y, w, 5); g.fillStyle = C(O); g.fillRect(s.x - w / 2, y, w * clamp01(hv), 5); g.font = F(14, 700); g.fillStyle = ink; g.shadowColor = 'rgba(0,0,0,.75)'; g.shadowBlur = 5; g.fillText(T.max ? T.name : many && O.tag ? O.tag + ' ' + O.name : O.name, s.x, y - 6); g.font = F(15, 700); g.fillText(Math.round(T.pos.distanceTo(m.center) * 1.2) + ' m', s.x, s.y + R + 17); g.shadowBlur = 0; } else this.arrow(g, T.owner, s, ink, W, H, true); }
     // 照準
-    this.proj(m.aim, s); if (!s.b) { const hit = clamp01(1 - (game.time - (this.hitT ?? -9)) / 0.16), r = 9 + hit * 5; g.strokeStyle = hit > 0 ? '#ffffff' : ink; g.lineWidth = 2; g.globalAlpha = 0.9; g.beginPath(); g.arc(s.x, s.y, 2, 0, TAU); for (let i = 0; i < 4; i++) { const a = i * PI / 2 + (hit > 0 ? PI / 4 : 0); g.moveTo(s.x + Math.cos(a) * r, s.y + Math.sin(a) * r); g.lineTo(s.x + Math.cos(a) * (r + 7), s.y + Math.sin(a) * (r + 7)); } g.stroke(); g.globalAlpha = 1; }
+    this.proj(m.aim, s); if (!s.b && m === me && m.alive) { const hit = clamp01(1 - (game.time - (this.hitT ?? -9)) / 0.16), r = 9 + hit * 5; g.strokeStyle = hit > 0 ? '#ffffff' : ink; g.lineWidth = 2; g.globalAlpha = 0.9; g.beginPath(); g.arc(s.x, s.y, 2, 0, TAU); for (let i = 0; i < 4; i++) { const a = i * PI / 2 + (hit > 0 ? PI / 4 : 0); g.moveTo(s.x + Math.cos(a) * r, s.y + Math.sin(a) * r); g.lineTo(s.x + Math.cos(a) * (r + 7), s.y + Math.sin(a) * (r + 7)); } g.stroke(); g.globalAlpha = 1; }
     // 斬りかかってくる敵などの警告
     for (let i = this.warns.length - 1; i >= 0; i--) { const w = this.warns[i]; w.u += dt; if (w.u > 1.1 || !w.m.alive) { this.warns.splice(i, 1); continue; } this.proj(w.m.center, s); if (!s.in) this.arrow(g, w.m, s, '#ffd23c', W, H, true); if (s.in) { const y = s.y - 34; g.globalAlpha = w.u % 0.2 < 0.13 ? 1 : 0.35; g.fillStyle = '#ffd23c'; g.beginPath(); g.moveTo(s.x, y - 26); g.lineTo(s.x + 17, y + 4); g.lineTo(s.x - 17, y + 4); g.fill(); g.fillStyle = '#17181a'; g.font = F(22, 900); g.fillText('!', s.x, y + 1); g.globalAlpha = 1; } }
     // 数字
     for (let i = this.pops.length - 1; i >= 0; i--) { const o = this.pops[i]; o.u += dt; if (o.u > o.life) { this.pops.splice(i, 1); continue; } _v3.copy(o.p); _v3.y += o.up * easeOut(o.u / o.life); this.proj(_v3, s); if (!s.in) continue; const z = (o.dmg ? clamp(17 + Math.sqrt(o.dmg) * 0.75, 19, 44) : 24) * o.k * (1 + 0.7 * Math.pow(1 - clamp01(o.u / 0.12), 2)); g.globalAlpha = clamp01((o.life - o.u) * 4); g.font = F(z, 800); g.lineWidth = 4; g.strokeStyle = 'rgba(14,14,15,.8)'; g.strokeText(o.t, s.x, s.y); g.fillStyle = o.crit ? '#ffd23c' : o.c; g.fillText(o.t, s.x, s.y); } g.globalAlpha = 1;
     // 被弾した向き
     for (let i = this.hurts.length - 1; i >= 0; i--) { const h = this.hurts[i]; h.u += dt; if (h.u > 1) { this.hurts.splice(i, 1); continue; } const a = -angDiff(game.camYaw, h.a) - PI / 2, R = Math.min(W, H) * 0.3; g.strokeStyle = '#ff4a30'; g.globalAlpha = 1 - h.u; g.lineWidth = 9; g.beginPath(); g.arc(W / 2, H * 0.47, R, a - 0.24, a + 0.24); g.stroke(); g.globalAlpha = 1; }
-    if (this.edge > 0) { this.edge -= dt; g.font = F(18, 700); g.fillStyle = '#ffd23c'; g.fillText('作戦区域の端', W / 2, H * 0.3); } this.radar(g, m, W, H, hot, ink);
+    if (this.edge > 0) { this.edge -= dt; g.font = F(18, 700); g.fillStyle = '#ffd23c'; g.fillText('作戦区域の端', W / 2, H * 0.3); } this.radar(g, m, W, H, C, ink);
   },
-  arrow(g, e, s, c, W, H, big) { const a = -angDiff(game.camYaw, Math.atan2(e.pos.x - game.player.pos.x, e.pos.z - game.player.pos.z)) - PI / 2, rx = W * 0.5 - 34, ry = H * (gfx.portrait ? 0.24 : 0.36), x = W / 2 + Math.cos(a) * rx, y = H * (gfx.portrait ? 0.4 : 0.48) + Math.sin(a) * ry, k = big ? 13 : 9; g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = c; g.beginPath(); g.moveTo(k, 0); g.lineTo(-k * 0.7, -k * 0.8); g.lineTo(-k * 0.2, 0); g.lineTo(-k * 0.7, k * 0.8); g.fill(); g.restore(); },
-  radar(g, m, W, H, hot, ink) { const R = game.duo ? 30 : gfx.portrait ? 38 : Math.min(48, H * 0.12), x = W - R - (game.duo ? 10 : 16) - this.sar, y = R + (game.duo ? 10 : 14) + this.sat + (gfx.portrait && !game.duo ? 50 : 0), S = R / 190; g.fillStyle = 'rgba(18,19,20,.5)'; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill(); g.strokeStyle = 'rgba(241,236,223,.35)'; g.lineWidth = 1.5; g.stroke(); g.save(); g.beginPath(); g.arc(x, y, R, 0, TAU); g.clip(); g.fillStyle = 'rgba(241,236,223,.09)'; g.beginPath(); g.moveTo(x, y); g.arc(x, y, R, -PI / 2 - 0.55, -PI / 2 + 0.55); g.fill(); const s = Math.sin(game.camYaw), c = Math.cos(game.camYaw); for (const e of game.ents) { if (e === m || !e.alive || game.unseen(e)) continue; let dx = (e.pos.x - m.pos.x) * S, dz = (e.pos.z - m.pos.z) * S, X = -(dx * c - dz * s), Y = -(dx * s + dz * c); const l = hyp(X, Y); if (l > R - 4) { X *= (R - 4) / l; Y *= (R - 4) / l; } g.fillStyle = e.team === m.team ? '#9fd8a8' : hot; const k = e.kind === 'boss' ? 7 : e.ace ? 4.6 : 3; g.fillRect(x + X - k / 2, y + Y - k / 2, k * 1.4, k * 1.4); } g.restore(); g.fillStyle = ink; g.beginPath(); g.moveTo(x, y - 5); g.lineTo(x + 4, y + 4); g.lineTo(x - 4, y + 4); g.fill(); },
+  arrow(g, e, s, c, W, H, big) { const a = -angDiff(game.camYaw, Math.atan2(e.pos.x - (game.watch || game.player).pos.x, e.pos.z - (game.watch || game.player).pos.z)) - PI / 2, rx = W * 0.5 - 34, ry = H * (gfx.portrait ? 0.24 : 0.36), x = W / 2 + Math.cos(a) * rx, y = H * (gfx.portrait ? 0.4 : 0.48) + Math.sin(a) * ry, k = big ? 13 : 9; g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = c; g.beginPath(); g.moveTo(k, 0); g.lineTo(-k * 0.7, -k * 0.8); g.lineTo(-k * 0.2, 0); g.lineTo(-k * 0.7, k * 0.8); g.fill(); g.restore(); },
+  radar(g, m, W, H, C, ink) { const R = game.duo ? 30 : gfx.portrait ? 38 : Math.min(48, H * 0.12), x = W - R - (game.duo ? 10 : 16) - this.sar, y = R + (game.duo ? 10 : 14) + this.sat + (gfx.portrait && !game.duo ? 50 : 0), S = R / 190; g.fillStyle = 'rgba(18,19,20,.5)'; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill(); g.strokeStyle = 'rgba(241,236,223,.35)'; g.lineWidth = 1.5; g.stroke(); g.save(); g.beginPath(); g.arc(x, y, R, 0, TAU); g.clip(); g.fillStyle = 'rgba(241,236,223,.09)'; g.beginPath(); g.moveTo(x, y); g.arc(x, y, R, -PI / 2 - 0.55, -PI / 2 + 0.55); g.fill(); const s = Math.sin(game.camYaw), c = Math.cos(game.camYaw); for (const e of game.ents) { if (e === m || !e.alive || game.unseen(e)) continue; let dx = (e.pos.x - m.pos.x) * S, dz = (e.pos.z - m.pos.z) * S, X = -(dx * c - dz * s), Y = -(dx * s + dz * c); const l = hyp(X, Y); if (l > R - 4) { X *= (R - 4) / l; Y *= (R - 4) / l; } g.fillStyle = C(e); const k = e.kind === 'boss' ? 7 : e.ace ? 4.6 : 3; g.fillRect(x + X - k / 2, y + Y - k / 2, k * 1.4, k * 1.4); } g.restore(); g.fillStyle = ink; g.beginPath(); g.moveTo(x, y - 5); g.lineTo(x + 4, y + 4); g.lineTo(x - 4, y + 4); g.fill(); },
 };
 const _o1 = {};
 hud.tip = function (t, s = 5) { const e = this.el.tip; e.textContent = t; e.classList.add('on'); clearTimeout(this.tt); this.tt = setTimeout(() => e.classList.remove('on'), s * 1000); };
@@ -8108,21 +8131,50 @@ function* range(g) {
 }
 
 // ════════ 14b-versus.js ════════
-// ───────── 対戦：CPUとの1対1と、1台の画面を分ける2人対戦 ─────────
+// ───────── 対戦のルール：1対1から2対2、1対1対1対1まで ─────────
 // 機体ごとの強さの調整。AIどうしの総当たりの結果から決めた。平方根を、耐久と攻撃力の両方にかける
 const BALANCE = { ace: 1.98, tank: 1.41, jet: 1.33, spider: 0.92, wheel: 1.9, titan: 0.64, u0: 1.14, u1: 0.73, u2: 1.38, u3: 0.69, u4: 1.52, u5: 0.69, u6: 0.59, u7: 1.17, u8: 0.82, u9: 0.64, u10: 0.73 };
 // CPUの攻撃の強さ（難しさごと）と、勝ったときの資金
 const CPU_DMG = [0.4, 0.62, 0.9], CPU_PAY = [300, 600, 1200], NET_PAY = 900, VS_HP = 2.8;
 const VS_STAGES = ['city', 'night', 'desert', 'ice', 'moon'];
+// 形式。t は、席ごとの組の番号
+const FORMS = {
+  '1v1': { n: '1対1', t: [0, 1] }, '1v1v1': { n: '1対1対1', t: [0, 1, 2] }, '1v1v1v1': { n: '1対1対1対1', t: [0, 1, 2, 3] },
+  '2v1': { n: '2対1', t: [0, 0, 1] }, '1v2': { n: '1対2', t: [0, 1, 1] }, '2v2': { n: '2対2', t: [0, 0, 1, 1] },
+};
+// 1台で2人のとき、2Pを敵の組に入れる形
+const PAIRS = { '2v1': [0, 1, 0], '2v2': [0, 1, 0, 1] };
+// 人数の少ない側に足す強さ（ハンデ）
+const ODDS = { hp: 2.4, dmg: 1.9 };
 const versus = {
-  mission() { return { versus: true, stage: save.vs.stage, name: '対戦', goal: `${(save.vs.net && net.rule || save.vs).need}本先取`, song: 'battle', run: match }; },
-  // i=0 は1P、1 は2P（CPU）の機体。部品と塗装は、保存した組み合わせか、格納庫で付けたもの。印は1Pだけに付く
-  machine(i) {
-    const C = save.vs; if (i && C.net) return net.pal && this.differ({ ...net.pal }); const side = C.side[i], veh = C.veh[i], s = C.set[i] === '' ? null : save.sets[C.set[i]], q = s && s.side === side && s.veh === veh ? s : { paint: save.paints[veh] || 0, kit: save.kits[veh], look: save.looks[veh], tune: save.tunes[veh] };
-    const o = { side, veh, paint: q.paint < paintsOf(side, veh).length ? q.paint : 0, kit: q.kit || KIT0, look: q.look || LOOK0, tune: q.tune || TUNE0, mark: i ? null : save.mark }; return i ? this.differ(o) : o;
+  // いま効いている設定。部屋に入った側は、作った側が決めた値を使う
+  cfg() { const C = save.vs, R = C.net && net.rule && (net.live || net.on && !net.host) ? net.rule : null; return R ? { ...C, ...R, two: false } : C.net ? { ...C, two: false } : C; },
+  teams(C = this.cfg()) { return C.two && C.pair === 'foe' && PAIRS[C.form] || FORMS[C.form].t; },
+  // 席 i に座っている人。0 が自分（1P）、-1 は CPU
+  seat(i, C = this.cfg()) { return C.net ? (C.seat || (net.link && net.host ? net.seat : [0]))[i] ?? -1 : i === 0 || C.two && i === 1 ? i : -1; },
+  // 自分の席
+  me(C = this.cfg()) { return C.net ? Math.max(0, this.teams(C).findIndex((_, i) => this.seat(i, C) === net.me)) : 0; },
+  // 準備の画面と結果で、左と右のどちらに置くか。左が自分の組。全員が敵のときは、半分ずつに分ける
+  cols(C = this.cfg()) { const T = this.teams(C), my = this.me(C), L = [my, ...T.map((_, i) => i).filter((i) => i !== my)], ffa = T.length > 2 && new Set(T).size === T.length; return ffa ? [L.slice(0, T.length >> 1), L.slice(T.length >> 1)] : [L.filter((i) => T[i] === T[my]), L.filter((i) => T[i] !== T[my])]; },
+  tags(C = this.cfg()) {
+    const S = this.teams(C).map((_, i) => this.seat(i, C)), many = S.filter((p) => p < 0).length > 1; let c = 0;
+    return S.map((p) => (p < 0 ? 'CPU' + (many ? ++c : '') : !C.net ? p + 1 + 'P' : p === net.me ? '自分' : S.length === 2 ? '相手' : p + 1 + 'P'));
   },
-  // 1Pと同じ機体で同じ色のときは、色を変える
-  differ(o) { const a = this.machine(0); if (o.veh !== a.veh || o.side !== a.side || o.paint !== a.paint || lookTag(o.look) !== lookTag(a.look)) return o; o.paint = (a.paint + 1) % paintsOf(o.side, o.veh).length; o.look = { ...o.look, c: {} }; return o; },
+  mission() { const C = this.cfg(); return { versus: true, stage: C.stage, name: FORMS[C.form].n + 'の対戦', goal: `${C.need}本先取`, song: 'battle', run: match }; },
+  // 準備の画面で選んだ k 番目の機体（0 は自分）。部品と塗装は、保存した組み合わせか、格納庫で付けたもの。印は自分だけに付く
+  own(k) {
+    const C = save.vs, side = C.side[k], veh = C.veh[k], s = C.set[k] === '' ? null : save.sets[C.set[k]], q = s && s.side === side && s.veh === veh ? s : { paint: save.paints[veh] || 0, kit: save.kits[veh], look: save.looks[veh], tune: save.tunes[veh] };
+    return { side, veh, paint: q.paint < paintsOf(side, veh).length ? q.paint : 0, kit: q.kit || KIT0, look: q.look || LOOK0, tune: q.tune || TUNE0, mark: k ? null : save.mark };
+  },
+  // すべての席の機体。まだ決まっていない席は null
+  machines() {
+    const C = this.cfg(), T = this.teams(C), L = []; let c = 0;
+    T.forEach((_, i) => {
+      const p = this.seat(i, C); let o; if (!C.net) o = this.own(i); else if (net.live) o = { ...C.looks[i] }; else if (p === net.me) o = this.own(0); else if (p >= 0) o = net.P[p] && net.P[p].pal ? { ...net.P[p].pal } : null; else { c++; o = C.cpu ? C.cpu[c - 1] && { ...C.cpu[c - 1] } || null : T.length > 2 ? this.own(c) : null; }
+      // 前の席と同じ機体で同じ色のときは、色を変える
+      if (o) { const n = paintsOf(o.side, o.veh).length, same = () => L.some((a) => a && o.veh === a.veh && o.side === a.side && o.paint === a.paint && lookTag(o.look) === lookTag(a.look)); for (let k = 0; k < n && same(); k++) { o.paint = (o.paint + 1) % n; o.look = { ...o.look, c: {} }; } } L.push(o);
+    }); return L;
+  },
   // 2人の操作。選んでいない、または外れたときは、つながっている物から決める
   kinds() { const L = pad.list().map((g) => 'pad' + g.index); if (isTouch) L.push('touch'); if (!isTouch || matchMedia('(any-pointer: fine)').matches) L.push('key'); return L; },
   devs() {
@@ -8138,37 +8190,55 @@ const versus = {
   devName(d) { if (!d.startsWith('pad')) return { touch: 'タッチ', key: 'キーボードとマウス', keyL: 'キーボードの左側', keyR: 'キーボードの右側' }[d]; const P = pad.list().map((g) => 'pad' + g.index); return 'コントローラー' + (P.length > 1 ? P.indexOf(d) + 1 : ''); },
   // ── 対戦の開始 ──
   start(g, M, idx) {
-    const C = save.vs.net ? { ...net.rule, two: false, net: true, lv: 1, side: [save.vs.side[0], net.pal.side] } : save.vs; g.load(C.stage || pick(VS_STAGES)); g.mission = M; g.idx = idx; g.side = C.side[0]; g.foe = C.side[1]; g.time = g.dealt = g.taken = g.score = g.kills = g.slow = g.stop = g.waveNo = g.dist0 = 0; g.goal = ''; g.goalFn = g.bossHelp = g.over = null;
-    const st = () => ({ dmg: 0, hit: 0, ult: 0, jg: 0 }); g.vs = { two: C.two, net: !!C.net, go: !C.net, goR: 0, time: C.time, need: C.need, lv: C.two ? 1 : C.lv, win: [0, 0], m: [null, null], st: [st(), st()], round: 0, live: false, end: null, t: C.time };
-    if (C.two) g.split(this.devs()); document.body.dataset.side = g.side; g.script = M.run(g); g.wait = 0; this.round(g); audio.play(M.song); g.state = 'play'; input.resetAll(); input.mode();
+    const C = this.cfg(), N = !!C.net, T = this.teams(C), n = T.length, me = this.me(C), S = T.map((_, i) => this.seat(i, C)), big = Math.max(...T.map((t) => T.filter((q) => q === t).length)); g.load(C.stage || pick(VS_STAGES)); g.mission = M; g.idx = idx;
+    g.time = g.dealt = g.taken = g.score = g.kills = g.slow = g.stop = g.waveNo = g.dist0 = 0; g.goal = ''; g.goalFn = g.bossHelp = g.over = null; const nt = Math.max(...T) + 1, cpu = S.some((p) => p < 0);
+    // T：席ごとの組、win：組ごとの取った数、own：席の機体を動かす端末、edge：ハンデを足す席
+    g.vs = { two: C.two, net: N, go: !N, goR: 0, time: C.time, need: C.need, lv: cpu ? C.lv : 1, n, T, nt, me, sit: C.two ? [0, 1] : [me], win: Array(nt).fill(0), m: [], st: T.map(() => ({ dmg: 0, hit: 0, ult: 0, jg: 0, ko: 0 })), tag: this.tags(C), hum: S.map((p) => p >= 0), own: S.map((p) => Math.max(0, p)), edge: T.map((t) => C.hc && T.filter((q) => q === t).length < big), kit: N ? this.machines() : null, round: 0, live: false, end: null, t: C.time };
+    if (C.two) g.split(this.devs()); g.script = M.run(g); g.wait = 0; this.round(g); g.side = g.vs.m[me].side; document.body.dataset.side = g.side; audio.play(M.song); g.state = 'play'; input.resetAll(); input.mode();
+    // 読みこんでいる間に抜けた人の機体は、CPU が動かす
+    if (N && net.host) g.vs.own.forEach((p, i) => { if (p && !net.P[p]) { net.adopt(i); net.emit('O', i); } });
   },
-  // 向かい合わせに降ろして、次の1本を始める
+  // 組ごとに離して降ろし、次の1本を始める
   round(g) {
-    const V = g.vs, D = 66; g.wipe(); V.round++; V.t = V.time; V.live = false; V.end = null; V.ko = 0; V.ready = false; if (V.net) V.go = V.goR >= V.round; g.slow = g.stop = 0; g.player = null;
-    const at = () => { const a = rand(TAU); return [-1, 1].map((k) => g.free(Math.sin(a) * D * k, Math.cos(a) * D * k, 0, 24, 0, PI, 12)); }, Q = V.net ? net.same(at) : at(); if (V.net && !net.host) Q.reverse();
-    V.m = [0, 1].map((i) => { const q = Q[i], o = this.machine(i), hum = !i || V.two || V.net, k = Math.sqrt(BALANCE[o.veh] || 1); const m = g.spawn('ace', o.side, i, q.x, q.z, { ...o, player: hum, dropT: 1.3, here: false, net: !!i && V.net, wire: !i && V.net, vs: { hp: VS_HP * k, dmg: (hum ? 1 : CPU_DMG[V.lv]) * k } }); m.no = i; m.stat = V.st[i]; return m; });
-    trimUnits(new Set(V.m.map((m) => m.model))); V.m.forEach((m, i) => { const e = V.m[1 - i]; m.yaw = Math.atan2(e.pos.x - m.pos.x, e.pos.z - m.pos.z); });
-    g.seats.forEach((s, i) => { const m = V.m[i], o = s === g.seat ? g : s; s.m = m; m.seat = s; o.player = m; Object.assign(o, { camYaw: m.yaw, camPitch: -0.12, look: 9, shk: 0, fovKick: 0, seenT: [] }); o.anchor.copy(m.pos); s.hud.reset(); s.hud.dk = ''; s.hud.hl = 1; s.hud.rack(m); if (!V.two) s.hud.boss(V.m[1]); s.hud.el.play.dataset.side = m.side; s.inp.reset(); });
-    // 1人のときは相手、自分の順に映す。2人のときは自分の機体を映す
-    const len = V.round > 1 ? 1.9 : V.two ? 2.6 : 3.4; g.cineOn(len, (t) => { const P = g.player, foe = !V.two && V.round === 1 && t < len * 0.52, m = foe ? V.m[1] : P, h = g.stage.h(m.pos.x, m.pos.z), y = m.yaw + (foe ? -0.5 : 0.55) + t * 0.08, R = 20 + m.K.h * 0.55; camera.position.set(m.pos.x + Math.sin(y) * R, h + 4.5, m.pos.z + Math.cos(y) * R); g.clearCam(_v1.set(m.pos.x, h + 10, m.pos.z)); camera.lookAt(m.pos.x, Math.min(m.pos.y + m.K.h * 0.6, h + 70), m.pos.z); });
-    this.tell(g, () => (V.win[0] === V.need - 1 && V.win[1] === V.need - 1 ? '最終戦' : `第 ${V.round} 戦`)); audio.sfx('lock');
+    const V = g.vs, T = V.T, D = V.n > 2 ? 74 : 66; g.wipe(); V.round++; V.t = V.time; V.live = false; V.end = V.ko = null; V.fall = []; V.fast = 0; V.ready = false; if (V.net) V.go = V.goR >= V.round; g.slow = g.stop = 0; g.player = null;
+    const at = () => { const a = rand(TAU); return T.map((t, i) => { const L = T.map((q, j) => (q === t ? j : -1)).filter((j) => j >= 0), k = (L.indexOf(i) - (L.length - 1) / 2) * 34, b = a + (t * TAU) / V.nt, x = Math.sin(b), z = Math.cos(b); return g.free(x * D + z * k, z * D - x * k, 0, V.n > 2 ? 9 : 24, 0, PI, 12); }); }, Q = V.net ? net.same(at) : at(), K = V.net ? V.kit : this.machines();
+    V.m = T.map((t, i) => {
+      const o = K[i], q = Q[i], hum = V.hum[i], far = V.net && V.own[i] !== net.me, k = Math.sqrt(BALANCE[o.veh] || 1), E = V.edge[i] ? ODDS : { hp: 1, dmg: 1 }; const m = g.spawn('ace', o.side, t, q.x, q.z, { ...o, player: hum, dropT: 1.3, here: false, net: far, wire: V.net && !far, vs: { hp: VS_HP * k * E.hp, dmg: (hum ? 1 : CPU_DMG[V.lv]) * k * E.dmg } }); if (hum || far) m.brain = null; m.no = i; m.stat = V.st[i]; m.tag = V.tag[i]; return m;
+    });
+    trimUnits(new Set(V.m.map((m) => m.model))); V.m.forEach((m) => { const e = V.m.filter((q) => q.team !== m.team).sort((a, b) => a.pos.distanceTo(m.pos) - b.pos.distanceTo(m.pos))[0]; m.yaw = Math.atan2(e.pos.x - m.pos.x, e.pos.z - m.pos.z); });
+    g.seats.forEach((s, i) => { const m = V.m[V.sit[i]], o = s === g.seat ? g : s, L = V.m.filter((e) => e !== m); s.m = m; m.seat = s; Object.assign(o, { player: m, camYaw: m.yaw, camPitch: -0.12, look: 9, shk: 0, fovKick: 0, seenT: [], watch: null, deadT: 0 }); o.anchor.copy(m.pos); s.hud.reset(); s.hud.dk = ''; s.hud.hl = 1; s.hud.rack(m); if (V.n > 2) s.hud.crew(L.sort((a, b) => (b.team === m.team) - (a.team === m.team)), m); else if (!V.two) s.hud.boss(L[0]); s.hud.el.play.dataset.side = m.side; s.inp.reset(); });
+    // 1人のときは、ほかの機体を順に映してから自分を映す。2人のときは自分の機体を映す
+    const show = !V.two && V.round === 1, O = V.m.filter((m) => m !== V.m[V.me]), each = V.n > 2 ? 1.25 : 1.77, len = show ? O.length * each + 1.65 : V.round > 1 ? 1.9 : 2.6;
+    g.cineOn(len, (t) => { const j = show ? Math.floor(t / each) : 99, foe = j < O.length, m = foe ? O[j] : g.player, h = g.stage.h(m.pos.x, m.pos.z), y = m.yaw + (foe ? -0.5 : 0.55) + t * 0.08, R = 20 + m.K.h * 0.55; camera.position.set(m.pos.x + Math.sin(y) * R, h + 4.5, m.pos.z + Math.cos(y) * R); g.clearCam(_v1.set(m.pos.x, h + 10, m.pos.z)); camera.lookAt(m.pos.x, Math.min(m.pos.y + m.K.h * 0.6, h + 70), m.pos.z); });
+    this.tell(g, () => (V.win.every((w) => w === V.need - 1) ? '最終戦' : `第 ${V.round} 戦`)); audio.sfx('lock');
   },
-  tell(g, f) { g.seats.forEach((s, i) => { const t = f(i); if (t) s.hud.note(t); }); },
+  tell(g, f) { g.seats.forEach((s) => { const t = f(s.m.team, s); if (t) s.hud.note(t); }); },
   tick(g, dt) {
-    const V = g.vs; if (V.live && V.end === null && V.time) { const was = Math.ceil(V.t); V.t = Math.max(0, V.t - dt); const n = Math.ceil(V.t); if (n !== was && n <= 5 && n) audio.sfx('lock', null, 0.7); if (!V.t && (!V.net || net.host)) { const r = V.m.map((m) => m.hp / m.maxHp); this.settle(g, Math.abs(r[0] - r[1]) < 0.004 ? 2 : r[0] > r[1] ? 0 : 1, true); } }
-    const t = V.time ? Math.ceil(V.t) : ''; g.seats.forEach((s, i) => s.hud.duel(V.win[i], V.win[1 - i], V.need, t));
+    const V = g.vs, boss = !V.net || net.host; if (V.live && V.end === null && V.time) { const was = Math.ceil(V.t); V.t = Math.max(0, V.t - dt); const n = Math.ceil(V.t); if (n !== was && n <= 5 && n) audio.sfx('lock', null, 0.7); if (!V.t && boss) { const r = V.win.map((_, t) => { const L = V.m.filter((m) => m.team === t); return L.reduce((a, m) => a + Math.max(0, m.hp) / m.maxHp, 0) / L.length; }), top = Math.max(...r); this.settle(g, r.map((v, t) => (top - v < 0.004 ? t : -1)).filter((t) => t >= 0), true); } }
+    if (V.live && V.end === null && boss) this.judge(g);
+    // 人がみんな倒れて CPU だけになったら、早送りする
+    V.fast = !V.net && V.live && V.end === null && !V.m.some((m, i) => V.hum[i] && m.alive) ? V.fast + dt : 0;
+    const t = V.time ? Math.ceil(V.t) : ''; g.seats.forEach((s) => { const a = s.m.team; s.hud.duel(V.win.map((w, i) => ({ w, i })).sort((p, q) => (q.i === a) - (p.i === a)).map(({ w, i }) => [w, V.nt > 2 ? g.tint(i, s.m) : '']), V.need, t); });
   },
-  kill(g, m) { if (g.vs.end === null && !g.vs.net) this.settle(g, 1 - m.no); },
-  // 1本の決着。w：勝った番号、2 は引き分け（両方に1本）
-  settle(g, w, time, win) {
-    const V = g.vs; V.end = w; V.live = false; for (const i of [0, 1]) if (w === i || w === 2) { V.win[i]++; V.m[i].inv = 99; } if (win) V.win = win; if (V.net && net.host) net.emit('E', V.round, w, time ? 1 : 0, ...V.win); if (time) for (const m of V.m) m.inv = 99; g.slow = time ? 0 : 1.2; g.focus = null; if (Math.max(...V.win) >= V.need) audio.stop(1.6);
-    this.tell(g, (i) => (time ? '時間切れ　' : '') + (w === 2 ? '引き分け' : w === i ? '勝ち' : '負け'));
+  // 残っている組が1つになったら決着。同時に倒れたときは引き分けにするため、少しだけ待つ
+  judge(g) {
+    const V = g.vs, now = V.net ? performance.now() / 1000 : g.time, L = V.win.map((_, t) => V.m.some((m) => m.team === t && m.alive)), n = L.filter(Boolean).length; L.forEach((v, t) => { if (!v && V.fall[t] === undefined) V.fall[t] = now; }); if (n > 1) return; if (V.ko === null) V.ko = now;
+    if (n && now - V.ko < (V.net ? 0.26 : 0.1)) return; const last = Math.max(...V.fall.filter((v) => v !== undefined)); this.settle(g, L.map((v, t) => (n ? v : V.fall[t] > last - 0.6) ? t : -1).filter((t) => t >= 0));
   },
+  // 機体が1台倒れた
+  kill(g, m, o = {}) { const V = g.vs, k = o.src && o.src.owner || o.src; if (k && k.stat && k.team !== m.team) k.stat.ko++; if (V.end === null && V.n > 2) this.tell(g, (t, s) => (s.m === m ? '機体大破' : V.tag[m.no] + ' 撃破')); },
+  // 1本の決着。W：勝った組。2つ以上なら引き分けで、どれにも1本入る
+  settle(g, W, time, win) {
+    const V = g.vs; V.end = W.length === 1 ? W[0] : -1; V.live = false; if (win) V.win = win; else for (const t of W) V.win[t]++; for (const m of V.m) if (time || W.includes(m.team)) m.inv = 99; if (V.net && net.host) net.emit('E', V.round, W, time ? 1 : 0, V.win); g.slow = time ? 0 : 1.2; g.focus = null; if (Math.max(...V.win) >= V.need) audio.stop(1.6);
+    this.tell(g, (t) => (time ? '時間切れ　' : '') + (!W.includes(t) ? '負け' : W.length > 1 ? '引き分け' : '勝ち'));
+  },
+  // 全部の結果。w：いちばん多く取った組、-1 は引き分け
   finish(g) {
-    const V = g.vs, [a, b] = V.win, w = a === b ? 2 : a > b ? 0 : 1, pay = !V.two && w === 0 ? (V.net ? NET_PAY : CPU_PAY[V.lv]) : 0; if (pay) { save.money += pay; save.store(); } g.state = 'result'; net.menu = false; input.resetAll(); input.free(); input.mode(); ui.vsResult(V, w, pay);
+    const V = g.vs, top = Math.max(...V.win), L = V.win.map((v, t) => (v === top ? t : -1)).filter((t) => t >= 0), w = L.length === 1 ? L[0] : -1, my = V.T[V.me], foes = V.T.filter((t) => t !== my).length, one = V.net || !V.T.some((t, i) => V.hum[i] && t !== my), pay = one && w === my ? (V.net ? NET_PAY : Math.round(CPU_PAY[V.lv] * clamp(foes / (V.n - foes), 0.5, 2))) : 0;
+    if (pay) { save.money += pay; save.store(); } g.state = 'result'; net.menu = net.live = false; input.resetAll(); input.free(); input.mode(); ui.vsResult(V, w, pay);
   },
   // オンラインの相手がいなくなった
-  abort(g, msg) { const V = g.vs, D = document.pointerLockElement; net.menu = false; g.state = 'result'; g.over = 'vs'; audio.thruster(0); input.resetAll(); if (D) input.free(); input.mode(); ui.vsResult(V, 3, 0, msg); },
+  abort(g, msg) { const V = g.vs, D = document.pointerLockElement; net.menu = net.live = false; g.state = 'result'; g.over = 'vs'; audio.thruster(0); input.resetAll(); if (D) input.free(); input.mode(); ui.vsResult(V, -2, 0, msg); },
 };
 // 何本か先に取るまで繰り返す（1本目は start で始めている）
 function* match(g) {
@@ -8177,146 +8247,199 @@ function* match(g) {
 
 // ════════ 14c-link.js ════════
 // ───────── オンラインの通信の経路 ─────────
-// どちらの経路も「いちばん新しい1通」だけを送り合う。届かないことがある前提で、大事なことは 14d-net.js が届くまで送り直す。
-// 使い方：await L.open(番号, 部屋を作った側か) → L.send(内容)、L.get(内容) が届くたびに呼ばれる、L.end(理由) が切れたときに呼ばれる
+// どちらの経路も「いちばん新しい1通」だけを、部屋の全員に送る。届かないことがある前提で、大事なことは 14d-net.js が届くまで送り直す。
+// 使い方：await L.open(番号, 部屋を作った側か) → L.send(内容)。L.me は自分の番号（0 が部屋を作った人、1〜3 が入った人）。
+// 呼ばれるもの：L.get(番号, 内容) 届いたとき、L.join(番号) 人が入ったとき、L.gone(番号, 理由) 人がいなくなったとき（この2つは作った側だけ）、L.end(理由) 部屋が終わったとき、L.cap() 部屋に入れる人数
 const NET_ERR = {
-  none: 'その番号の部屋が見つからない。番号と、相手が部屋を開いたままかを確かめて。', full: 'その部屋は、もう2人そろっている。', taken: '番号が重なった。もう一度「部屋を作る」を押して。',
+  none: 'その番号の部屋が見つからない。番号と、相手が部屋を開いたままかを確かめて。', full: 'その部屋は、もう人数がそろっているか、対戦の途中。', taken: '番号が重なった。もう一度「部屋を作る」を押して。',
   server: '中継サービスにつながらない。通信の状態を確かめて、もう一度試して。', path: '相手の端末まで通信が届かなかった。どちらかが別のWi-Fiや回線に替えると、つながることがある。',
-  ver: '相手とゲームのバージョンが違う。2人ともページを読み直して。', left: '相手が部屋を出た。', lost: '相手との通信が切れた。', off: 'この画面では、オンラインにつなげられない。',
+  ver: '相手とゲームのバージョンが違う。全員がページを読み直して。', left: '相手が部屋を出た。', lost: '相手との通信が切れた。', off: 'この画面では、オンラインにつなげられない。',
 };
-const netErr = (k) => Object.assign(new Error(k), { net: k });
+const netErr = (k) => Object.assign(new Error(k), { net: k }), freeNo = (used) => [1, 2, 3].find((i) => !used.includes(i));
 
-// Claude のページの中：ページに備わっている「部屋」を使う
+// Claude のページの中：ページに備わっている「部屋」を使う。全員の1通が、全員に届く
 class RoomLink {
-  constructor(room) { this.room = room; this.rate = 34; this.skip = new Set(); }
+  constructor(room) { this.room = room; this.rate = 34; this.skip = new Set(); this.T = new Map(); this.me = 0; this.last = {}; }
   async open(code, host) {
     this.host = host; try { this.R = await this.room.join('arkaion-' + code); } catch (e) { throw netErr(e && (e.code === 'not_granted' || e.code === 'not_permitted') ? 'off' : 'server'); }
-    this.off = this.R.onPeers((c) => this.scan(c.peers), () => this.fin('lost')); this.R.presence({ r: host ? 'h' : 'g', to: null, s: null, d: null }).catch(() => {});
-    // 1通が届かないこともあるので、相手に見つけてもらうまで送り直す
-    if (host) return; let k = 0; this.call = setInterval(() => { if (this.pal || this.dead) clearInterval(this.call); else this.R.presence({ r: 'g', k: ++k }).catch(() => {}); }, 400); await new Promise((ok, no) => { this.ok = ok; this.fail = no; this.tm = setTimeout(() => no(netErr('none')), 9000); }); clearTimeout(this.tm);
+    this.off = this.R.onPeers((c) => this.scan(c.peers), () => this.fin('lost')); this.R.presence({ r: host ? 'h' : 'g', to: null, x: null, s: null, d: null }).catch(() => {});
+    // 1通が届かないこともあるので、作った側に見つけてもらうまで送り直す
+    if (host) return; let k = 0; this.call = setInterval(() => { if (this.hp || this.dead) clearInterval(this.call); else this.R.presence({ r: 'g', k: ++k }).catch(() => {}); }, 400); await new Promise((ok, no) => { this.ok = ok; this.fail = no; this.tm = setTimeout(() => no(netErr('none')), 9000); }); clearTimeout(this.tm);
   }
-  // presence の中身：r=作った側か入った側か、to=[選んだ相手, 組の印]（作った側だけ）、s=組の印（入った側だけ）、d=いちばん新しい1通
+  // presence の中身：r=作った側か入った側か、to=[[入った人, 番号, 組の印], …] と x=満員（作った側だけ）、s=組の印（入った側だけ）、d=いちばん新しい1通
+  list() { if (this.host && !this.dead) this.R.presence({ to: [...this.T].map(([p, q]) => [p, q.i, q.sid]), x: (this.x = this.T.size >= this.cap() - 1) ? 1 : null }).catch(() => {}); }
   scan(L) {
-    if (this.dead) return; const t = performance.now(), me = L.find((p) => p.sameTab), other = L.filter((p) => !p.sameTab && p.kind !== 'agent' && p.presence), to = (p) => (Array.isArray(p.presence.to) ? p.presence.to : []); let q = this.pal && other.find((p) => p.peer === this.pal);
+    if (this.dead) return; const t = performance.now(), me = L.find((p) => p.sameTab), other = L.filter((p) => !p.sameTab && p.kind !== 'agent' && p.presence), to = (p) => (Array.isArray(p.presence.to) ? p.presence.to.filter((q) => Array.isArray(q)) : []);
     if (this.host) {
-      for (const k of this.skip) if (!other.some((p) => p.peer === k && p.presence.r === 'g')) this.skip.delete(k); if (this.pal && !this.met && t - this.at > 7000) { this.skip.add(this.pal); this.pal = null; q = null; this.R.presence({ to: null }).catch(() => {}); }
-      if (!this.pal) { q = other.find((p) => p.presence.r === 'g' && !this.skip.has(p.peer)); if (q) { this.pal = q.peer; this.sid = Math.random().toString(36).slice(2, 10); this.at = t; this.met = false; this.R.presence({ to: [q.peer, this.sid], d: null }).catch(() => {}); } }
-      if (q && q.presence.s !== this.sid) return; if (q) this.met = true;
-    } else if (!this.pal) {
-      const H = other.filter((p) => p.presence.r === 'h').sort((a, b) => (a.peer < b.peer ? -1 : 1))[0]; if (!H || !me || !to(H).length) return; if (to(H)[0] !== me.peer) { if (this.fail) { clearTimeout(this.tm); this.fail(netErr('full')); } return; } this.pal = H.peer; this.sid = String(to(H)[1]); q = H; this.R.presence({ s: this.sid }).catch(() => {}); if (this.ok) this.ok();
-    } else if (q && to(q)[1] !== this.sid) { this.fin('lost'); return; }
-    // 相手が見えなくなっても、つなぎ直しのことがあるので少し待つ
-    if (!q) { if (this.pal && !this.miss) this.miss = setTimeout(() => this.fin('left'), 5000); return; } if (this.miss) { clearTimeout(this.miss); this.miss = 0; }
-    const d = q.presence.d; if (d && d !== this.last) { this.last = d; this.get(d); }
+      let ch = false; for (const k of this.skip) if (!other.some((p) => p.peer === k && p.presence.r === 'g')) this.skip.delete(k);
+      for (const [k, q] of [...this.T]) {
+        const p = other.find((o) => o.peer === k); if (!q.met && t - q.at > 7000) { this.skip.add(k); this.T.delete(k); ch = true; continue; }
+        // 見えなくなっても、つなぎ直しのことがあるので少し待つ
+        if (!p) { if (!q.miss) q.miss = t; else if (t - q.miss > 5000) { this.T.delete(k); ch = true; if (q.met) this.gone(q.i, 'left'); } continue; } q.miss = 0;
+        if (p.presence.s === q.sid) { if (!q.met) { q.met = true; this.join(q.i); } const d = p.presence.d; if (d && d !== q.last) { q.last = d; this.get(q.i, d); } } else if (q.met) { this.T.delete(k); ch = true; this.gone(q.i, 'left'); }
+      }
+      for (const p of other) if (p.presence.r === 'g' && !this.T.has(p.peer) && !this.skip.has(p.peer) && this.T.size < this.cap() - 1) { this.T.set(p.peer, { i: freeNo([...this.T.values()].map((q) => q.i)), sid: Math.random().toString(36).slice(2, 10), at: t, met: false, miss: 0 }); ch = true; }
+      if (ch || this.x !== this.T.size >= this.cap() - 1) this.list(); return;
+    }
+    const H = this.hp ? other.find((p) => p.peer === this.hp) : other.filter((p) => p.presence.r === 'h').sort((a, b) => (a.peer < b.peer ? -1 : 1))[0]; if (!H) { if (this.hp && !this.miss) this.miss = setTimeout(() => this.fin('left'), 5000); return; } if (this.miss) { clearTimeout(this.miss); this.miss = 0; }
+    const T = to(H), my = me && T.find((q) => q[0] === me.peer), read = (i, p) => { const d = p.presence.d; if (d && d !== this.last[i]) { this.last[i] = d; this.get(i, d); } };
+    if (!this.hp) {
+      if (!me) return; if (!my || !(my[1] >= 1 && my[1] <= 3)) { const d = H.presence.d, why = d && d.v !== NET_V ? 'ver' : H.presence.x ? 'full' : ''; if (why && this.fail) { clearTimeout(this.tm); this.fail(netErr(why)); } return; }
+      this.hp = H.peer; this.me = my[1] | 0; this.sid = String(my[2]); this.R.presence({ s: this.sid }).catch(() => {}); if (this.ok) this.ok();
+    } else if (!my || String(my[2]) !== this.sid) { this.fin('lost'); return; }
+    read(0, H); for (const q of T) if (q !== my && [1, 2, 3].includes(q[1])) { const p = other.find((o) => o.peer === q[0] && o.presence.s === String(q[2])); if (p) read(q[1], p); }
   }
+  // 見えなくなった人がいるかは、知らせが来ないときも調べる
+  look() { if (this.host && this.R && !this.dead) this.scan(this.R.peers()); }
   send(o) { if (!this.dead) this.R.presence({ d: o }).catch(() => {}); }
-  // 部屋を作った側だけ：次の人を入れられるようにする
-  next() { this.pal = null; this.last = null; this.met = false; clearTimeout(this.miss); this.miss = 0; this.R.presence({ to: null, d: null }).catch(() => {}); }
+  kick(i) { for (const [k, q] of this.T) if (q.i === i) { this.T.delete(k); this.skip.add(k); this.list(); } }
   fin(why) { if (this.dead) return; if (this.fail) this.fail(netErr(why)); this.end(why); }
   close() { this.dead = true; clearInterval(this.call); clearTimeout(this.miss); clearTimeout(this.tm); if (this.off) this.off(); if (this.R) this.R.leave().catch(() => {}); }
 }
 
-// ほかの場所で開いたとき：ブラウザどうしを直接つなぐ（WebRTC）。相手を見つけるところは、公開の中継サービス PeerJS とそのライブラリに任せる
+// ほかの場所で開いたとき：ブラウザどうしを直接つなぐ（WebRTC）。入った人はみな部屋を作った人とつながり、作った人がほかの人の1通を回す。
+// 相手を見つけるところは、公開の中継サービス PeerJS とそのライブラリに任せる
 const RTC = { opt: {}, lib() { if (!window.Peer) { const s = document.createElement('script'); s.textContent = $('peerlib').textContent; document.head.append(s); } return window.Peer; } };
 class RtcLink {
-  constructor() { this.rate = 34; }
+  constructor() { this.rate = 34; this.me = 0; this.C = new Map(); }
   open(code, host) {
     const Peer = RTC.lib(), rid = () => Math.random().toString(36).slice(2, 12), room = 'arkaion-room-' + code; if (!Peer) throw netErr('off'); this.host = host;
     return new Promise((ok, no) => {
-      this.ok = ok; this.no = no; this.tm = setTimeout(() => this.stop(this.c ? 'path' : 'server'), 25000); const P = (this.P = new Peer(host ? room : 'arkaion-' + rid() + rid(), { debug: 0, ...RTC.opt }));
-      P.on('open', () => { if (this.dead) return; if (host) { this.waiting = true; clearTimeout(this.tm); ok(); } else if (!this.c) this.chan(P.connect(room, { reliable: false, serialization: 'raw', label: 'arkaion' })); });
+      this.ok = ok; this.no = no; this.tm = setTimeout(() => this.stop(this.C.size ? 'path' : 'server'), 25000); const P = (this.P = new Peer(host ? room : 'arkaion-' + rid() + rid(), { debug: 0, ...RTC.opt }));
+      P.on('open', () => { if (this.dead) return; if (host) { this.waiting = true; clearTimeout(this.tm); ok(); } else if (!this.C.size) this.chan(P.connect(room, { reliable: false, serialization: 'raw', label: 'arkaion' }), 0); });
       P.on('error', (e) => { const t = e && e.type; if (t === 'unavailable-id') this.stop('taken'); else if (t === 'peer-unavailable') this.stop('none'); else if (t === 'browser-incompatible') this.stop('off'); else if (t === 'webrtc') this.stop('path'); else if (!this.up) this.stop('server'); });
       // 待っている間に中継サービスとの線が切れたら、つなぎ直す
       P.on('disconnected', () => { if (!this.dead && !P.destroyed) this.re = setTimeout(() => { if (!this.dead && !P.destroyed && P.disconnected) try { P.reconnect(); } catch (_) { /* もう閉じている */ } }, 2000); });
-      if (host) P.on('connection', (c) => { if (this.c && (this.up || performance.now() - this.at < 20000)) { c.on('open', () => { c.send('full'); setTimeout(() => c.close(), 800); }); return; } this.drop(); this.at = performance.now(); this.chan(c); });
+      if (host) P.on('connection', (c) => { if (this.C.size >= this.cap() - 1) { c.on('open', () => { c.send('full'); setTimeout(() => c.close(), 800); }); return; } this.chan(c, freeNo([...this.C.keys()])); });
     });
   }
-  chan(c) {
-    this.c = c; const mine = () => c === this.c && !this.dead; c.on('open', () => { if (!mine()) return; this.up = true; clearTimeout(this.tm); if (!this.host) this.ok(); });
-    c.on('data', (d) => { if (!mine() || typeof d !== 'string' || d.length > 9000) return; if (d === 'full') { if (!this.host) this.fin('full'); return; } let o; try { o = JSON.parse(d); } catch (_) { return; } this.get(o); });
-    c.on('close', () => { if (mine() && this.up) this.fin('left'); }); c.on('error', () => { if (!mine()) return; if (this.up) this.fin('lost'); else if (this.host) this.next(); else this.stop('path'); });
+  // 1人ぶんの線。作った側は、だれの1通かと、あなたは何番かを付けて送る
+  chan(c, i) {
+    const q = { c, i, up: false }, on = () => this.C.get(i) === q && !this.dead, cut = () => { clearTimeout(q.tm); this.C.delete(i); c.close(); }; this.C.set(i, q); if (this.host) q.tm = setTimeout(() => { if (on() && !q.up) cut(); }, 20000);
+    c.on('open', () => { if (!on()) return; q.up = true; clearTimeout(q.tm); if (this.host) this.join(i); else this.up = true; });
+    c.on('data', (d) => {
+      if (!on() || typeof d !== 'string' || d.length > 9000) return; if (d === 'full') { if (!this.host) this.no(netErr('full')); return; } let o; try { o = JSON.parse(d); } catch (_) { return; } if (!o || typeof o !== 'object') return;
+      if (this.host) { this.get(i, o); for (const r of this.C.values()) if (r !== q) this.tx(r, `{"u":${r.i},"i":${i},"o":${d}}`); return; }
+      if (!this.me) { if (o.v) { this.no(netErr('ver')); return; } if (![1, 2, 3].includes(o.u)) return; this.me = o.u; clearTimeout(this.tm); this.ok(); } if ([0, 1, 2, 3].includes(o.i) && o.i !== this.me) this.get(o.i, o.o);
+    });
+    c.on('close', () => { if (!on() || !q.up) return; if (this.host) { this.C.delete(i); this.gone(i, 'left'); } else this.fin('left'); }); c.on('error', () => { if (!on()) return; if (this.host) { cut(); if (q.up) this.gone(i, 'lost'); } else if (this.me) this.fin('lost'); else this.stop('path'); });
   }
-  send(o) { const c = this.c, d = c && c.dataChannel; if (this.up && c.open && d && d.bufferedAmount < 32768) try { c.send(JSON.stringify(o)); } catch (_) { /* 切れる途中 */ } }
-  drop() { const c = this.c; this.c = null; this.up = false; if (c) c.close(); }
-  next() { this.drop(); }
-  stop(why) { if (this.dead || this.waiting || this.up) return; clearTimeout(this.tm); this.no(netErr(why)); }
-  fin(why) { if (!this.dead) this.end(why); }
-  close() { this.dead = true; clearTimeout(this.tm); clearTimeout(this.re); this.drop(); if (this.P) this.P.destroy(); }
+  tx(q, s) { const c = q.c, d = c.dataChannel; if (q.up && c.open && d && d.bufferedAmount < 32768) try { c.send(s); } catch (_) { /* 切れる途中 */ } }
+  send(o) { const s = JSON.stringify(o); for (const q of this.C.values()) this.tx(q, this.host ? `{"u":${q.i},"i":0,"o":${s}}` : s); }
+  list() {} look() {}
+  kick(i) { const q = this.C.get(i); if (!q) return; this.C.delete(i); q.c.close(); }
+  stop(why) { if (this.dead || this.waiting || this.me) return; clearTimeout(this.tm); this.no(netErr(why)); }
+  fin(why) { if (this.dead) return; if (!this.me && !this.host) this.no(netErr(why)); else this.end(why); }
+  close() { this.dead = true; clearTimeout(this.tm); clearTimeout(this.re); for (const q of this.C.values()) { clearTimeout(q.tm); q.c.close(); } this.C.clear(); if (this.P) this.P.destroy(); }
 }
 
 // ════════ 14d-net.js ════════
-// ───────── オンライン対戦：部屋、2台の戦いのそろえ方 ─────────
-// 自分の機体は自分の端末で動かし、相手の機体は届いた位置と「撃った」「斬った」などの合図で動かす。
-// 当たったかどうかは、受ける側の端末で決める（自分の画面でよけた弾には当たらない）。勝ち負けと時間は、部屋を作った側が決める。
-const NET_V = 4, NOHUD = new Proxy({}, { get: () => () => {} });
+// ───────── オンライン対戦：部屋、席、戦いのそろえ方 ─────────
+// 自分の機体は自分の端末で動かし、ほかの人の機体は届いた位置と「撃った」「斬った」などの合図で動かす。CPU の機体は、部屋を作った人の端末が動かす。
+// 当たったかどうかは、受ける機体を動かしている端末で決める（自分の画面でよけた弾には当たらない）。勝ち負けと時間は、部屋を作った人が決める。
+const NET_V = 5, NOHUD = new Proxy({}, { get: () => () => {} });
 const NST = ['move', 'dash', 'lunge', 'slash', 'cannon', 'stagger', 'fly', 'down', 'rise', 'awaken', 'ult', 'drop', 'dead'];
 const NF = { boost: 1, ground: 2, guard: 4, tgt: 8, decoy: 16, rel: 32, hidden: 64, jump: 128 };
 const num = (v, a, b, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? clamp(v, a, b) : d), r1 = (v) => Math.round(v * 10) / 10, r2 = (v) => Math.round(v * 100) / 100;
+// 空いた席に入れる順番。2人なら、まず敵どうしになるようにする
+const SEAT_AT = { '2v1': [0, 2, 1], '2v2': [0, 2, 1, 3] };
+const packOwn = (o) => [o.side, o.veh, o.paint, [o.kit.o, o.kit.a, o.kit.s, o.kit.b, ...gunsOf(o.veh, o.kit)], packLook(o.look, o.mark, o.tune)];
 const net = {
-  phase: 'off', link: null, host: false, code: '', ok: false, pal: null, msg: '', rule: null, menu: false, out: [], eid: 0, got: 0, n: 0, sent: 0, rx: null, rxT: 0, f: 0,
+  // P：ほかの人（番号ごと）、seat：席ごとの人の番号（-1 は CPU）、gen：番号ごとの入った回数（同じ番号に別の人が入ったと分かるように）
+  phase: 'off', link: null, host: false, code: '', ok: false, msg: '', rule: null, live: false, menu: false, P: [null, null, null, null], seat: [0], gen: [1, 0, 0, 0], out: [], eid: 0, n: 0, sent: 0, f: 0,
+  // 自分の番号は、つながった時に経路の側で決まる
+  get me() { return this.link ? this.link.me : 0; },
   get on() { return this.phase === 'room'; },
   get playing() { return !!(game.vs && game.vs.net); },
+  others() { return this.P.map((q, i) => (q ? i : -1)).filter((i) => i >= 0); },
   // 使える経路を調べる。'room'：Claude のページの中、'rtc'：それ以外
   kind() { return window.claude && typeof window.claude.use === 'function' ? 'room' : typeof RTCPeerConnection === 'function' && typeof WebSocket === 'function' ? 'rtc' : ''; },
   async make() { const k = this.kind(); if (k === 'rtc') return new RtcLink(); if (!k) throw netErr('off'); const r = await Promise.race([window.claude.use('room'), new Promise((q) => setTimeout(q, 20000, null))]); if (!r) throw netErr('off'); return new RoomLink(r); },
   // ── 部屋を作る、入る、出る ──
   async open(code) {
     this.leave(); const host = !code, my = (this.job = {}); this.host = host; this.code = code || String(100000 + Math.floor(Math.random() * 900000)); this.phase = 'opening'; this.msg = ''; ui.netUp();
-    try { await this.gone; const L = await this.make(); if (this.job !== my) return; this.fresh(); L.get = (o) => this.take(o); L.end = (w) => this.lost(w); this.link = L; await L.open(this.code, host); if (this.job !== my) { L.close(); return; } if (this.phase === 'opening') this.phase = 'wait'; this.wait = performance.now(); ui.netUp(); this.beat(); }
-    catch (e) { if (this.job !== my) return; if (!e.net) console.error(e); this.shut(); this.msg = NET_ERR[e.net || 'server']; ui.netUp(); }
+    try {
+      await this.gone; const L = await this.make(); if (this.job !== my) return; this.fresh(); L.get = (i, o) => this.take(i, o); L.join = (i) => this.come(i); L.gone = (i, w) => this.drop(i, w); L.end = (w) => this.lost(w); L.cap = () => (this.live ? 0 : FORMS[save.vs.form].t.length); this.link = L; if (!host) this.P[0] = this.person();
+      await L.open(this.code, host); if (this.job !== my) { L.close(); return; } if (this.phase === 'opening') this.phase = 'wait'; this.wait = performance.now(); ui.netUp(); this.beat();
+    } catch (e) { if (this.job !== my) return; if (!e.net) console.error(e); this.shut(); this.msg = NET_ERR[e.net || 'server']; ui.netUp(); }
   },
-  fresh() { this.out = []; this.eid = this.got = this.n = this.sent = 0; this.rx = null; this.pal = null; this.ok = false; this.rxT = performance.now(); },
-  shut() { if (this.link) this.link.close(); this.link = null; this.phase = 'off'; this.pal = null; this.ok = false; clearInterval(this.iv); this.menu = false; },
+  person() { const t = performance.now(); return { n: 0, f: -1, seen: false, rxT: t, liveT: t, got: 0, ack: 0, pal: null, ok: false, round: 0, rdy: false }; },
+  fresh() { this.out = []; this.eid = this.n = this.sent = 0; this.P = [null, null, null, null]; this.gen = [1, 0, 0, 0]; this.seat = []; this.rule = null; this.live = false; this.ok = false; this.key = ''; if (this.host) this.reseat(); },
+  shut() { if (this.link) this.link.close(); this.link = null; this.phase = 'off'; this.P = [null, null, null, null]; this.ok = this.live = false; clearInterval(this.iv); this.menu = false; },
   // 「出た」が相手に届くように、少し待ってから切る
-  leave() { const L = this.link; if (L && this.on) { this.emit('x'); this.pump(true); this.link = null; L.get = L.end = () => {}; this.gone = new Promise((r) => setTimeout(() => { L.close(); r(); }, 300)); } this.job = null; this.shut(); this.msg = ''; },
-  // 相手がいなくなった。部屋を作った側は、部屋を開いたまま次の人を待つ
-  lost(why) {
-    const was = this.playing, msg = NET_ERR[why] || NET_ERR.lost; if (this.host && this.link && !this.link.dead) { this.link.next(); this.fresh(); this.phase = 'wait'; this.menu = false; } else this.shut(); this.msg = msg; if (was && !(game.over && game.state === 'result')) versus.abort(game, msg); else ui.netUp(true);
+  leave() { const L = this.link; if (L && this.on) { this.emit('x'); this.pump(true); this.link = null; L.get = L.end = L.join = L.gone = () => {}; this.gone = new Promise((r) => setTimeout(() => { L.close(); r(); }, 300)); } this.job = null; this.shut(); this.msg = ''; },
+  // 部屋が終わった（入った側から見て、作った人がいなくなったとき）
+  lost(why) { const was = this.playing, msg = NET_ERR[why] || NET_ERR.lost; this.shut(); this.msg = msg; if (was && !(game.over && game.state === 'result')) versus.abort(game, msg); else ui.netUp(true); },
+  // ── 人の出入り（作った側） ──
+  come(i) { this.P[i] = this.person(); this.gen[i]++; this.reseat(); this.pump(true); ui.netUp(true); },
+  // だれかがいなくなった。対戦の途中なら CPU が引き継ぎ、ほかに人がいなければ対戦を終える。部屋は開いたまま次の人を待つ
+  drop(i, why) {
+    if (!this.P[i] || !this.link) return; const was = this.P[i].pal, msg = NET_ERR[why] || NET_ERR.lost, on = this.playing && game.state !== 'result', V = game.vs, k = this.seat.indexOf(i); this.P[i] = null; this.link.kick(i); this.seat = this.seat.map((p) => (p === i ? -1 : p)); this.out = this.out.filter((e) => this.unread(e));
+    if (!this.others().length) { this.phase = 'wait'; this.ok = this.live = this.menu = false; if (was) this.msg = msg; if (on) versus.abort(game, msg); else ui.netUp(true); return; }
+    if (on) { const s = V.own.indexOf(i), t = V.tag[s]; if (s >= 0) { this.adopt(s); this.emit('O', s); hud.note(t + 'が抜けた。CPUが引き継ぐ'); } } else { if (was && k >= 0) this.msg = why === 'ver' ? msg : `${i + 1}Pが部屋を出た。`; ui.netUp(true); }
   },
-  // 作った側は、相手がいない間も一覧を見直す。画面が止まっているとき（裏に回ったとき）も、ときどき送る
+  // 抜けた人の機体を、作った人の端末が CPU として動かす
+  adopt(s) {
+    const V = game.vs, m = V.m[s]; V.own[s] = 0; V.hum[s] = false; if (this.rule) this.rule.seat[s] = -1; versus.tags().forEach((t, i) => { V.tag[i] = t; if (V.m[i]) V.m[i].tag = t; }); const seat = game.seats[0]; if (seat.m) seat.hud.crew((seat.hud.cw || []).map((q) => q.m), seat.m); if (!m || m.gone) return; m.player = false; if (!this.host || !m.net) return;
+    m.net = false; m.wire = true; m.brain = new Brain(m); m.stun = 0.3; if (['lunge', 'slash', 'cannon'].includes(m.state)) m.set('move');
+  },
+  // 席を決め直す。もう座っている人はそのまま、いない人の席は CPU にする
+  reseat() { const f = save.vs.form, n = FORMS[f].t.length, S = Array(n).fill(-1), L = [0, ...this.others()]; for (const p of L) { const k = this.seat.indexOf(p); if (k >= 0 && k < n) S[k] = p; } for (const p of L) if (!S.includes(p)) { const k = (SEAT_AT[f] || [0, 1, 2, 3]).find((q) => S[q] === -1); if (k !== undefined) S[k] = p; } this.seat = S; },
+  // 席を移る。空いた席（CPU）へはだれでも、人のいる席へは部屋を作った人だけが移れる（入れ替わる）
+  move(k) { if (this.host) this.sit(0, k); else this.emit('s', k); this.pump(true); },
+  sit(p, k) { const a = this.seat.indexOf(p), b = this.seat[k]; if (a < 0 || b === undefined || a === k || b !== -1 && p) return; this.seat[k] = p; this.seat[a] = b; ui.netUp(true); },
+  // 形式を変えた（作った側）
+  reform() { if (!this.host || !this.link) return; this.seat = []; this.reseat(); this.link.list(); },
+  // 作った側は、人がいない間も一覧を見直す。画面が止まっているとき（裏に回ったとき）も、ときどき送る
   beat() { clearInterval(this.iv); this.iv = setInterval(() => { this.pump(); this.watch(); }, 250); },
   watch() {
-    const t = performance.now(), q = t - this.rxT; if (this.phase === 'wait') { if (this.host && this.link.R) this.link.scan(this.link.R.peers()); if (!this.host && t - this.wait > 12000) this.lost('lost'); return; } if (!this.on) return; if (q > 12000 || this.playing && t - this.liveT > 15000) return this.lost('lost');
-    if (this.playing && game.state === 'play' && !game.over && Math.max(q, t - this.liveT) > 2500 && t - (this.warn || 0) > 2600) { this.warn = t; hud.note('相手の応答を待っています'); }
+    if (!this.link) return; const t = performance.now(); this.link.look(); if (this.phase === 'wait' && !this.host) { if (t - this.wait > 12000) this.lost('lost'); return; }
+    for (const i of this.host ? this.others() : [0]) { const q = this.P[i]; if (!q) continue; const w = t - q.rxT; if (w > 12000 || this.playing && this.live && t - q.liveT > 15000) { if (this.host) this.drop(i, 'lost'); else { this.lost('lost'); return; } continue; } if (this.playing && game.state === 'play' && !game.over && Math.max(w, t - q.liveT) > 2500 && t - (this.warn || 0) > 2600) { const s = game.vs.own.indexOf(i); this.warn = t; hud.note((game.vs.n > 2 && s >= 0 ? game.vs.tag[s] : '相手') + 'の応答を待っています'); } }
   },
   // ── 送る ──
-  emit(...a) { if (this.link) this.out.push({ id: ++this.eid, t: performance.now(), a }); },
-  mine() { const o = versus.machine(0); return [o.side, o.veh, o.paint, [o.kit.o, o.kit.a, o.kit.s, o.kit.b, ...gunsOf(o.veh, o.kit)], packLook(o.look, o.mark, o.tune)]; },
+  emit(...a) { if (this.link) this.out.push({ id: ++this.eid, t: performance.now(), a, z: JSON.stringify(a).length + 8 }); },
+  unread(e) { return this.P.some((q) => q && q.ack < e.id); },
+  // 部屋の決まり。CPU の機体は、作った人が選んだもの
+  rules() { const C = save.vs, n = this.seat.length > 2 ? this.seat.filter((p) => p < 0).length : 0; return [C.stage, C.need, C.time, C.form, C.lv, C.hc ? 1 : 0, this.seat, Array.from({ length: n }, (_, k) => packOwn(versus.own(k + 1)))]; },
   pump(now) {
-    const t = performance.now(); if (!this.link || this.phase === 'opening' || !now && t - this.sent < this.link.rate) return; this.sent = t; const V = game.vs, C = save.vs, o = { v: NET_V, n: ++this.n, a: this.got, f: this.f, k: this.ok ? 1 : 0 };
-    if (!this.playing) o.l = this.mine(); if (this.host) o.r = [C.stage, C.need, C.time]; this.out = this.out.filter((e) => !'fcu'.includes(e.a[0]) || t - e.t < 800); let len = 0; o.e = []; for (const e of this.out) { const q = [e.id, ...e.a]; len += q.length * 5 + 8; if (len > 2400) break; o.e.push(q); }
-    if (this.playing && V.m[0]) { o.w = [V.round, V.ready ? 1 : 0, r2(V.t)]; o.m = this.pack(V.m[0], V.m[1]); } this.link.send(o);
+    const t = performance.now(); if (!this.link || this.phase === 'opening' || !now && t - this.sent < this.link.rate) return; this.sent = t; const V = game.vs, o = { v: NET_V, n: ++this.n, a: this.P.map((q) => (q ? q.got : 0)), f: this.f, k: this.ok ? 1 : 0 }; if (this.host) o.g = this.gen.map((g, i) => (!i || this.P[i] ? g : 0));
+    if (!this.playing) { o.l = packOwn(versus.own(0)); if (this.host) o.r = this.rules(); } this.out = this.out.filter((e) => !('fcu'.includes(e.a[0]) ? t - e.t > 800 : e.a[0] === 'h' && t - e.t > 4000)); let len = 0; o.e = []; for (const e of this.out) { len += e.z; if (len > 1900) break; o.e.push([e.id, ...e.a]); }
+    if (this.playing && V.m.length) { o.w = [V.round, V.ready ? 1 : 0, r2(V.t)]; o.m = V.m.filter((m) => m.wire && !m.gone).map((m) => [m.no, ...this.pack(m)]); } this.link.send(o);
   },
-  // 自分の機体の今
-  pack(m, e) {
-    const T = m.tgt && m.tgt.alive ? m.tgt : null, rel = m.state === 'slash' || m.state === 'lunge', A = m.aim, on = T && !T.owner.decoy, c = m.ctrl, F = (m.boosting ? NF.boost : 0) | (m.ground ? NF.ground : 0) | (m.guard ? NF.guard : 0) | (on ? NF.tgt : 0) | (T && !on ? NF.decoy : 0) | (rel ? NF.rel : 0) | (m.hidden ? NF.hidden : 0) | (c.jump ? NF.jump : 0), b = rel ? e.pos : null, k = on ? e.center : null;
-    return [r1(m.pos.x - (b ? b.x : 0)), r1(m.pos.y - (b ? b.y : 0)), r1(m.pos.z - (b ? b.z : 0)), r1(m.vel.x), r1(m.vel.y), r1(m.vel.z), r2(m.yaw % TAU), r1(A.x - (k ? k.x : 0)), r1(A.y - (k ? k.y : 0)), r1(A.z - (k ? k.z : 0)), F, NST.indexOf(m.state), m.sel, Math.ceil(m.hp), Math.round(m.bar), r1(m.awake), Math.round(m.gauge), r2(m.chg)];
+  // 自分が動かす機体の今。最後の2つは、狙っている席と、斬りかかっている席
+  pack(m) {
+    const T = m.tgt && m.tgt.alive ? m.tgt : null, B = (m.state === 'slash' || m.state === 'lunge') && m.mt && !m.mt.owner.decoy ? m.mt.owner : null, A = m.aim, on = T && !T.owner.decoy, c = m.ctrl, F = (m.boosting ? NF.boost : 0) | (m.ground ? NF.ground : 0) | (m.guard ? NF.guard : 0) | (on ? NF.tgt : 0) | (T && !on ? NF.decoy : 0) | (B ? NF.rel : 0) | (m.hidden ? NF.hidden : 0) | (c.jump ? NF.jump : 0), b = B ? B.pos : null, k = on ? T.owner.center : null;
+    return [r1(m.pos.x - (b ? b.x : 0)), r1(m.pos.y - (b ? b.y : 0)), r1(m.pos.z - (b ? b.z : 0)), r1(m.vel.x), r1(m.vel.y), r1(m.vel.z), r2(m.yaw % TAU), r1(A.x - (k ? k.x : 0)), r1(A.y - (k ? k.y : 0)), r1(A.z - (k ? k.z : 0)), F, NST.indexOf(m.state), m.sel, Math.ceil(m.hp), Math.round(m.bar), r1(m.awake), Math.round(m.gauge), r2(m.chg), T ? T.owner.no : -1, B ? B.no : -1];
   },
-  // ── 受け取る。相手から届く値は信用せず、形と範囲を確かめてから使う ──
-  take(o) {
-    if (!this.link || !o || typeof o !== 'object' || !Number.isFinite(o.n)) return; if (o.v !== NET_V) { this.lost('ver'); this.shut(); this.msg = NET_ERR.ver; ui.netUp(true); return; } if (this.rx && o.n <= this.rx.n) return; const t = performance.now(), first = !this.on; if (!this.rx || o.f !== this.rx.f) this.liveT = t; this.rxT = t; this.rx = o;
-    const a = num(o.a, 0, 1e9); this.out = this.out.filter((e) => e.id > a); const P = this.look(o.l); if (P) this.pal = P; const key = JSON.stringify([this.pal, o.k, o.r]); this.palOk = o.k === 1; if (!this.host && Array.isArray(o.r)) this.rule = { stage: VS_STAGES.includes(o.r[0]) ? o.r[0] : '', need: num(o.r[1], 1, 3, 2) | 0, time: [0, 60, 90].includes(o.r[2]) ? o.r[2] : 90 };
-    if (first && this.pal) { this.phase = 'room'; this.msg = ''; audio.sfx('ready'); } if (first || key !== this.key) { this.key = key; if (this.on) { ui.netUp(true); this.check(); } }
-    const V = game.vs, live = this.playing && V.m[1]; if (live && Array.isArray(o.w)) { V.palRound = num(o.w[0], 0, 99) | 0; V.palReady = o.w[1] === 1; if (V.palRound === V.round) { if (!this.host && V.live && V.end === null) V.t = num(o.w[2], 0, 999); if (Array.isArray(o.m)) this.sync(V.m[1], o.m); } }
-    if (Array.isArray(o.e)) for (const e of o.e.slice(0, 80)) { if (!Array.isArray(e) || !Number.isFinite(e[0]) || e[0] <= this.got || !this.link) continue; this.got = e[0]; const f = NEV[e[1]]; if (typeof e[1] === 'string' && Object.hasOwn(NEV, e[1])) f.call(this, e.slice(2)); }
+  // ── 受け取る。i は送った人。届く値は信用せず、形と範囲を確かめてから使う ──
+  take(i, o) {
+    const q = this.P[i], t = performance.now(); if (!this.link || !o || typeof o !== 'object' || !Number.isFinite(o.n)) return; if (o.v !== NET_V) { if (this.host) { this.drop(i, 'ver'); this.msg = NET_ERR.ver; ui.netUp(true); } else if (!i) this.lost('ver'); return; }
+    if (!q || q.seen && o.n <= q.n) return; if (!q.seen || o.f !== q.f) q.liveT = t; q.seen = true; q.n = o.n; q.f = o.f; q.rxT = t; q.ack = Array.isArray(o.a) ? num(o.a[this.me], 0, 1e9) : 0; this.out = this.out.filter((e) => this.unread(e)); const L = this.look(o.l); if (L) q.pal = L; q.ok = o.k === 1; const boss = !i && !this.host;
+    if (boss) { if (Array.isArray(o.g)) for (let j = 1; j < 4; j++) if (j !== this.me) { const g = num(o.g[j], 0, 1e6) | 0; if (g !== this.gen[j]) { this.gen[j] = g; this.P[j] = g ? this.person() : null; } } if (!this.live) this.openRule(o.r); }
+    if (!this.on && (this.host ? q.pal : this.P[0].pal && this.rule)) { this.phase = 'room'; this.msg = ''; audio.sfx('ready'); }
+    if (!this.playing && !this.live) { const key = JSON.stringify([this.P.map((p) => p && [p.pal, p.ok]), this.rule]); if (key !== this.key) { this.key = key; if (this.on) { ui.netUp(true); this.check(); } } }
+    const V = game.vs; if (this.playing && Array.isArray(o.w) && V.m.length) { q.round = num(o.w[0], 0, 99) | 0; q.rdy = o.w[1] === 1; if (q.round === V.round) { if (boss && V.live && V.end === null) V.t = num(o.w[2], 0, 999); if (Array.isArray(o.m)) for (const a of o.m.slice(0, 4)) { const m = Array.isArray(a) && V.m[num(a[0], 0, 3, -1) | 0]; if (m && m.net && V.own[m.no] === i) this.sync(m, a.slice(1)); } } }
+    if (Array.isArray(o.e)) for (const e of o.e.slice(0, 80)) { if (!Array.isArray(e) || !Number.isFinite(e[0]) || e[0] <= q.got || !this.link || this.P[i] !== q) continue; q.got = e[0]; if (typeof e[1] === 'string' && Object.hasOwn(NEV, e[1])) NEV[e[1]](i, e.slice(2)); }
+  },
+  // 部屋を作った人が決めた、形式、ルール、席
+  openRule(r) {
+    if (!Array.isArray(r) || typeof r[3] !== 'string' || !Object.hasOwn(FORMS, r[3])) return; const n = FORMS[r[3]].t.length, S = Array.isArray(r[6]) ? r[6].slice(0, n).map((p) => num(p, -1, 3, -1) | 0) : []; while (S.length < n) S.push(-1);
+    this.rule = { stage: VS_STAGES.includes(r[0]) ? r[0] : '', need: num(r[1], 1, 3, 2) | 0, time: [0, 60, 90].includes(r[2]) ? r[2] : 90, form: r[3], lv: num(r[4], 0, 2, 1) | 0, hc: r[5] === 1, seat: S, cpu: Array.isArray(r[7]) ? r[7].slice(0, 4).map((l) => this.look(l)) : [] };
   },
   look(l) { if (!Array.isArray(l)) return null; const [side, veh, paint, k, x] = l; if (side !== 'republic' && side !== 'empire' || !vehsOf(side).includes(veh) || !Array.isArray(k)) return null; return { side, veh, paint: num(paint, 0, paintsOf(side, veh).length - 1) | 0, kit: fixKit({ o: k[0], a: k[1], s: k[2], b: k[3], w: k.slice(4, 7) }), ...openLook(x) }; },
   // 届いた位置などを相手の機体に入れる
   sync(m, a) {
-    const v = (i, k, d) => num(a[i], -k, k, d), N = m.N, F = num(a[10], 0, 1023) | 0; N.t = performance.now(); N.rel = !!(F & NF.rel); N.p.set(v(0, 900), v(1, 900), v(2, 900)); N.v.set(v(3, 400), v(4, 400), v(5, 400)); N.yaw = v(6, 7); N.a.set(v(7, 900), v(8, 900), v(9, 900)); N.F = F; N.on = true; const s = NST[num(a[11], 0, 12) | 0], sel = num(a[12], 0, m.arms.length - 1) | 0;
+    const v = (i, k, d) => num(a[i], -k, k, d), N = m.N, F = num(a[10], 0, 1023) | 0; N.t = performance.now(); N.rel = !!(F & NF.rel); N.p.set(v(0, 900), v(1, 900), v(2, 900)); N.v.set(v(3, 400), v(4, 400), v(5, 400)); N.yaw = v(6, 7); N.a.set(v(7, 900), v(8, 900), v(9, 900)); N.F = F; N.on = true; N.k = num(a[18], -1, 3, -1) | 0; N.b = num(a[19], -1, 3, -1) | 0; const s = NST[num(a[11], 0, 12) | 0], sel = num(a[12], 0, m.arms.length - 1) | 0;
     if (!['cannon', 'ult'].includes(m.state)) m.wield(sel); if (m.alive) { m.hp = num(a[13], 0, m.maxHp, m.hp); m.bar = num(a[14], 0, Math.max(m.barMax, m.maxHp * 0.3)); } if (!['awaken', 'ult'].includes(m.state)) m.awake = num(a[15], 0, 14); m.gauge = num(a[16], 0, 100); N.chg = num(a[17], 0, 1);
     // 斬る、撃つなどは合図で始まるので、ここでは動けない状態と、それが終わったことだけを合わせる
     if (m.state !== s && m.state !== 'drop' && m.alive && (['stagger', 'fly', 'down', 'rise'].includes(s) || s === 'move' && ['stagger', 'fly', 'down', 'rise', 'lunge'].includes(m.state))) { m.set(s); if (s === 'stagger') m.poise = 0; }
   },
-  // ── 戦闘中、毎フレーム ──
-  tick(g) {
-    this.f++; const V = g.vs, c = g.cine; V.ready = !c || c.t >= c.len; if (!V.go && this.host && V.ready && V.palRound === V.round && V.palReady) { this.emit('G', V.round); V.go = true; }
-    // 相打ちを引き分けにするため、少し待ってから勝ち負けを決める
-    if (this.host && V.live && V.end === null) { const d = V.m.map((m) => !m.alive); if (d[0] || d[1]) { V.ko = V.ko || performance.now(); if (d[0] && d[1] || performance.now() - V.ko > 260) versus.settle(g, d[0] && d[1] ? 2 : d[0] ? 1 : 0); } } this.pump();
-  },
+  // ── 戦闘中、毎フレーム。全員の用意ができたら、作った人が始める ──
+  tick(g) { this.f++; const V = g.vs, c = g.cine; V.ready = !c || c.t >= c.len; if (!V.go && this.host && V.ready && this.others().every((i) => this.P[i].round === V.round && this.P[i].rdy)) { this.emit('G', V.round); V.go = true; } this.pump(); },
 };
-// ── 合図 ── （this は net。戦う合図は、相手が降りている間は受け付けない）
-const foe = () => { const V = game.vs, m = net.playing && V.m[1]; return m && m.alive && m.state !== 'drop' ? m : null; }, act = (f) => (a) => { const m = foe(); if (m) { net.steer(m); f(m, a); } };
+// ── 合図 ── i は送った人。戦う合図は、その人が動かしている機体のものだけを受け付ける（降りている間は受け付けない）
+const mech = (i, k) => { const V = game.vs, m = net.playing && V.m[num(k, 0, 3, -1) | 0]; return m && m.net && V.own[m.no] === i ? m : null; }, act = (f) => (i, [k, ...a]) => { const m = mech(i, k); if (m && m.alive && m.state !== 'drop') { net.steer(m); f(m, a); } };
+const mineAt = (k) => { const m = net.playing && game.vs.m[num(k, -1, 3, -1) | 0]; return m && m.wire ? m : null; };
 const NEV = {
   f: act((m, [i]) => { i = num(i, 0, m.arms.length - 1) | 0; const A = m.arms[i], W = A.W; if (W.k === 'melee' || W.k === 'charge' || !FIRE[W.k]) return; m.wield(i); A.cd = W.cd; m.aimHold = A.hold = 0.9; if (!W.quiet) m.lastShot = m.t; FIRE[W.k](m, W, A); }),
   c: act((m, [i, u]) => { i = num(i, 0, m.arms.length - 1) | 0; const A = m.arms[i]; if (A.W.k !== 'charge') return; A.chg = num(u, 0, 1); m.wield(i); m.aimHold = A.hold = 0.9; m.chargeShot(i); }),
@@ -8329,39 +8452,48 @@ const NEV = {
   R: act((m) => { m.mt = m.tgt; if (!m.slashy) m.ramHit(); }),
   A: act((m) => { m.set('awaken'); m.shot = false; m.guard = false; audio.sfx('awaken', m.center); }),
   U: act((m) => m.startUlt()),
-  K([r]) { const m = net.playing && game.vs.round === r && game.vs.m[1]; if (m && m.alive) { m.hp = 0; m.die(); } },
-  // 相手に当たった
-  h([d, c]) { const V = game.vs, P = net.playing && V.m[0], e = net.playing && V.m[1]; if (!P || !e) return; d = num(d, 0, 9999); V.st[0].dmg += d; V.st[0].hit++; P.gain(d * 0.045); hud.damage(e.center, d, c === 1); },
-  // 相手がジャストガードした
-  J([melee]) { const V = game.vs, P = net.playing && V.m[0]; if (!P) return; V.st[1].jg++; hud.pop('ジャストガード', V.m[1].center, '#ffffff', 1.2); if (melee === 1 && P.alive) P.stagger(1.5, V.m[1].pos, 30); },
+  // 倒れた。by は倒した席
+  K(i, [k, r, by]) { const m = mech(i, k); if (m && m.alive && game.vs.round === r) { m.hp = 0; m.die({ src: game.vs.m[num(by, -1, 3, -1) | 0] }); } },
+  // k の機体に、by の機体の攻撃が当たった
+  h(i, [k, d, c, by]) { const e = mech(i, k), s = e && game.vs.st[num(by, -1, 3, -1) | 0]; if (!s) return; d = num(d, 0, 9999); s.dmg += d; s.hit++; const m = mineAt(by); if (!m) return; m.gain(d * 0.045); if (m.player) m.hud.damage(e.center, d, c === 1); },
+  // k の機体が、by の機体の攻撃をジャストガードした
+  J(i, [k, melee, by]) { const e = mech(i, k); if (!e) return; game.vs.st[e.no].jg++; game.pop('ジャストガード', e.center, '#ffffff', 1.2); const m = mineAt(by); if (m && melee === 1 && m.alive) m.stagger(1.5, e.pos, 30); },
   // 建物がこわれた
-  B([i]) { const o = net.playing && game.stage.obs[num(i, 0, 1e5) | 0]; if (o && o.alive && o.hp < 1e8) { net.deaf = true; game.stage.damageOb(o, 1e9); net.deaf = false; } },
-  G([r]) { if (net.playing) { game.vs.goR = num(r, 0, 99); if (game.vs.round <= game.vs.goR) game.vs.go = true; } },
-  E([r, w, time, a, b]) { const V = game.vs; if (!net.playing || net.host || V.round !== r || V.end !== null) return; w = num(w, 0, 2, 2) | 0; versus.settle(game, w === 2 ? 2 : 1 - w, time === 1, [num(b, 0, 9) | 0, num(a, 0, 9) | 0]); },
-  go([seed, stage, need, time]) { if (net.host || !net.on || net.playing) return; net.rule = { seed: num(seed, 0, 1e9), stage: VS_STAGES.includes(stage) ? stage : 'city', need: num(need, 1, 3, 2) | 0, time: [0, 60, 90].includes(time) ? time : 90 }; net.begin(); },
-  x() { net.lost('left'); },
+  B(_, [k]) { const o = net.playing && game.stage.obs[num(k, 0, 1e5) | 0]; if (o && o.alive && o.hp < 1e8) { net.deaf = true; game.stage.damageOb(o, 1e9); net.deaf = false; } },
+  // ここから下は、部屋を作った人からだけ受け付ける
+  G(i, [r]) { if (!i && net.playing) { game.vs.goR = num(r, 0, 99); if (game.vs.round <= game.vs.goR) game.vs.go = true; } },
+  E(i, [r, W, time, win]) { const V = game.vs; if (i || !net.playing || V.round !== r || V.end !== null || !Array.isArray(W) || !Array.isArray(win)) return; W = W.filter((t) => Number.isInteger(t) && t >= 0 && t < V.nt); if (W.length) versus.settle(game, W, time === 1, V.win.map((_, t) => num(win[t], 0, 9) | 0)); },
+  // 抜けた人の機体を CPU が引き継いだ
+  O(i, [k]) { const V = game.vs; if (i || !net.playing || !V.own[k = num(k, 0, V.n - 1) | 0] || V.own[k] === net.me) return; hud.note(V.tag[k] + 'が抜けた。CPUが引き継ぐ'); net.adopt(k); },
+  go(i, [seed, r, L]) { if (i || net.host || !net.on || net.live || net.playing || !Array.isArray(L)) return; net.openRule(r); const R = net.rule; if (!R || !R.seat.includes(net.me)) return; R.seed = num(seed, 0, 1e9); R.stage = R.stage || 'city'; R.looks = R.seat.map((_, k) => net.look(L[k])); if (R.looks.some((l) => !l)) { net.lost('ver'); return; } net.begin(); },
+  // 席を移りたい（作った人だけが受け付ける）
+  s(i, [k]) { if (net.host && !net.live) net.sit(i, num(k, 0, 3) | 0); },
+  x(i) { if (net.host) net.drop(i, 'left'); else if (!i) net.lost('left'); },
 };
 Object.assign(net, {
-  // 2人とも準備できたら、部屋を作った側が始める
+  // 全員が準備できたら、部屋を作った人が始める
   ready(v) { this.ok = v; this.pump(true); ui.netUp(); this.check(); },
-  check() { if (!this.host || !this.on || !this.ok || !this.palOk || this.playing) return; const C = save.vs; this.rule = { seed: Math.floor(Math.random() * 1e9), stage: C.stage || pick(VS_STAGES), need: C.need, time: C.time }; const R = this.rule; this.emit('go', R.seed, R.stage, R.need, R.time); this.pump(true); this.begin(); },
-  begin() { this.ok = this.palOk = false; this.menu = false; this.liveT = performance.now() + 15000; ui.launch(versus.mission(), 9); },
-  // 同じ種なら、2台とも同じ場所に降りる
+  check() {
+    const L = this.others(); if (!this.host || !this.on || !this.ok || this.live || this.playing || !L.length || !L.every((i) => this.P[i].pal && this.P[i].ok)) return; const seed = Math.floor(Math.random() * 1e9), r = this.rules(); r[0] = r[0] || pick(VS_STAGES); r[7] = []; const K = versus.machines().map(packOwn);
+    this.openRule(r); this.rule.seed = seed; this.rule.looks = K.map((l) => this.look(l)); this.emit('go', seed, r, K); this.pump(true); this.begin();
+  },
+  begin() { this.ok = false; this.live = true; this.menu = false; for (const q of this.P) if (q) { q.ok = false; q.liveT = performance.now() + 15000; } if (this.host) this.link.list(); ui.launch(versus.mission(), 9); },
+  // 同じ種なら、どの端末でも同じ場所に降りる
   same(f) { const R = Math.random, r = seeded(this.rule.seed + game.vs.round * 977); Math.random = () => r(); try { return f(); } finally { Math.random = R; } },
   // 狙いと標的を、届いた値に合わせる
-  steer(m) { const N = m.N, P = game.vs.m[0], F = N.F; m.tgt = F & NF.decoy ? (game.decoys.find((d) => d.team === P.team && d.alive) || { parts: [null] }).parts[0] : F & NF.tgt && P.alive ? P.part : null; if (F & NF.tgt) m.aim.copy(P.center).add(N.a); else m.aim.copy(N.a); m.faceAim = true; },
+  steer(m) { const N = m.N, F = N.F, e = game.vs.m[N.k]; m.tgt = F & NF.decoy ? (game.decoys.find((d) => d.no === N.k && d.team !== m.team && d.alive) || { parts: [null] }).parts[0] : F & NF.tgt && e && e.alive && e.team !== m.team ? e.part : null; if (F & NF.tgt && e) m.aim.copy(e.center).add(N.a); else m.aim.copy(N.a); m.faceAim = true; },
 });
 
 // ── 相手の機体の動き ──
 Object.assign(Mech.prototype, {
-  tell(...a) { if (this.wire) net.emit(...a); },
+  tell(k, ...a) { if (this.wire) net.emit(k, this.no, ...a); },
   // 動く前に：届いた値から操作を作る
   netPre() {
     const N = this.N, c = this.ctrl, F = N.F; this.resetCtrl(); this.en = this.maxEn; this.heat = false; this.poise = 0; this.stun = 99; if (!N.on) return; net.steer(this); const v = hyp(N.v.x, N.v.z); if (v > 3) { c.mx = N.v.x / v; c.mz = N.v.z / v; } c.boost = !!(F & NF.boost); c.jump = !!(F & NF.jump); c.guard = !!(F & NF.guard);
   },
   // 動いた後に：位置を届いた値へ寄せる。斬りかかっている間は、自分の機体からの距離で合わせる
   netMove(dt) {
-    const N = this.N; if (!N.on || this.state === 'ult') return; const P = game.vs.m[0], age = Math.min(0.22, (performance.now() - N.t) / 1000), o = _v4.copy(N.p); if (this.state === 'drop') { if (!N.rel) { this.pos.x = o.x; this.pos.z = o.z; } return; } if (N.rel) o.add(P.pos); else o.addScaledVector(N.v, age);
+    const N = this.N; if (!N.on || this.state === 'ult') return; const P = game.vs.m[N.b], age = Math.min(0.22, (performance.now() - N.t) / 1000), o = _v4.copy(N.p); if (this.state === 'drop') { if (!N.rel) { this.pos.x = o.x; this.pos.z = o.z; } return; } if (N.rel && P) o.add(P.pos); else o.addScaledVector(N.v, age);
     if (this.state !== 'dash') this.vel.lerp(N.v, 1 - Math.exp(-20 * dt)); this.pos.addScaledVector(this.vel, dt); const d = this.pos.distanceTo(o); if (d > 45) this.pos.copy(o); else this.pos.lerp(o, 1 - Math.exp(-(N.rel ? 14 : 10) * dt)); const h = game.stage.h(this.pos.x, this.pos.z); if (this.pos.y < h) this.pos.y = h;
     const g = !!(N.F & NF.ground); if (g && !this.ground && this.state !== 'fly') { this.landV = 0.7; audio.sfx('land', this.pos, 0.7); fx.dust(this.pos, 1.2); } this.ground = g; this.yaw = dampAng(this.yaw, N.yaw, 16, dt); this.hidden = !!(N.F & NF.hidden); if (N.chg > 0.05 && this.arm.W.k === 'charge') { this.arm.hold = 0.4; this.aimHold = 0.4; this.chargeFx(this.arm, N.chg); }
   },
@@ -8378,9 +8510,11 @@ addEventListener('pagehide', () => net.leave());
 // 格納庫で、選んでいる部品がよく見える向き [角度, 近さ, 高さ]
 const HANGAR_CAM = { o: [0.55, 0.52, 0.82], a: [1.25, 0.72, 0.5], s: [0.75, 0.66, 0.76], b: [-0.4, 0.8, 0.6], m1: [-1, 1.08, 0.5], m2: [1, 1.08, 0.5], mark: [1.12, 0.74, 0.6], draw: [1.12, 0.74, 0.6] };
 // 席を替えるときに入れ替える値
-const SEAT = ['player', 'camYaw', 'camPitch', 'look', 'anchor', 'dist', 'fovKick', 'shk', 'seenT', 'sunX', 'sunZ'];
+const SEAT = ['player', 'camYaw', 'camPitch', 'look', 'anchor', 'dist', 'fovKick', 'shk', 'seenT', 'sunX', 'sunZ', 'watch', 'deadT'];
+// 見分ける色。味方はいつも同じ色、敵は組ごとに変える
+const ALLY_C = '#9fd8a8', FOE_C = ['#ff5b3c', '#6cc6ff', '#cfa8ff'];
 const game = {
-  state: 'boot', time: 0, props: new Set(), decoys: [], ents: [], timers: [], procs: [], stage: null, player: null, camYaw: 0, camPitch: 0, shk: 0, stop: 0, fovKick: 0, side: 'republic', foe: 'empire', dealt: 0, taken: 0, score: 0, kills: 0, slow: 0, look: 9, dist: 36, last: 0,
+  state: 'boot', time: 0, watch: null, deadT: 0, props: new Set(), decoys: [], ents: [], timers: [], procs: [], stage: null, player: null, camYaw: 0, camPitch: 0, shk: 0, stop: 0, fovKick: 0, side: 'republic', foe: 'empire', dealt: 0, taken: 0, score: 0, kills: 0, slow: 0, look: 9, dist: 36, last: 0,
   // 揺れ。m を渡すと、その機体に乗っている人の画面だけを揺らす
   shake(v, m) { for (const s of this.seats) { if (m && s.m !== m && (this.duo || m.net)) continue; pad.rumble(v, s); if (save.opt.shake) { const o = s === this.seat ? this : s; o.shk = Math.min(1.5, Math.max(o.shk, v)); } } },
   // 遠いほど弱い揺れ
@@ -8398,9 +8532,11 @@ const game = {
   },
   join() { if (!this.duo) return; this.sit(this.seats[0]); const s = this.seats.pop(); s.hud.el.play.remove(); clearTimeout(s.hud.tt); this.seats[0].inp = input; this.seats[0].flip = false; $('play').className = ''; delete $('play').dataset.side; document.body.classList.remove('split'); input.mode(); gfx.split(false); },
   // 横長の画面は左右、縦長の画面は上下に分ける。2人とも指で操作する縦画面は、向かい合って遊べるように上を逆さにする
-  arrange() { if (!this.duo) return; const [a, b] = this.seats, tall = gfx.h > gfx.w, face = tall && a.inp.dev === 'touch' && b.inp.dev === 'touch', at = tall ? (face ? ['B', 'T'] : ['T', 'B']) : ['L', 'R']; this.seats.forEach((s, i) => { s.at = at[i]; s.flip = s.inp.flip = face && i === 1; const d = s.inp.dev; s.hud.el.play.className = `duo at${s.at} ${d === 'touch' ? 'touch' : d === 'pad' ? 'pad' : 'keys'}${s.flip ? ' flip' : ''}${this.cine ? ' cine' : ''}`; }); },
+  arrange() { if (!this.duo) return; const [a, b] = this.seats, tall = gfx.h > gfx.w, face = tall && a.inp.dev === 'touch' && b.inp.dev === 'touch', at = tall ? (face ? ['B', 'T'] : ['T', 'B']) : ['L', 'R']; this.seats.forEach((s, i) => { s.at = at[i]; s.flip = s.inp.flip = face && i === 1; const d = s.inp.dev; s.hud.el.play.className = `duo at${s.at} ${d === 'touch' ? 'touch' : d === 'pad' ? 'pad' : 'keys'}${s.flip ? ' flip' : ''}${this.cine ? ' cine' : ''}${(s.hud.last || {}).playout ? ' out' : ''}`; }); },
   // 姿を隠した相手は、遠いと見えない（対戦のときだけ）
-  unseen(e) { return !!this.vs && e.hidden && !this.player.mod.seek && e.pos.distanceTo(this.player.pos) > 45; },
+  unseen(e) { return !!this.vs && e.hidden && e.team !== this.player.team && this.player.alive && !this.player.mod.seek && e.pos.distanceTo(this.player.pos) > 45; },
+  // 組の色。m から見て決める
+  tint(t, m = this.player) { if (t === m.team) return ALLY_C; const i = t < m.team ? t : t - 1, k = m.side === 'republic' ? i : [1, 0, 2][i]; return FOE_C[k] || FOE_C[0]; },
   curtain(v) { for (const s of this.seats) s.hud.el.play.classList.toggle('cine', v); },
   hitstop(t) { this.stop = Math.max(this.stop, t); },
   later(t, f) { this.timers.push({ t, f }); },
@@ -8425,8 +8561,8 @@ const game = {
   heal(k) { const p = this.player; if (!p.alive) return; const v = (p.maxHp - p.hp) * k + p.maxHp * 0.06; const a = Math.min(p.maxHp, p.hp + v); if (a - p.hp > 5) { hud.pop('+' + Math.round(a - p.hp), p.center, '#a6e8a8', 1.1); for (let i = 0; i < 16; i++) fx.add({ x: p.pos.x + randS(6), y: p.pos.y + rand(14), z: p.pos.z + randS(6), vy: rand(6, 14), life: rand(0.5, 1), s0: 1.4, s1: 0.3, cell: 0, c: _heal, k: 1.6 }); } p.hp = a; },
   cineOn(t, f) { this.cine = { t: 0, len: t, f }; this.calm = true; this.curtain(true); for (const m of this.vs ? this.vs.m : [this.player]) if (m) { m.resetCtrl(); m.inv = t + 0.5; } },
   clearCam(at) { const c = camera.position; _v0.subVectors(c, at); const L = _v0.length(); _v0.divideScalar(L); for (let l = 7; l < L; l += 2.5) { _v1.copy(at).addScaledVector(_v0, l); const o = this.stage.hitPoint(_v1.x, _v1.y, _v1.z, 4); if (o && (o.round || this.stage.inside(o, _v1.x, _v1.y, _v1.z, 1))) { c.copy(at).addScaledVector(_v0, Math.max(17, l - 3)); break; } } const h = this.stage.h(c.x, c.z) + 1.6; if (c.y < h) c.y = h; },
-  onKill(m) {
-    if (this.vs) return versus.kill(this, m);
+  onKill(m, o) {
+    if (this.vs) return versus.kill(this, m, o);
     if (m === this.player) { this.slow = 1.6; this.over = 'lose'; this.overT = 3; audio.stop(); hud.note('機体大破'); return; } if (m.team !== 1) { hud.note('味方機が落ちた'); return; }
     this.kills++; const v = m.kind === 'boss' ? 2500 : m.sub ? 450 : m.ace ? 1500 : m.K.score; this.score += v; if (m.kind === 'boss') { this.slow = 1.4; this.shake(1.2); audio.stop(1.5); return; } hud.pop('撃破', m.center, '#ffd23c', 1.25); if (m.ace && !m.sub) this.slow = 1.3; else if (!this.foes().length) this.slow = 0.55; if (this.player.tgt && !this.player.tgt.alive) this.player.tgt = null; this.player.gain(9);
   },
@@ -8434,7 +8570,7 @@ const game = {
   load(id) { this.clear(); if (this.stage && (this.stage.id !== id || this.stage.broken || this.stage.sunDir.z > 0.6)) { this.stage.dispose(); this.stage = null; } if (!this.stage) this.stage = new Stage(id); this.stage.broken = 0; },
   // 機体と弾を片づける
   wipe() { for (const e of this.ents) if (!e.gone) e.dispose(); this.ents.length = 0; shots.clear(); for (const q of this.props) q.removeFromParent(); this.props.clear(); this.decoys.length = 0; this.timers.length = this.procs.length = 0; this.focus = null; },
-  clear() { this.sweep(); this.join(); this.vs = null; this.wipe(); if (this.show) { for (const r of this.show) r.dispose(); this.show = null; } fx.clear(); this.player = this.seats[0].m = null; this.cine = null; this.script = null; this.until = null; this.calm = false; this.curtain(false); $('duel').classList.remove('on'); },
+  clear() { this.sweep(); this.join(); this.vs = null; this.wipe(); if (this.show) { for (const r of this.show) r.dispose(); this.show = null; } fx.clear(); this.player = this.seats[0].m = null; this.cine = null; this.script = null; this.until = null; this.calm = false; this.curtain(false); $('duel').classList.remove('on'); this.watch = null; this.deadT = 0; hud.crew([]); },
   start(M, idx) {
     if (M.versus) return versus.start(this, M, idx);
     this.mission = M; this.idx = idx; this.side = save.side; this.foe = this.side === 'republic' ? 'empire' : 'republic'; this.load(M.survival ? pick(['city', 'night', 'desert', 'ice', 'moon']) : M.stage); this.time = this.dealt = this.taken = this.score = this.kills = this.slow = this.stop = 0; this.over = null; this.waveNo = 0; this.goal = M.goal; this.goalFn = null; this.bossHelp = null; this.dist0 = 0; this.lvl = save.opt.level;
@@ -8450,13 +8586,13 @@ const game = {
   trash: [], sweep() { for (const r of this.trash) r.dispose(); this.trash = []; },
   menu(kind) {
     this.state = 'menu'; if (!this.show || this.stage.id !== 'moon' || this.stage.broken) { this.load('moon'); this.show = []; } this.sweep(); for (const r of this.show) { r.group.removeFromParent(); this.trash.push(r); } this.show = []; this.view = kind; this.stage.sunDir.set(-0.62, 0.55, 0.62).normalize(); hemi.intensity = 0.8; const add = (side, x, z, yaw, o = {}) => { const r = new Rig(vehModel(side, o.veh || 'ace', o.paint || 0, o.kit, o.look), VEH[o.veh || 'ace'].K.scale, { blade: VEH[o.veh || 'ace'].blade ? o.look && o.look.c.w || SIDE[side].blade : null, bladeLen: 12.5, look: o.look, mark: o.mark }); scene.add(r.group); r.group.position.set(x, this.stage.h(x, z), z); r.group.rotation.y = kind === 'hangar' && ui.tab === 'b' ? PI : yaw; r.side = side; r.sw = o.sword; r.K = VEH[o.veh || 'ace'].K; if (o.sel) { r.sel = o.sel; r.hold(o.sel); } this.show.push(r); for (let i = 0; i < 40; i++) r.animate(0.05, this.idle(r)); return r; };
-    if (kind === 'hangar') add(save.side, 0, 0, 0.3, { paint: save.paint, veh: save.veh, kit: save.kit, look: save.look, mark: save.mark, sel: ui.look }); else if (kind === 'versus') [0, 1].forEach((i) => { const o = versus.machine(i); if (o) add(o.side, i ? 18 : -18, 0, i ? -0.8 : 0.8, o); }); else for (const [sd, x] of [['republic', -13], ['empire', 13]]) { const v = save.vehs[sd]; add(sd, x, 0, x < 0 ? 0.62 : -0.62, { veh: v, paint: save.paints[v] || 0, kit: save.kits[v], look: save.looks[v], mark: sd === save.side ? save.mark : null }); } trimUnits(new Set(this.show.map((r) => r.model)));
+    if (kind === 'hangar') add(save.side, 0, 0, 0.3, { paint: save.paint, veh: save.veh, kit: save.kit, look: save.look, mark: save.mark, sel: ui.look }); else if (kind === 'versus') { const M = versus.machines(); versus.cols().forEach((L, c) => L.forEach((i, k) => { const o = M[i]; if (!o) return; const r = add(o.side, c ? 18 : -18, 0, c ? -0.8 : 0.8, o); r.col = c; r.row = k; r.cnt = L.length; })); } else for (const [sd, x] of [['republic', -13], ['empire', 13]]) { const v = save.vehs[sd]; add(sd, x, 0, x < 0 ? 0.62 : -0.62, { veh: v, paint: save.paints[v] || 0, kit: save.kits[v], look: save.looks[v], mark: sd === save.side ? save.mark : null }); } trimUnits(new Set(this.show.map((r) => r.model)));
   },
   // 格納庫で見せる姿勢。武器を選んでいるときは構える
   idle(r) { const a = this.view === 'hangar' && r.sel && r.sel !== 'chain', G = r.model.o.guns, R = a && !!r.model.arms[r.sel], L = a && !!(r.model.arms2 || {})[r.sel]; return { st: a && (r.sel === 'mega' || r.sel === 'cannon') ? 'cannon' : 'move', sel: r.sel || '', claw: this.view === 'hangar' && r.sel === 'chain', both: a && r.K.both && r.sel === 'quad', speed: 0, dirX: 0, dirZ: 1, ground: !r.K.fly, vy: 0, pose: r.sel && this.view === 'hangar' ? null : POSES.hero, aiming: R || a && r.sel === 'quad', aimL: !!G && L, aimYaw: 0, aimPitch: 0.03, jolt: 0 }; },
   menuTick(dt) {
     this.time += dt; const t = this.time; if (this.trash.length && (this.trashN = (this.trashN || 0) + 1) > 2) { this.trashN = 0; this.sweep(); } if (this.show) for (const r of this.show) { r.animate(dt, this.idle(r)); r.setBlades(!!r.sw && this.view !== 'hangar', dt); r.group.updateMatrixWorld(true); }
-    const W = this.w4 || (this.w4 = { p: V3(0, 8, 60), l: V3(0, 12, 0), f: 40 }), P = gfx.portrait, h = this.stage.h(0, 0); let p, l, f = 40; if (this.view === 'hangar') { const Q = HANGAR_CAM[ui.tab], K = this.show[0].K, z = clamp(Math.max(K.h / 16, K.r / 5), 0.95, 1.3) * (K.fly ? 1.12 : 1), D = 37 * z * (Q ? Q[1] : 1), m = K.h * (Q ? Q[2] : 0.55) + 1; { const g = this.show[0].group; g.rotation.y = dampAng(g.rotation.y, ui.tab === 'b' ? PI : 0, 5, dt); } if (!Q) this.ha = (this.ha || 0) + dt * 0.16; else this.ha = dampAng(this.ha || 0, Q[0] + Math.sin(t * 0.4) * 0.16, 3, dt); const a = this.ha; p = [Math.sin(a) * D, h + m + 5, Math.cos(a) * D]; l = [0, h + m - (P ? 6 * z : 0), 0]; f = P ? 56 : 44; if (!P) { const s = 9 * (Q ? Q[1] : 1); l[0] += Math.cos(a) * s; l[2] -= Math.sin(a) * s; } else if (ui.tab === 'm1' || ui.tab === 'm2') for (const q of [p, l]) { const s = ui.tab === 'm1' ? 3.4 : -3.4; q[0] += Math.cos(a) * s; q[2] -= Math.sin(a) * s; } } else if (this.view === 'versus') { const Z = this.show.reduce((q, r) => Math.max(q, r.K.h / 15, r.K.r / 4.6), 1), A = gfx.w / gfx.h, D = (P ? 74 : A > 1.95 ? 34 : 40) * Z, X = D * Math.tan((P ? 28 : 20) * PI / 180) * A * (P ? 0.5 : 0.72), y = h + 7.4 * Z; f = P ? 56 : 40; this.show.forEach((r, i) => { r.group.position.x = i ? X : -X; r.group.position.y = this.stage.h(r.group.position.x, 0); r.group.rotation.y = (i ? -1 : 1) * (0.62 + 0.12 * Math.sin(t * 0.5)); }); p = [0, y + 2, D]; l = [0, P ? y - D * 0.235 : y, 0]; } else if (this.view === 'side') { const s = save.side === 'republic' ? -1 : 1; p = [P ? s * 9 : s * 6, h + 8, P ? 52 : 40]; l = [P ? s * 13 : s * 9, h + (P ? 6 : 10), 0]; f = P ? 56 : 42; } else { p = [Math.sin(t * 0.12) * 3 + (P ? 0 : -9), h + 5, P ? 92 : 42]; l = [P ? 0 : -8, h + (P ? 13 : 12), 0]; f = P ? 58 : 46; }
+    const W = this.w4 || (this.w4 = { p: V3(0, 8, 60), l: V3(0, 12, 0), f: 40 }), P = gfx.portrait, h = this.stage.h(0, 0); let p, l, f = 40; if (this.view === 'hangar') { const Q = HANGAR_CAM[ui.tab], K = this.show[0].K, z = clamp(Math.max(K.h / 16, K.r / 5), 0.95, 1.3) * (K.fly ? 1.12 : 1), D = 37 * z * (Q ? Q[1] : 1), m = K.h * (Q ? Q[2] : 0.55) + 1; { const g = this.show[0].group; g.rotation.y = dampAng(g.rotation.y, ui.tab === 'b' ? PI : 0, 5, dt); } if (!Q) this.ha = (this.ha || 0) + dt * 0.16; else this.ha = dampAng(this.ha || 0, Q[0] + Math.sin(t * 0.4) * 0.16, 3, dt); const a = this.ha; p = [Math.sin(a) * D, h + m + 5, Math.cos(a) * D]; l = [0, h + m - (P ? 6 * z : 0), 0]; f = P ? 56 : 44; if (!P) { const s = 9 * (Q ? Q[1] : 1); l[0] += Math.cos(a) * s; l[2] -= Math.sin(a) * s; } else if (ui.tab === 'm1' || ui.tab === 'm2') for (const q of [p, l]) { const s = ui.tab === 'm1' ? 3.4 : -3.4; q[0] += Math.cos(a) * s; q[2] -= Math.sin(a) * s; } } else if (this.view === 'versus') { const Z = this.show.reduce((q, r) => Math.max(q, r.K.h / 15, r.K.r / 4.6), 1), A = gfx.w / gfx.h, D = (P ? 74 : A > 1.95 ? 34 : 40) * Z, X = D * Math.tan((P ? 28 : 20) * PI / 180) * A * (P ? 0.5 : 0.72), y = h + 7.4 * Z; f = P ? 56 : 40; this.show.forEach((r) => { const s = r.col ? 1 : -1, two = r.cnt > 1, z = r.row ? -D * 0.52 : 0, g = r.group.position; g.x = s * X * (!two ? 1 : r.row ? (P ? 0.94 : 1.12) : P ? 1.1 : 1.16); g.z = z; g.y = this.stage.h(g.x, z); r.group.rotation.y = -s * (0.62 + 0.12 * Math.sin(t * 0.5 + r.row)); }); p = [0, y + 2, D]; l = [0, P ? y - D * 0.235 : y, 0]; } else if (this.view === 'side') { const s = save.side === 'republic' ? -1 : 1; p = [P ? s * 9 : s * 6, h + 8, P ? 52 : 40]; l = [P ? s * 13 : s * 9, h + (P ? 6 : 10), 0]; f = P ? 56 : 42; } else { p = [Math.sin(t * 0.12) * 3 + (P ? 0 : -9), h + 5, P ? 92 : 42]; l = [P ? 0 : -8, h + (P ? 13 : 12), 0]; f = P ? 58 : 46; }
     const k = this.cut ? 60 : 3.2; this.cut = false; W.p.set(damp(W.p.x, p[0], k, dt), damp(W.p.y, p[1], k, dt), damp(W.p.z, p[2], k, dt)); W.l.set(damp(W.l.x, l[0], k, dt), damp(W.l.y, l[1], k, dt), damp(W.l.z, l[2], k, dt)); W.f = damp(W.f, f, k, dt); camera.position.copy(W.p); camera.lookAt(W.l); this.fov(W.f); this.sunAt(0, 0); this.stage.update(dt, camera.position); fx.update(dt, this.stage);
   },
   fov(v) { if (Math.abs(camera.fov - v) > 0.01) { camera.fov = v; camera.updateProjectionMatrix(); } },
@@ -8470,21 +8606,26 @@ const game = {
   tick(raw) {
     let dt = raw; if (this.stop > 0) { this.stop -= raw; dt = raw * 0.03; } else if (this.slow > 0) { this.slow -= raw; dt = raw * 0.32; } this.time += dt; const P = this.player;
     for (let i = this.timers.length - 1; i >= 0; i--) { const q = this.timers[i]; q.t -= dt; if (q.t <= 0) { this.timers.splice(i, 1); q.f(); } } for (let i = this.procs.length - 1; i >= 0; i--) if (!this.procs[i](dt)) this.procs.splice(i, 1);
-    if (this.cine) { const c = this.cine, end = (c.t += raw) >= c.len && (!this.vs || this.vs.go); if (end) { this.cine = null; this.calm = false; this.curtain(false); } this.each(() => { const m = this.player; if (end) { this.look = 9; if (m.tgt) this.camYaw = m.yaw; } m.resetCtrl(); }); } else this.each((s) => { const m = this.player; if (m.alive && !this.over && !net.menu) s.inp.apply(m, raw); else m.resetCtrl(); }); if (this.focus && this.focus.by.state !== 'ult') this.focus = null;
+    if (this.cine) { const c = this.cine, end = (c.t += raw) >= c.len && (!this.vs || this.vs.go); if (end) { this.cine = null; this.calm = false; this.curtain(false); } this.each(() => { const m = this.player; if (end) { this.look = 9; if (m.tgt) this.camYaw = m.yaw; } m.resetCtrl(); }); } else this.each((s) => { const m = this.player; if (m.alive && !this.over && !net.menu) s.inp.apply(m, raw); else { if (!m.alive && this.vs) this.spectate(s, raw); m.resetCtrl(); } }); if (this.focus && this.focus.by.state !== 'ult') this.focus = null;
     this.each(() => this.aim(raw));
-    for (const e of this.ents) { if (e.gone) continue; if (this.duo && e.seat) this.sit(e.seat); const q = this.focus && e !== this.focus.by ? dt * 0.12 : dt; if (e.brain) e.brain.update(q); audio.hush = e.net; e.update(q); } audio.hush = false; this.sit(this.seats[0]);
+    for (const e of this.ents) { if (e.gone) continue; if (this.duo && e.seat) this.sit(e.seat); const q = this.focus && e !== this.focus.by && e.state !== 'ult' ? dt * 0.12 : dt; if (e.brain) e.brain.update(q); audio.hush = e.net; e.update(q); } audio.hush = false; this.sit(this.seats[0]);
     // 機体どうしが重ならないように
     for (let i = 0; i < this.ents.length; i++) for (let j = i + 1; j < this.ents.length; j++) { const a = this.ents[i], b = this.ents[j]; if (!a.alive || !b.alive || a.kind === 'boss' || b.kind === 'boss' || a.state === 'ult' || b.state === 'ult') continue; const dx = b.pos.x - a.pos.x, dz = b.pos.z - a.pos.z, r = (a.K.r + b.K.r) * 0.85, l = hyp(dx, dz); if (l < r && Math.abs(a.pos.y - b.pos.y) < 12) { const k = (r - l) / (l || 1) / 2, wa = a.K.fixed ? 0 : b.K.fixed ? 2 : 1, wb = b.K.fixed ? 0 : a.K.fixed ? 2 : 1; a.pos.x -= dx * k * wa; a.pos.z -= dz * k * wa; b.pos.x += dx * k * wb; b.pos.z += dz * k * wb; } }
     this.ents = this.ents.filter((e) => !e.gone || e.seat); shots.update(this.focus ? dt * 0.12 : dt); this.stage.update(dt, camera.position); if (this.vs) { versus.tick(this, dt); if (this.vs.net) net.tick(this); } this.run(dt); this.each(() => this.cam(raw, dt)); fx.update(dt, this.stage); this.ears(); if (!this.vs) hud.goal(this.mission.survival ? (this.waveNo ? `第 ${this.waveNo} 波　残り ${this.foes().length} 機` : '') : this.goalFn ? this.goalFn() : this.goal);
     this.each((s) => s.hud.update(raw)); if (this.over && (this.overT -= raw) <= 0) this.finish();
   },
+  // 倒れたあとは、残っている機体を見る。味方が先。「標的」か「メイン」で見る相手を替える
+  spectate(s, raw) {
+    const V = this.vs, T = s.inp.tap, go = T.next || T.fire; s.inp.tap = {}; if (V.n < 3) return; this.deadT += raw; if (this.deadT < 1.9 || V.end !== null) return; const W = this.watch, L = V.m.filter((m) => m.alive && m.state !== 'drop').sort((a, b) => (b.team === s.m.team) - (a.team === s.m.team)); if (!L.length) return;
+    if (W && !W.alive) this.lostT = (this.lostT || 0) + raw; else this.lostT = 0; const n = !W || this.lostT > 1.2 ? L[0] : go ? L[(L.indexOf(W) + 1) % L.length] : W; if (n !== W) { this.watch = n; this.lostT = 0; this.anchor.copy(n.pos); this.camYaw = n.yaw; this.camPitch = -0.12; this.look = 9; } s.hud.see(`観戦中　${n.tag} ${n.name}${V.fast > 3 ? '（早送り）' : ''}`);
+  },
   // 音を聞く位置。2人のときは近い方の機体で聞く
-  ears() { let k = 0, d = 1; audio.ears = this.seats.map((s) => { const m = s.m; if (m.alive && (m.pw || 0) > k) { k = m.pw; d = m.state === 'dash' ? 1.4 : 1; } return [m.pos.x, m.pos.z, s === this.seat ? this.camYaw : s.camYaw]; }); audio.thruster(clamp01(k), d); },
+  ears() { let k = 0, d = 1; audio.ears = this.seats.map((s) => { const m = (s === this.seat ? this.watch : s.watch) || s.m; if (m.alive && (m.pw || 0) > k) { k = m.pw; d = m.state === 'dash' ? 1.4 : 1; } return [m.pos.x, m.pos.z, s === this.seat ? this.camYaw : s.camYaw]; }); audio.thruster(clamp01(k), d); },
   cam(raw, dt) {
-    const P = this.player, I = this.seat.inp, por = gfx.portrait; if (this.cine) { this.cine.f(this.cine.t); this.fov(por ? 64 : 50); this.jolt(raw); this.sunAt(camera.position.x + camera.getWorldDirection(_v0).x * 50, camera.position.z + _v0.z * 50); I.lx = I.ly = 0; return; }
+    const I = this.seat.inp, por = gfx.portrait; let P = this.player; if (this.cine) { this.cine.f(this.cine.t); this.fov(por ? 64 : 50); this.jolt(raw); this.sunAt(camera.position.x + camera.getWorldDirection(_v0).x * 50, camera.position.z + _v0.z * 50); I.lx = I.ly = 0; return; }
     if (this.focus && this.focus.by === P) { const F = this.focus; F.t += raw; const m = F.by; if (m.ultS === 0) { const a = m.yaw + 0.75 - F.t * 0.3; camera.position.set(m.pos.x + Math.sin(a) * (por ? 30 : 21), m.pos.y + 7, m.pos.z + Math.cos(a) * (por ? 30 : 21)); this.clearCam(_v1.copy(m.center)); camera.lookAt(m.center.x, m.center.y + 1, m.center.z); this.fov(por ? 60 : 46); } else if (m.ultS === 1) { this.fov(80); } else if (m.ultS === 4) { const a = m.yaw + PI - 0.85 + F.t * 0.12, D = (m.K.h * 0.9 + 14) * (por ? 1.5 : 1); camera.position.set(m.pos.x + Math.sin(a) * D, m.pos.y + m.K.h * 0.8, m.pos.z + Math.cos(a) * D); this.clearCam(_v1.copy(m.center)); camera.lookAt(m.pos.x + Math.sin(m.yaw) * 16, m.pos.y + m.K.h * 0.62, m.pos.z + Math.cos(m.yaw) * 16); this.fov(por ? 72 : 58); } else { const a = m.yaw; camera.position.set(m.pos.x + Math.sin(a + 0.32) * 25, m.pos.y + 5, m.pos.z + Math.cos(a + 0.32) * 25); camera.lookAt(m.pos.x - Math.sin(a) * 26, m.pos.y + 11, m.pos.z - Math.cos(a) * 26); this.fov(por ? 72 : 56); } this.jolt(raw); this.camYaw = m.yaw; I.lx = I.ly = 0; this.sunAt(m.pos.x, m.pos.z); this.anchor.copy(m.pos); return; }
-    const S = 0.35 + save.opt.sens * 0.13; if (Math.abs(I.lx) + Math.abs(I.ly) > 0.0005) { this.camYaw -= I.lx * S; this.camPitch = clamp(this.camPitch - I.ly * S * (save.opt.invertY ? -1 : 1), -0.95, 0.75); this.look = 0; } I.lx = I.ly = 0;
-    const T = P.tgt; if (T && T.alive) { const dx = T.pos.x - P.pos.x, dz = T.pos.z - P.pos.z, d = hyp(dx, dz); if (this.look > 0.75) { const k = clamp((this.look - 0.75) * 5, 0, P.state === 'slash' ? 3 : 4.6); if (d > 6) this.camYaw = dampAng(this.camYaw, Math.atan2(dx, dz), k, raw); this.camPitch = damp(this.camPitch, clamp(Math.atan2(T.pos.y - P.pos.y - 12, Math.max(d, 24)) * 0.62 - 0.1, -0.6, 0.42), k * 0.7, raw); } else if (this.look > 0.12) { const a = Math.abs(angDiff(this.camYaw, Math.atan2(dx, dz))); if (a > 0.5) { const n = this.autoTarget(); if (n && n !== T) { const b = Math.abs(angDiff(this.camYaw, Math.atan2(n.pos.x - P.pos.x, n.pos.z - P.pos.z))); if (b < a - 0.3) { P.tgt = n; audio.sfx('lock', null, 0.6); } } } } } else if (this.look > 1.6) this.camPitch = damp(this.camPitch, -0.1, 1.5, raw);
+    if (this.watch) P = this.watch; const S = 0.35 + save.opt.sens * 0.13; if (Math.abs(I.lx) + Math.abs(I.ly) > 0.0005) { this.camYaw -= I.lx * S; this.camPitch = clamp(this.camPitch - I.ly * S * (save.opt.invertY ? -1 : 1), -0.95, 0.75); this.look = 0; } I.lx = I.ly = 0;
+    const T = P.tgt; if (T && T.alive) { const dx = T.pos.x - P.pos.x, dz = T.pos.z - P.pos.z, d = hyp(dx, dz); if (this.look > 0.75) { const k = clamp((this.look - 0.75) * 5, 0, P.state === 'slash' ? 3 : 4.6); if (d > 6) this.camYaw = dampAng(this.camYaw, Math.atan2(dx, dz), k, raw); this.camPitch = damp(this.camPitch, clamp(Math.atan2(T.pos.y - P.pos.y - 12, Math.max(d, 24)) * 0.62 - 0.1, -0.6, 0.42), k * 0.7, raw); } else if (this.look > 0.12 && !this.watch) { const a = Math.abs(angDiff(this.camYaw, Math.atan2(dx, dz))); if (a > 0.5) { const n = this.autoTarget(); if (n && n !== T) { const b = Math.abs(angDiff(this.camYaw, Math.atan2(n.pos.x - P.pos.x, n.pos.z - P.pos.z))); if (b < a - 0.3) { P.tgt = n; audio.sfx('lock', null, 0.6); } } } } } else if (this.look > 1.6) this.camPitch = damp(this.camPitch, -0.1, 1.5, raw);
     const an = this.anchor; an.x = damp(an.x, P.pos.x, 16, dt); an.z = damp(an.z, P.pos.z, 16, dt); an.y = damp(an.y, P.pos.y, P.ground ? 8 : 12, dt); if (an.distanceToSquared(P.pos) > 2500) an.copy(P.pos); const C = P.K.cam, want = C[0] * (por ? 1.34 : 1) + (this.dist0 ? (por ? 20 : 15) : 0) + (P.boosting ? 4 : 0); this.dist = damp(this.dist, want, 3, raw); const y = this.camYaw, p = this.camPitch, sd = por ? 0 : 7, cp = Math.cos(p); _v2.set(Math.sin(y) * cp, Math.sin(p), Math.cos(y) * cp); const ax = an.x - Math.cos(y) * sd, ay = an.y + C[1] + (por ? 1.5 : 0), az = an.z + Math.sin(y) * sd; camera.position.set(ax - _v2.x * this.dist, ay - _v2.y * this.dist, az - _v2.z * this.dist); this.clearCam(_v3.set(an.x, ay, an.z)); const q = p - (por ? 0.17 : 0.02); camera.lookAt(camera.position.x + Math.sin(y) * Math.cos(q), camera.position.y + Math.sin(q), camera.position.z + Math.cos(y) * Math.cos(q));
     this.fovKick = damp(this.fovKick, 0, 5, raw); this.fov((por ? 68 : 57) + (P.boosting ? 4 : 0) * 0.6 + this.fovKick - P.arms.reduce((v, A) => Math.max(v, A.W.zoom ? A.chg * 24 : 0), 0)); this.jolt(raw); this.sunAt(P.pos.x + Math.sin(y) * 40, P.pos.z + Math.cos(y) * 40);
   },
@@ -8493,7 +8634,7 @@ const game = {
   frame(now) {
     requestAnimationFrame((t) => game.frame(t)); const ms = now - this.last; this.last = now; if (document.hidden || this.manual) return; this.step(Math.min(0.05, Math.max(0.001, ms / 1000))); gfx.watch(ms, this.state === 'play');
   },
-  step(dt) { pad.poll(dt); if (this.state === 'play') this.tick(dt); else if (this.state === 'menu') this.menuTick(dt); else if (this.state === 'boot') return; if (this.state !== 'play') audio.thruster(0); fx.flush(); gfx.render(); },
+  step(dt) { pad.poll(dt); if (this.state === 'play') for (let k = this.vs && this.vs.fast > 3 ? 3 : 1; k > 0 && this.state === 'play'; k--) this.tick(dt); else if (this.state === 'menu') this.menuTick(dt); else if (this.state === 'boot') return; if (this.state !== 'play') audio.thruster(0); fx.flush(); gfx.render(); },
 };
 const _heal = col('#7af09a');
 game.seat = game.makeSeat(hud, input); game.seats.push(game.seat);
@@ -8507,7 +8648,7 @@ const ui = {
   cur: null, tab: 'veh', sel: 0, look: '',
   init() {
     for (const sd of ['republic', 'empire']) if (!vehsOf(sd).includes(save.vehs[sd])) save.vehs[sd] = sd === 'republic' ? 'u1' : 'u10';
-    { const C = save.vs; C.side.forEach((sd, i) => { if (!SIDE[sd]) C.side[i] = sd = i ? 'empire' : 'republic'; if (!vehsOf(sd).includes(C.veh[i])) C.veh[i] = sd === 'republic' ? 'u1' : 'u10'; }); if (C.stage && !VS_STAGES.includes(C.stage)) C.stage = ''; if (![1, 2, 3].includes(C.need)) C.need = 2; if (![0, 60, 90].includes(C.time)) C.time = 90; if (!LEVEL[C.lv]) C.lv = 1; }
+    { const C = save.vs; C.side.forEach((sd, i) => { if (!SIDE[sd]) C.side[i] = sd = i % 3 ? 'empire' : 'republic'; if (!vehsOf(sd).includes(C.veh[i])) C.veh[i] = sd === 'republic' ? 'u1' : 'u10'; }); if (C.stage && !VS_STAGES.includes(C.stage)) C.stage = ''; if (![1, 2, 3].includes(C.need)) C.need = 2; if (![0, 60, 90].includes(C.time)) C.time = 90; if (!LEVEL[C.lv]) C.lv = 1; if (!Object.hasOwn(FORMS, C.form)) C.form = '1v1'; if (C.pair !== 'ally') C.pair = 'foe'; }
     document.addEventListener('click', (e) => { audio.start(); const b = e.target.closest('[data-go]'); if (b && !b.disabled) { audio.sfx('ui'); this.go(b.dataset.go); } });
     for (const b of document.querySelectorAll('[data-side-pick]')) b.addEventListener('click', () => { save.side = b.dataset.sidePick; save.store(); this.side(); });
     save.sets = save.sets.map((q) => (q && SIDE[q.side] && vehsOf(q.side).includes(q.veh) ? q : null)); this.initHangar();
@@ -8524,7 +8665,7 @@ const ui = {
       case 'missions': this.fresh('side'); this.sel = Math.min(4, save.cleared[save.side]); this.missions(); this.screen('missions'); break;
       case 'hangar': this.back = this.cur === 'pause' ? this.back : this.cur; this.tab = 'veh'; this.look = ''; this.fresh('hangar'); this.hangar(); this.screen('hangar'); audio.play('hangar'); break;
       case 'hangar-back': this.go(this.back === 'missions' || this.back === 'result' ? 'missions' : 'title'); break;
-      case 'versus': this.fresh('versus'); this.versus(); this.screen('versus'); audio.play('hangar'); break;
+      case 'versus': this.fresh('versus'); if (save.vs.net && net.phase === 'off') this.vt = 'n'; this.versus(); this.screen('versus'); audio.play('hangar'); break;
       case 'vs-start': if (save.vs.net) { if (net.on) net.ready(!net.ok); break; } this.launch(versus.mission(), 9); break;
       case 'help': case 'settings': this.over = this.cur; this.screen(n); break;
       case 'over-back': this.screen(this.over || 'title'); break;
@@ -8546,7 +8687,7 @@ const ui = {
   show(id) { this.look = id; const r = game.show && game.show[0]; if (r) { r.sel = id; r.hold(id || armsOf(save.side, save.veh, save.kit)[0]); } },
   // 設計図から切り出した絵
   pic(v, g, i, w, h, tall) { const B = BP[v], q = g === 'f' ? B.f : B[g][i], k = Math.min(w / q[2], h / q[3]), box = el('span', 'h-pic' + (tall ? ' tall' : '')), p = el('i', 'bp'); p.style.cssText = `width:${q[2] * k}px;height:${q[3] * k}px;background-size:${B.W * k}px ${B.H * k}px;background-position:${-q[0] * k}px ${-q[1] * k}px;background-image:url(${B.i})`; box.append(p); return box; },
-  launch(M, i) { this.screen('load'); $('ldName').textContent = M.name; $('ldGoal').textContent = M.goal || 'できるだけ長く戦い続ける'; audio.stop(); game.state = 'boot'; input.free(); setTimeout(() => { try { game.start(M, i); this.screen(null); } catch (e) { console.error(e); this.go(M.versus ? 'versus' : 'missions'); } }, 60); },
+  launch(M, i) { const gone = () => M.versus && save.vs.net && !net.live; this.screen('load'); $('ldName').textContent = M.name; $('ldGoal').textContent = M.goal || 'できるだけ長く戦い続ける'; audio.stop(); game.state = 'boot'; input.free(); setTimeout(() => { if (gone()) return this.go('versus'); try { game.start(M, i); this.screen(null); } catch (e) { console.error(e); this.go(M.versus ? 'versus' : 'missions'); } }, 60); },
   // オンラインでは、メニューを開いても対戦は止まらない
   pause() { if (game.state !== 'play' || game.over) return; const on = net.playing; $('pHead').textContent = on ? 'メニュー' : '一時停止'; $('pNote').hidden = !on; const q = (n) => document.querySelector(`#s-pause [data-go="${n}"]`); q('retry').hidden = on; q('quit').textContent = game.vs ? '対戦をやめる' : '作戦をやめる'; if (on) { net.menu = true; pad.still(); input.resetAll(); input.free(); this.screen('pause'); return; } game.state = 'pause'; pad.still(); input.resetAll(); input.mode(); input.free(); audio.thruster(0); this.screen('pause'); },
   resume() { net.menu = false; if (game.duo && game.vs) versus.fixDevs(game); this.screen(null); input.resetAll(); game.last = performance.now(); game.state = 'play'; input.mode(); },
@@ -8686,69 +8827,115 @@ function patIcon(g, t, a, b) {
 
 // ════════ 16b-setup.js ════════
 // ───────── 対戦の準備と結果の画面 ─────────
+// このゲームをWebに置いたページ。書いておくと、Claudeのページの「オンライン」から、ログインなしで遊べるページへ案内する
+const WEB_PAGE = '';
 const VS_RULES = [
-  ['lv', 'CPUの強さ', () => LEVEL.map((l, i) => [i, l.name]), (C) => !C.two && !C.net],
+  ['pair', '2Pの組', () => [['foe', '1Pの敵'], ['ally', '1Pの味方']], (C) => C.two && !!PAIRS[C.form]],
+  ['lv', 'CPUの強さ', () => LEVEL.map((l, i) => [i, l.name]), (C) => versus.teams(C).some((_, i) => versus.seat(i, C) < 0) && (!C.net || C.form !== '1v1')],
+  ['hc', 'ハンデ', () => [[1, '1機の側を強くする'], [0, 'なし']], (C) => C.form === '2v1' || C.form === '1v2'],
   ['stage', '戦場', () => [['', 'おまかせ'], ...VS_STAGES.map((k) => [k, ENV[k].name])]],
   ['need', '勝ちに必要な数', () => [1, 2, 3].map((n) => [n, n + '本'])],
   ['time', '1本の時間', () => [[60, '60秒'], [90, '90秒'], [0, '決着がつくまで']]],
 ];
 Object.assign(ui, {
-  vt: 0,
+  // 開いている項目：r ルール、n 部屋、0〜3 機体
+  vt: 'r',
   initVs() {
-    addEventListener('keydown', (e) => { if (this.cur !== 'versus' || !save.vs.net || this.vt !== 1 || net.phase !== 'off' || e.ctrlKey || e.metaKey || e.altKey) return; if (/^[0-9]$/.test(e.key)) this.digit(e.key); else if (e.key === 'Backspace') { e.preventDefault(); this.digit(''); } else if (e.key === 'Enter' && this.num.length === 6 && e.target === document.body) net.open(this.num); });
-    const R = /^#room=(\d{6})$/.exec(location.hash); if (R) { this.num = R[1]; this.vt = 1; save.vs.net = true; save.vs.two = false; setTimeout(() => this.go('versus'), 0); }
-    for (const b of document.querySelectorAll('[data-two]')) b.addEventListener('click', () => { const m = b.dataset.two; if (m !== 'net') net.leave(); else if (!save.vs.net) this.vt = 1; if (m !== 'net' && save.vs.net) this.vt = 0; save.vs.two = m === '1'; save.vs.net = m === 'net'; save.store(); audio.sfx('ui'); this.refit(); });
-    for (const b of document.querySelectorAll('[data-vt]')) b.addEventListener('click', () => { this.vt = +b.dataset.vt; audio.sfx('ui'); this.versus(); });
+    addEventListener('keydown', (e) => { if (this.cur !== 'versus' || !save.vs.net || this.vt !== 'n' || net.phase !== 'off' || e.ctrlKey || e.metaKey || e.altKey) return; if (/^[0-9]$/.test(e.key)) this.digit(e.key); else if (e.key === 'Backspace') { e.preventDefault(); this.digit(''); } else if (e.key === 'Enter' && this.num.length === 6 && e.target === document.body) net.open(this.num); });
+    // 招待のリンクで開いたとき
+    const link = () => { const R = /^#room=(\d{6})$/.exec(location.hash); if (!R || game.state !== 'menu' || net.phase !== 'off') return; this.num = this.guest = R[1]; this.vt = 'n'; save.vs.net = true; save.vs.two = false; this.go('versus'); }; setTimeout(link, 0); addEventListener('hashchange', link);
+    for (const b of document.querySelectorAll('[data-two]')) b.addEventListener('click', () => { const m = b.dataset.two; if (m !== 'net') { net.leave(); if (save.vs.net) this.vt = 'r'; } else if (!save.vs.net || net.phase === 'off') this.vt = 'n'; save.vs.two = m === '1'; save.vs.net = m === 'net'; save.store(); audio.sfx('ui'); this.refit(); });
+  },
+  // 上に並べる項目
+  vtabs(E) {
+    const R = ['r', 'ルール']; if (!E.net) return [R, ...versus.tags(E).map((t, i) => [String(i), t])]; const T = versus.teams(E), c = T.length > 2 && (!net.link || net.host) ? T.filter((_, i) => versus.seat(i, E) < 0).length : 0;
+    return [['n', '部屋'], ['0', '自分'], ...Array.from({ length: c }, (_, k) => [String(k + 1), 'CPU' + (c > 1 ? k + 1 : '')]), R];
   },
   versus() {
-    const C = save.vs, N = C.net, P = net.pal, L = $('vList'), D = versus.devs(), top = L.scrollTop, who = N ? '相手' : C.two ? '2P' : 'CPU', md = N ? 'net' : C.two ? '1' : ''; for (const b of document.querySelectorAll('[data-two]')) b.setAttribute('aria-pressed', b.dataset.two === md); for (const b of document.querySelectorAll('[data-vt]')) b.setAttribute('aria-selected', +b.dataset.vt === this.vt); document.querySelector('[data-vt="0"]').textContent = N ? '自分の機体' : '1Pの機体'; document.querySelector('[data-vt="1"]').textContent = N ? '部屋' : who + 'の機体'; const go = $('vGo'); go.hidden = N && !net.on; go.textContent = !N ? '対戦を始める' : net.ok ? '準備を取り消す' : '準備できた';
-    [$('vA'), $('vB')].forEach((e, i) => { if (N && i) { e.dataset.side = P ? P.side : 'republic'; e.classList.remove('sel'); e.children[0].textContent = P ? who : ''; e.children[1].textContent = P ? vehName(P.side, P.veh) : ''; e.children[2].textContent = P ? (net.palOk ? '準備できた' : '準備中') : ''; return; } const v = C.veh[i]; e.dataset.side = C.side[i]; e.classList.toggle('sel', this.vt === i); e.children[0].textContent = i ? who : N ? '自分' : '1P'; e.children[1].textContent = vehName(C.side[i], v); e.children[2].textContent = C.two ? versus.devName(D[i]) : i ? LEVEL[C.lv].name : N && net.on ? (net.ok ? '準備できた' : '準備中') : VEH[v].type; });
-    [$('vA'), $('vB')].forEach((e, i) => { const m = i ? N && P && P.mark : save.mark; if (m && m.i) e.children[0].append(markIcon(m, 96)); }); L.replaceChildren(); L.className = 'scroll' + (this.vt === 2 ? ' rule' : ''); if (this.vt === 2) this.rules(C, L, D); else if (N && this.vt === 1) this.room(L); else this.pickVs(C, L, this.vt); L.scrollTop = this.lv === this.vt ? top : 0; this.lv = this.vt;
+    const C = save.vs, E = versus.cfg(), N = C.net, L = $('vList'), top = L.scrollTop, D = versus.devs(), B = this.vtabs(E), md = N ? 'net' : C.two ? '1' : ''; if (!B.some(([k]) => k === this.vt)) this.vt = N ? 'n' : 'r'; for (const b of document.querySelectorAll('[data-two]')) b.setAttribute('aria-pressed', b.dataset.two === md);
+    $('vTabs').replaceChildren(...B.map(([k, t]) => { const b = el('button', '', t); b.dataset.vt = k; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', k === this.vt); b.addEventListener('click', () => { this.vt = k; audio.sfx('ui'); this.versus(); }); return b; })); $('vTabs').classList.toggle('many', B.length > 4);
+    const go = $('vGo'); go.hidden = N && !net.on; go.textContent = !N ? '対戦を始める' : net.ok ? '準備を取り消す' : '準備できた'; this.vnames(E, D); L.replaceChildren(); L.className = 'scroll' + (this.vt === 'r' ? ' rule' : '');
+    if (this.vt === 'r') this.rules(C, E, L, D); else if (this.vt === 'n') this.room(E, L); else this.pickVs(C, L, +this.vt); L.scrollTop = this.lv === this.vt ? top : 0; this.lv = this.vt;
+  },
+  // 組の色。3台以上のときは、戦闘中と同じ色で分ける
+  teamC(E, t) { const T = versus.teams(E); return T.length > 2 ? game.tint(t, { team: T[versus.me(E)], side: save.vs.side[0] }) : ''; },
+  // 左右に出す、機体の名前
+  vnames(E, D) {
+    const T = versus.teams(E), M = versus.machines(), G = versus.tags(E); versus.cols(E).forEach((L, c) => {
+      const box = $(c ? 'vB' : 'vA'); box.classList.toggle('more', T.length > 2); box.replaceChildren(...L.map((i) => {
+        const o = M[i], p = versus.seat(i, E), e = el('p', 'v-one'); if (!o) return e; let k = String(i); if (E.net) k = p === net.me ? '0' : p < 0 ? String(T.slice(0, i + 1).filter((_, j) => versus.seat(j, E) < 0).length) : ''; const b = el('b', '', G[i]), m = o.mark, q = p === net.me ? net : net.P[p]; if (this.teamC(E, T[i])) b.style.color = this.teamC(E, T[i]); if (m && m.i) b.append(markIcon(m, 96)); e.dataset.side = o.side; e.classList.toggle('sel', k === this.vt);
+        e.append(b, el('span', '', vehName(o.side, o.veh)), el('small', '', p < 0 ? LEVEL[E.lv].name : E.net ? (net.on ? (q && q.ok ? '準備できた' : '準備中') : VEH[o.veh].type) : E.two ? versus.devName(D[i]) : VEH[o.veh].type)); if (k) e.addEventListener('click', () => { if (!this.vtabs(E).some(([t]) => t === k)) return; this.vt = k; audio.sfx('ui'); this.versus(); }); return e;
+      }));
+    });
   },
   // 機体の一覧
   pickVs(C, L, i) {
-    const seg = el('div', 'seg'); for (const sd of ['republic', 'empire']) { const b = el('button', '', SIDE[sd].name); b.setAttribute('aria-pressed', C.side[i] === sd); b.addEventListener('click', () => { if (C.side[i] === sd) return; C.side[i] = sd; C.set[i] = ''; if (!vehsOf(sd).includes(C.veh[i])) C.veh[i] = sd === 'republic' ? 'u1' : 'u10'; audio.sfx('ui'); this.refit(); }); seg.append(b); } L.append(seg);
+    const seg = el('div', 'seg'); for (const sd of ['republic', 'empire']) { const b = el('button', '', SIDE[sd].name); b.setAttribute('aria-pressed', C.side[i] === sd); b.addEventListener('click', () => { if (C.side[i] === sd) return; C.side[i] = sd; C.set[i] = ''; if (!vehsOf(sd).includes(C.veh[i])) C.veh[i] = (sd === 'republic' ? ['u1', 'u1', 'u2', 'u3'] : ['u10', 'u10', 'u6', 'u7'])[i]; audio.sfx('ui'); this.refit(); }); seg.append(b); } L.append(seg);
     const mine = save.sets.map((q, k) => [q, String(k)]).filter(([q]) => q && q.side === C.side[i]), on = mine.find(([q, k]) => k === C.set[i] && q.veh === C.veh[i]); if (!on) C.set[i] = '';
     if (mine.length) { const M = el('div', 'v-grid'); this.sep(L, '保存した組み合わせ'); for (const [q, k] of mine) { const b = el('button', 'v-chip' + (C.set[i] === k ? ' sel' : '')), w = el('span', 'h-t'), P = paintsOf(q.side, q.veh); w.append(el('b', '', `${+k + 1}番`), el('small', '', VEH[q.veh].type.split('・')[MODS[q.veh] ? 1 : 0] || '標準機'), this.sw(dyed(P[q.paint] || P[0], q.look))); if (MODS[q.veh]) b.append(this.pic(q.veh, 'f', 0, 40, 52, true)); b.append(w); b.addEventListener('click', () => { C.veh[i] = q.veh; C.set[i] = k; audio.sfx('reload'); this.refit(); }); M.append(b); } L.append(M); this.sep(L, 'すべての機体'); }
     const G = el('div', 'v-grid'); for (const v of vehsOf(C.side[i])) { const [a, t] = VEH[v].type.split('・'), b = el('button', 'v-chip' + (C.veh[i] === v && !on ? ' sel' : '')), w = el('span', 'h-t'); if (MODS[v]) b.append(this.pic(v, 'f', 0, 40, 52, true)); w.append(el('b', '', t || MODS[v] ? a : vehName(C.side[i], v)), el('small', '', t || (MODS[v] ? '万能型' : a))); b.append(w); b.addEventListener('click', () => { C.veh[i] = v; C.set[i] = ''; audio.sfx('reload'); this.refit(); }); G.append(b); } L.append(G);
   },
   refit() { if (net.ok) net.ok = false; save.store(); game.menu('versus'); this.versus(); },
-  rules(C, L, D) {
-    if (C.net && net.on && !net.host) { const R = net.rule || C; for (const [n, v] of [['戦場', R.stage ? ENV[R.stage].name : 'おまかせ'], ['勝ちに必要な数', R.need + '本'], ['1本の時間', R.time ? R.time + '秒' : '決着がつくまで']]) { const l = el('label', '', n); l.append(el('b', '', v)); L.append(l); } L.append(el('p', 'v-how', 'ルールは、部屋を作った人が決める。')); return; }
-    const row = (name, opts, v, f) => { const l = el('label', '', name), s = el('select'); for (const [k, t] of opts) { const o = el('option', '', t); o.value = k; s.append(o); } s.value = String(v); s.addEventListener('change', () => { f(s.value); save.store(); this.names(); }); l.append(s); L.append(l); return s; };
-    for (const [k, name, opts, on] of VS_RULES) if (!on || on(C)) row(name, opts(), C[k], (v) => { C[k] = k === 'stage' ? v : +v; net.ok = false; });
-    if (C.two) { const K = versus.kinds().map((d) => [d, versus.devName(d)]); [0, 1].forEach((i) => { row(`${i + 1}Pの操作`, K, D[i].startsWith('key') ? 'key' : D[i], (v) => { const o = versus.devs(); C.dev[i] = v; if (v.startsWith('pad') && o[1 - i] === v) C.dev[1 - i] = o[i].startsWith('key') ? 'key' : o[i]; this.versus(); }); }); L.append(el('p', 'v-how', this.howTwo(D))); }
-    L.append(el('p', 'v-how', '部品、塗装、調整は、格納庫で決めたものになる。格納庫の「強化」は、対戦では効かない。'));
+  refit() { if (net.ok) net.ok = false; save.store(); game.menu('versus'); this.versus(); },
+  // 形式の絵。組ごとに色を変えた四角を並べる
+  sides(E, f) { const T = versus.teams({ ...E, form: f, seat: null }), w = el('span', 'f-pic'); for (let t = 0; t <= Math.max(...T); t++) { const g = el('span'); T.forEach((q) => { if (q !== t) return; const i = el('i'); i.style.background = game.tint(t, { team: T[0], side: save.vs.side[0] }); g.append(i); }); w.append(g); } return w; },
+  rules(C, E, L, D) {
+    if (C.net && net.link && !net.host) { for (const [n, v] of [['形式', FORMS[E.form].n], ...VS_RULES.filter(([k, , , on]) => k !== 'pair' && (!on || on(E))).map(([k, n, o]) => [n, (o().find(([v]) => v === (k === 'hc' ? +E.hc : E[k])) || ['', ''])[1]])]) { const l = el('label', '', n); l.append(el('b', '', v)); L.append(l); } L.append(el('p', 'v-how', 'ルールは、部屋を作った人が決める。')); return; }
+    const G = el('div', 'f-grid'), now = C.net ? net.others().length + 1 : 0; for (const f in FORMS) { const b = el('button', 'f-chip' + (C.form === f ? ' sel' : '')); b.setAttribute('aria-pressed', C.form === f); b.disabled = FORMS[f].t.length < now; b.append(this.sides(C, f), el('b', '', FORMS[f].n)); b.addEventListener('click', () => { if (C.form === f) return; C.form = f; net.reform(); audio.sfx('reload'); this.refit(); }); G.append(b); } L.append(G);
+    const row = (name, opts, v, f) => { const l = el('label', '', name), s = el('select'); for (const [k, t] of opts) { const o = el('option', '', t); o.value = k; s.append(o); } s.value = String(v); s.addEventListener('change', () => { f(s.value); save.store(); this.versus(); }); l.append(s); L.append(l); return s; };
+    for (const [k, name, opts, on] of VS_RULES) if (!on || on(E)) row(name, opts(), k === 'hc' ? +C.hc : C[k], (v) => { C[k] = k === 'stage' || k === 'pair' ? v : k === 'hc' ? v === '1' : +v; net.ok = false; if (k === 'pair') game.menu('versus'); });
+    if (C.two) { const K = versus.kinds().map((d) => [d, versus.devName(d)]); [0, 1].forEach((i) => { row(`${i + 1}Pの操作`, K, D[i].startsWith('key') ? 'key' : D[i], (v) => { const o = versus.devs(); C.dev[i] = v; if (v.startsWith('pad') && o[1 - i] === v) C.dev[1 - i] = o[i].startsWith('key') ? 'key' : o[i]; }); }); L.append(el('p', 'v-how', this.howTwo(D))); }
+    if (C.net) L.append(el('p', 'v-how', C.form === '1v1' ? '1対1は、2人がそろうと始められる。' : `${FORMS[C.form].t.length}人まで入れる。足りない席は、CPUが入る。`)); L.append(el('p', 'v-how', '部品、塗装、調整は、格納庫で決めたものになる。格納庫の「強化」は、対戦では効かない。'));
   },
-  names() { const y = this.vt; this.versus(); this.vt = y; },
   howTwo([a, b]) {
     if (a === 'keyL') return '1P：W A S D 移動、F メイン、Q サブ、C 肩、G 格闘、左Shift ダッシュ、スペース 上昇、E シールド、R 解除。2P：矢印キー 移動、K メイン、J サブ、U 肩、L 格闘、右Shift ダッシュ、Enter 上昇、I シールド、O 解除。';
     if (a === 'touch' && b === 'touch') return '横向きに持つと、画面を左右に分ける。縦向きに置くと、上下で向かい合って遊べる。';
     return '画面を2つに分けて戦う。横向きは左が1P、縦向きは上が1P。コントローラーをつなぐと、ここで選べる。';
   },
+  // w：勝った組、-1 引き分け、-2 中断
   vsResult(V, w, pay, msg) {
-    const C = save.vs, who = V.net ? ['自分', '相手'] : ['1P', V.two ? '2P' : 'CPU'], foeV = V.net && net.pal || (V.net ? this.lastPal : { side: C.side[1], veh: C.veh[1] }), won = [{ side: C.side[0], veh: C.veh[0] }, foeV]; this.lastPal = foeV; $('wHead').textContent = w === 3 ? '対戦は中断' : w === 2 ? '引き分け' : V.two ? who[w] + 'の勝ち' : w === 0 ? '勝利' : '敗北'; $('wName').textContent = w > 1 ? '' : vehName(won[w].side, won[w].veh); const re = document.querySelector('#s-versus-end [data-go="retry"]'); re.hidden = V.net && !net.on; re.nextElementSibling.textContent = V.net ? '部屋に戻る' : '機体を選び直す';
-    const T = $('wTable'), row = (n, f, s) => { const r = el('tr'); const v = [0, 1].map(f); r.append(el('td', v[0] > v[1] ? 'hi' : '', v[0].toLocaleString('ja-JP')), el('th', '', n), el('td', v[1] > v[0] ? 'hi' : '', v[1].toLocaleString('ja-JP'))); if (s) r.className = s; T.append(r); }; T.replaceChildren(); const h = el('tr', 'w-who'); h.append(el('td', '', who[0]), el('th'), el('td', '', who[1])); T.append(h);
-    row('取った数', (i) => V.win[i], 'big'); row('与えたダメージ', (i) => Math.round(V.st[i].dmg)); row('当てた回数', (i) => V.st[i].hit); row('必殺技', (i) => V.st[i].ult); row('ジャストガード', (i) => V.st[i].jg);
-    $('wNote').textContent = msg ? msg : pay ? `資金 ${pay.toLocaleString('ja-JP')} を手に入れた。格納庫の強化に使える。` : !V.two && !V.net && w === 1 && C.lv ? '難しければ、ルールでCPUの強さを変えられる。' : ''; this.screen('versus-end'); if (w === 3) audio.play('hangar'); else audio.play(V.two || w !== 1 ? 'win' : 'lose');
+    const C = save.vs, M = V.m, my = V.T[V.me], split = V.two && V.T[1] !== my, tag = (i) => (V.net || V.tag[i] !== '1P' || V.two ? V.tag[i] : '自分'), W = V.T.map((t, i) => (t === w ? i : -1)).filter((i) => i >= 0); $('wHead').textContent = w === -2 ? '対戦は中断' : w === -1 ? '引き分け' : split ? W.map(tag).join('と') + 'の勝ち' : w === my ? '勝利' : '敗北';
+    $('wName').textContent = V.n > 2 && w >= 0 ? (w === my && !split ? W.map((i) => vehName(M[i].side, M[i].veh)).join('、') : W.map((i) => tag(i) + ' ' + vehName(M[i].side, M[i].veh)).join('、')) : w >= 0 ? vehName(M[W[0]].side, M[W[0]].veh) : ''; const re = document.querySelector('#s-versus-end [data-go="retry"]'); re.hidden = V.net && !net.on; re.nextElementSibling.textContent = V.net ? '部屋に戻る' : '機体を選び直す';
+    const T = $('wTable'), O = [V.me, ...V.T.map((_, i) => i).filter((i) => i !== V.me).sort((a, b) => (V.T[b] === my) - (V.T[a] === my))], two = V.n === 2; T.replaceChildren(); T.className = two ? '' : 'wide';
+    const row = (n, f, s) => { const r = el('tr', s || ''), v = O.map(f), top = Math.max(...v), c = v.map((q) => el('td', q === top && v.some((z) => z < q) ? 'hi' : '', q.toLocaleString('ja-JP'))); r.append(...(two ? [c[0], el('th', '', n), c[1]] : [el('th', '', n), ...c])); T.append(r); };
+    const h = el('tr', 'w-who'), c = O.map((i) => { const e = el('td', '', tag(i)); if (!two) e.style.color = game.tint(V.T[i], M[V.me]); return e; }); h.append(...(two ? [c[0], el('th'), c[1]] : [el('th'), ...c])); T.append(h);
+    row('取った数', (i) => V.win[V.T[i]], 'big'); if (!two) row('撃破', (i) => V.st[i].ko); row('与えたダメージ', (i) => Math.round(V.st[i].dmg)); row('当てた回数', (i) => V.st[i].hit); row('必殺技', (i) => V.st[i].ult); row('ジャストガード', (i) => V.st[i].jg);
+    $('wNote').textContent = msg ? msg : pay ? `資金 ${pay.toLocaleString('ja-JP')} を手に入れた。格納庫の強化に使える。` : !V.two && !V.net && w >= 0 && w !== my && C.lv ? '難しければ、ルールでCPUの強さを変えられる。' : ''; this.screen('versus-end'); if (w === -2) audio.play('hangar'); else audio.play(split || w === my || w === -1 ? 'win' : 'lose');
   },
   // ── オンラインの部屋 ──
   num: '',
   netUp(show) {
+    if (net.phase === 'off' && net.msg) this.vt = 'n';
     if (this.cur === 'versus' && save.vs.net) { if (show && game.state === 'menu') game.menu('versus'); this.versus(); } else if (this.cur === 'versus-end' && net.msg) { $('wNote').textContent = net.msg; document.querySelector('#s-versus-end [data-go="retry"]').hidden = !net.on; }
   },
-  room(L) {
-    const btn = (t, c, f) => { const b = el('button', c, t); b.addEventListener('click', () => { audio.sfx('ui'); f(b); }); return b; }, p = (t, c = 'v-how') => el('p', c, t), sp = (c) => c.slice(0, 3) + ' ' + c.slice(3), k = net.kind(); if (net.msg) L.append(p(net.msg, 'r-msg'));
+  room(E, L) {
+    const btn = (t, c, f) => { const b = el('button', c, t); b.addEventListener('click', () => { audio.sfx('ui'); f(b); }); return b; }, p = (t, c = 'v-how') => el('p', c, t), sp = (c) => c.slice(0, 3) + ' ' + c.slice(3), k = net.kind(), n = versus.teams(E).length; if (net.msg) L.append(p(net.msg, 'r-msg'));
+    if (net.phase === 'off' && this.guest && this.guest === this.num) { L.append(p('招待された部屋', 'r-or'), p(sp(this.num), 'r-code'), btn('この部屋に入る', 'go r-make', () => net.open(this.num)), p('ログインはいらない。入ると、中継サービスのPeerJSとGoogle、それに部屋を作った人の端末へ、接続先の情報（IPアドレスなど）が伝わる。'), btn('入らない', 'key r-no', () => { this.guest = this.num = ''; this.versus(); })); return; }
     if (net.phase === 'off') {
-      L.append(btn('部屋を作る', 'go', () => net.open()), p('相手の番号を入れて、「入る」を押す。', 'r-or')); const D = el('div', 'r-num'); for (let i = 0; i < 6; i++) D.append(el('span', this.num.length === i ? 'now' : '', this.num[i] || '')); L.append(D);
+      L.append(btn(FORMS[E.form].n + 'の部屋を作る', 'go r-make', () => net.open()), p('入るときは、部屋を作った人の番号を入れる。', 'r-or')); const D = el('div', 'r-num'); for (let i = 0; i < 6; i++) D.append(el('span', this.num.length === i ? 'now' : '', this.num[i] || '')); L.append(D);
       const G = el('div', 'r-keys'), go = btn('入る', 'r-in', () => net.open(this.num)), key = (c) => btn(c, 'key', () => this.digit(c)); go.disabled = this.num.length < 6; G.append(...[...'12345'].map(key), btn('消す', 'r-del', () => this.digit('')), ...[...'67890'].map(key), go); L.append(G);
-      L.append(p(k === 'room' ? '2人ともClaudeにログインしていて、相手がこのページの「共有」で招待されていると、つながる。リンクを開いただけの人とは、つながらない。' : k === 'rtc' ? '相手も同じページを開く。つなぐときに、中継サービスのPeerJSとGoogle、それに相手の端末へ、接続先の情報（IPアドレスなど）が伝わる。' : NET_ERR.off)); return;
+      L.append(p(n > 2 ? `${n}人まで入れる。足りない席は、CPUが入る。形式は「ルール」で変えられる。` : '3人や4人で遊ぶときは、先に「ルール」で形式を変える。'), ...(k === 'room' && WEB_PAGE ? [Object.assign(el('a', 'r-web', 'ログインなしで遊べるページを開く'), { href: WEB_PAGE, target: '_blank', rel: 'noopener' })] : []), p(k === 'room' ? 'このページでは、全員がClaudeにログインしていて、入る人がこのページの「共有」で招待されていると、つながる。リンクを開いただけの人とは、つながらない。' : k === 'rtc' ? 'ログインはいらない。入る人も同じページを開く。つなぐときに、中継サービスのPeerJSとGoogle、それに部屋を作った人の端末へ、接続先の情報（IPアドレスなど）が伝わる。' : NET_ERR.off)); return;
     }
     if (net.phase === 'opening') { L.append(p('つないでいます', 'r-big'), btn('やめる', 'r-in', () => { net.leave(); this.versus(); })); return; }
-    L.append(p('部屋の番号', 'r-or'), p(sp(net.code), 'r-code')); if (net.on) L.append(p('相手とつながっている。機体を選んで、2人とも「準備できた」を押すと始まる。')); else L.append(p(net.host ? 'この番号を相手に伝えて、入ってもらう。相手が入るまで、この画面のまま待つ。' : '部屋に入った。相手の返事を待っている。')); const B = el('div', 'r-keys two'); if (net.host && !net.on) B.append(btn(k === 'rtc' && location.protocol.startsWith('http') ? '招待のリンクをコピー' : '番号をコピー', 'r-in', (b) => this.invite(b))); B.append(btn('部屋を出る', 'key', () => { net.leave(); this.refit(); })); L.append(B);
+    const free = versus.teams(E).some((_, i) => versus.seat(i, E) < 0); L.append(p('部屋の番号', 'r-or'), p(sp(net.code), 'r-code'));
+    if (!net.on) L.append(p(net.host ? (this.linkable ? '招待のリンクを相手に送るか、番号を伝えて、入ってもらう。' : 'この番号を相手に伝えて、入ってもらう。') + 'だれかが入るまで、この画面のまま待つ。' : '部屋に入った。部屋を作った人の返事を待っている。')); else {
+      if (n > 2) this.seats(E, L); L.append(p(n === 2 ? '相手とつながっている。機体を選んで、2人とも「準備できた」を押すと始まる。' : `機体を選んで、全員が「準備できた」を押すと始まる。${free ? '空いた席は、CPUが入る。' : ''}`)); if (n > 2 && (free || net.host)) L.append(p(net.host ? '席を押すと、その席に移る。人がいる席なら入れ替わる。' : 'CPUの席を押すと、そこに移れる。'));
+    }
+    const B = el('div', 'r-keys two'); if (net.host && (!net.on || free && n > 2)) B.append(btn(this.linkable ? (navigator.share && isTouch ? '招待のリンクを送る' : '招待のリンクをコピー') : '番号をコピー', 'r-in', (b) => this.invite(b))); B.append(btn('部屋を出る', 'key', () => { net.leave(); this.refit(); })); L.append(B);
+  },
+  // 席の一覧。押すと移れる
+  seats(E, L) {
+    const T = versus.teams(E), M = versus.machines(), G = versus.tags(E), box = el('div', 's-list'); T.forEach((t, i) => {
+      const p = versus.seat(i, E), can = p !== net.me && (p < 0 || net.host), o = M[i], q = p === net.me ? net : net.P[p], b = el('button', 's-row' + (p === net.me ? ' me' : '')); b.disabled = !can; b.style.setProperty('--c', this.teamC(E, t)); b.append(el('b', '', G[i]), el('span', '', o ? vehName(o.side, o.veh) : ''), el('small', '', p < 0 ? 'ここに移る' : q && q.ok ? '準備できた' : '準備中')); if (can) b.addEventListener('click', () => { audio.sfx('reload'); net.ok = false; net.move(i); }); box.append(b); if (T[i + 1] !== undefined && T[i + 1] !== t) box.append(el('i', 's-vs', '対'));
+    }); L.append(box);
   },
   digit(c) { if (net.msg) { net.msg = ''; if (c) this.num = ''; } this.num = c ? (this.num + c).slice(0, 6) : this.num.slice(0, -1); this.versus(); },
-  async invite(b) { const t = net.kind() === 'rtc' && location.protocol.startsWith('http') ? location.href.split('#')[0] + '#room=' + net.code : net.code; try { await navigator.clipboard.writeText(t); b.textContent = 'コピーした'; } catch (_) { pad.toast('コピーできなかった。番号を伝えて。'); } },
+  // 招待のリンクを使えるのは、Webに置いたページだけ
+  get linkable() { return net.kind() === 'rtc' && location.protocol.startsWith('http'); },
+  async invite(b) {
+    const L = this.linkable, t = L ? location.href.split('#')[0] + '#room=' + net.code : net.code; if (L && navigator.share && isTouch) try { await navigator.share({ title: '銀河戦線 ARKAION', text: `対戦の部屋 ${net.code}`, url: t }); return; } catch (e) { if (e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(t); b.textContent = 'コピーした'; } catch (_) { pad.toast('コピーできなかった。番号を伝えて。'); }
+  },
 });
 
 // ════════ 17-main.js ════════
@@ -8758,7 +8945,7 @@ Object.assign(ui, {
   fx.init(); hud.init(); input.init(); ui.init(); pad.init(); canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); let n = 0; try { n = +sessionStorage.getItem('ark-lost') || 0; sessionStorage.setItem('ark-lost', n + 1); } catch (_) { n = 9; } if (n < 2) { save.opt.quality = 'low'; save.store(); location.reload(); } else { game.state = 'boot'; ui.screen('load'); $('ldName').textContent = '描画が止まりました'; $('ldGoal').textContent = 'ほかのアプリやタブを閉じてから、もう一度開いてください。'; } });
   const boot = () => { ui.go('title'); game.last = performance.now(); requestAnimationFrame((t) => game.frame(t)); }; setTimeout(boot, 30);
   // 動作確認用の入口（#debug を付けて開いたときだけ）
-  if (location.hash === '#debug') window.ARK = { THREE, MechKit, GUN, ARMOD, POD, OPT, BACK, CATW, CAT_PAL, propMat, FIRE, kitW, wId, KITN, fixKit, randKit, gunsOf, GUN0, versus, net, game, ui, hud, input, pad, save, gfx, shots, fx, audio, camera, MISSIONS, SURVIVAL, scene, renderer: () => renderer, Mech, Boss, Brain, V3, VEH, WPN, ARMS, MODS, UNIT, TRAIN, unitCache, unitModel, vehsOf, KIT0, vehModel, markSpots, Rig, paintsOf, packLook, openLook, versus, versusHP: BALANCE, net, RTC, RoomLink, RtcLink };
+  if (location.hash === '#debug') window.ARK = { THREE, MechKit, GUN, ARMOD, POD, OPT, BACK, CATW, CAT_PAL, propMat, FIRE, kitW, wId, KITN, fixKit, randKit, gunsOf, GUN0, versus, net, game, ui, hud, input, pad, save, gfx, shots, fx, audio, camera, MISSIONS, SURVIVAL, scene, renderer: () => renderer, Mech, Boss, Brain, V3, VEH, WPN, ARMS, MODS, UNIT, TRAIN, unitCache, unitModel, vehsOf, KIT0, vehModel, markSpots, Rig, paintsOf, packLook, openLook, versus, versusHP: BALANCE, net, RTC, RoomLink, RtcLink, NEV, FORMS, ODDS };
 })();
 
 })();</script>

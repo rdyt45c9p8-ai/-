@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>銀河戦線 ARKAION</title>
-<meta name="claude:search" content="帝国軍と共和国軍に分かれて戦う、大型ロボットの3Dアクションゲーム。1号機から10号機までの設計図の機体と、戦車や戦闘機などの特殊車両に乗る。武器はメイン、サブ、肩に1つずつ付け、頭、腕、背中の部品も付け替える。色、模様、仕上げ、自分で描いた印で機体を飾り、組み合わせを8つまで保存できる。壊せる街、砂漠、氷原、月面を戦い抜く。陣営ごとに5つの作戦と、終わりのない無限戦線がある。CPUとの1対1の対戦、1台の画面を分けて遊ぶ2人対戦、部屋の番号でつなぐオンライン対戦もできる。スマホのタッチ操作、キーボードとマウス、Xboxのコントローラーで遊べる。">
+<meta name="claude:search" content="帝国軍と共和国軍に分かれて戦う、大型ロボットの3Dアクションゲーム。1号機から10号機までの設計図の機体と、戦車や戦闘機などの特殊車両に乗る。武器はメイン、サブ、肩に1つずつ付け、頭、腕、背中の部品も付け替える。色、模様、仕上げ、自分で描いた印で機体を飾り、組み合わせを8つまで保存できる。壊せる街、砂漠、氷原、月面を戦い抜く。陣営ごとに5つの作戦と、終わりのない無限戦線がある。1対1、1対1対1、2対1、2対2など6つの形式の対戦があり、CPUと、1台の画面を分けて2人で、部屋の番号でつないだオンラインで最大4人まで戦える。スマホのタッチ操作、キーボードとマウス、Xboxのコントローラーで遊べる。">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -36,6 +36,8 @@
   </div>
   <div id="boss"><span id="bossN"></span><div class="bar"><i id="bossL"></i><i id="bossB"></i></div></div>
   <div id="duel"><span></span><b></b><span></span></div>
+  <div id="crew"></div>
+  <div id="watch"></div>
   <div id="comm"><b id="commN"></b><p id="commT"></p></div>
   <div id="tip"></div>
   <div id="note"></div>
@@ -100,10 +102,10 @@
 
 <section class="screen" id="s-versus">
   <button class="back" data-go="title">戻る</button>
-  <p class="v-name" id="vA"><b></b><span></span><small></small></p><p class="v-name" id="vB"><b></b><span></span><small></small></p>
+  <div class="v-name" id="vA"></div><div class="v-name" id="vB"></div>
   <div class="v-wrap">
     <div class="seg"><button data-two="">CPUと対戦</button><button data-two="1">2人で対戦</button><button data-two="net">オンライン</button></div>
-    <div class="tabs" role="tablist"><button data-vt="0" role="tab">1Pの機体</button><button data-vt="1" role="tab">CPUの機体</button><button data-vt="2" role="tab">ルール</button></div>
+    <div class="tabs" role="tablist" id="vTabs"></div>
     <div id="vList" class="scroll"></div>
     <button class="go" id="vGo" data-go="vs-start">対戦を始める</button>
   </div>
@@ -148,10 +150,13 @@
     <h3>対戦</h3>
     <ul>
       <li>タイトルの「対戦する」から始める。相手は、CPU、同じ端末の人、オンラインの人の3種類。</li>
+      <li>形式は6つ。1対1、1対1対1、1対1対1対1、2対1、1対2、2対2。「ルール」の上から選ぶ。</li>
+      <li>味方は緑、敵は組ごとに違う色で出る。倒れたあとは、残りの機体を観戦できる。「標的」で見る相手を替える。</li>
+      <li>2対1では、1機の側が互角になるように強くなる。ルールの「ハンデ」で止められる。</li>
       <li>2人で対戦：1つの画面を2つに分ける。端末をたてに置くと、向かい合って遊べる。</li>
       <li>コントローラーが2台あれば1人に1台ずつ、1台なら画面のタッチかキーボードと組み合わせる。</li>
-      <li>オンライン：1人が「部屋を作る」を押し、6けたの番号を相手に伝える。相手はその番号を入れて「入る」を押す。</li>
-      <li>時間が切れたときは、耐久の残りの割合が多いほうの勝ち。同じなら引き分けで、両方に1本入る。</li>
+      <li>オンライン：1人が「部屋を作る」を押し、6けたの番号を相手に伝える。相手はその番号を入れて「入る」を押す。形式によって4人まで入れて、足りない席はCPUが入る。</li>
+      <li>時間が切れたときは、耐久の残りの割合がいちばん多い組の勝ち。同じなら引き分けで、同じだった組に1本ずつ入る。</li>
       <li>対戦では格納庫の強化が効かない。武器、部品、塗装、調整はそのまま使える。</li>
     </ul>
     <table class="keys2">

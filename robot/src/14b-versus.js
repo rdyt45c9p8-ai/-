@@ -1,18 +1,47 @@
-// ───────── 対戦：CPUとの1対1と、1台の画面を分ける2人対戦 ─────────
+// ───────── 対戦のルール：1対1から2対2、1対1対1対1まで ─────────
 // 機体ごとの強さの調整。AIどうしの総当たりの結果から決めた。平方根を、耐久と攻撃力の両方にかける
 const BALANCE = { ace: 1.98, tank: 1.41, jet: 1.33, spider: 0.92, wheel: 1.9, titan: 0.64, u0: 1.14, u1: 0.73, u2: 1.38, u3: 0.69, u4: 1.52, u5: 0.69, u6: 0.59, u7: 1.17, u8: 0.82, u9: 0.64, u10: 0.73 };
 // CPUの攻撃の強さ（難しさごと）と、勝ったときの資金
 const CPU_DMG = [0.4, 0.62, 0.9], CPU_PAY = [300, 600, 1200], NET_PAY = 900, VS_HP = 2.8;
 const VS_STAGES = ['city', 'night', 'desert', 'ice', 'moon'];
+// 形式。t は、席ごとの組の番号
+const FORMS = {
+  '1v1': { n: '1対1', t: [0, 1] }, '1v1v1': { n: '1対1対1', t: [0, 1, 2] }, '1v1v1v1': { n: '1対1対1対1', t: [0, 1, 2, 3] },
+  '2v1': { n: '2対1', t: [0, 0, 1] }, '1v2': { n: '1対2', t: [0, 1, 1] }, '2v2': { n: '2対2', t: [0, 0, 1, 1] },
+};
+// 1台で2人のとき、2Pを敵の組に入れる形
+const PAIRS = { '2v1': [0, 1, 0], '2v2': [0, 1, 0, 1] };
+// 人数の少ない側に足す強さ（ハンデ）
+const ODDS = { hp: 2.4, dmg: 1.9 };
 const versus = {
-  mission() { return { versus: true, stage: save.vs.stage, name: '対戦', goal: `${(save.vs.net && net.rule || save.vs).need}本先取`, song: 'battle', run: match }; },
-  // i=0 は1P、1 は2P（CPU）の機体。部品と塗装は、保存した組み合わせか、格納庫で付けたもの。印は1Pだけに付く
-  machine(i) {
-    const C = save.vs; if (i && C.net) return net.pal && this.differ({ ...net.pal }); const side = C.side[i], veh = C.veh[i], s = C.set[i] === '' ? null : save.sets[C.set[i]], q = s && s.side === side && s.veh === veh ? s : { paint: save.paints[veh] || 0, kit: save.kits[veh], look: save.looks[veh], tune: save.tunes[veh] };
-    const o = { side, veh, paint: q.paint < paintsOf(side, veh).length ? q.paint : 0, kit: q.kit || KIT0, look: q.look || LOOK0, tune: q.tune || TUNE0, mark: i ? null : save.mark }; return i ? this.differ(o) : o;
+  // いま効いている設定。部屋に入った側は、作った側が決めた値を使う
+  cfg() { const C = save.vs, R = C.net && net.rule && (net.live || net.on && !net.host) ? net.rule : null; return R ? { ...C, ...R, two: false } : C.net ? { ...C, two: false } : C; },
+  teams(C = this.cfg()) { return C.two && C.pair === 'foe' && PAIRS[C.form] || FORMS[C.form].t; },
+  // 席 i に座っている人。0 が自分（1P）、-1 は CPU
+  seat(i, C = this.cfg()) { return C.net ? (C.seat || (net.link && net.host ? net.seat : [0]))[i] ?? -1 : i === 0 || C.two && i === 1 ? i : -1; },
+  // 自分の席
+  me(C = this.cfg()) { return C.net ? Math.max(0, this.teams(C).findIndex((_, i) => this.seat(i, C) === net.me)) : 0; },
+  // 準備の画面と結果で、左と右のどちらに置くか。左が自分の組。全員が敵のときは、半分ずつに分ける
+  cols(C = this.cfg()) { const T = this.teams(C), my = this.me(C), L = [my, ...T.map((_, i) => i).filter((i) => i !== my)], ffa = T.length > 2 && new Set(T).size === T.length; return ffa ? [L.slice(0, T.length >> 1), L.slice(T.length >> 1)] : [L.filter((i) => T[i] === T[my]), L.filter((i) => T[i] !== T[my])]; },
+  tags(C = this.cfg()) {
+    const S = this.teams(C).map((_, i) => this.seat(i, C)), many = S.filter((p) => p < 0).length > 1; let c = 0;
+    return S.map((p) => (p < 0 ? 'CPU' + (many ? ++c : '') : !C.net ? p + 1 + 'P' : p === net.me ? '自分' : S.length === 2 ? '相手' : p + 1 + 'P'));
   },
-  // 1Pと同じ機体で同じ色のときは、色を変える
-  differ(o) { const a = this.machine(0); if (o.veh !== a.veh || o.side !== a.side || o.paint !== a.paint || lookTag(o.look) !== lookTag(a.look)) return o; o.paint = (a.paint + 1) % paintsOf(o.side, o.veh).length; o.look = { ...o.look, c: {} }; return o; },
+  mission() { const C = this.cfg(); return { versus: true, stage: C.stage, name: FORMS[C.form].n + 'の対戦', goal: `${C.need}本先取`, song: 'battle', run: match }; },
+  // 準備の画面で選んだ k 番目の機体（0 は自分）。部品と塗装は、保存した組み合わせか、格納庫で付けたもの。印は自分だけに付く
+  own(k) {
+    const C = save.vs, side = C.side[k], veh = C.veh[k], s = C.set[k] === '' ? null : save.sets[C.set[k]], q = s && s.side === side && s.veh === veh ? s : { paint: save.paints[veh] || 0, kit: save.kits[veh], look: save.looks[veh], tune: save.tunes[veh] };
+    return { side, veh, paint: q.paint < paintsOf(side, veh).length ? q.paint : 0, kit: q.kit || KIT0, look: q.look || LOOK0, tune: q.tune || TUNE0, mark: k ? null : save.mark };
+  },
+  // すべての席の機体。まだ決まっていない席は null
+  machines() {
+    const C = this.cfg(), T = this.teams(C), L = []; let c = 0;
+    T.forEach((_, i) => {
+      const p = this.seat(i, C); let o; if (!C.net) o = this.own(i); else if (net.live) o = { ...C.looks[i] }; else if (p === net.me) o = this.own(0); else if (p >= 0) o = net.P[p] && net.P[p].pal ? { ...net.P[p].pal } : null; else { c++; o = C.cpu ? C.cpu[c - 1] && { ...C.cpu[c - 1] } || null : T.length > 2 ? this.own(c) : null; }
+      // 前の席と同じ機体で同じ色のときは、色を変える
+      if (o) { const n = paintsOf(o.side, o.veh).length, same = () => L.some((a) => a && o.veh === a.veh && o.side === a.side && o.paint === a.paint && lookTag(o.look) === lookTag(a.look)); for (let k = 0; k < n && same(); k++) { o.paint = (o.paint + 1) % n; o.look = { ...o.look, c: {} }; } } L.push(o);
+    }); return L;
+  },
   // 2人の操作。選んでいない、または外れたときは、つながっている物から決める
   kinds() { const L = pad.list().map((g) => 'pad' + g.index); if (isTouch) L.push('touch'); if (!isTouch || matchMedia('(any-pointer: fine)').matches) L.push('key'); return L; },
   devs() {
@@ -28,37 +57,55 @@ const versus = {
   devName(d) { if (!d.startsWith('pad')) return { touch: 'タッチ', key: 'キーボードとマウス', keyL: 'キーボードの左側', keyR: 'キーボードの右側' }[d]; const P = pad.list().map((g) => 'pad' + g.index); return 'コントローラー' + (P.length > 1 ? P.indexOf(d) + 1 : ''); },
   // ── 対戦の開始 ──
   start(g, M, idx) {
-    const C = save.vs.net ? { ...net.rule, two: false, net: true, lv: 1, side: [save.vs.side[0], net.pal.side] } : save.vs; g.load(C.stage || pick(VS_STAGES)); g.mission = M; g.idx = idx; g.side = C.side[0]; g.foe = C.side[1]; g.time = g.dealt = g.taken = g.score = g.kills = g.slow = g.stop = g.waveNo = g.dist0 = 0; g.goal = ''; g.goalFn = g.bossHelp = g.over = null;
-    const st = () => ({ dmg: 0, hit: 0, ult: 0, jg: 0 }); g.vs = { two: C.two, net: !!C.net, go: !C.net, goR: 0, time: C.time, need: C.need, lv: C.two ? 1 : C.lv, win: [0, 0], m: [null, null], st: [st(), st()], round: 0, live: false, end: null, t: C.time };
-    if (C.two) g.split(this.devs()); document.body.dataset.side = g.side; g.script = M.run(g); g.wait = 0; this.round(g); audio.play(M.song); g.state = 'play'; input.resetAll(); input.mode();
+    const C = this.cfg(), N = !!C.net, T = this.teams(C), n = T.length, me = this.me(C), S = T.map((_, i) => this.seat(i, C)), big = Math.max(...T.map((t) => T.filter((q) => q === t).length)); g.load(C.stage || pick(VS_STAGES)); g.mission = M; g.idx = idx;
+    g.time = g.dealt = g.taken = g.score = g.kills = g.slow = g.stop = g.waveNo = g.dist0 = 0; g.goal = ''; g.goalFn = g.bossHelp = g.over = null; const nt = Math.max(...T) + 1, cpu = S.some((p) => p < 0);
+    // T：席ごとの組、win：組ごとの取った数、own：席の機体を動かす端末、edge：ハンデを足す席
+    g.vs = { two: C.two, net: N, go: !N, goR: 0, time: C.time, need: C.need, lv: cpu ? C.lv : 1, n, T, nt, me, sit: C.two ? [0, 1] : [me], win: Array(nt).fill(0), m: [], st: T.map(() => ({ dmg: 0, hit: 0, ult: 0, jg: 0, ko: 0 })), tag: this.tags(C), hum: S.map((p) => p >= 0), own: S.map((p) => Math.max(0, p)), edge: T.map((t) => C.hc && T.filter((q) => q === t).length < big), kit: N ? this.machines() : null, round: 0, live: false, end: null, t: C.time };
+    if (C.two) g.split(this.devs()); g.script = M.run(g); g.wait = 0; this.round(g); g.side = g.vs.m[me].side; document.body.dataset.side = g.side; audio.play(M.song); g.state = 'play'; input.resetAll(); input.mode();
+    // 読みこんでいる間に抜けた人の機体は、CPU が動かす
+    if (N && net.host) g.vs.own.forEach((p, i) => { if (p && !net.P[p]) { net.adopt(i); net.emit('O', i); } });
   },
-  // 向かい合わせに降ろして、次の1本を始める
+  // 組ごとに離して降ろし、次の1本を始める
   round(g) {
-    const V = g.vs, D = 66; g.wipe(); V.round++; V.t = V.time; V.live = false; V.end = null; V.ko = 0; V.ready = false; if (V.net) V.go = V.goR >= V.round; g.slow = g.stop = 0; g.player = null;
-    const at = () => { const a = rand(TAU); return [-1, 1].map((k) => g.free(Math.sin(a) * D * k, Math.cos(a) * D * k, 0, 24, 0, PI, 12)); }, Q = V.net ? net.same(at) : at(); if (V.net && !net.host) Q.reverse();
-    V.m = [0, 1].map((i) => { const q = Q[i], o = this.machine(i), hum = !i || V.two || V.net, k = Math.sqrt(BALANCE[o.veh] || 1); const m = g.spawn('ace', o.side, i, q.x, q.z, { ...o, player: hum, dropT: 1.3, here: false, net: !!i && V.net, wire: !i && V.net, vs: { hp: VS_HP * k, dmg: (hum ? 1 : CPU_DMG[V.lv]) * k } }); m.no = i; m.stat = V.st[i]; return m; });
-    trimUnits(new Set(V.m.map((m) => m.model))); V.m.forEach((m, i) => { const e = V.m[1 - i]; m.yaw = Math.atan2(e.pos.x - m.pos.x, e.pos.z - m.pos.z); });
-    g.seats.forEach((s, i) => { const m = V.m[i], o = s === g.seat ? g : s; s.m = m; m.seat = s; o.player = m; Object.assign(o, { camYaw: m.yaw, camPitch: -0.12, look: 9, shk: 0, fovKick: 0, seenT: [] }); o.anchor.copy(m.pos); s.hud.reset(); s.hud.dk = ''; s.hud.hl = 1; s.hud.rack(m); if (!V.two) s.hud.boss(V.m[1]); s.hud.el.play.dataset.side = m.side; s.inp.reset(); });
-    // 1人のときは相手、自分の順に映す。2人のときは自分の機体を映す
-    const len = V.round > 1 ? 1.9 : V.two ? 2.6 : 3.4; g.cineOn(len, (t) => { const P = g.player, foe = !V.two && V.round === 1 && t < len * 0.52, m = foe ? V.m[1] : P, h = g.stage.h(m.pos.x, m.pos.z), y = m.yaw + (foe ? -0.5 : 0.55) + t * 0.08, R = 20 + m.K.h * 0.55; camera.position.set(m.pos.x + Math.sin(y) * R, h + 4.5, m.pos.z + Math.cos(y) * R); g.clearCam(_v1.set(m.pos.x, h + 10, m.pos.z)); camera.lookAt(m.pos.x, Math.min(m.pos.y + m.K.h * 0.6, h + 70), m.pos.z); });
-    this.tell(g, () => (V.win[0] === V.need - 1 && V.win[1] === V.need - 1 ? '最終戦' : `第 ${V.round} 戦`)); audio.sfx('lock');
+    const V = g.vs, T = V.T, D = V.n > 2 ? 74 : 66; g.wipe(); V.round++; V.t = V.time; V.live = false; V.end = V.ko = null; V.fall = []; V.fast = 0; V.ready = false; if (V.net) V.go = V.goR >= V.round; g.slow = g.stop = 0; g.player = null;
+    const at = () => { const a = rand(TAU); return T.map((t, i) => { const L = T.map((q, j) => (q === t ? j : -1)).filter((j) => j >= 0), k = (L.indexOf(i) - (L.length - 1) / 2) * 34, b = a + (t * TAU) / V.nt, x = Math.sin(b), z = Math.cos(b); return g.free(x * D + z * k, z * D - x * k, 0, V.n > 2 ? 9 : 24, 0, PI, 12); }); }, Q = V.net ? net.same(at) : at(), K = V.net ? V.kit : this.machines();
+    V.m = T.map((t, i) => {
+      const o = K[i], q = Q[i], hum = V.hum[i], far = V.net && V.own[i] !== net.me, k = Math.sqrt(BALANCE[o.veh] || 1), E = V.edge[i] ? ODDS : { hp: 1, dmg: 1 }; const m = g.spawn('ace', o.side, t, q.x, q.z, { ...o, player: hum, dropT: 1.3, here: false, net: far, wire: V.net && !far, vs: { hp: VS_HP * k * E.hp, dmg: (hum ? 1 : CPU_DMG[V.lv]) * k * E.dmg } }); if (hum || far) m.brain = null; m.no = i; m.stat = V.st[i]; m.tag = V.tag[i]; return m;
+    });
+    trimUnits(new Set(V.m.map((m) => m.model))); V.m.forEach((m) => { const e = V.m.filter((q) => q.team !== m.team).sort((a, b) => a.pos.distanceTo(m.pos) - b.pos.distanceTo(m.pos))[0]; m.yaw = Math.atan2(e.pos.x - m.pos.x, e.pos.z - m.pos.z); });
+    g.seats.forEach((s, i) => { const m = V.m[V.sit[i]], o = s === g.seat ? g : s, L = V.m.filter((e) => e !== m); s.m = m; m.seat = s; Object.assign(o, { player: m, camYaw: m.yaw, camPitch: -0.12, look: 9, shk: 0, fovKick: 0, seenT: [], watch: null, deadT: 0 }); o.anchor.copy(m.pos); s.hud.reset(); s.hud.dk = ''; s.hud.hl = 1; s.hud.rack(m); if (V.n > 2) s.hud.crew(L.sort((a, b) => (b.team === m.team) - (a.team === m.team)), m); else if (!V.two) s.hud.boss(L[0]); s.hud.el.play.dataset.side = m.side; s.inp.reset(); });
+    // 1人のときは、ほかの機体を順に映してから自分を映す。2人のときは自分の機体を映す
+    const show = !V.two && V.round === 1, O = V.m.filter((m) => m !== V.m[V.me]), each = V.n > 2 ? 1.25 : 1.77, len = show ? O.length * each + 1.65 : V.round > 1 ? 1.9 : 2.6;
+    g.cineOn(len, (t) => { const j = show ? Math.floor(t / each) : 99, foe = j < O.length, m = foe ? O[j] : g.player, h = g.stage.h(m.pos.x, m.pos.z), y = m.yaw + (foe ? -0.5 : 0.55) + t * 0.08, R = 20 + m.K.h * 0.55; camera.position.set(m.pos.x + Math.sin(y) * R, h + 4.5, m.pos.z + Math.cos(y) * R); g.clearCam(_v1.set(m.pos.x, h + 10, m.pos.z)); camera.lookAt(m.pos.x, Math.min(m.pos.y + m.K.h * 0.6, h + 70), m.pos.z); });
+    this.tell(g, () => (V.win.every((w) => w === V.need - 1) ? '最終戦' : `第 ${V.round} 戦`)); audio.sfx('lock');
   },
-  tell(g, f) { g.seats.forEach((s, i) => { const t = f(i); if (t) s.hud.note(t); }); },
+  tell(g, f) { g.seats.forEach((s) => { const t = f(s.m.team, s); if (t) s.hud.note(t); }); },
   tick(g, dt) {
-    const V = g.vs; if (V.live && V.end === null && V.time) { const was = Math.ceil(V.t); V.t = Math.max(0, V.t - dt); const n = Math.ceil(V.t); if (n !== was && n <= 5 && n) audio.sfx('lock', null, 0.7); if (!V.t && (!V.net || net.host)) { const r = V.m.map((m) => m.hp / m.maxHp); this.settle(g, Math.abs(r[0] - r[1]) < 0.004 ? 2 : r[0] > r[1] ? 0 : 1, true); } }
-    const t = V.time ? Math.ceil(V.t) : ''; g.seats.forEach((s, i) => s.hud.duel(V.win[i], V.win[1 - i], V.need, t));
+    const V = g.vs, boss = !V.net || net.host; if (V.live && V.end === null && V.time) { const was = Math.ceil(V.t); V.t = Math.max(0, V.t - dt); const n = Math.ceil(V.t); if (n !== was && n <= 5 && n) audio.sfx('lock', null, 0.7); if (!V.t && boss) { const r = V.win.map((_, t) => { const L = V.m.filter((m) => m.team === t); return L.reduce((a, m) => a + Math.max(0, m.hp) / m.maxHp, 0) / L.length; }), top = Math.max(...r); this.settle(g, r.map((v, t) => (top - v < 0.004 ? t : -1)).filter((t) => t >= 0), true); } }
+    if (V.live && V.end === null && boss) this.judge(g);
+    // 人がみんな倒れて CPU だけになったら、早送りする
+    V.fast = !V.net && V.live && V.end === null && !V.m.some((m, i) => V.hum[i] && m.alive) ? V.fast + dt : 0;
+    const t = V.time ? Math.ceil(V.t) : ''; g.seats.forEach((s) => { const a = s.m.team; s.hud.duel(V.win.map((w, i) => ({ w, i })).sort((p, q) => (q.i === a) - (p.i === a)).map(({ w, i }) => [w, V.nt > 2 ? g.tint(i, s.m) : '']), V.need, t); });
   },
-  kill(g, m) { if (g.vs.end === null && !g.vs.net) this.settle(g, 1 - m.no); },
-  // 1本の決着。w：勝った番号、2 は引き分け（両方に1本）
-  settle(g, w, time, win) {
-    const V = g.vs; V.end = w; V.live = false; for (const i of [0, 1]) if (w === i || w === 2) { V.win[i]++; V.m[i].inv = 99; } if (win) V.win = win; if (V.net && net.host) net.emit('E', V.round, w, time ? 1 : 0, ...V.win); if (time) for (const m of V.m) m.inv = 99; g.slow = time ? 0 : 1.2; g.focus = null; if (Math.max(...V.win) >= V.need) audio.stop(1.6);
-    this.tell(g, (i) => (time ? '時間切れ　' : '') + (w === 2 ? '引き分け' : w === i ? '勝ち' : '負け'));
+  // 残っている組が1つになったら決着。同時に倒れたときは引き分けにするため、少しだけ待つ
+  judge(g) {
+    const V = g.vs, now = V.net ? performance.now() / 1000 : g.time, L = V.win.map((_, t) => V.m.some((m) => m.team === t && m.alive)), n = L.filter(Boolean).length; L.forEach((v, t) => { if (!v && V.fall[t] === undefined) V.fall[t] = now; }); if (n > 1) return; if (V.ko === null) V.ko = now;
+    if (n && now - V.ko < (V.net ? 0.26 : 0.1)) return; const last = Math.max(...V.fall.filter((v) => v !== undefined)); this.settle(g, L.map((v, t) => (n ? v : V.fall[t] > last - 0.6) ? t : -1).filter((t) => t >= 0));
   },
+  // 機体が1台倒れた
+  kill(g, m, o = {}) { const V = g.vs, k = o.src && o.src.owner || o.src; if (k && k.stat && k.team !== m.team) k.stat.ko++; if (V.end === null && V.n > 2) this.tell(g, (t, s) => (s.m === m ? '機体大破' : V.tag[m.no] + ' 撃破')); },
+  // 1本の決着。W：勝った組。2つ以上なら引き分けで、どれにも1本入る
+  settle(g, W, time, win) {
+    const V = g.vs; V.end = W.length === 1 ? W[0] : -1; V.live = false; if (win) V.win = win; else for (const t of W) V.win[t]++; for (const m of V.m) if (time || W.includes(m.team)) m.inv = 99; if (V.net && net.host) net.emit('E', V.round, W, time ? 1 : 0, V.win); g.slow = time ? 0 : 1.2; g.focus = null; if (Math.max(...V.win) >= V.need) audio.stop(1.6);
+    this.tell(g, (t) => (time ? '時間切れ　' : '') + (!W.includes(t) ? '負け' : W.length > 1 ? '引き分け' : '勝ち'));
+  },
+  // 全部の結果。w：いちばん多く取った組、-1 は引き分け
   finish(g) {
-    const V = g.vs, [a, b] = V.win, w = a === b ? 2 : a > b ? 0 : 1, pay = !V.two && w === 0 ? (V.net ? NET_PAY : CPU_PAY[V.lv]) : 0; if (pay) { save.money += pay; save.store(); } g.state = 'result'; net.menu = false; input.resetAll(); input.free(); input.mode(); ui.vsResult(V, w, pay);
+    const V = g.vs, top = Math.max(...V.win), L = V.win.map((v, t) => (v === top ? t : -1)).filter((t) => t >= 0), w = L.length === 1 ? L[0] : -1, my = V.T[V.me], foes = V.T.filter((t) => t !== my).length, one = V.net || !V.T.some((t, i) => V.hum[i] && t !== my), pay = one && w === my ? (V.net ? NET_PAY : Math.round(CPU_PAY[V.lv] * clamp(foes / (V.n - foes), 0.5, 2))) : 0;
+    if (pay) { save.money += pay; save.store(); } g.state = 'result'; net.menu = net.live = false; input.resetAll(); input.free(); input.mode(); ui.vsResult(V, w, pay);
   },
   // オンラインの相手がいなくなった
-  abort(g, msg) { const V = g.vs, D = document.pointerLockElement; net.menu = false; g.state = 'result'; g.over = 'vs'; audio.thruster(0); input.resetAll(); if (D) input.free(); input.mode(); ui.vsResult(V, 3, 0, msg); },
+  abort(g, msg) { const V = g.vs, D = document.pointerLockElement; net.menu = net.live = false; g.state = 'result'; g.over = 'vs'; audio.thruster(0); input.resetAll(); if (D) input.free(); input.mode(); ui.vsResult(V, -2, 0, msg); },
 };
 // 何本か先に取るまで繰り返す（1本目は start で始めている）
 function* match(g) {

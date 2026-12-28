@@ -9,10 +9,10 @@ const FOE = {
 };
 class Brain {
   constructor(m) { this.m = m; this.cd = rand(1.4, 3.4); this.sd = pick([-1, 1]); this.swT = rand(1, 3); this.re = 0; this.q = null; this.mode = 'strafe'; this.modeT = 0; this.seen = 0; this.lead = 0.5; }
-  // 狙う相手を選ぶ
+  // 狙う相手を選ぶ。対戦では、もう狙われている機体を後まわしにして、1台に集まりすぎないようにする
   find() {
     const m = this.m; let best = null, bs = 1e9; for (const d of game.decoys) if (d.team !== m.team && d.alive) return d.parts[0];
-    for (const e of game.ents) { if (e.team === m.team || !e.alive || e.state === 'drop' || e.hidden && !(m.mod && m.mod.seek) && e.pos.distanceTo(m.pos) > 24) continue; for (const p of e.parts) { if (!p.alive || p.lock === false) continue; const s = p.pos.distanceTo(m.pos) * (e.player ? 0.62 : 1) * (p.weak ? 0.8 : 1); if (s < bs) { bs = s; best = p; } } }
+    for (const e of game.ents) { if (e.team === m.team || !e.alive || e.state === 'drop' || e.hidden && !(m.mod && m.mod.seek) && e.pos.distanceTo(m.pos) > 24) continue; let k = game.vs ? 1 : e.player ? 0.62 : 1; if (game.vs) for (const q of game.vs.m) if (q !== m && q.alive && q.tgt && q.tgt.owner === e) k *= 1.3; for (const p of e.parts) { if (!p.alive || p.lock === false) continue; const s = p.pos.distanceTo(m.pos) * k * (p.weak ? 0.8 : 1); if (s < bs) { bs = s; best = p; } } }
     return best;
   }
   token() { let n = 0; for (const e of game.ents) if (e !== this.m && e.brain && e.brain.q && e.tgt && e.tgt.owner === game.player) n++; return n < [2, 3, 5][game.lv]; }
@@ -49,7 +49,7 @@ class Brain {
   }
   // エース機どうしの戦い方
   ace(dt, T, O, ux, uz, d) {
-    const m = this.m, c = m.ctrl, foe = m.team === 1, lv = game.lv, rage = m.hp < m.maxHp * 0.5; this.modeT -= dt; if (this.gd > 0) { this.gd -= dt; c.guard = true; } if (this.bt === undefined) { this.bt = 1; this.ck = 0.6; }
+    const m = this.m, c = m.ctrl, foe = m.team === 1 || !!game.vs, lv = game.lv, rage = m.hp < m.maxHp * 0.5; this.modeT -= dt; if (this.gd > 0) { this.gd -= dt; c.guard = true; } if (this.bt === undefined) { this.bt = 1; this.ck = 0.6; }
     if (m.busy) { if (m.state === 'slash' && Math.random() < dt * 12) c.melee = true; return; }
     // 斬りかかられたら防ぐか、よける
     const att = O.mt && O.mt.owner === m && (O.state === 'lunge' || O.state === 'slash'); if (att && d < 42 && O.st !== this.last && !this.rx) { this.rx = 0.5; const r = Math.random(); if (r < [0.18, 0.32, 0.5][lv]) { this.gd = 0.55; c.guard = true; } else if (r < [0.4, 0.62, 0.8][lv]) { c.mx = -ux * 0.6 + uz * this.sd; c.mz = -uz * 0.6 - ux * this.sd; c.dash = true; } } if (this.rx > 0) this.rx -= dt; else this.rx = 0;
