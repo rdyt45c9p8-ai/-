@@ -53,11 +53,11 @@ class Mech {
     if (o.push) { const l = hyp(px, pz) || 1; this.vel.x -= (px / l) * o.push; this.vel.z -= (pz / l) * o.push; }
     if (this.minHp && this.hp < this.minHp) this.hp = this.minHp;
     if (this.hp <= 0) { this.hp = 0; this.die(o); return d; }
-    if (!this.guard || !front) { this.poise += (o.st || d * 0.35) * (this.awake > 0 ? 0.4 : 1); if (o.launch) this.launch(o.launch, px, pz); else if (this.poise >= this.K.poise * this.mod.poise && !['stagger', 'fly', 'down', 'rise'].includes(this.state)) this.stagger(this.player ? 0.55 : 0.95); }
+    if (!this.guard || !front) { if (!(this.firm > 0)) this.poise += (o.st || d * 0.35) * (this.awake > 0 ? 0.4 : 1); if (o.launch) this.launch(o.launch, px, pz); else if (this.poise >= this.K.poise * this.mod.poise && !['stagger', 'fly', 'down', 'rise'].includes(this.state)) this.stagger(this.player ? 0.55 : 0.95); }
     return d;
   }
   gain(v) { if (this.ace && !this.sub && this.awake <= 0) this.gauge = Math.min(100, this.gauge + v); }
-  stagger(t, from, push = 0) { if (this.net || this.K.fixed || !this.alive || this.state === 'ult') return; this.poise = 0; this.stun = t; this.set('stagger'); this.boosting = false; if (from && push) { const a = Math.atan2(this.pos.x - from.x, this.pos.z - from.z); this.vel.x += Math.sin(a) * push; this.vel.z += Math.cos(a) * push; } }
+  stagger(t, from, push = 0) { if (this.net || this.K.fixed || !this.alive || this.state === 'ult') return; this.poise = 0; this.stun = t; if (this.vs) this.firm = t + 1.5; this.set('stagger'); this.boosting = false; if (from && push) { const a = Math.atan2(this.pos.x - from.x, this.pos.z - from.z); this.vel.x += Math.sin(a) * push; this.vel.z += Math.cos(a) * push; } }
   launch(p, px, pz) { if (this.net || this.K.fixed) return; if (this.kind === 'heavy' || this.K.heavy) return this.stagger(this.K.heavy ? 0.8 : 1.3, null); const l = hyp(px, pz) || 1; this.poise = 0; this.set('fly'); this.ground = false; this.pos.y += 1; this.vel.set((-px / l) * p, 22 + p * 0.12, (-pz / l) * p); }
   overheat() { this.en = 0; this.heat = true; this.boosting = false; this.guard = false; if (this.player) { audio.sfx('overheat'); this.hud.note('オーバーヒート'); } }
   die(o = {}) {
@@ -74,7 +74,7 @@ class Mech {
   update(dt) {
     this.t += dt; this.st += dt; const c = this.ctrl, K = this.K, S = game.stage;
     for (const k of ['fireCd', 'ramCd', 'inv', 'enWait', 'evT', 'climbT']) if (this[k] > 0) this[k] = Math.max(0, this[k] - dt);
-    this.flashV = damp(this.flashV, 0, 13, dt); this.recoil = damp(this.recoil, 0, 11, dt); this.landV = damp(this.landV, 0, 7, dt); this.jolt = damp(this.jolt, 0, 8, dt); this.shieldV = damp(this.shieldV || 0, 0, 6, dt); this.poise = Math.max(0, this.poise - dt * K.poise * 0.16); this.gT += dt;
+    this.flashV = damp(this.flashV, 0, 13, dt); this.recoil = damp(this.recoil, 0, 11, dt); this.landV = damp(this.landV, 0, 7, dt); this.jolt = damp(this.jolt, 0, 8, dt); this.shieldV = damp(this.shieldV || 0, 0, 6, dt); this.poise = Math.max(0, this.poise - dt * K.poise * 0.16); if (this.firm > 0) this.firm -= dt; this.gT += dt;
     if (this.state === 'dead') return this.updateDead(dt); if (this.state === 'leave') return this.updateLeave(dt); if (this.net) this.netPre();
     if (this.awake > 0) { this.awake -= dt; if (this.awake <= 0) { this.awake = 0; this.gauge = 0; if (this.player) this.hud.note('リミッター再起動'); } }
     const sp = this.awake > 0 ? 1.25 : 1, M = this.mod; if (this.man) this.tickParts(dt);
