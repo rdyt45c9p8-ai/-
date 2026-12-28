@@ -1,7 +1,7 @@
 // three.js から使う部品だけをまとめる入口（ビルド時に window.THREE になります）
 export {
   ACESFilmicToneMapping, AdditiveBlending, AmbientLight, BackSide, Bone, Box3, BoxGeometry, BufferAttribute, BufferGeometry,
-  CanvasTexture, Color, ConeGeometry, CustomBlending, CylinderGeometry, DataTexture, DirectionalLight, DoubleSide,
+  CanvasTexture, CatmullRomCurve3, Color, ConeGeometry, CustomBlending, CylinderGeometry, DataTexture, DirectionalLight, DoubleSide,
   DynamicDrawUsage, EquirectangularReflectionMapping, Euler, ExtrudeGeometry, Fog, FrontSide, Group, HalfFloatType, HemisphereLight,
   IcosahedronGeometry, InstancedBufferAttribute, InstancedBufferGeometry, InstancedMesh, LinearFilter,
   LinearMipmapLinearFilter, LineBasicMaterial, LineSegments, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, MeshStandardMaterial,

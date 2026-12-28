@@ -255,4 +255,6 @@ const vehModel = (side, v, paint = 0, kit = {}, look = null) => {
 };
 // 調整の効果を、部品の効果に重ねる（1つ上げるごとに、よくなる所と悪くなる所がある）
 const tuned = (M, t) => { if (!t || !t.some(Boolean)) return M; const [w, f, e] = t, m = { ...M }; m.hp *= 1 + w * 0.07; m.poise *= 1 + w * 0.08; m.walk *= 1 - w * 0.06; m.boost *= 1 - w * 0.06; m.dashV *= 1 - w * 0.03; m.fire = 1 + f * 0.06; m.slash = 1 - f * 0.1; m.en *= 1 + e * 0.12; m.regen *= 1 - e * 0.13; return m; };
-const KIT0 = { o: 0, a: 0, s: 0, b: 0 }, randKit = () => ({ o: (Math.random() * 5) | 0, a: (Math.random() * 5) | 0, s: (Math.random() * 5) | 0, b: (Math.random() * 5) | 0 });
+const KIT0 = { o: 0, a: 0, s: 0, b: 0, w: [0, 1, 2, 3, 4] };
+// 敵と味方の部品はでたらめに選ぶ。武器は、もとの武器とカタログの武器をまぜる
+const randKit = () => { const r = (n) => (Math.random() * n) | 0, w = [0, 1, 2, 3, 4]; for (let i = 0; i < 5; i++) if (Math.random() < 0.4) { const q = 5 + r(KITN.w - 5); if (!w.includes(q)) w[i] = q; } return { o: r(KITN.o), a: r(KITN.a), s: r(KITN.s), b: r(KITN.b), w }; };

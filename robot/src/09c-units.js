@@ -1,5 +1,6 @@
 // ───────── 設計図の機体だけの動き：持った剣や左腕での格闘、部品の効果、肩の装備 ─────────
 for (const v in MODS) { ARMS[v] = MODS[v].w.map((W, i) => { const id = v + 'w' + (i + 1); WPN[id] = W; return id; }); }
+CATW.forEach((W, i) => { WPN['cw' + (i + 1)] = W; });
 
 // ── 格闘の型 ──
 const swapSide = (p) => { const o = {}; for (const k in p) { const q = p[k]; if (k === 'legs') o.legs = [q[2], q[3], q[0], q[1], q[4], q[6] || 0, q[5] || 0]; else if (Array.isArray(q)) { const e = k.slice(-1), n = e === 'L' ? k.slice(0, -1) + 'R' : e === 'R' ? k.slice(0, -1) + 'L' : k; o[n] = [q[0], -q[1], -q[2]]; } else o[k] = q; } return o; };
@@ -30,7 +31,7 @@ Object.assign(Mech.prototype, {
   // ── 部品の効果を毎フレーム進める ──
   tickParts(dt) {
     const M = this.mod, c = this.ctrl; for (const k of ['podT', 'underT', 'ecmT', 'camoT', 'winT']) if (this[k] > 0) { this[k] = Math.max(0, this[k] - dt); if (k === 'podT' && !this[k] && this.player) audio.sfx('ready'); }
-    this.hidden = this.alive && this.state !== 'drop' && this.state !== 'ult' && (this.camoT > 0 || !!M.cloak && this.t - this.lastShot > 2.5 && this.t - (this.lastHit || -9) > 1.5); if (this.hidden !== this.wasH) { this.wasH = this.hidden; if (this.player && this.t > 1) { audio.sfx(this.hidden ? 'swap' : 'zap', this.center, 0.6); this.hud.tag(this.hidden ? '姿を隠している' : ''); } }
+    this.hidden = this.alive && this.state !== 'drop' && this.state !== 'ult' && (this.camoT > 0 || !!M.cloak && this.t - this.lastShot > (M.cloak > 1 ? 1.6 : 2.5) && this.t - (this.lastHit || -9) > 1.5); if (this.hidden !== this.wasH) { this.wasH = this.hidden; if (this.player && this.t > 1) { audio.sfx(this.hidden ? 'swap' : 'zap', this.center, 0.6); this.hud.tag(this.hidden ? '姿を隠している' : ''); } }
     if (this.barMax && this.bar < this.barMax && this.t - (this.lastHit || -9) > 4) { if (this.bar <= 0 && this.player) this.hud.note('バリア再展開'); this.bar = Math.min(this.barMax, this.bar + this.barMax * dt * 0.6); this.barV = Math.max(this.barV || 0, 0.25); }
     const U = this.under; if (U && c.fire && this.underT <= 0 && !this.busy && !this.guard && this.arm.W.k !== 'melee') { const T = this.tgt && this.tgt.alive ? this.tgt : null; if (!U.near || T && this.gap(T) < U.near) { this.underT = U.cd; this.tell('u'); FIRE[U.k](this, U, { id: 'under', sub: 1 }); } }
     if (c.pod && this.podT <= 0 && !['drop', 'ult', 'awaken', 'fly', 'down'].includes(this.state)) this.usePod();
@@ -56,10 +57,10 @@ Object.assign(FIRE, {
   // 空中で炸裂する弾
   flak(m, W) { const P = power(m); for (let i = 0; i < W.n; i++) game.later(i * 0.085, () => { if (!m.alive) return; mount(m, 'pod', i); const T = m.tgt && m.tgt.alive ? m.tgt : null, p = T ? T.pos.clone() : m.aim.clone(); p.x += randS(7); p.y += randS(5); p.z += randS(7); const v = T && T.owner.vel; if (v) p.addScaledVector(v, 0.1); trace(m.muz, p, C_FIRE, 0.7, 0.14); flashAt(m, m.muz, 5, 700, C_FIRE); audio.sfx('gat', m.muz); game.later(0.1, () => { fx.boom(p, 0.55, { nochunk: true }); audio.sfx('boom', p, 0.5); game.stage.blast(p, 8, 40); hitArea(m, m.team, p, 11, W.dmg * P, { st: W.st }); }); }); },
   // 敵に印をつける
-  mark(m, W) { const p = m.center.clone(); audio.sfx('lock', p); pulse(p, 230, 0.9, m.beamC); let n = 0; for (const e of game.ents) if (e.team !== m.team && e.alive && e.pos.distanceTo(m.pos) < 300) { n++; e.markU = game.time + W.T; } if (m.player) m.hud.tag(n ? `${n} 機に印をつけた` : '近くに敵はいない', 2); },
+  mark(m, W) { const p = m.center.clone(); audio.sfx('lock', p); pulse(p, 230, 0.9, m.beamC); let n = 0; for (const e of game.ents) if (e.team !== m.team && e.alive && e.pos.distanceTo(m.pos) < 300) { n++; e.markU = game.time + W.T; if (W.see) { e.camoT = 0; e.lastShot = e.t; } } if (m.player) m.hud.tag(n ? `${n} 機に印をつけた` : '近くに敵はいない', 2); },
   // 敵の攻撃をやめさせる
   hack(m, W) { const p = m.center.clone(); audio.sfx('emp', p, 0.7); pulse(p, 230, 0.9, m.beamC); let n = 0; for (const e of game.ents) { if (e.team === m.team || !e.alive || !e.brain && !e.player || e.pos.distanceTo(m.pos) > 260) continue; n++; if (!e.brain) { const t = Math.min(2.4, W.T * 0.6); e.fireCd = Math.max(e.fireCd, t); e.chg = 0; e.hud.tag('武器が使えない', t); continue; } e.brain.q = null; e.brain.cd = Math.max(e.brain.cd, W.T); e.brain.bt = Math.max(e.brain.bt || 0, W.T); e.brain.deaf = W.T; } if (m.player) m.hud.tag(n ? `${n} 機の通信に割りこんだ` : '近くに敵はいない', 2); },
-  jam(m, W) { m.ecmT = Math.max(m.ecmT, W.T); audio.sfx('zap', m.center, 1.2); pulse(m.center.clone(), 60, 0.7, m.beamC, 0); if (m.player) m.hud.tag('妨害中', W.T); let t = 0; game.procs.push((dt) => { t += dt; if (t > W.T || !m.alive) return false; if (Math.random() < dt * 5) pulse(m.center.clone(), 26, 0.5, m.beamC, 0); return true; }); },
+  jam(m, W) { m.ecmT = Math.max(m.ecmT, W.T); if (W.all) for (const e of game.ents) if (e !== m && e.team === m.team && e.alive && e.pos.distanceTo(m.pos) < 90) e.ecmT = Math.max(e.ecmT || 0, W.T); audio.sfx('zap', m.center, 1.2); pulse(m.center.clone(), 60, 0.7, m.beamC, 0); if (m.player) m.hud.tag('妨害中', W.T); let t = 0; game.procs.push((dt) => { t += dt; if (t > W.T || !m.alive) return false; if (Math.random() < dt * 5) pulse(m.center.clone(), 26, 0.5, m.beamC, 0); return true; }); },
   chaff(m, W) { const p = m.center.clone(); audio.sfx('scatter', p); eraseShots(m.team, p, 70); m.ecmT = Math.max(m.ecmT, W.T); if (m.player) m.hud.tag('妨害中', W.T); for (let i = 0; i < 70; i++) { const a = rand(TAU), v = rand(10, 34); fx.add({ x: p.x, y: p.y + 5, z: p.z, vx: Math.sin(a) * v, vy: rand(4, 26), vz: Math.cos(a) * v, g: 14, drag: 1.4, life: rand(1.2, 3), s0: rand(0.7, 1.4), cell: 7, c: C_WHITE, k: rand(0.8, 1.6), add: 0.3, spin: randS(9) }); } },
   camo(m, W) { m.camoT = W.T; audio.sfx('swap', m.center, 1.3); pulse(m.center.clone(), 16, 0.5, m.beamC, 0); },
   // 敵が狙うおとり

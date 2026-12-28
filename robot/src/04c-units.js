@@ -199,13 +199,13 @@ function unitBody(k, D, w) {
 // 設計図の機体を、選んだ部品で組み立てる
 function buildUnit(v, pal, kit) {
   const D = UNIT[v], w = D.W / D.H / (15 / 24), k = new MechKit(), M = MODS[v]; unitBody(k, D, w);
-  M.w.forEach((q, i) => { const id = v + 'w' + (i + 1), W = WPN[id], b = 'gun_' + id, [fn, o] = q.m; k.bone(b, 'rifle', 0, 0, 0); k.arms[id] = b; k.mz[id] = GUN[fn](k, b, o || {}); if (W.both) { const c = 'gul_' + id; k.bone(c, 'rifleL', 0, 0, 0); k.arms2[id] = c; k.mz[id].push(...GUN[fn](k, c, o || {})); } });
+  kitW(v, kit).forEach((id) => { const W = WPN[id], b = 'gun_' + id, [fn, o] = W.m; k.bone(b, 'rifle', 0, 0, 0); k.arms[id] = b; k.mz[id] = GUN[fn](k, b, o || {}); if (W.both) { const c = 'gul_' + id; k.bone(c, 'rifleL', 0, 0, 0); k.arms2[id] = c; k.mz[id].push(...GUN[fn](k, c, o || {})); } });
   const pick5 = (g) => M[g][kit[g] || 0]; OPT[pick5('o').m[0]](k); { const q = pick5('a'), r = ARMOD[q.m[0]](k, q.m[1] || {}); if (r) k.mz.under = r; } { const q = pick5('s'); k.mz.pod = POD[q.m[0]](k, q.m[1] || {}); } { const q = pick5('b'); BACK[q.m[0]](k, q.m[1] || {}); }
-  return k.build({ r: '#a8301f', w: D.pal.w, ...pal });
+  return k.build({ ...CAT_PAL, r: '#a8301f', w: D.pal.w, ...pal });
 }
 const unitCache = new Map();
 function unitModel(v, pal, kit, tag) {
-  const id = [v, tag, kit.o | 0, kit.a | 0, kit.s | 0, kit.b | 0].join(); let m = unitCache.get(id); if (m) { unitCache.delete(id); unitCache.set(id, m); return m; }
+  const id = [v, tag, kit.o | 0, kit.a | 0, kit.s | 0, kit.b | 0, (kit.w || KIT0.w).join('.')].join(); let m = unitCache.get(id); if (m) { unitCache.delete(id); unitCache.set(id, m); return m; }
   m = buildUnit(v, pal, kit); unitCache.set(id, m); return m;
 }
 // 使っていない形を捨てる（格納庫で付け替え続けても重くならないように）

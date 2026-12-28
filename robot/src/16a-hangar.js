@@ -4,13 +4,13 @@ const HTABS = [['機体', ['veh']], ['武器', ['arm']], ['部品', ['o', 'a', '
 const HSUB = { o: '頭', a: '腕', s: '肩', b: '背中', up: '強化', tune: '調整', paint: 'おすすめ', dye: '部分の色', pat: '模様', fin: '仕上げ', mark: '印と番号', draw: '自分で描く' };
 const signed = (n) => (n > 0 ? '+' : n < 0 ? '−' : '±') + Math.abs(n) + '%';
 Object.assign(ui, {
-  part: 'a', mcol: 'c', sym: true, cur2: 0, leaf: {},
+  part: 'a', slot: 0, mcol: 'c', sym: true, cur2: 0, leaf: {},
   initHangar() {
     const T = $('hTabs'); HTABS.forEach(([n, L], i) => { const b = el('button', '', n); b.dataset.tab = i; b.setAttribute('role', 'tab'); b.addEventListener('click', () => { audio.sfx('ui'); this.openTab(this.leaves(i).includes(this.leaf[i]) ? this.leaf[i] : this.leaves(i)[0]); }); T.append(b); void L; });
   },
   // いまの機体で開ける小さな項目（特殊車両には付け替える部品がない）
   leaves(i) { return HTABS[i][1].filter((k) => k.length > 1 || MODS[save.veh]); },
-  openTab(k) { this.tab = k; this.armed = -1; this.show(k === 'arm' ? armsOf(save.side, save.veh)[0] : ''); this.hangar(); },
+  openTab(k) { this.tab = k; this.armed = -1; this.slot = 0; this.show(k === 'arm' ? armsOf(save.side, save.veh, save.kit)[0] : ''); this.hangar(); },
   // コントローラーの LB と RB：小さな項目も順に送る
   stepTab(d) { const A = HTABS.flatMap((_, i) => this.leaves(i)), i = A.indexOf(this.tab); audio.sfx('ui'); this.openTab(A[(i + d + A.length) % A.length]); },
   // 機体を作り直して、一覧も書き直す。light のときは、色えらびの窓が閉じないように一覧はそのままにする
@@ -21,7 +21,7 @@ Object.assign(ui, {
     $('money').textContent = save.money.toLocaleString('ja-JP'); $('s-hangar').dataset.leaf = this.tab; this.head();
     for (const b of $('hTabs').children) { b.setAttribute('aria-selected', +b.dataset.tab === g); b.hidden = !this.leaves(+b.dataset.tab).length; }
     const U = $('hSub'), K = this.leaves(g); U.hidden = K.length < 2; U.replaceChildren(...(K.length < 2 ? [] : K.map((k) => { const b = el('button', '', HSUB[k]); b.dataset.leaf = k; b.setAttribute('aria-pressed', k === this.tab); b.addEventListener('click', () => { audio.sfx('ui'); this.openTab(k); }); return b; })));
-    const L = $('hList'), top = L.scrollTop; L.replaceChildren(); this[{ o: 'hPart', a: 'hPart', s: 'hPart', b: 'hPart' }[this.tab] || 'h_' + this.tab](L, V, S);
+    const L = $('hList'), top = L.scrollTop; L.replaceChildren(); $('hTop').hidden = true; $('hTop').replaceChildren(); this[{ o: 'hPart', a: 'hPart', s: 'hPart', b: 'hPart' }[this.tab] || 'h_' + this.tab](L, V, S);
     L.scrollTop = this.lt === this.tab ? top : 0; if (this.lt !== this.tab) { const q = L.querySelector('.h-row.sel'); if (q && q.offsetTop + q.offsetHeight > L.offsetTop + L.clientHeight) L.scrollTop = q.offsetTop - L.offsetTop - 6; } this.lt = this.tab;
   },
   // ── 部品：1行の項目、色の見本、選ぶボタンの並び ──
@@ -39,9 +39,17 @@ Object.assign(ui, {
   pal() { const L = paintsOf(save.side, save.veh), p = L[save.paint] || L[0]; return dyed({ w: UNIT[save.veh] ? UNIT[save.veh].pal.w : SIDE[save.side].beam, ...p }, save.look); },
   hueOf(k) { return k === 'mk' ? save.mark.c : k === 'mkc' ? save.mark.kc : this.pal()[k]; },
   // ── 機体・武器・部品・強化 ──
-  h_veh(L, V, S) { vehsOf(S).forEach((k) => { if (k === 'u' + (S === 'republic' ? 1 : 6)) this.sep(L, '設計図の機体。部品を付け替えられる'); if (k === 'ace') this.sep(L, '特殊車両'); const Q = VEH[k], x = el('span', 'h-bar'); ['装甲', '速さ', '火力'].forEach((n, j) => { const r = el('span', '', n), p = el('span', 'pips'); for (let q = 0; q < 5; q++) p.append(el('i', q < Q.bar[j] ? 'on' : '')); r.append(p); x.append(r); }); this.opt(L, V === k, vehName(S, k), Q.note, () => { save.veh = k; this.look = ''; audio.sfx('reload'); this.refitH(); }, x, MODS[k] ? this.pic(k, 'f', 0, 54, 72, true) : null).querySelector('b').append(el('i', 'h-type', Q.type)); }); },
-  h_arm(L, V, S) { armsOf(S, V).forEach((k, i) => this.opt(L, this.look === k, WPN[k].name, WPN[k].note, () => { this.show(k); audio.sfx('swap'); this.hangar(); }, null, MODS[V] ? this.pic(V, 'w', i, 90, 50) : String(i + 1))); },
-  hPart(L, V) { const g = this.tab; MODS[V][g].forEach((q, i) => this.opt(L, (save.kit[g] || 0) === i, q.n, q.t, () => { save.kit[g] = i; audio.sfx('reload'); this.refitH(); }, null, this.pic(V, g, i, 90, 50))); },
+  h_veh(L, V, S) { vehsOf(S).forEach((k) => { if (k === 'u' + (S === 'republic' ? 1 : 6)) this.sep(L, '設計図の機体。武器と部品を付け替えられる'); if (k === 'ace') this.sep(L, '特殊車両'); const Q = VEH[k], x = el('span', 'h-bar'); ['装甲', '速さ', '火力'].forEach((n, j) => { const r = el('span', '', n), p = el('span', 'pips'); for (let q = 0; q < 5; q++) p.append(el('i', q < Q.bar[j] ? 'on' : '')); r.append(p); x.append(r); }); this.opt(L, V === k, vehName(S, k), Q.note, () => { save.veh = k; this.look = ''; audio.sfx('reload'); this.refitH(); }, x, MODS[k] ? this.pic(k, 'f', 0, 54, 72, true) : null).querySelector('b').append(el('i', 'h-type', Q.type)); }); },
+  // 特殊車両は5種を見るだけ。設計図の機体は、5つの枠に18種から選んで入れる
+  h_arm(L, V, S) {
+    if (!MODS[V]) { armsOf(S, V).forEach((k, i) => this.opt(L, this.look === k, WPN[k].name, WPN[k].note, () => { this.show(k); audio.sfx('swap'); this.hangar(); }, null, String(i + 1))); return; }
+    const K = save.kit, T = $('hTop'), art = (i, w, h) => (i < 5 ? this.pic(V, 'w', i, w, h) : this.pic('cat', 'w', i - 5, w, h)); T.hidden = false;
+    K.w.forEach((q, i) => { const W = WPN[wId(V, q)], b = el('button', 'w-slot' + (this.slot === i ? ' sel' : '')); b.setAttribute('aria-label', `${i + 1}番の枠、${W.name}`); b.setAttribute('aria-pressed', this.slot === i); b.append(el('span', 'w-no', String(i + 1)), art(q, 58, 34), el('b', '', W.s)); b.addEventListener('click', () => { this.slot = i; this.show(wId(V, q)); audio.sfx('swap'); this.hangar(); }); T.append(b); });
+    const put = (i) => { const w = [...K.w], j = w.indexOf(i); if (j >= 0) w[j] = w[this.slot]; w[this.slot] = i; K.w = w; this.look = wId(V, i); audio.sfx('reload'); this.refitH(); };
+    for (let i = 0; i < KITN.w; i++) { if (!i) this.sep(L, `${this.slot + 1}番の枠に入れる武器を選ぶ`); if (i === 5) this.sep(L, 'カタログの武器。どの機体にも付く'); const W = WPN[wId(V, i)], j = K.w.indexOf(i), b = this.opt(L, j === this.slot, W.name, W.note, () => put(i), j >= 0 && j !== this.slot ? el('em', 'w-in', `${j + 1}番`) : null, art(i, 90, 50)); if (W.no) b.querySelector('b').append(el('i', 'h-type', W.no)); }
+    if (K.w.some((q, i) => q !== i)) { const R = el('div', 'h-acts'); R.append(this.act('もとの5種に戻す', () => { K.w = [0, 1, 2, 3, 4]; this.look = wId(V, this.slot); audio.sfx('reload'); this.refitH(); })); L.append(R); }
+  },
+  hPart(L, V) { const g = this.tab; MODS[V][g].forEach((q, i) => { if (i === 5) this.sep(L, 'カタログの部品。どの機体にも付く'); const b = this.opt(L, (save.kit[g] || 0) === i, q.n, q.t, () => { save.kit[g] = i; audio.sfx('reload'); this.refitH(); }, null, i < 5 ? this.pic(V, g, i, 90, 50) : this.pic('cat', g, i - 5, 90, 50)); if (q.no) b.querySelector('b').append(el('i', 'h-type', q.no)); }); },
   h_up(L) { for (const k in UPS) { const l = save.up[k], cost = upCost(l), x = el('span', 'h-up'), p = el('span', 'pips'); for (let i = 0; i < 5; i++) p.append(el('i', i < l ? 'on' : '')); x.append(p, el('em', '', l >= 5 ? '最大' : cost.toLocaleString('ja-JP'))); const b = this.opt(L, false, UPS[k][0], UPS[k][1], () => { if (l >= 5 || save.money < cost) { audio.sfx('no'); return; } save.money -= cost; save.up[k]++; audio.sfx('ok'); save.store(); this.hangar(); }, x); b.classList.toggle('poor', l < 5 && save.money < cost); } },
   // ── 調整：どちらかを上げると、もう一方が下がる ──
   h_tune(L) {

@@ -42,7 +42,7 @@ const ui = {
     M.forEach((m, i) => row(i, m.name, i > c ? '前の作戦を終えると選べる' : ENV[m.stage].name, i > c, save.best[save.side + i])); row(5, SURVIVAL.name, save.survival ? `最高 ${save.survival} 波` : '戦場は毎回変わる', false);
     const m = this.sel < 5 ? M[this.sel] : SURVIVAL; $('mTitle').textContent = m.name; $('mPlace').textContent = this.sel < 5 ? ENV[m.stage].name : 'どこかの戦場'; $('mBrief').textContent = m.brief; $('mGoal').textContent = m.goal || 'できるだけ長く戦い続ける'; $('mLevel').textContent = LEVEL[save.opt.level].name;
   },
-  show(id) { this.look = id; const r = game.show && game.show[0]; if (r) { r.sel = id; r.hold(id || armsOf(save.side, save.veh)[0]); } },
+  show(id) { this.look = id; const r = game.show && game.show[0]; if (r) { r.sel = id; r.hold(id || armsOf(save.side, save.veh, save.kit)[0]); } },
   // 設計図から切り出した絵
   pic(v, g, i, w, h, tall) { const B = BP[v], q = g === 'f' ? B.f : B[g][i], k = Math.min(w / q[2], h / q[3]), box = el('span', 'h-pic' + (tall ? ' tall' : '')), p = el('i', 'bp'); p.style.cssText = `width:${q[2] * k}px;height:${q[3] * k}px;background-size:${B.W * k}px ${B.H * k}px;background-position:${-q[0] * k}px ${-q[1] * k}px;background-image:url(${B.i})`; box.append(p); return box; },
   launch(M, i) { this.screen('load'); $('ldName').textContent = M.name; $('ldGoal').textContent = M.goal || 'できるだけ長く戦い続ける'; audio.stop(); game.state = 'boot'; input.free(); setTimeout(() => { try { game.start(M, i); this.screen(null); } catch (e) { console.error(e); this.go(M.versus ? 'versus' : 'missions'); } }, 60); },

@@ -12,7 +12,7 @@ class Brain {
   // 狙う相手を選ぶ
   find() {
     const m = this.m; let best = null, bs = 1e9; for (const d of game.decoys) if (d.team !== m.team && d.alive) return d.parts[0];
-    for (const e of game.ents) { if (e.team === m.team || !e.alive || e.state === 'drop' || e.hidden && e.pos.distanceTo(m.pos) > 24) continue; for (const p of e.parts) { if (!p.alive || p.lock === false) continue; const s = p.pos.distanceTo(m.pos) * (e.player ? 0.62 : 1) * (p.weak ? 0.8 : 1); if (s < bs) { bs = s; best = p; } } }
+    for (const e of game.ents) { if (e.team === m.team || !e.alive || e.state === 'drop' || e.hidden && !(m.mod && m.mod.seek) && e.pos.distanceTo(m.pos) > 24) continue; for (const p of e.parts) { if (!p.alive || p.lock === false) continue; const s = p.pos.distanceTo(m.pos) * (e.player ? 0.62 : 1) * (p.weak ? 0.8 : 1); if (s < bs) { bs = s; best = p; } } }
     return best;
   }
   token() { let n = 0; for (const e of game.ents) if (e !== this.m && e.brain && e.brain.q && e.tgt && e.tgt.owner === game.player) n++; return n < [2, 3, 5][game.lv]; }
@@ -23,7 +23,7 @@ class Brain {
     this.re -= dt; if (this.re < 0 || !m.tgt || !m.tgt.alive) { m.tgt = this.find(); this.re = rand(2, 4); }
     const T = m.tgt; if (!T || game.calm) { m.faceAim = false; if (this.home) this.go(this.home, 12); this.q = null; return; }
     const O = T.owner, dx = T.pos.x - m.pos.x, dz = T.pos.z - m.pos.z, d = hyp(dx, dz) || 1; m.faceAim = true;
-    const tl = this.lead * clamp(d / 210, 0, 0.7), lost = O.hidden && d > 24, fog = lost ? 34 : O.ecmT > 0 ? 17 : 0; if (this.deaf > 0) { this.deaf -= dt; if (Math.random() < dt * 5) fx.arc(m.center, _v4.copy(m.center).add(_v0.set(randS(7), rand(4, 9), randS(7))), C_WHITE, 2, 3); } if (fog) { this.fg = (this.fg || 0) - dt; if (this.fg <= 0) { this.fg = rand(0.4, 0.9); this.fx = randS(fog); this.fz = randS(fog); } } const ox = fog ? this.fx || 0 : 0, oz = fog ? this.fz || 0 : 0, vq = O.vel || _v4.set(0, 0, 0); m.aim.x = damp(m.aim.x, T.pos.x + vq.x * tl + ox, 7, dt); m.aim.y = damp(m.aim.y, T.pos.y + vq.y * tl * 0.5, 7, dt); m.aim.z = damp(m.aim.z, T.pos.z + vq.z * tl + oz, 7, dt); if (lost) dt *= 0.45;
+    const tl = this.lead * clamp(d / 210, 0, 0.7), lost = O.hidden && d > 24 && !(m.mod && m.mod.seek), fog = lost ? 34 : O.ecmT > 0 ? 17 : 0; if (this.deaf > 0) { this.deaf -= dt; if (Math.random() < dt * 5) fx.arc(m.center, _v4.copy(m.center).add(_v0.set(randS(7), rand(4, 9), randS(7))), C_WHITE, 2, 3); } if (fog) { this.fg = (this.fg || 0) - dt; if (this.fg <= 0) { this.fg = rand(0.4, 0.9); this.fx = randS(fog); this.fz = randS(fog); } } const ox = fog ? this.fx || 0 : 0, oz = fog ? this.fz || 0 : 0, vq = O.vel || _v4.set(0, 0, 0); m.aim.x = damp(m.aim.x, T.pos.x + vq.x * tl + ox, 7, dt); m.aim.y = damp(m.aim.y, T.pos.y + vq.y * tl * 0.5, 7, dt); m.aim.z = damp(m.aim.z, T.pos.z + vq.z * tl + oz, 7, dt); if (lost) dt *= 0.45;
     this.cd -= dt * LEVEL[game.lv].atk; this.swT -= dt; if (this.swT < 0) { this.swT = rand(1.4, 3.6); this.sd = -this.sd; if (Math.random() < 0.3) this.sd = pick([-1, 1]); } if (m.block && this.swT > 0.4) { this.swT = 0.4; this.sd = -this.sd; }
     if (m.ace) return this.ace(dt, T, O, dx / d, dz / d, d);
     const F = FOE[m.kind];

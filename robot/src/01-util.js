@@ -73,7 +73,7 @@ const save = {
   vehs: { republic: 'u1', empire: 'u10' }, kits: {}, paints: {},
   get veh() { return this.vehs[this.side]; }, set veh(v) { this.vehs[this.side] = v; },
   get paint() { return this.paints[this.veh] || 0; }, set paint(v) { this.paints[this.veh] = v; },
-  get kit() { const v = this.veh; return this.kits[v] || (this.kits[v] = { o: 0, a: 0, s: 0, b: 0 }); },
+  get kit() { const v = this.veh; return this.kits[v] || (this.kits[v] = fixKit()); },
   // 見た目（色、模様、仕上げ）と調整は機体ごと、印は全部の機体で同じ。sets は保存した組み合わせ
   looks: {}, tunes: {}, mark: { ...MARK0 }, sets: Array(SLOTS).fill(null),
   get look() { const v = this.veh; return this.looks[v] || (this.looks[v] = fixLook()); },
