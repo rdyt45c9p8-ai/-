@@ -16,7 +16,7 @@ else:
     m = load('1.7B-Base')
     for w in who:
         ref = f'{out}/ref_{w}.wav'; p = m.create_voice_clone_prompt(ref_audio=ref, ref_text=D[w]['ref']); L = [k for k in D[w]['l'] if not os.path.exists(f'{out}/{w}_{k}.wav')]
-        for i in range(0, len(L), 14):
-            B = L[i:i + 14]; A, sr = m.generate_voice_clone(text=[D[w]['l'][k][1] for k in B], language=['Japanese'] * len(B), voice_clone_prompt=p, max_new_tokens=140)
+        for i in range(0, len(L), 8):
+            B = L[i:i + 8]; A, sr = m.generate_voice_clone(text=[D[w]['l'][k][1] for k in B], language=['Japanese'] * len(B), voice_clone_prompt=p, max_new_tokens=140)
             for k, a in zip(B, A): sf.write(f'{out}/{w}_{k}.wav', a, sr)
         print(w, len(L), round(time.time() - t), flush=True)

@@ -53,7 +53,7 @@ function* firstDuel(g) {
 }
 function* lastDuel(g) {
   yield 1.6; say(g, 'op', '街の電力が落ちています。敵の光だけが頼りです。'); g.ally(1); yield g.wave([['elite', 2], ['grunt', 1]]); g.heal(0.3); yield g.wave([['flyer', 3], ['heavy', 1]]); g.heal(0.3); yield g.wave([['unit', 2], ['elite', 1]]); g.heal(0.7); yield 1.2; for (const a of g.allies()) a.leave();
-  audio.play('rival'); const R = g.rival(2300, true); hud.boss(R); g.goal = R.name + 'を倒す'; say(g, 'rival', LINES.duel[g.side][0]); say(g, 'boss', LINES.duel[g.side][1]); yield () => R.hp < R.maxHp * 0.5; say(g, 'rival', LINES.duelHalf[g.side]); if (R.alive) R.gauge = 100; yield () => !R.alive; hud.boss(null); say(g, 'rival', LINES.duelEnd[g.side][0]); say(g, 'op', LINES.duelEnd[g.side][1]); yield () => !hud.talking; yield 0.8;
+  audio.play('rival'); const R = g.rival(2100, true); hud.boss(R); g.goal = R.name + 'を倒す'; say(g, 'rival', LINES.duel[g.side][0]); say(g, 'boss', LINES.duel[g.side][1]); yield () => R.hp < R.maxHp * 0.5; say(g, 'rival', LINES.duelHalf[g.side]); g.heal(0.25); if (R.alive) R.gauge = 100; yield () => !R.alive; hud.boss(null); say(g, 'rival', LINES.duelEnd[g.side][0]); say(g, 'op', LINES.duelEnd[g.side][1]); yield () => !hud.talking; yield 0.8;
 }
 function* fortress(g) {
   yield 1.6; say(g, 'op', '月面に降下成功。要塞まで、あとわずかです。'); g.ally(1); yield g.wave([['unit', 1], ['grunt', 2]]); g.heal(0.3); yield g.wave([['heavy', 2], ['flyer', 1]]); g.heal(1); yield 1.2;

@@ -253,3 +253,7 @@ body.split #play { background: none; } #play.duo { overflow: hidden; container-t
 @media (orientation: landscape) and (max-height: 480px) { .pl-row .pl-f { flex-direction: row; justify-content: center; } .pl-row .pl-f b { display: none; } .pl-row + .v-how { font-size: 12px; } }
 @media (orientation: landscape) and (max-width: 1100px) { #stat.pic { width: 236px; } #comm { left: calc(50% + 20px); } .duo #stat.pic { width: 34cqw; } }
 .duo #stat.pic { padding-left: 50px; } .duo #stat.pic i#face { transform: scale(.74); transform-origin: 0 0; }
+/* 対戦中のせりふは、狙いのじゃまにならないように、左上に小さく出す */
+#play:has(#duel.on) #comm { left: calc(16px + var(--sal)); right: auto; top: calc(98px + var(--sat)); width: 250px; min-height: 52px; padding: 5px 10px 6px 14px; transform: none; } #play:has(#duel.on) #comm.pic { padding-left: 56px; min-height: 52px; overflow: hidden; } #play:has(#duel.on) #commP { transform: scale(.68); transform-origin: 0 0; } #play:has(#duel.on) #comm b { font-size: 12px; line-height: 1.3; display: block; } #play:has(#duel.on) #comm p { font-size: 13px; line-height: 1.35; }
+@media (orientation: portrait) { #play:has(#duel.on) #comm { top: calc(162px + var(--sat)); } }
+@media (orientation: portrait) { #play:not(.duo):has(#duel.on) #duel { top: calc(92px + var(--sat)); } #play:not(.duo):has(#duel.on) #boss, #play:not(.duo) #crew { margin-top: 8px; } #play:not(.duo):has(#duel.on) #comm { margin-top: 8px; } }

@@ -12,7 +12,7 @@ const js = readdirSync(join(root, 'src')).filter((f) => /^\d\d[a-z]?-.*\.js$/.te
 // 設計図から切り出した部品の絵（格納庫の一覧に使う）
 const cells = JSON.parse(readFileSync(join(root, 'blueprints', 'cells.json'), 'utf8'));
 for (const k in cells) cells[k].i = 'data:image/webp;base64,' + readFileSync(join(root, 'blueprints', k + '.webp')).toString('base64');
-// 設計図のない機体の小さな絵（blueprints/thumbs.mjs で、ゲームの形から作る）
+// 設計図のない機体の小さな絵（blueprints/thumbs.cjs で、ゲームの形から作る）
 const th = JSON.parse(readFileSync(join(root, 'blueprints', 'thumbs.json'), 'utf8')), TH = { k: th, n: th.length, i: 'data:image/webp;base64,' + readFileSync(join(root, 'blueprints', 'thumbs.webp')).toString('base64') };
 // パイロットの顔、せりふの文、声（pilots/ の中。声は pilots/voices.py で作る）
 const says = Object.fromEntries(Object.entries(JSON.parse(readFileSync(join(root, 'pilots', 'lines.json'), 'utf8'))).map(([k, v]) => [k, Object.fromEntries(Object.entries(v.l).map(([n, q]) => [n, q[0]]))])), face = 'data:image/webp;base64,' + readFileSync(join(root, 'pilots', 'portraits.webp')).toString('base64'), vdir = join(root, 'pilots', 'voice'), snd = {};
