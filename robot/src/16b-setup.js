@@ -15,7 +15,7 @@ Object.assign(ui, {
   initVs() {
     addEventListener('keydown', (e) => { if (this.cur !== 'versus' || !save.vs.net || this.vt !== 'n' || net.phase !== 'off' || e.ctrlKey || e.metaKey || e.altKey) return; if (/^[0-9]$/.test(e.key)) this.digit(e.key); else if (e.key === 'Backspace') { e.preventDefault(); this.digit(''); } else if (e.key === 'Enter' && this.num.length === 6 && e.target === document.body) net.open(this.num); });
     // 招待のリンクで開いたとき
-    const link = () => { const R = /^#room=(\d{6})$/.exec(location.hash); if (!R || game.state !== 'menu' || net.phase !== 'off') return; this.num = this.guest = R[1]; this.vt = 'n'; save.vs.net = true; save.vs.two = false; this.go('versus'); }; setTimeout(link, 0); addEventListener('hashchange', link);
+    const link = () => { const R = /^#room=(\d{6})$/.exec(location.hash); if (!R || game.state !== 'menu' || net.phase !== 'off') return; this.num = this.guest = R[1]; this.vt = 'n'; save.vs.net = true; save.vs.two = false; this.go('versus'); }; setTimeout(() => { link(); if (net.kind() !== 'ws') return; const d = WsLink.kept(); if (!d || this.guest) return; this.vt = 'n'; save.vs.net = true; save.vs.two = false; this.go('versus'); net.open(d.c, d.k); }, 60); addEventListener('hashchange', link);
     for (const b of document.querySelectorAll('[data-two]')) b.addEventListener('click', () => { const m = b.dataset.two; if (m !== 'net') { net.leave(); if (save.vs.net) this.vt = 'r'; } else if (!save.vs.net || net.phase === 'off') this.vt = 'n'; save.vs.two = m === '1'; save.vs.net = m === 'net'; save.store(); audio.sfx('ui'); this.refit(); });
   },
   // 上に並べる項目
@@ -82,15 +82,16 @@ Object.assign(ui, {
   },
   room(E, L) {
     const btn = (t, c, f) => { const b = el('button', c, t); b.addEventListener('click', () => { audio.sfx('ui'); f(b); }); return b; }, p = (t, c = 'v-how') => el('p', c, t), sp = (c) => c.slice(0, 3) + ' ' + c.slice(3), k = net.kind(), n = versus.teams(E).length; if (net.msg) L.append(p(net.msg, 'r-msg'));
-    if (net.phase === 'off' && this.guest && this.guest === this.num) { L.append(p('招待された部屋', 'r-or'), p(sp(this.num), 'r-code'), btn('この部屋に入る', 'go r-make', () => net.open(this.num)), p('ログインはいらない。入ると、中継サービスのPeerJSとGoogle、それに部屋を作った人の端末へ、接続先の情報（IPアドレスなど）が伝わる。'), btn('入らない', 'key r-no', () => { this.guest = this.num = ''; this.versus(); })); return; }
+    if (net.phase === 'off' && this.guest && this.guest === this.num) { L.append(p('招待された部屋', 'r-or'), p(sp(this.num), 'r-code'), btn('この部屋に入る', 'go r-make', () => net.open(this.num)), p(net.kind() === 'ws' ? 'ログインはいらない。' : 'ログインはいらない。入ると、中継サービスのPeerJSとGoogle、それに部屋を作った人の端末へ、接続先の情報（IPアドレスなど）が伝わる。'), btn('入らない', 'key r-no', () => { this.guest = this.num = ''; this.versus(); })); return; }
     if (net.phase === 'off') {
+      if (k !== 'ws' && WEB_PAGE) { const w = el('a', 'r-web', 'ログインなしで遊べるページを開く'); w.href = WEB_PAGE + '#save=' + save.pack(); w.target = '_blank'; w.rel = 'noopener'; L.append(w, p('機体の見た目や資金も、いまのまま持っていける。遊ぶ人は全員、開いた先のページで部屋を作るか、番号を入れる。'), p('ここで遊ぶ', 'r-or')); }
       L.append(btn(FORMS[E.form].n + 'の部屋を作る', 'go r-make', () => net.open()), p('入るときは、部屋を作った人の番号を入れる。', 'r-or')); const D = el('div', 'r-num'); for (let i = 0; i < 6; i++) D.append(el('span', this.num.length === i ? 'now' : '', this.num[i] || '')); L.append(D);
       const G = el('div', 'r-keys'), go = btn('入る', 'r-in', () => net.open(this.num)), key = (c) => btn(c, 'key', () => this.digit(c)); go.disabled = this.num.length < 6; G.append(...[...'12345'].map(key), btn('消す', 'r-del', () => this.digit('')), ...[...'67890'].map(key), go); L.append(G);
-      L.append(p(n > 2 ? `${n}人まで入れる。足りない席は、CPUが入る。形式は「ルール」で変えられる。` : '3人や4人で遊ぶときは、先に「ルール」で形式を変える。'), ...(k === 'room' && WEB_PAGE ? [Object.assign(el('a', 'r-web', 'ログインなしで遊べるページを開く'), { href: WEB_PAGE, target: '_blank', rel: 'noopener' })] : []), p(k === 'room' ? 'このページでは、全員がClaudeにログインしていて、入る人がこのページの「共有」で招待されていると、つながる。リンクを開いただけの人とは、つながらない。' : k === 'rtc' ? 'ログインはいらない。入る人も同じページを開く。つなぐときに、中継サービスのPeerJSとGoogle、それに部屋を作った人の端末へ、接続先の情報（IPアドレスなど）が伝わる。' : NET_ERR.off)); return;
+      L.append(p(n > 2 ? `${n}人まで入れる。足りない席は、CPUが入る。形式は「ルール」で変えられる。` : '3人や4人で遊ぶときは、先に「ルール」で形式を変える。'), p(k === 'ws' ? 'ログインはいらない。入る人も、同じページを開くだけでいい。' : k === 'room' ? 'このページで部屋を作る場合は、全員がClaudeにログインしていて、入る人がこのページの「共有」で招待されていると、つながる。リンクを開いただけの人とは、つながらない。' : k === 'rtc' ? 'ログインはいらない。入る人も同じページを開く。つなぐときに、中継サービスのPeerJSとGoogle、それに部屋を作った人の端末へ、接続先の情報（IPアドレスなど）が伝わる。' : NET_ERR.off)); return;
     }
-    if (net.phase === 'opening') { L.append(p('つないでいます', 'r-big'), btn('やめる', 'r-in', () => { net.leave(); this.versus(); })); return; }
+    if (net.phase === 'opening') { L.append(p('つないでいます', 'r-big'), ...(net.held ? [p('部屋を作った人が、別のアプリを開いているようだ。ゲームの画面に戻ると、つながる。')] : []), btn('やめる', 'r-in', () => { net.leave(); this.versus(); })); return; }
     const free = versus.teams(E).some((_, i) => versus.seat(i, E) < 0); L.append(p('部屋の番号', 'r-or'), p(sp(net.code), 'r-code'));
-    if (!net.on) L.append(p(net.host ? (this.linkable ? '招待のリンクを相手に送るか、番号を伝えて、入ってもらう。' : 'この番号を相手に伝えて、入ってもらう。') + 'だれかが入るまで、この画面のまま待つ。' : '部屋に入った。部屋を作った人の返事を待っている。')); else {
+    if (!net.on) L.append(p(net.host ? (this.linkable ? net.kind() === 'ws' ? '招待のリンクを相手に送るか、番号を伝えて、入ってもらう。送るために別のアプリを開いても、部屋は残る。' : '招待のリンクを相手に送るか、番号を伝えて、入ってもらう。' : 'この番号を相手に伝えて、入ってもらう。') + 'だれかが入るまで、この画面のまま待つ。' : '部屋に入った。部屋を作った人の返事を待っている。')); else {
       if (n > 2) this.seats(E, L); L.append(p(n === 2 ? '相手とつながっている。機体を選んで、2人とも「準備できた」を押すと始まる。' : `機体を選んで、全員が「準備できた」を押すと始まる。${free ? '空いた席は、CPUが入る。' : ''}`)); if (n > 2 && (free || net.host)) L.append(p(net.host ? '席を押すと、その席に移る。人がいる席なら入れ替わる。' : 'CPUの席を押すと、そこに移れる。'));
     }
     const B = el('div', 'r-keys two'); if (net.host && (!net.on || free && n > 2)) B.append(btn(this.linkable ? (navigator.share && isTouch ? '招待のリンクを送る' : '招待のリンクをコピー') : '番号をコピー', 'r-in', (b) => this.invite(b))); B.append(btn('部屋を出る', 'key', () => { net.leave(); this.refit(); })); L.append(B);
@@ -103,7 +104,7 @@ Object.assign(ui, {
   },
   digit(c) { if (net.msg) { net.msg = ''; if (c) this.num = ''; } this.num = c ? (this.num + c).slice(0, 6) : this.num.slice(0, -1); this.versus(); },
   // 招待のリンクを使えるのは、Webに置いたページだけ
-  get linkable() { return net.kind() === 'rtc' && location.protocol.startsWith('http'); },
+  get linkable() { return net.kind() !== 'room' && location.protocol.startsWith('http'); },
   async invite(b) {
     const L = this.linkable, t = L ? location.href.split('#')[0] + '#room=' + net.code : net.code; if (L && navigator.share && isTouch) try { await navigator.share({ title: '銀河戦線 ARKAION', text: `対戦の部屋 ${net.code}`, url: t }); return; } catch (e) { if (e.name === 'AbortError') return; }
     try { await navigator.clipboard.writeText(t); b.textContent = 'コピーした'; } catch (_) { pad.toast('コピーできなかった。番号を伝えて。'); }

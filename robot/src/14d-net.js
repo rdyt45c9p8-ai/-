@@ -16,14 +16,14 @@ const net = {
   get on() { return this.phase === 'room'; },
   get playing() { return !!(game.vs && game.vs.net); },
   others() { return this.P.map((q, i) => (q ? i : -1)).filter((i) => i >= 0); },
-  // 使える経路を調べる。'room'：Claude のページの中、'rtc'：それ以外
-  kind() { return window.claude && typeof window.claude.use === 'function' ? 'room' : typeof RTCPeerConnection === 'function' && typeof WebSocket === 'function' ? 'rtc' : ''; },
-  async make() { const k = this.kind(); if (k === 'rtc') return new RtcLink(); if (!k) throw netErr('off'); const r = await Promise.race([window.claude.use('room'), new Promise((q) => setTimeout(q, 20000, null))]); if (!r) throw netErr('off'); return new RoomLink(r); },
+  // 使える経路を調べる。'ws'：サーバーのあるページ、'room'：Claude のページの中、'rtc'：それ以外
+  kind() { return RELAY.el ? 'ws' : window.claude && typeof window.claude.use === 'function' ? 'room' : typeof RTCPeerConnection === 'function' && typeof WebSocket === 'function' ? 'rtc' : ''; },
+  async make(key) { const k = this.kind(); if (k === 'ws') return new WsLink(key); if (k === 'rtc') return new RtcLink(); if (!k) throw netErr('off'); const r = await Promise.race([window.claude.use('room'), new Promise((q) => setTimeout(q, 20000, null))]); if (!r) throw netErr('off'); return new RoomLink(r); },
   // ── 部屋を作る、入る、出る ──
-  async open(code) {
-    this.leave(); const host = !code, my = (this.job = {}); this.host = host; this.code = code || String(100000 + Math.floor(Math.random() * 900000)); this.phase = 'opening'; this.msg = ''; ui.netUp();
+  async open(code, key) {
+    this.leave(); const host = !code || !!key, my = (this.job = {}); this.host = host; this.code = code || String(100000 + Math.floor(Math.random() * 900000)); this.phase = 'opening'; this.msg = ''; this.held = false; ui.netUp();
     try {
-      await this.gone; const L = await this.make(); if (this.job !== my) return; this.fresh(); L.get = (i, o) => this.take(i, o); L.join = (i) => this.come(i); L.gone = (i, w) => this.drop(i, w); L.end = (w) => this.lost(w); L.cap = () => (this.live ? 0 : FORMS[save.vs.form].t.length); this.link = L; if (!host) this.P[0] = this.person();
+      await this.gone; const L = await this.make(key); if (this.job !== my) return; this.fresh(); L.get = (i, o) => this.take(i, o); L.join = (i) => this.come(i); L.gone = (i, w) => this.drop(i, w); L.end = (w) => this.lost(w); L.cap = () => (this.live ? 0 : FORMS[save.vs.form].t.length); L.held = () => { this.held = true; ui.netUp(); }; this.link = L; if (!host) this.P[0] = this.person();
       await L.open(this.code, host); if (this.job !== my) { L.close(); return; } if (this.phase === 'opening') this.phase = 'wait'; this.wait = performance.now(); ui.netUp(); this.beat();
     } catch (e) { if (this.job !== my) return; if (!e.net) console.error(e); this.shut(); this.msg = NET_ERR[e.net || 'server']; ui.netUp(); }
   },
@@ -57,8 +57,8 @@ const net = {
   // 作った側は、人がいない間も一覧を見直す。画面が止まっているとき（裏に回ったとき）も、ときどき送る
   beat() { clearInterval(this.iv); this.iv = setInterval(() => { this.pump(); this.watch(); }, 250); },
   watch() {
-    if (!this.link) return; const t = performance.now(); this.link.look(); if (this.phase === 'wait' && !this.host) { if (t - this.wait > 12000) this.lost('lost'); return; }
-    for (const i of this.host ? this.others() : [0]) { const q = this.P[i]; if (!q) continue; const w = t - q.rxT; if (w > 12000 || this.playing && this.live && t - q.liveT > 15000) { if (this.host) this.drop(i, 'lost'); else { this.lost('lost'); return; } continue; } if (this.playing && game.state === 'play' && !game.over && Math.max(w, t - q.liveT) > 2500 && t - (this.warn || 0) > 2600) { const s = game.vs.own.indexOf(i); this.warn = t; hud.note((game.vs.n > 2 && s >= 0 ? game.vs.tag[s] : '相手') + 'の応答を待っています'); } }
+    if (!this.link) return; const t = performance.now(), hold = this.playing && this.live ? 12000 : this.link.hold || 12000; this.link.look(); if (this.phase === 'wait' && !this.host) { if (t - this.wait > hold) this.lost('lost'); return; }
+    for (const i of this.host ? this.others() : [0]) { const q = this.P[i]; if (!q) continue; const w = t - q.rxT; if (w > hold || this.playing && this.live && t - q.liveT > 15000) { if (this.host) this.drop(i, 'lost'); else { this.lost('lost'); return; } continue; } if (this.playing && game.state === 'play' && !game.over && Math.max(w, t - q.liveT) > 2500 && t - (this.warn || 0) > 2600) { const s = game.vs.own.indexOf(i); this.warn = t; hud.note((game.vs.n > 2 && s >= 0 ? game.vs.tag[s] : '相手') + 'の応答を待っています'); } }
   },
   // ── 送る ──
   emit(...a) { if (this.link) this.out.push({ id: ++this.eid, t: performance.now(), a, z: JSON.stringify(a).length + 8 }); },
@@ -167,4 +167,7 @@ Object.assign(Mech.prototype, {
     this.flashV = Math.min(1, this.flashV + 0.4); this.jolt = Math.min(1, this.jolt + 0.35); this.lastHit = this.t; if (this.bar > 0) this.barV = 1; if (this.mod.thorn && o.type === 'melee' && src && src.alive && !o.thorn) game.later(0.02, () => src.alive && src.damage(this.mod.thorn, { src: this, from: this.pos, st: 60, type: 'melee', thorn: 1 })); return Math.max(1, d);
   },
 });
-addEventListener('pagehide', () => net.leave());
+// ページを閉じるときは、待たずに部屋を出る
+addEventListener('pagehide', () => { const L = net.link; net.leave(); if (L instanceof WsLink) L.close(); });
+// 別のアプリから戻ったとき。画面が止まっていた間の時間は、相手が静かだった時間に数えない
+document.addEventListener('visibilitychange', () => { if (document.hidden) return; const t = performance.now(); net.wait = t; for (const q of net.P) if (q) q.rxT = q.liveT = t; });

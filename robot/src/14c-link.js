@@ -84,3 +84,45 @@ class RtcLink {
   fin(why) { if (this.dead) return; if (!this.me && !this.host) this.no(netErr(why)); else this.end(why); }
   close() { this.dead = true; clearTimeout(this.tm); clearTimeout(this.re); for (const q of this.C.values()) { clearTimeout(q.tm); q.c.close(); } this.C.clear(); if (this.P) this.P.destroy(); }
 }
+
+// ゲームを置いたページにサーバーがあるとき（robot/site）：同じ番号の部屋に入った人へ、サーバーが1通を回す。ログインも、端末どうしの直接の接続もいらない。
+// 線が切れても、合言葉（key）で同じ席に戻る。部屋を作った人が別のアプリへ移っている間も、部屋は残る
+const RELAY = { el: document.querySelector('meta[name="arkaion-relay"]'), get url() { return this.el ? location.origin.replace(/^http/, 'ws') + this.el.content : ''; }, slot: 'arkaion-room' };
+class WsLink {
+  // hold：ロビーで相手が静かなときに待つ長さ。招待を送ったり返事を書いたりする間、画面が止まるため
+  constructor(key) { this.rate = 34; this.hold = 150000; this.me = 0; this.C = new Set(); this.key = key || Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => (b % 36).toString(36)).join(''); this.rx = 0; this.n = 0; }
+  open(code, host) {
+    this.host = host; this.code = code; this.back = () => { if (!document.hidden) this.check(true); }; document.addEventListener('visibilitychange', this.back); addEventListener('online', this.back);
+    return new Promise((ok, no) => { this.ok = ok; this.no = no; this.arm(20000, 'server'); this.dial(); });
+  }
+  arm(ms, why) { clearTimeout(this.tm); this.tm = setTimeout(() => this.stop(why), ms); }
+  dial() {
+    if (this.dead) return; clearTimeout(this.re); const old = this.ws; this.ws = null; if (old) old.close(); const W = (this.ws = new WebSocket(`${RELAY.url}${this.code}?r=${this.host ? 'h' : 'g'}&k=${this.key}&v=${NET_V}${this.up ? '&re=1' : ''}`)), on = () => this.ws === W && !this.dead; this.rx = performance.now(); this.asked = 0;
+    W.onmessage = (e) => { if (!on() || typeof e.data !== 'string') return; this.rx = performance.now(); this.asked = this.n = 0; const d = e.data; if (d[0] === '_' || d.length > 9100) return; let o; try { o = JSON.parse(d.slice(1)); } catch (_) { return; } if (!o || typeof o !== 'object') return; if (d[0] === '!') this.word(o); else { const i = +d[0]; if ([0, 1, 2, 3].includes(i) && i !== this.me && (!this.host || this.C.has(i))) this.get(i, o); } };
+    W.onclose = () => { if (!on()) return; this.ws = null; if (!this.up && ++this.n > 4) { this.stop('server'); return; } this.re = setTimeout(() => this.dial(), Math.min(3000, 250 * 2 ** this.n++)); };
+  }
+  // サーバーからの知らせ
+  word(o) {
+    if (o.e) { if (this.up) this.fin('lost'); else this.stop(NET_ERR[o.e] ? o.e : 'server'); return; } if (o.x) { if (this.up) this.fin('left'); else this.stop('none'); return; }
+    if (o.w && !this.up) { this.arm(240000, 'none'); if (this.held) this.held(); return; }
+    if (this.host) {
+      if (o.h) { this.done(); const S = Array.isArray(o.s) ? o.s : []; for (const i of [...this.C]) if (!S.includes(i)) { this.C.delete(i); this.gone(i, 'left'); } for (const i of S) if (!this.C.has(i)) this.seat(i); this.keep(); }
+      else if ([1, 2, 3].includes(o.j)) this.seat(o.j); else if (o.g && this.C.delete(o.g)) this.gone(o.g, 'left');
+    } else if ([1, 2, 3].includes(o.u)) { if (this.up && o.u !== this.me) { this.fin('lost'); return; } this.me = o.u; this.done(); }
+  }
+  seat(i) { if (this.C.has(i)) { this.tx('!a' + i); return; } if (this.C.size >= this.cap() - 1) { this.tx('!n' + i); return; } this.C.add(i); this.tx('!a' + i); this.join(i); }
+  done() { this.up = true; clearTimeout(this.tm); this.ok(); }
+  tx(s) { const W = this.ws; if (W && W.readyState === 1 && (s[0] === '!' || W.bufferedAmount < 24576)) W.send(s); }
+  send(o) { if (this.up) this.tx(JSON.stringify(o)); }
+  list() {}
+  // しばらく何も届かないときは、線が生きているか聞く。返事がなければつなぎ直す（Wi-Fi から携帯の回線に替わったときなど）
+  look() { if (!document.hidden) this.check(false); }
+  check(now) { const W = this.ws, t = performance.now(); if (this.dead || !this.up) return; if (!W) { if (now) { this.n = 0; this.dial(); } return; } if (W.readyState !== 1) { if (now || t - this.rx > 6000) this.dial(); return; } if (this.asked) { if (t - this.asked > 2500) this.dial(); } else if (now || t - this.rx > 1800) { this.asked = t; W.send('__ping'); } }
+  kick(i) { if (this.C.delete(i)) this.tx('!k' + i); }
+  // 画面が読み直されても（別のアプリから戻ったときなど）、同じ部屋に戻れるように覚えておく
+  keep() { try { sessionStorage.setItem(RELAY.slot, JSON.stringify({ c: this.code, k: this.key, t: Date.now() })); } catch (_) { /* 覚えられない環境では、作り直してもらう */ } }
+  static kept() { try { const d = JSON.parse(sessionStorage.getItem(RELAY.slot) || 'null'); sessionStorage.removeItem(RELAY.slot); return d && /^\d{6}$/.test(d.c) && /^[a-z0-9]{12}$/.test(d.k) && Date.now() - d.t < 20 * 60000 ? d : null; } catch (_) { return null; } }
+  stop(why) { if (this.dead || this.up) return; clearTimeout(this.tm); this.no(netErr(why)); }
+  fin(why) { if (!this.dead) this.end(why); }
+  close() { if (this.dead) return; this.tx('!x'); this.dead = true; clearTimeout(this.tm); clearTimeout(this.re); document.removeEventListener('visibilitychange', this.back); removeEventListener('online', this.back); if (this.host) try { sessionStorage.removeItem(RELAY.slot); } catch (_) { /* なし */ } if (this.ws) this.ws.close(); this.ws = null; }
+}

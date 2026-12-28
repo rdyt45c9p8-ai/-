@@ -9,6 +9,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#17181a">
+<meta property="og:title" content="銀河戦線 ARKAION">
+<meta property="og:description" content="大型ロボットの3D対戦ゲーム。最大4人のオンライン対戦ができる。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil:wght@700;800;900&display=swap">
@@ -4540,7 +4542,7 @@ function canvasTex(w, h, draw, o = {}) {
 const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 
 // ───────── セーブ（この端末のブラウザに保存。使えないときも動く） ─────────
-const SAVE_KEY = 'arkaion-save-v1';
+const SAVE_KEY = 'arkaion-save-v1', VEH_OK = { republic: ['u1', 'u2', 'u3', 'u4', 'u5'], empire: ['u6', 'u7', 'u8', 'u9', 'u10'] }; for (const k in VEH_OK) VEH_OK[k].push('u0', 'ace', 'tank', 'jet', 'spider', 'wheel', 'titan');
 const save = {
   side: 'republic', cleared: { republic: 0, empire: 0 }, money: 0, best: {}, survival: 0,
   // 機体は陣営ごと、部品と塗装は機体ごとに覚える
@@ -4558,7 +4560,9 @@ const save = {
   vs: { two: false, net: false, form: '1v1', pair: 'foe', hc: true, side: ['republic', 'empire', 'empire', 'republic'], veh: ['u1', 'u10', 'u6', 'u3'], stage: '', need: 2, time: 90, lv: 1, dev: ['', ''], set: ['', '', '', ''] },
   load() {
     try {
-      const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+      let d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); const H = /^#save=([\w-]+)$/.exec(location.hash);
+      // ほかのページから、記録を持ってきたとき。ここでまだ遊んでいなければ使う
+      if (H) { history.replaceState(null, '', location.pathname + location.search); if (!d || !d.money && !d.survival && !Object.values(d.cleared || {}).some(Boolean)) { d = this.unpack(H[1]) || d; this.moved = !!d; } }
       if (!d) return;
       for (const k of ['money', 'survival']) if (typeof d[k] === 'number') this[k] = d[k];
       for (const k of ['side']) if (typeof d[k] === 'string') this[k] = d[k];
@@ -4568,6 +4572,17 @@ const save = {
       if (d.vs && typeof d.vs === 'object') for (const k in this.vs) { const a = this.vs[k], b = d.vs[k]; if (Array.isArray(a)) { if (Array.isArray(b)) this.vs[k] = a.map((q, i) => (typeof b[i] === 'string' ? b[i] : q)); } else if (typeof b === typeof a) this.vs[k] = b; }
     } catch (e) { /* 保存が読めない環境では初期値のまま遊べる */ }
   },
+  // 記録をアドレスに入れられる文字にする、戻す
+  pack() { try { this.store(); return btoa(String.fromCharCode(...new TextEncoder().encode(localStorage.getItem(SAVE_KEY) || ''))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); } catch (e) { return ''; } },
+  unpack(t) {
+    try {
+      const d = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)))), o = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {}), n = (v, a, b) => (Number.isFinite(v) ? Math.min(b, Math.max(a, Math.round(v))) : a), sides = ['republic', 'empire']; if (!d || typeof d !== 'object') return null;
+      // アドレスはだれでも書けるので、使える形のものだけを通す
+      const veh = (s, v) => VEH_OK[s].includes(v), pickN = (src, base, a, b) => Object.fromEntries(Object.keys(base).filter((k) => Number.isFinite(o(src)[k])).map((k) => [k, n(src[k], a, b)])), own = (m, f) => Object.fromEntries(Object.entries(o(m)).filter(([k]) => veh('republic', k) || veh('empire', k)).map(([k, v]) => [k, f(v)])), V = o(d.vs), set = (a, f) => (Array.isArray(a) ? a.map(f) : undefined);
+      return { side: sides.includes(d.side) ? d.side : 'republic', cleared: pickN(d.cleared, this.cleared, 0, 5), best: Object.fromEntries(Object.entries(o(d.best)).filter(([k, v]) => /^(republic|empire)[0-4]$/.test(k) && ['S', 'A', 'B', 'C'].includes(v))), money: n(d.money, 0, 9999999), survival: n(d.survival, 0, 999), vehs: Object.fromEntries(sides.filter((s) => veh(s, o(d.vehs)[s])).map((s) => [s, d.vehs[s]])), kits: own(d.kits, (v) => o(v)), paints: own(d.paints, (v) => n(v, 0, 99)), looks: own(d.looks, (v) => o(v)), tunes: own(d.tunes, (v) => v), mark: o(d.mark), sets: set(d.sets, (q) => (q && sides.includes(q.side) && veh(q.side, q.veh) ? q : null)), up: pickN(d.up, this.up, 0, 5), opt: { ...pickN(d.opt, { bgm: 0, se: 0, sens: 0 }, 0, 10), ...pickN(d.opt, { level: 0 }, 0, 2), ...Object.fromEntries(['invertY', 'shake', 'rumble'].filter((k) => typeof o(d.opt)[k] === 'boolean').map((k) => [k, d.opt[k]])) },
+        vs: { form: ['1v1', '1v1v1', '1v1v1v1', '2v1', '1v2', '2v2'].includes(V.form) ? V.form : '1v1', side: [0, 1, 2, 3].map((i) => (sides.includes(o(V.side)[i] ?? (V.side || [])[i]) ? V.side[i] : this.vs.side[i])), veh: [0, 1, 2, 3].map((i) => { const s = sides.includes((V.side || [])[i]) ? V.side[i] : this.vs.side[i], v = (V.veh || [])[i]; return veh(s, v) ? v : s === this.vs.side[i] ? this.vs.veh[i] : VEH_OK[s][0]; }) } };
+    } catch (e) { return null; }
+  },
   store() {
     try {
       const { side, cleared, money, best, survival, vehs, kits, paints, looks, tunes, mark, sets, up, opt, vs } = this;
@@ -4575,7 +4590,7 @@ const save = {
     } catch (e) { /* 保存できない環境では何もしない */ }
   },
 };
-save.load();
+save.load(); if (save.moved) save.store();
 
 // ════════ 02-audio.js ════════
 // ───────── 音：効果音もBGMもすべてその場で合成 ─────────
@@ -8333,6 +8348,48 @@ class RtcLink {
   close() { this.dead = true; clearTimeout(this.tm); clearTimeout(this.re); for (const q of this.C.values()) { clearTimeout(q.tm); q.c.close(); } this.C.clear(); if (this.P) this.P.destroy(); }
 }
 
+// ゲームを置いたページにサーバーがあるとき（robot/site）：同じ番号の部屋に入った人へ、サーバーが1通を回す。ログインも、端末どうしの直接の接続もいらない。
+// 線が切れても、合言葉（key）で同じ席に戻る。部屋を作った人が別のアプリへ移っている間も、部屋は残る
+const RELAY = { el: document.querySelector('meta[name="arkaion-relay"]'), get url() { return this.el ? location.origin.replace(/^http/, 'ws') + this.el.content : ''; }, slot: 'arkaion-room' };
+class WsLink {
+  // hold：ロビーで相手が静かなときに待つ長さ。招待を送ったり返事を書いたりする間、画面が止まるため
+  constructor(key) { this.rate = 34; this.hold = 150000; this.me = 0; this.C = new Set(); this.key = key || Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => (b % 36).toString(36)).join(''); this.rx = 0; this.n = 0; }
+  open(code, host) {
+    this.host = host; this.code = code; this.back = () => { if (!document.hidden) this.check(true); }; document.addEventListener('visibilitychange', this.back); addEventListener('online', this.back);
+    return new Promise((ok, no) => { this.ok = ok; this.no = no; this.arm(20000, 'server'); this.dial(); });
+  }
+  arm(ms, why) { clearTimeout(this.tm); this.tm = setTimeout(() => this.stop(why), ms); }
+  dial() {
+    if (this.dead) return; clearTimeout(this.re); const old = this.ws; this.ws = null; if (old) old.close(); const W = (this.ws = new WebSocket(`${RELAY.url}${this.code}?r=${this.host ? 'h' : 'g'}&k=${this.key}&v=${NET_V}${this.up ? '&re=1' : ''}`)), on = () => this.ws === W && !this.dead; this.rx = performance.now(); this.asked = 0;
+    W.onmessage = (e) => { if (!on() || typeof e.data !== 'string') return; this.rx = performance.now(); this.asked = this.n = 0; const d = e.data; if (d[0] === '_' || d.length > 9100) return; let o; try { o = JSON.parse(d.slice(1)); } catch (_) { return; } if (!o || typeof o !== 'object') return; if (d[0] === '!') this.word(o); else { const i = +d[0]; if ([0, 1, 2, 3].includes(i) && i !== this.me && (!this.host || this.C.has(i))) this.get(i, o); } };
+    W.onclose = () => { if (!on()) return; this.ws = null; if (!this.up && ++this.n > 4) { this.stop('server'); return; } this.re = setTimeout(() => this.dial(), Math.min(3000, 250 * 2 ** this.n++)); };
+  }
+  // サーバーからの知らせ
+  word(o) {
+    if (o.e) { if (this.up) this.fin('lost'); else this.stop(NET_ERR[o.e] ? o.e : 'server'); return; } if (o.x) { if (this.up) this.fin('left'); else this.stop('none'); return; }
+    if (o.w && !this.up) { this.arm(240000, 'none'); if (this.held) this.held(); return; }
+    if (this.host) {
+      if (o.h) { this.done(); const S = Array.isArray(o.s) ? o.s : []; for (const i of [...this.C]) if (!S.includes(i)) { this.C.delete(i); this.gone(i, 'left'); } for (const i of S) if (!this.C.has(i)) this.seat(i); this.keep(); }
+      else if ([1, 2, 3].includes(o.j)) this.seat(o.j); else if (o.g && this.C.delete(o.g)) this.gone(o.g, 'left');
+    } else if ([1, 2, 3].includes(o.u)) { if (this.up && o.u !== this.me) { this.fin('lost'); return; } this.me = o.u; this.done(); }
+  }
+  seat(i) { if (this.C.has(i)) { this.tx('!a' + i); return; } if (this.C.size >= this.cap() - 1) { this.tx('!n' + i); return; } this.C.add(i); this.tx('!a' + i); this.join(i); }
+  done() { this.up = true; clearTimeout(this.tm); this.ok(); }
+  tx(s) { const W = this.ws; if (W && W.readyState === 1 && (s[0] === '!' || W.bufferedAmount < 24576)) W.send(s); }
+  send(o) { if (this.up) this.tx(JSON.stringify(o)); }
+  list() {}
+  // しばらく何も届かないときは、線が生きているか聞く。返事がなければつなぎ直す（Wi-Fi から携帯の回線に替わったときなど）
+  look() { if (!document.hidden) this.check(false); }
+  check(now) { const W = this.ws, t = performance.now(); if (this.dead || !this.up) return; if (!W) { if (now) { this.n = 0; this.dial(); } return; } if (W.readyState !== 1) { if (now || t - this.rx > 6000) this.dial(); return; } if (this.asked) { if (t - this.asked > 2500) this.dial(); } else if (now || t - this.rx > 1800) { this.asked = t; W.send('__ping'); } }
+  kick(i) { if (this.C.delete(i)) this.tx('!k' + i); }
+  // 画面が読み直されても（別のアプリから戻ったときなど）、同じ部屋に戻れるように覚えておく
+  keep() { try { sessionStorage.setItem(RELAY.slot, JSON.stringify({ c: this.code, k: this.key, t: Date.now() })); } catch (_) { /* 覚えられない環境では、作り直してもらう */ } }
+  static kept() { try { const d = JSON.parse(sessionStorage.getItem(RELAY.slot) || 'null'); sessionStorage.removeItem(RELAY.slot); return d && /^\d{6}$/.test(d.c) && /^[a-z0-9]{12}$/.test(d.k) && Date.now() - d.t < 20 * 60000 ? d : null; } catch (_) { return null; } }
+  stop(why) { if (this.dead || this.up) return; clearTimeout(this.tm); this.no(netErr(why)); }
+  fin(why) { if (!this.dead) this.end(why); }
+  close() { if (this.dead) return; this.tx('!x'); this.dead = true; clearTimeout(this.tm); clearTimeout(this.re); document.removeEventListener('visibilitychange', this.back); removeEventListener('online', this.back); if (this.host) try { sessionStorage.removeItem(RELAY.slot); } catch (_) { /* なし */ } if (this.ws) this.ws.close(); this.ws = null; }
+}
+
 // ════════ 14d-net.js ════════
 // ───────── オンライン対戦：部屋、席、戦いのそろえ方 ─────────
 // 自分の機体は自分の端末で動かし、ほかの人の機体は届いた位置と「撃った」「斬った」などの合図で動かす。CPU の機体は、部屋を作った人の端末が動かす。
@@ -8352,14 +8409,14 @@ const net = {
   get on() { return this.phase === 'room'; },
   get playing() { return !!(game.vs && game.vs.net); },
   others() { return this.P.map((q, i) => (q ? i : -1)).filter((i) => i >= 0); },
-  // 使える経路を調べる。'room'：Claude のページの中、'rtc'：それ以外
-  kind() { return window.claude && typeof window.claude.use === 'function' ? 'room' : typeof RTCPeerConnection === 'function' && typeof WebSocket === 'function' ? 'rtc' : ''; },
-  async make() { const k = this.kind(); if (k === 'rtc') return new RtcLink(); if (!k) throw netErr('off'); const r = await Promise.race([window.claude.use('room'), new Promise((q) => setTimeout(q, 20000, null))]); if (!r) throw netErr('off'); return new RoomLink(r); },
+  // 使える経路を調べる。'ws'：サーバーのあるページ、'room'：Claude のページの中、'rtc'：それ以外
+  kind() { return RELAY.el ? 'ws' : window.claude && typeof window.claude.use === 'function' ? 'room' : typeof RTCPeerConnection === 'function' && typeof WebSocket === 'function' ? 'rtc' : ''; },
+  async make(key) { const k = this.kind(); if (k === 'ws') return new WsLink(key); if (k === 'rtc') return new RtcLink(); if (!k) throw netErr('off'); const r = await Promise.race([window.claude.use('room'), new Promise((q) => setTimeout(q, 20000, null))]); if (!r) throw netErr('off'); return new RoomLink(r); },
   // ── 部屋を作る、入る、出る ──
-  async open(code) {
-    this.leave(); const host = !code, my = (this.job = {}); this.host = host; this.code = code || String(100000 + Math.floor(Math.random() * 900000)); this.phase = 'opening'; this.msg = ''; ui.netUp();
+  async open(code, key) {
+    this.leave(); const host = !code || !!key, my = (this.job = {}); this.host = host; this.code = code || String(100000 + Math.floor(Math.random() * 900000)); this.phase = 'opening'; this.msg = ''; this.held = false; ui.netUp();
     try {
-      await this.gone; const L = await this.make(); if (this.job !== my) return; this.fresh(); L.get = (i, o) => this.take(i, o); L.join = (i) => this.come(i); L.gone = (i, w) => this.drop(i, w); L.end = (w) => this.lost(w); L.cap = () => (this.live ? 0 : FORMS[save.vs.form].t.length); this.link = L; if (!host) this.P[0] = this.person();
+      await this.gone; const L = await this.make(key); if (this.job !== my) return; this.fresh(); L.get = (i, o) => this.take(i, o); L.join = (i) => this.come(i); L.gone = (i, w) => this.drop(i, w); L.end = (w) => this.lost(w); L.cap = () => (this.live ? 0 : FORMS[save.vs.form].t.length); L.held = () => { this.held = true; ui.netUp(); }; this.link = L; if (!host) this.P[0] = this.person();
       await L.open(this.code, host); if (this.job !== my) { L.close(); return; } if (this.phase === 'opening') this.phase = 'wait'; this.wait = performance.now(); ui.netUp(); this.beat();
     } catch (e) { if (this.job !== my) return; if (!e.net) console.error(e); this.shut(); this.msg = NET_ERR[e.net || 'server']; ui.netUp(); }
   },
@@ -8393,8 +8450,8 @@ const net = {
   // 作った側は、人がいない間も一覧を見直す。画面が止まっているとき（裏に回ったとき）も、ときどき送る
   beat() { clearInterval(this.iv); this.iv = setInterval(() => { this.pump(); this.watch(); }, 250); },
   watch() {
-    if (!this.link) return; const t = performance.now(); this.link.look(); if (this.phase === 'wait' && !this.host) { if (t - this.wait > 12000) this.lost('lost'); return; }
-    for (const i of this.host ? this.others() : [0]) { const q = this.P[i]; if (!q) continue; const w = t - q.rxT; if (w > 12000 || this.playing && this.live && t - q.liveT > 15000) { if (this.host) this.drop(i, 'lost'); else { this.lost('lost'); return; } continue; } if (this.playing && game.state === 'play' && !game.over && Math.max(w, t - q.liveT) > 2500 && t - (this.warn || 0) > 2600) { const s = game.vs.own.indexOf(i); this.warn = t; hud.note((game.vs.n > 2 && s >= 0 ? game.vs.tag[s] : '相手') + 'の応答を待っています'); } }
+    if (!this.link) return; const t = performance.now(), hold = this.playing && this.live ? 12000 : this.link.hold || 12000; this.link.look(); if (this.phase === 'wait' && !this.host) { if (t - this.wait > hold) this.lost('lost'); return; }
+    for (const i of this.host ? this.others() : [0]) { const q = this.P[i]; if (!q) continue; const w = t - q.rxT; if (w > hold || this.playing && this.live && t - q.liveT > 15000) { if (this.host) this.drop(i, 'lost'); else { this.lost('lost'); return; } continue; } if (this.playing && game.state === 'play' && !game.over && Math.max(w, t - q.liveT) > 2500 && t - (this.warn || 0) > 2600) { const s = game.vs.own.indexOf(i); this.warn = t; hud.note((game.vs.n > 2 && s >= 0 ? game.vs.tag[s] : '相手') + 'の応答を待っています'); } }
   },
   // ── 送る ──
   emit(...a) { if (this.link) this.out.push({ id: ++this.eid, t: performance.now(), a, z: JSON.stringify(a).length + 8 }); },
@@ -8503,7 +8560,10 @@ Object.assign(Mech.prototype, {
     this.flashV = Math.min(1, this.flashV + 0.4); this.jolt = Math.min(1, this.jolt + 0.35); this.lastHit = this.t; if (this.bar > 0) this.barV = 1; if (this.mod.thorn && o.type === 'melee' && src && src.alive && !o.thorn) game.later(0.02, () => src.alive && src.damage(this.mod.thorn, { src: this, from: this.pos, st: 60, type: 'melee', thorn: 1 })); return Math.max(1, d);
   },
 });
-addEventListener('pagehide', () => net.leave());
+// ページを閉じるときは、待たずに部屋を出る
+addEventListener('pagehide', () => { const L = net.link; net.leave(); if (L instanceof WsLink) L.close(); });
+// 別のアプリから戻ったとき。画面が止まっていた間の時間は、相手が静かだった時間に数えない
+document.addEventListener('visibilitychange', () => { if (document.hidden) return; const t = performance.now(); net.wait = t; for (const q of net.P) if (q) q.rxT = q.liveT = t; });
 
 // ════════ 15-game.js ════════
 // ───────── ゲームの進行・カメラ・メインループ ─────────
@@ -8843,7 +8903,7 @@ Object.assign(ui, {
   initVs() {
     addEventListener('keydown', (e) => { if (this.cur !== 'versus' || !save.vs.net || this.vt !== 'n' || net.phase !== 'off' || e.ctrlKey || e.metaKey || e.altKey) return; if (/^[0-9]$/.test(e.key)) this.digit(e.key); else if (e.key === 'Backspace') { e.preventDefault(); this.digit(''); } else if (e.key === 'Enter' && this.num.length === 6 && e.target === document.body) net.open(this.num); });
     // 招待のリンクで開いたとき
-    const link = () => { const R = /^#room=(\d{6})$/.exec(location.hash); if (!R || game.state !== 'menu' || net.phase !== 'off') return; this.num = this.guest = R[1]; this.vt = 'n'; save.vs.net = true; save.vs.two = false; this.go('versus'); }; setTimeout(link, 0); addEventListener('hashchange', link);
+    const link = () => { const R = /^#room=(\d{6})$/.exec(location.hash); if (!R || game.state !== 'menu' || net.phase !== 'off') return; this.num = this.guest = R[1]; this.vt = 'n'; save.vs.net = true; save.vs.two = false; this.go('versus'); }; setTimeout(() => { link(); if (net.kind() !== 'ws') return; const d = WsLink.kept(); if (!d || this.guest) return; this.vt = 'n'; save.vs.net = true; save.vs.two = false; this.go('versus'); net.open(d.c, d.k); }, 60); addEventListener('hashchange', link);
     for (const b of document.querySelectorAll('[data-two]')) b.addEventListener('click', () => { const m = b.dataset.two; if (m !== 'net') { net.leave(); if (save.vs.net) this.vt = 'r'; } else if (!save.vs.net || net.phase === 'off') this.vt = 'n'; save.vs.two = m === '1'; save.vs.net = m === 'net'; save.store(); audio.sfx('ui'); this.refit(); });
   },
   // 上に並べる項目
@@ -8910,15 +8970,16 @@ Object.assign(ui, {
   },
   room(E, L) {
     const btn = (t, c, f) => { const b = el('button', c, t); b.addEventListener('click', () => { audio.sfx('ui'); f(b); }); return b; }, p = (t, c = 'v-how') => el('p', c, t), sp = (c) => c.slice(0, 3) + ' ' + c.slice(3), k = net.kind(), n = versus.teams(E).length; if (net.msg) L.append(p(net.msg, 'r-msg'));
-    if (net.phase === 'off' && this.guest && this.guest === this.num) { L.append(p('招待された部屋', 'r-or'), p(sp(this.num), 'r-code'), btn('この部屋に入る', 'go r-make', () => net.open(this.num)), p('ログインはいらない。入ると、中継サービスのPeerJSとGoogle、それに部屋を作った人の端末へ、接続先の情報（IPアドレスなど）が伝わる。'), btn('入らない', 'key r-no', () => { this.guest = this.num = ''; this.versus(); })); return; }
+    if (net.phase === 'off' && this.guest && this.guest === this.num) { L.append(p('招待された部屋', 'r-or'), p(sp(this.num), 'r-code'), btn('この部屋に入る', 'go r-make', () => net.open(this.num)), p(net.kind() === 'ws' ? 'ログインはいらない。' : 'ログインはいらない。入ると、中継サービスのPeerJSとGoogle、それに部屋を作った人の端末へ、接続先の情報（IPアドレスなど）が伝わる。'), btn('入らない', 'key r-no', () => { this.guest = this.num = ''; this.versus(); })); return; }
     if (net.phase === 'off') {
+      if (k !== 'ws' && WEB_PAGE) { const w = el('a', 'r-web', 'ログインなしで遊べるページを開く'); w.href = WEB_PAGE + '#save=' + save.pack(); w.target = '_blank'; w.rel = 'noopener'; L.append(w, p('機体の見た目や資金も、いまのまま持っていける。遊ぶ人は全員、開いた先のページで部屋を作るか、番号を入れる。'), p('ここで遊ぶ', 'r-or')); }
       L.append(btn(FORMS[E.form].n + 'の部屋を作る', 'go r-make', () => net.open()), p('入るときは、部屋を作った人の番号を入れる。', 'r-or')); const D = el('div', 'r-num'); for (let i = 0; i < 6; i++) D.append(el('span', this.num.length === i ? 'now' : '', this.num[i] || '')); L.append(D);
       const G = el('div', 'r-keys'), go = btn('入る', 'r-in', () => net.open(this.num)), key = (c) => btn(c, 'key', () => this.digit(c)); go.disabled = this.num.length < 6; G.append(...[...'12345'].map(key), btn('消す', 'r-del', () => this.digit('')), ...[...'67890'].map(key), go); L.append(G);
-      L.append(p(n > 2 ? `${n}人まで入れる。足りない席は、CPUが入る。形式は「ルール」で変えられる。` : '3人や4人で遊ぶときは、先に「ルール」で形式を変える。'), ...(k === 'room' && WEB_PAGE ? [Object.assign(el('a', 'r-web', 'ログインなしで遊べるページを開く'), { href: WEB_PAGE, target: '_blank', rel: 'noopener' })] : []), p(k === 'room' ? 'このページでは、全員がClaudeにログインしていて、入る人がこのページの「共有」で招待されていると、つながる。リンクを開いただけの人とは、つながらない。' : k === 'rtc' ? 'ログインはいらない。入る人も同じページを開く。つなぐときに、中継サービスのPeerJSとGoogle、それに部屋を作った人の端末へ、接続先の情報（IPアドレスなど）が伝わる。' : NET_ERR.off)); return;
+      L.append(p(n > 2 ? `${n}人まで入れる。足りない席は、CPUが入る。形式は「ルール」で変えられる。` : '3人や4人で遊ぶときは、先に「ルール」で形式を変える。'), p(k === 'ws' ? 'ログインはいらない。入る人も、同じページを開くだけでいい。' : k === 'room' ? 'このページで部屋を作る場合は、全員がClaudeにログインしていて、入る人がこのページの「共有」で招待されていると、つながる。リンクを開いただけの人とは、つながらない。' : k === 'rtc' ? 'ログインはいらない。入る人も同じページを開く。つなぐときに、中継サービスのPeerJSとGoogle、それに部屋を作った人の端末へ、接続先の情報（IPアドレスなど）が伝わる。' : NET_ERR.off)); return;
     }
-    if (net.phase === 'opening') { L.append(p('つないでいます', 'r-big'), btn('やめる', 'r-in', () => { net.leave(); this.versus(); })); return; }
+    if (net.phase === 'opening') { L.append(p('つないでいます', 'r-big'), ...(net.held ? [p('部屋を作った人が、別のアプリを開いているようだ。ゲームの画面に戻ると、つながる。')] : []), btn('やめる', 'r-in', () => { net.leave(); this.versus(); })); return; }
     const free = versus.teams(E).some((_, i) => versus.seat(i, E) < 0); L.append(p('部屋の番号', 'r-or'), p(sp(net.code), 'r-code'));
-    if (!net.on) L.append(p(net.host ? (this.linkable ? '招待のリンクを相手に送るか、番号を伝えて、入ってもらう。' : 'この番号を相手に伝えて、入ってもらう。') + 'だれかが入るまで、この画面のまま待つ。' : '部屋に入った。部屋を作った人の返事を待っている。')); else {
+    if (!net.on) L.append(p(net.host ? (this.linkable ? net.kind() === 'ws' ? '招待のリンクを相手に送るか、番号を伝えて、入ってもらう。送るために別のアプリを開いても、部屋は残る。' : '招待のリンクを相手に送るか、番号を伝えて、入ってもらう。' : 'この番号を相手に伝えて、入ってもらう。') + 'だれかが入るまで、この画面のまま待つ。' : '部屋に入った。部屋を作った人の返事を待っている。')); else {
       if (n > 2) this.seats(E, L); L.append(p(n === 2 ? '相手とつながっている。機体を選んで、2人とも「準備できた」を押すと始まる。' : `機体を選んで、全員が「準備できた」を押すと始まる。${free ? '空いた席は、CPUが入る。' : ''}`)); if (n > 2 && (free || net.host)) L.append(p(net.host ? '席を押すと、その席に移る。人がいる席なら入れ替わる。' : 'CPUの席を押すと、そこに移れる。'));
     }
     const B = el('div', 'r-keys two'); if (net.host && (!net.on || free && n > 2)) B.append(btn(this.linkable ? (navigator.share && isTouch ? '招待のリンクを送る' : '招待のリンクをコピー') : '番号をコピー', 'r-in', (b) => this.invite(b))); B.append(btn('部屋を出る', 'key', () => { net.leave(); this.refit(); })); L.append(B);
@@ -8931,7 +8992,7 @@ Object.assign(ui, {
   },
   digit(c) { if (net.msg) { net.msg = ''; if (c) this.num = ''; } this.num = c ? (this.num + c).slice(0, 6) : this.num.slice(0, -1); this.versus(); },
   // 招待のリンクを使えるのは、Webに置いたページだけ
-  get linkable() { return net.kind() === 'rtc' && location.protocol.startsWith('http'); },
+  get linkable() { return net.kind() !== 'room' && location.protocol.startsWith('http'); },
   async invite(b) {
     const L = this.linkable, t = L ? location.href.split('#')[0] + '#room=' + net.code : net.code; if (L && navigator.share && isTouch) try { await navigator.share({ title: '銀河戦線 ARKAION', text: `対戦の部屋 ${net.code}`, url: t }); return; } catch (e) { if (e.name === 'AbortError') return; }
     try { await navigator.clipboard.writeText(t); b.textContent = 'コピーした'; } catch (_) { pad.toast('コピーできなかった。番号を伝えて。'); }
@@ -8945,7 +9006,7 @@ Object.assign(ui, {
   fx.init(); hud.init(); input.init(); ui.init(); pad.init(); canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); let n = 0; try { n = +sessionStorage.getItem('ark-lost') || 0; sessionStorage.setItem('ark-lost', n + 1); } catch (_) { n = 9; } if (n < 2) { save.opt.quality = 'low'; save.store(); location.reload(); } else { game.state = 'boot'; ui.screen('load'); $('ldName').textContent = '描画が止まりました'; $('ldGoal').textContent = 'ほかのアプリやタブを閉じてから、もう一度開いてください。'; } });
   const boot = () => { ui.go('title'); game.last = performance.now(); requestAnimationFrame((t) => game.frame(t)); }; setTimeout(boot, 30);
   // 動作確認用の入口（#debug を付けて開いたときだけ）
-  if (location.hash === '#debug') window.ARK = { THREE, MechKit, GUN, ARMOD, POD, OPT, BACK, CATW, CAT_PAL, propMat, FIRE, kitW, wId, KITN, fixKit, randKit, gunsOf, GUN0, versus, net, game, ui, hud, input, pad, save, gfx, shots, fx, audio, camera, MISSIONS, SURVIVAL, scene, renderer: () => renderer, Mech, Boss, Brain, V3, VEH, WPN, ARMS, MODS, UNIT, TRAIN, unitCache, unitModel, vehsOf, KIT0, vehModel, markSpots, Rig, paintsOf, packLook, openLook, versus, versusHP: BALANCE, net, RTC, RoomLink, RtcLink, NEV, FORMS, ODDS };
+  if (location.hash === '#debug') window.ARK = { THREE, MechKit, GUN, ARMOD, POD, OPT, BACK, CATW, CAT_PAL, propMat, FIRE, kitW, wId, KITN, fixKit, randKit, gunsOf, GUN0, versus, net, game, ui, hud, input, pad, save, gfx, shots, fx, audio, camera, MISSIONS, SURVIVAL, scene, renderer: () => renderer, Mech, Boss, Brain, V3, VEH, WPN, ARMS, MODS, UNIT, TRAIN, unitCache, unitModel, vehsOf, KIT0, vehModel, markSpots, Rig, paintsOf, packLook, openLook, versus, versusHP: BALANCE, net, RTC, RoomLink, RtcLink, WsLink, RELAY, NEV, FORMS, ODDS };
 })();
 
 })();</script>
