@@ -13,7 +13,7 @@ const FORMS = {
 // 1台で2人のとき、2Pを敵の組に入れる形
 const PAIRS = { '2v1': [0, 1, 0], '2v2': [0, 1, 0, 1] };
 // 人数の少ない側に足す強さ（ハンデ）
-const ODDS = { hp: 2.4, dmg: 1.9 };
+const ODDS = { hp: 2.1, dmg: 1.75 };
 const versus = {
   // いま効いている設定。部屋に入った側は、作った側が決めた値を使う
   cfg() { const C = save.vs, R = C.net && net.rule && (net.live || net.on && !net.host) ? net.rule : null; return R ? { ...C, ...R, two: false } : C.net ? { ...C, two: false } : C; },
