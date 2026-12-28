@@ -14,7 +14,8 @@ class RoomLink {
   async open(code, host) {
     this.host = host; try { this.R = await this.room.join('arkaion-' + code); } catch (e) { throw netErr(e && (e.code === 'not_granted' || e.code === 'not_permitted') ? 'off' : 'server'); }
     this.off = this.R.onPeers((c) => this.scan(c.peers), () => this.fin('lost')); this.R.presence({ r: host ? 'h' : 'g', to: null, s: null, d: null }).catch(() => {});
-    if (host) return; await new Promise((ok, no) => { this.ok = ok; this.fail = no; this.tm = setTimeout(() => no(netErr('none')), 9000); }); clearTimeout(this.tm);
+    // 1通が届かないこともあるので、相手に見つけてもらうまで送り直す
+    if (host) return; let k = 0; this.call = setInterval(() => { if (this.pal || this.dead) clearInterval(this.call); else this.R.presence({ r: 'g', k: ++k }).catch(() => {}); }, 400); await new Promise((ok, no) => { this.ok = ok; this.fail = no; this.tm = setTimeout(() => no(netErr('none')), 9000); }); clearTimeout(this.tm);
   }
   // presence の中身：r=作った側か入った側か、to=[選んだ相手, 組の印]（作った側だけ）、s=組の印（入った側だけ）、d=いちばん新しい1通
   scan(L) {
@@ -34,7 +35,7 @@ class RoomLink {
   // 部屋を作った側だけ：次の人を入れられるようにする
   next() { this.pal = null; this.last = null; this.met = false; clearTimeout(this.miss); this.miss = 0; this.R.presence({ to: null, d: null }).catch(() => {}); }
   fin(why) { if (this.dead) return; if (this.fail) this.fail(netErr(why)); this.end(why); }
-  close() { this.dead = true; clearTimeout(this.miss); clearTimeout(this.tm); if (this.off) this.off(); if (this.R) this.R.leave().catch(() => {}); }
+  close() { this.dead = true; clearInterval(this.call); clearTimeout(this.miss); clearTimeout(this.tm); if (this.off) this.off(); if (this.R) this.R.leave().catch(() => {}); }
 }
 
 // ほかの場所で開いたとき：ブラウザどうしを直接つなぐ（WebRTC）。相手を見つけるところは、公開の中継サービス PeerJS とそのライブラリに任せる
