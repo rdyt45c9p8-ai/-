@@ -189,7 +189,7 @@ body[data-screen="play"] #play { opacity: 1; pointer-events: auto; } body[data-s
 /* オンラインの部屋 */
 .r-msg { background: var(--bone); color: var(--soot); font-weight: 700; font-size: 14px; line-height: 1.5; padding: 8px 12px; margin-bottom: 10px; } .r-or { font-size: 14px; color: var(--dim); margin: 14px 0 8px; } .r-big { font-weight: 900; font-size: 20px; margin: 12px 0 18px; } #vList > .go { width: 100%; }
 .r-num { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; margin-bottom: 8px; } .r-num span { height: 46px; display: grid; place-items: center; font: 900 32px/1 var(--st); background: rgba(8, 9, 10, .5); border-bottom: 3px solid rgba(235, 230, 217, .3); } .r-num .now { border-bottom-color: var(--paint); }
-.r-keys { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 5px; } .r-keys button { min-height: 46px; background: rgba(235, 230, 217, .12); font-weight: 800; } .r-keys:not(.two) .key { font: 800 24px/1 var(--st); } .r-keys.two { grid-template-columns: 1fr 1fr; } .r-keys.two :only-child { grid-column: 1 / -1; } #vList .r-in { background: var(--bone); color: var(--soot); font-weight: 900; min-height: 46px; padding: 0 16px; } #vList .r-in:disabled { opacity: .35; } .r-code { font: 900 62px/1 var(--st); letter-spacing: .02em; color: var(--paint); } #vList .r-code { margin: 0 0 10px; }
+.r-keys { display: grid; grid-template-columns: repeat(5, 1fr) 1.3fr; gap: 5px; margin-bottom: 5px; } .r-keys button { min-height: 46px; background: rgba(235, 230, 217, .12); font-weight: 800; } .r-keys:not(.two) .key { font: 800 24px/1 var(--st); } .r-keys.two { grid-template-columns: 1fr 1fr; } .r-keys.two :only-child { grid-column: 1 / -1; } #vList .r-in { background: var(--bone); color: var(--soot); font-weight: 900; min-height: 46px; padding: 0 16px; } #vList .r-keys:not(.two) .r-in { padding: 0; font-size: 16px; } .r-del { font-size: 14px; } #vList .r-in:disabled { opacity: .35; } .r-code { font: 900 62px/1 var(--st); letter-spacing: .02em; color: var(--paint); } #vList .r-code { margin: 0 0 10px; }
 .rule label b { font-weight: 800; } #pNote { font-size: 14px; color: var(--dim); margin: -4px 0 12px; }
 /* 結果 */
 #s-versus-end .sheet { width: min(560px, 100%); } #wHead { font-size: clamp(34px, 8vh, 60px); margin: 0; } #wName { font-weight: 700; color: var(--paint); } #wTable { margin: 8px 0; } #wTable th { text-align: center; font-weight: 500; color: var(--dim); } #wTable td { width: 30%; font: 800 23px/1.35 var(--st); opacity: .7; } #wTable td:last-child { text-align: right; padding-right: 0; } #wTable .hi { opacity: 1; } #wTable .big td { font-size: 42px; line-height: 1.1; } #wTable .w-who td { font-size: 20px; opacity: 1; } #wNote { font-size: 14px; }
@@ -7337,7 +7337,7 @@ const pad = {
   scan(o, g) { const R = this.read(g), was = o.on; o.on = R.b.map((v, i) => (was[i] ? v > 0.2 : v > 0.36)); o.mv = this.curve(R.a[0], -R.a[1], 1); o.lk = this.curve(R.a[2], R.a[3], 1.7); return { R, was, hit: (i) => o.on[i] && !was[i] }; },
   // 2人対戦の戦闘中：席ごとに、決めたコントローラーを読む
   duo(L) {
-    for (const { inp: I } of game.seats) { if (I.dev !== 'pad') continue; const g = L.find((q) => q.index === I.pad); if (!g) { I.reset(); I.on = []; I.mv = { x: 0, y: 0 }; ui.pause(); this.toast('コントローラーが切れました'); return; } const { was, hit } = this.scan(I, g); this.play(hit, was, I); if (game.state !== 'play') { this.on = I.on; this.id = g.index; this.use(true); return; } }
+    for (const { inp: I } of game.seats) { if (I.dev !== 'pad') continue; const g = L.find((q) => q.index === I.pad); if (!g) { I.reset(); I.on = []; I.mv = { x: 0, y: 0 }; ui.pause(); this.toast('コントローラーが切れました。つなぎ直してから戻ると、続きから遊べます'); return; } const { was, hit } = this.scan(I, g); this.play(hit, was, I); if (game.state !== 'play') { this.on = I.on; this.id = g.index; this.use(true); return; } }
   },
   poll(dt) {
     for (const s of game.seats) if (s.buzzT > 0) s.buzzT -= dt; const L = this.list(); if (game.duo && game.state === 'play') return this.duo(L); if (!L.length) { if (this.id >= 0) this.lost(); return; }
@@ -7560,6 +7560,12 @@ const versus = {
   devs() {
     const K = this.kinds(), P = K.filter((k) => k.startsWith('pad')), base = isTouch ? 'touch' : 'key'; let [a, b] = save.vs.dev.map((d) => (K.includes(d) ? d : ''));
     if (!a) a = P.find((d) => d !== b) || base; if (!b) b = P.find((d) => d !== a) || base; if (a === b && a.startsWith('pad')) b = P.find((d) => d !== a) || base; return a === 'key' && b === 'key' ? ['keyL', 'keyR'] : [a, b];
+  },
+  // コントローラーが外れたまま続けるとき：つながっている別のものか、タッチ、キーボードに替える
+  fixDevs(g) {
+    const L = pad.list().map((q) => q.index), S = g.seats, put = (i, d) => { S[i].inp = input.sub(d, S[i].inp.root); }; let n = 0;
+    S.forEach((s, i) => { const I = s.inp, o = S[1 - i].inp; if (I.dev !== 'pad' || L.includes(I.pad)) return; n++; const f = L.find((q) => !(o.dev === 'pad' && o.pad === q)); if (f !== undefined) put(i, 'pad' + f); else if (isTouch) put(i, 'touch'); else if (o.dev.startsWith('key')) { put(0, 'keyL'); put(1, 'keyR'); } else put(i, 'key'); });
+    if (!n) return; g.arrange(); S.forEach((s) => { s.hud.rack(s.m); }); input.mode(); pad.toast(S.map((s, i) => `${i + 1}P：${this.devName(s.inp.dev === 'pad' ? 'pad' + s.inp.pad : s.inp.dev)}`).join('　'));
   },
   devName(d) { if (!d.startsWith('pad')) return { touch: 'タッチ', key: 'キーボードとマウス', keyL: 'キーボードの左側', keyR: 'キーボードの右側' }[d]; const P = pad.list().map((g) => 'pad' + g.index); return 'コントローラー' + (P.length > 1 ? P.indexOf(d) + 1 : ''); },
   // ── 対戦の開始 ──
@@ -7981,7 +7987,7 @@ const ui = {
   launch(M, i) { this.screen('load'); $('ldName').textContent = M.name; $('ldGoal').textContent = M.goal || 'できるだけ長く戦い続ける'; audio.stop(); game.state = 'boot'; input.free(); setTimeout(() => { try { game.start(M, i); this.screen(null); } catch (e) { console.error(e); this.go(M.versus ? 'versus' : 'missions'); } }, 60); },
   // オンラインでは、メニューを開いても対戦は止まらない
   pause() { if (game.state !== 'play' || game.over) return; const on = net.playing; $('pHead').textContent = on ? 'メニュー' : '一時停止'; $('pNote').hidden = !on; const q = (n) => document.querySelector(`#s-pause [data-go="${n}"]`); q('retry').hidden = on; q('quit').textContent = game.vs ? '対戦をやめる' : '作戦をやめる'; if (on) { net.menu = true; pad.still(); input.resetAll(); input.free(); this.screen('pause'); return; } game.state = 'pause'; pad.still(); input.resetAll(); input.mode(); input.free(); audio.thruster(0); this.screen('pause'); },
-  resume() { net.menu = false; this.screen(null); input.resetAll(); game.last = performance.now(); game.state = 'play'; input.mode(); },
+  resume() { net.menu = false; if (game.duo && game.vs) versus.fixDevs(game); this.screen(null); input.resetAll(); game.last = performance.now(); game.state = 'play'; input.mode(); },
   togglePause() { if (this.cur === 'pause') this.resume(); else if (game.state === 'play' && !net.menu) this.pause(); },
   result(r) {
     const S = MISSIONS[save.side], sv = game.mission.survival; $('rHead').textContent = sv ? '戦線、崩壊' : r.win ? '作戦成功' : '作戦失敗'; $('rRank').textContent = sv ? String(r.wave) : r.win ? r.rank : '—'; $('rRankL').textContent = sv ? '到達した波' : '評価'; const T = $('rTable'); T.replaceChildren(); for (const [a, b] of [['時間', `${Math.floor(r.t / 60)}分${String(Math.floor(r.t % 60)).padStart(2, '0')}秒`], ['撃破', r.kills + ' 機'], ['与えたダメージ', r.dealt.toLocaleString('ja-JP')], ['受けたダメージ', r.taken.toLocaleString('ja-JP')], ['獲得した資金', r.pay.toLocaleString('ja-JP')]]) { const d = el('div'); d.append(el('dt', '', a), el('dd', '', b)); T.append(d); }
@@ -8013,7 +8019,7 @@ Object.assign(ui, {
   // 機体の一覧
   pickVs(C, L, i) {
     const seg = el('div', 'seg'); for (const sd of ['republic', 'empire']) { const b = el('button', '', SIDE[sd].name); b.setAttribute('aria-pressed', C.side[i] === sd); b.addEventListener('click', () => { if (C.side[i] === sd) return; C.side[i] = sd; if (!vehsOf(sd).includes(C.veh[i])) C.veh[i] = sd === 'republic' ? 'u1' : 'u10'; audio.sfx('ui'); this.refit(); }); seg.append(b); } L.append(seg);
-    const G = el('div', 'v-grid'); for (const v of vehsOf(C.side[i])) { const [a, t] = VEH[v].type.split('・'), b = el('button', 'v-chip' + (C.veh[i] === v ? ' sel' : '')), w = el('span', 'h-t'); if (MODS[v]) b.append(this.pic(v, 'f', 0, 40, 52, true)); w.append(el('b', '', t ? a : vehName(C.side[i], v)), el('small', '', t || a)); b.append(w); b.addEventListener('click', () => { C.veh[i] = v; audio.sfx('reload'); this.refit(); }); G.append(b); } L.append(G);
+    const G = el('div', 'v-grid'); for (const v of vehsOf(C.side[i])) { const [a, t] = VEH[v].type.split('・'), b = el('button', 'v-chip' + (C.veh[i] === v ? ' sel' : '')), w = el('span', 'h-t'); if (MODS[v]) b.append(this.pic(v, 'f', 0, 40, 52, true)); w.append(el('b', '', t || MODS[v] ? a : vehName(C.side[i], v)), el('small', '', t || (MODS[v] ? '万能型' : a))); b.append(w); b.addEventListener('click', () => { C.veh[i] = v; audio.sfx('reload'); this.refit(); }); G.append(b); } L.append(G);
   },
   refit() { if (net.ok) net.ok = false; save.store(); game.menu('versus'); this.versus(); },
   rules(C, L, D) {
@@ -8043,8 +8049,8 @@ Object.assign(ui, {
   room(L) {
     const btn = (t, c, f) => { const b = el('button', c, t); b.addEventListener('click', () => { audio.sfx('ui'); f(b); }); return b; }, p = (t, c = 'v-how') => el('p', c, t), sp = (c) => c.slice(0, 3) + ' ' + c.slice(3), k = net.kind(); if (net.msg) L.append(p(net.msg, 'r-msg'));
     if (net.phase === 'off') {
-      L.append(btn('部屋を作る', 'go', () => net.open()), p('番号を教えてもらったら、ここに入れて「入る」を押す。', 'r-or')); const D = el('div', 'r-num'); for (let i = 0; i < 6; i++) D.append(el('span', this.num.length === i ? 'now' : '', this.num[i] || '')); L.append(D);
-      const G = el('div', 'r-keys'); for (const c of '1234567890') G.append(btn(c, 'key', () => this.digit(c))); L.append(G); const F = el('div', 'r-keys two'), go = btn('入る', 'r-in', () => net.open(this.num)); go.disabled = this.num.length < 6; F.append(btn('1文字消す', 'key', () => this.digit('')), go); L.append(F);
+      L.append(btn('部屋を作る', 'go', () => net.open()), p('相手の番号を入れて、「入る」を押す。', 'r-or')); const D = el('div', 'r-num'); for (let i = 0; i < 6; i++) D.append(el('span', this.num.length === i ? 'now' : '', this.num[i] || '')); L.append(D);
+      const G = el('div', 'r-keys'), go = btn('入る', 'r-in', () => net.open(this.num)), key = (c) => btn(c, 'key', () => this.digit(c)); go.disabled = this.num.length < 6; G.append(...[...'12345'].map(key), btn('消す', 'r-del', () => this.digit('')), ...[...'67890'].map(key), go); L.append(G);
       L.append(p(k === 'room' ? '2人ともClaudeにログインしていて、相手がこのページの「共有」で招待されていると、つながる。リンクを開いただけの人とは、つながらない。' : k === 'rtc' ? '相手も同じページを開く。つなぐときに、中継サービスのPeerJSとGoogle、それに相手の端末へ、接続先の情報（IPアドレスなど）が伝わる。' : NET_ERR.off)); return;
     }
     if (net.phase === 'opening') { L.append(p('つないでいます', 'r-big'), btn('やめる', 'r-in', () => { net.leave(); this.versus(); })); return; }

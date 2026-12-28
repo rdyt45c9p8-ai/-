@@ -21,7 +21,7 @@ Object.assign(ui, {
   // 機体の一覧
   pickVs(C, L, i) {
     const seg = el('div', 'seg'); for (const sd of ['republic', 'empire']) { const b = el('button', '', SIDE[sd].name); b.setAttribute('aria-pressed', C.side[i] === sd); b.addEventListener('click', () => { if (C.side[i] === sd) return; C.side[i] = sd; if (!vehsOf(sd).includes(C.veh[i])) C.veh[i] = sd === 'republic' ? 'u1' : 'u10'; audio.sfx('ui'); this.refit(); }); seg.append(b); } L.append(seg);
-    const G = el('div', 'v-grid'); for (const v of vehsOf(C.side[i])) { const [a, t] = VEH[v].type.split('・'), b = el('button', 'v-chip' + (C.veh[i] === v ? ' sel' : '')), w = el('span', 'h-t'); if (MODS[v]) b.append(this.pic(v, 'f', 0, 40, 52, true)); w.append(el('b', '', t ? a : vehName(C.side[i], v)), el('small', '', t || a)); b.append(w); b.addEventListener('click', () => { C.veh[i] = v; audio.sfx('reload'); this.refit(); }); G.append(b); } L.append(G);
+    const G = el('div', 'v-grid'); for (const v of vehsOf(C.side[i])) { const [a, t] = VEH[v].type.split('・'), b = el('button', 'v-chip' + (C.veh[i] === v ? ' sel' : '')), w = el('span', 'h-t'); if (MODS[v]) b.append(this.pic(v, 'f', 0, 40, 52, true)); w.append(el('b', '', t || MODS[v] ? a : vehName(C.side[i], v)), el('small', '', t || (MODS[v] ? '万能型' : a))); b.append(w); b.addEventListener('click', () => { C.veh[i] = v; audio.sfx('reload'); this.refit(); }); G.append(b); } L.append(G);
   },
   refit() { if (net.ok) net.ok = false; save.store(); game.menu('versus'); this.versus(); },
   rules(C, L, D) {
@@ -51,8 +51,8 @@ Object.assign(ui, {
   room(L) {
     const btn = (t, c, f) => { const b = el('button', c, t); b.addEventListener('click', () => { audio.sfx('ui'); f(b); }); return b; }, p = (t, c = 'v-how') => el('p', c, t), sp = (c) => c.slice(0, 3) + ' ' + c.slice(3), k = net.kind(); if (net.msg) L.append(p(net.msg, 'r-msg'));
     if (net.phase === 'off') {
-      L.append(btn('部屋を作る', 'go', () => net.open()), p('番号を教えてもらったら、ここに入れて「入る」を押す。', 'r-or')); const D = el('div', 'r-num'); for (let i = 0; i < 6; i++) D.append(el('span', this.num.length === i ? 'now' : '', this.num[i] || '')); L.append(D);
-      const G = el('div', 'r-keys'); for (const c of '1234567890') G.append(btn(c, 'key', () => this.digit(c))); L.append(G); const F = el('div', 'r-keys two'), go = btn('入る', 'r-in', () => net.open(this.num)); go.disabled = this.num.length < 6; F.append(btn('1文字消す', 'key', () => this.digit('')), go); L.append(F);
+      L.append(btn('部屋を作る', 'go', () => net.open()), p('相手の番号を入れて、「入る」を押す。', 'r-or')); const D = el('div', 'r-num'); for (let i = 0; i < 6; i++) D.append(el('span', this.num.length === i ? 'now' : '', this.num[i] || '')); L.append(D);
+      const G = el('div', 'r-keys'), go = btn('入る', 'r-in', () => net.open(this.num)), key = (c) => btn(c, 'key', () => this.digit(c)); go.disabled = this.num.length < 6; G.append(...[...'12345'].map(key), btn('消す', 'r-del', () => this.digit('')), ...[...'67890'].map(key), go); L.append(G);
       L.append(p(k === 'room' ? '2人ともClaudeにログインしていて、相手がこのページの「共有」で招待されていると、つながる。リンクを開いただけの人とは、つながらない。' : k === 'rtc' ? '相手も同じページを開く。つなぐときに、中継サービスのPeerJSとGoogle、それに相手の端末へ、接続先の情報（IPアドレスなど）が伝わる。' : NET_ERR.off)); return;
     }
     if (net.phase === 'opening') { L.append(p('つないでいます', 'r-big'), btn('やめる', 'r-in', () => { net.leave(); this.versus(); })); return; }

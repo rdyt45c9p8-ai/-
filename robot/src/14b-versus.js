@@ -14,6 +14,12 @@ const versus = {
     const K = this.kinds(), P = K.filter((k) => k.startsWith('pad')), base = isTouch ? 'touch' : 'key'; let [a, b] = save.vs.dev.map((d) => (K.includes(d) ? d : ''));
     if (!a) a = P.find((d) => d !== b) || base; if (!b) b = P.find((d) => d !== a) || base; if (a === b && a.startsWith('pad')) b = P.find((d) => d !== a) || base; return a === 'key' && b === 'key' ? ['keyL', 'keyR'] : [a, b];
   },
+  // コントローラーが外れたまま続けるとき：つながっている別のものか、タッチ、キーボードに替える
+  fixDevs(g) {
+    const L = pad.list().map((q) => q.index), S = g.seats, put = (i, d) => { S[i].inp = input.sub(d, S[i].inp.root); }; let n = 0;
+    S.forEach((s, i) => { const I = s.inp, o = S[1 - i].inp; if (I.dev !== 'pad' || L.includes(I.pad)) return; n++; const f = L.find((q) => !(o.dev === 'pad' && o.pad === q)); if (f !== undefined) put(i, 'pad' + f); else if (isTouch) put(i, 'touch'); else if (o.dev.startsWith('key')) { put(0, 'keyL'); put(1, 'keyR'); } else put(i, 'key'); });
+    if (!n) return; g.arrange(); S.forEach((s) => { s.hud.rack(s.m); }); input.mode(); pad.toast(S.map((s, i) => `${i + 1}P：${this.devName(s.inp.dev === 'pad' ? 'pad' + s.inp.pad : s.inp.dev)}`).join('　'));
+  },
   devName(d) { if (!d.startsWith('pad')) return { touch: 'タッチ', key: 'キーボードとマウス', keyL: 'キーボードの左側', keyR: 'キーボードの右側' }[d]; const P = pad.list().map((g) => 'pad' + g.index); return 'コントローラー' + (P.length > 1 ? P.indexOf(d) + 1 : ''); },
   // ── 対戦の開始 ──
   start(g, M, idx) {

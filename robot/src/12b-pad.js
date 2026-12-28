@@ -54,7 +54,7 @@ const pad = {
   scan(o, g) { const R = this.read(g), was = o.on; o.on = R.b.map((v, i) => (was[i] ? v > 0.2 : v > 0.36)); o.mv = this.curve(R.a[0], -R.a[1], 1); o.lk = this.curve(R.a[2], R.a[3], 1.7); return { R, was, hit: (i) => o.on[i] && !was[i] }; },
   // 2人対戦の戦闘中：席ごとに、決めたコントローラーを読む
   duo(L) {
-    for (const { inp: I } of game.seats) { if (I.dev !== 'pad') continue; const g = L.find((q) => q.index === I.pad); if (!g) { I.reset(); I.on = []; I.mv = { x: 0, y: 0 }; ui.pause(); this.toast('コントローラーが切れました'); return; } const { was, hit } = this.scan(I, g); this.play(hit, was, I); if (game.state !== 'play') { this.on = I.on; this.id = g.index; this.use(true); return; } }
+    for (const { inp: I } of game.seats) { if (I.dev !== 'pad') continue; const g = L.find((q) => q.index === I.pad); if (!g) { I.reset(); I.on = []; I.mv = { x: 0, y: 0 }; ui.pause(); this.toast('コントローラーが切れました。つなぎ直してから戻ると、続きから遊べます'); return; } const { was, hit } = this.scan(I, g); this.play(hit, was, I); if (game.state !== 'play') { this.on = I.on; this.id = g.index; this.use(true); return; } }
   },
   poll(dt) {
     for (const s of game.seats) if (s.buzzT > 0) s.buzzT -= dt; const L = this.list(); if (game.duo && game.state === 'play') return this.duo(L); if (!L.length) { if (this.id >= 0) this.lost(); return; }
