@@ -1,6 +1,6 @@
 // ───────── 格納庫：乗る機体、武器、部品、性能、塗装、印、保存 ─────────
 // 上の項目 → 中の小さな項目
-const HTABS = [['機体', ['veh']], ['武器', ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 's']], ['部品', ['o', 'a', 'b']], ['性能', ['up', 'tune']], ['塗装', ['paint', 'dye', 'pat', 'fin']], ['印', ['mark', 'draw']], ['保存', ['set']]];
+const HTABS = [['機体', ['veh']], ['パイロット', ['pilot']], ['武器', ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 's']], ['部品', ['o', 'a', 'b']], ['性能', ['up', 'tune']], ['塗装', ['paint', 'dye', 'pat', 'fin']], ['印', ['mark', 'draw']], ['保存', ['set']]];
 const HSUB = { o: '頭', a: '腕', s: '肩', b: '背中', up: '強化', tune: '調整', paint: 'おすすめ', dye: '部分の色', pat: '模様', fin: '仕上げ', mark: '印と番号', draw: '自分で描く' };
 const signed = (n) => (n > 0 ? '+' : n < 0 ? '−' : '±') + Math.abs(n) + '%';
 Object.assign(ui, {
@@ -25,7 +25,7 @@ Object.assign(ui, {
     $('money').textContent = save.money.toLocaleString('ja-JP'); $('s-hangar').dataset.leaf = this.tab; this.head();
     for (const b of $('hTabs').children) { b.setAttribute('aria-selected', +b.dataset.tab === g); b.hidden = !this.leaves(+b.dataset.tab).length; }
     const U = $('hSub'), K = this.leaves(g), arms = K[0] === 'm1', no = K.length < 2 || arms; U.hidden = no; U.replaceChildren(...(no ? [] : K.map((k) => { const b = el('button', '', HSUB[k]); b.dataset.leaf = k; b.setAttribute('aria-pressed', k === this.tab); b.addEventListener('click', () => { audio.sfx('ui'); this.openTab(k); }); return b; })));
-    const L = $('hList'), top = L.scrollTop; L.replaceChildren(); $('hTop').hidden = !arms; $('hTop').replaceChildren(); if (arms) this.places(V, S); if (this.place(this.tab) >= 0) this.guns(L, V, S, this.place(this.tab)); else if (this.tab.length < 2) this.hPart(L, V); else this['h_' + this.tab](L, V, S);
+    const L = $('hList'), top = L.scrollTop; L.replaceChildren(); $('hTop').hidden = !arms && this.tab !== 'pilot'; $('hTop').replaceChildren(); $('hTop').classList.toggle('crew', this.tab === 'pilot'); if (arms) this.places(V, S); if (this.place(this.tab) >= 0) this.guns(L, V, S, this.place(this.tab)); else if (this.tab.length < 2) this.hPart(L, V); else this['h_' + this.tab](L, V, S);
     L.scrollTop = this.lt === this.tab ? top : 0; if (this.lt !== this.tab) { const q = L.querySelector('.h-row.sel'); if (q && q.offsetTop + q.offsetHeight > L.offsetTop + L.clientHeight) L.scrollTop = q.offsetTop - L.offsetTop - 6; } this.lt = this.tab;
   },
   // ── 部品：1行の項目、色の見本、選ぶボタンの並び ──
@@ -44,6 +44,20 @@ Object.assign(ui, {
   hueOf(k) { return k === 'mk' ? save.mark.c : k === 'mkc' ? save.mark.kc : this.pal()[k]; },
   // ── 機体・武器・部品・強化 ──
   h_veh(L, V, S) { let cls = ''; vehsOf(S).forEach((k) => { const Q = VEH[k]; if (Q.cls !== cls) { cls = Q.cls; this.sep(L, CLS[cls].join('。')); } const x = el('span', 'h-bar'); ['装甲', '速さ', '火力'].forEach((n, j) => { const r = el('span', '', n), p = el('span', 'pips'); for (let q = 0; q < 5; q++) p.append(el('i', q < Q.bar[j] ? 'on' : '')); r.append(p); x.append(r); }); { const r = el('span', '', '武器'); r.append(el('b', 'h-num', String(armN(k)))); x.append(r); } this.opt(L, V === k, vehName(S, k), Q.note, () => { save.veh = k; this.look = ''; audio.sfx('reload'); this.refitH(); }, x, this.pic(k, 'f', 0, 54, 72, true, S)).querySelector('b').append(el('i', 'h-type', Q.type)); }); },
+  // ── パイロット：上に7人の顔、下に選んだ人の能力と養成 ──
+  faces(box, S, now, f) { for (const p of crewOf(S)) { const b = el('button', 'pl-f' + (p === now ? ' sel' : '')); b.setAttribute('aria-pressed', p === now); b.setAttribute('aria-label', PILOT[p].name); b.append(faceOn(el('i'), p, 48, 0.94), el('b', PILOT[p].s.length > 4 ? 'long' : '', PILOT[p].s)); b.addEventListener('click', () => f(p)); box.append(b); } },
+  h_pilot(L, V, S) {
+    const p = riderOf(S, V), P = PILOT[p], T = save.train[p] || TR0, cls = VEH[V].cls, k = fit(p, cls), N = (c) => CLS[c][0]; $('hTop').style.setProperty('--n', 7); this.faces($('hTop'), S, p, (q) => { save.crew[S + '-' + V] = save.crew[S] = q; save.store(); audio.sfx('reload'); voice.stop(); voice.play('p' + q, 'sel', { pri: 9 }); this.hangar(); });
+    const C = el('div', 'pl-card'), w = el('div'), f = el('p', 'pl-fit'); w.append(el('b', '', P.name), el('p', '', P.note)); f.append(el('span', '', `得意 ${N(P.like)}`), el('span', '', `苦手 ${N(P.hate)}`)); w.append(f); C.append(faceOn(el('i'), p, 96), w); L.append(C); { const t = el('p', 'pl-trait'); t.append(el('b', '', P.trait[0]), P.trait[1]); L.append(t); }
+    L.append(el('p', 'v-how' + (k ? k > 0 ? ' up' : ' dn' : ''), `${vehName(S, V)}は${N(cls)}。` + (k > 0 ? '得意なので、攻撃が8%、速さが4%上がる。' : k < 0 ? '苦手なので、攻撃が8%、速さが4%下がる。' : '得意でも苦手でもない。')));
+    this.sep(L, 'コインを払うと、能力を養成できる。得意な能力ほど、大きく伸びる');
+    ABIL.forEach(([n, t], i) => {
+      const l = T[i] || 0, v = abil(p, i, T), top = P.ab[i] * 10 + TR_MAX * growth(p, i), cost = trCost(l), full = l >= TR_MAX, poor = !full && save.money < cost, b = el('button', 'pl-ab' + (poor ? ' poor' : '') + (full ? ' full' : '')), g = el('em', '', grade(v)), bar = el('span', 'pl-bar'), a = el('i'), c = el('i', 'cap'), e = Math.round((abk(p, i, T) - 1) * 100); g.dataset.g = grade(v); a.style.width = v / 0.75 + '%'; c.style.width = top / 0.75 + '%'; bar.append(c, a);
+      const q = el('span', 'pl-t'); q.append(el('b', '', n), el('small', '', `${t} ${signed(e)}`), bar); b.append(g, q, el('span', 'pl-cost', full ? '最大' : cost.toLocaleString('ja-JP'))); b.setAttribute('aria-label', `${n} ${grade(v)}。${full ? '最大まで養成した' : `${cost}コインで養成する`}`);
+      b.addEventListener('click', () => { if (full || save.money < cost) { audio.sfx('no'); return; } save.money -= cost; const A = (save.train[p] = [...(save.train[p] || TR0)]); A[i]++; save.store(); audio.sfx('ok'); if (this.trT !== p || voice.free(8)) voice.play('p' + p, 'train', { pri: 8 }); this.trT = p; this.hangar(); }); L.append(b);
+    });
+    L.append(el('p', 'v-how', '養成の効果は、作戦と無限戦線で使える。対戦では、もとの能力と特技だけが効く。'));
+  },
   art(V, i, w, h) { return i < 5 ? this.pic(V, 'w', i, w, h) : this.pic('cat', 'w', i - 5, w, h); },
   // いま付けているメイン、サブ、肩。押すと、その場所に付けるものの一覧になる
   places(V, S) {

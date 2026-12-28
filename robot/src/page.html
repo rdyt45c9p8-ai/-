@@ -28,7 +28,7 @@
   <div id="pad"></div>
   <div id="stick"><div id="knob"></div></div>
 
-  <div id="stat">
+  <div id="stat"><i id="face"></i>
     <div class="hp-row"><span id="hpn">1000</span></div>
     <div class="bar hp"><i id="hpl"></i><i id="hp"></i><i id="barH"></i></div>
     <div class="bar en"><i id="en"></i></div>
@@ -40,11 +40,11 @@
   <div id="duel"><span></span><b></b><span></span></div>
   <div id="crew"></div>
   <div id="watch"></div>
-  <div id="comm"><b id="commN"></b><p id="commT"></p></div>
+  <div id="comm"><i id="commP"></i><b id="commN"></b><p id="commT"></p></div>
   <div id="tip"></div>
   <div id="note"></div>
   <div id="combo"></div>
-  <div id="cut"><div><span id="cutA"></span><small id="cutB"></small></div></div>
+  <div id="cut"><div><i id="cutP"></i><span id="cutA"></span><small id="cutB"></small></div></div>
   <button id="btnPause" aria-label="一時停止"><i></i><i></i></button>
 
   <div id="btns">
@@ -93,7 +93,7 @@
 <section class="screen" id="s-hangar">
   <button class="back" data-go="hangar-back">戻る</button>
   <div class="h-wrap">
-    <div class="h-head"><h2 id="hName"></h2><p>資金 <span id="money">0</span></p></div>
+    <div class="h-head"><h2 id="hName"></h2><p>コイン <span id="money">0</span></p></div>
     <div class="tabs" role="tablist" id="hTabs"></div>
     <div class="seg" id="hSub"></div>
     <div id="hTop" hidden></div>
@@ -176,6 +176,7 @@
   <div class="sheet scroll"><h2>設定</h2>
     <label>音楽<input type="range" id="o-bgm" min="0" max="10"><output id="v-bgm"></output></label>
     <label>効果音<input type="range" id="o-se" min="0" max="10"><output id="v-se"></output></label>
+    <label>声<input type="range" id="o-voice" min="0" max="10"><output id="v-voice"></output></label>
     <label>視点の速さ<input type="range" id="o-sens" min="1" max="10"><output id="v-sens"></output></label>
     <label>難しさ<select id="o-level"><option value="0">やさしい</option><option value="1">ふつう</option><option value="2">むずかしい</option></select></label>
     <label>画質<select id="o-quality"><option value="auto">自動</option><option value="high">きれい</option><option value="mid">ふつう</option><option value="low">軽い</option></select></label>

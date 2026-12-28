@@ -19,8 +19,10 @@ const MISSIONS = {
     { stage: 'moon', name: '月を落とす日', brief: '共和国最後の盾、移動要塞「アトラス」を破壊せよ。月をとれば戦争は終わる。', goal: 'アトラスを破壊する', song: 'battle', run: fortress },
   ],
 };
+// 声の持ち主。数字はパイロットの番号
+const WHO = { republic: { op: 4, boss: 'olga', rival: 8 }, empire: { op: 9, boss: 13, rival: 2 } };
 const LINES = {
-  opening: { republic: ['ルミナ管制より、{me}へ。敵機は市街の中央です。', '新型の初陣だな。街ごと守りきれ。'], empire: ['ヘルガより{me}へ。敵の駐屯地を捕捉しました。', '容赦はいらん。一機も帰すな。'] },
+  opening: { republic: ['ルミナ管制です。敵機は市街の中央に集まっています。', '新型の初陣だな。街ごと守りきれ。'], empire: ['こちらヘルガ。敵の駐屯地を捕捉しました。', '容赦はいらん。一機も帰すな。'] },
   rivalIn: { republic: ['その白い機体……共和国の新型か。どれほどのものか見せてもらう。', '帝国の隊長機です。気をつけて。'], empire: ['ここから先へは行かせない。ヴァンガード、出ます。', '共和国の隊長機です。油断なさらずに。'] },
   rivalOut: { republic: ['……いい腕だ。次は仕留める。', '敵の隊長機、離脱しました。'], empire: ['この機体じゃ、まだ……。必ず、あなたを止める。', '敵の隊長機、離脱しました。'] },
   duel: { republic: ['待っていたぞ。今夜はどちらかが灰になる。', '全機、手を出すな。これは二機の戦いだ。'], empire: ['この街には、まだ人がいる。ここで終わらせる。', '好きにさせてやれ。邪魔は許さん。'] },
@@ -30,7 +32,8 @@ const LINES = {
   bossHalf: { republic: '出力が上がっています。攻撃が激しくなります。', empire: '敵の動力炉、限界を超えています。攻撃が来ます。' },
   end: { republic: ['要塞、沈黙。……終わったんですね。', '全艦に告ぐ。戦争は、今日で終わりだ。'], empire: ['要塞、沈黙。月は我々のものです。', 'よくやった。今日から、ここも帝国だ。'] },
 };
-const say = (g, who, t) => hud.say(CAST[g.side][who], t.replace('{me}', g.player.name));
+// 話す人の顔と声を付けて出す。その人が自分のパイロットのときは、ほかの人が伝える（声なし）
+const say = (g, who, t) => { const q = WHO[g.side][who], id = q > 0 ? 'p' + q : q, S = SAYS[id] || {}; if (g.player && g.player.pl === q) return hud.say(who === 'op' ? '管制室' : '司令部', t); hud.say(CAST[g.side][who], t, { p: q > 0 ? q : 0, id, key: Object.keys(S).find((k) => S[k] === t) }); };
 function* opening(g) {
   yield 1.6; say(g, 'op', LINES.opening[g.side][0]); const H = (...a) => input.how(...a); hud.tip(H('左を指でなぞって移動。右の空いた所をなぞると向きが変わる', 'WASDで移動、マウスで向きを変える', '左スティックで移動、右スティックで向きを変える。メインの武器はRT'), 8); yield g.wave([['grunt', 1]]);
   g.heal(0.2); say(g, 'boss', LINES.opening[g.side][1]);

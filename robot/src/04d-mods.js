@@ -264,7 +264,7 @@ uv(10, 'エリートストライカー', 'ELITE STRIKER', 'empire', '10号機・
 uv(0, 'スタンダード', 'STANDARD', 'both', '標準機', 'すべての元になった機体。部品を付け替えて育てる', '全門斉射', {}, { hp: 1040, walk: 25, boost: 65, poise: 150 }, [3, 3, 3], { cls: 'M' });
 uv(11, 'アーセナル', 'ARSENAL', 'both', '11号機・重武装', '武器を8つも積んだ動く火薬庫。火力はすさまじいが、いちばん遅い', '全門斉射', {}, { hp: 1580, walk: 10, boost: 27, poise: 420, heavy: true, turn: 3 }, [4, 1, 5], { cls: 'H', fk: 0.6, e: { dashC: 1.35 } });
 uv(12, 'スプリンター', 'SPRINTER', 'both', '12号機・高速', '武器は1つ、装甲は紙。そのかわり、だれも追いつけない', '疾風一閃', { w: 4 }, { hp: 560, walk: 48, boost: 136, dash: 190, poise: 80, turn: 11 }, [1, 5, 2], { cls: 'L', fk: 1.6, e: { dashC: 0.55, regen: 1.3 } });
-uv(13, 'バスティオン', 'BASTION', 'both', '13号機・要塞', 'いちばん硬い、歩く城壁。前からの攻撃はほとんど通さない', '最後の砦', {}, { hp: 2700, walk: 16, boost: 36, poise: 620, heavy: true, turn: 3.8 }, [5, 1, 2], { cls: 'H', e: { front: 0.78, guardC: 0.35 } });
+uv(13, 'バスティオン', 'BASTION', 'both', '13号機・要塞', 'いちばん硬い、歩く城壁。前からの攻撃はほとんど通さない', '最後の砦', {}, { hp: 2700, walk: 16, boost: 36, poise: 620, heavy: true, turn: 3.8 }, [5, 1, 2], { cls: 'H', fk: 0.78, e: { front: 0.86, guardC: 0.5 } });
 uv(14, 'ベルセルク', 'BERSERK', 'both', '14号機・格闘', '撃つ武器を持たない。飛びこんで、斬って、斬り続ける', '終の一太刀', { w: 0 }, { hp: 1400, walk: 33, boost: 96, poise: 260, turn: 9 }, [4, 4, 5], { cls: 'M', cut: 1, e: { winch: 1, reach: 2.5, dashC: 0.7, melee: 1.15 } });
 // 物語のエース機（相手の陣営の隊長が乗る）
 const RIVAL = { republic: 'u5', empire: 'u10' };

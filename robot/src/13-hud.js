@@ -1,14 +1,22 @@
 // ───────── 戦闘中の表示 ─────────
+// パイロットの顔。1枚の絵（横7人、縦2段）から、その人の所を出す。top は上から何割を見せるか
+const faceOn = (e, p, w, top = 1) => { const k = w / 178, c = (p - 1) % 7, r = p > 7 ? 1 : 0; e.style.cssText = `width:${w}px;height:${214 * k * top}px;background:url(${FACES}) ${-c * w}px ${-r * 214 * k}px / ${1246 * k}px ${428 * k}px no-repeat`; return e; };
+// 戦闘中のせりふ：[強さ, 次に言うまでの秒数, 言う割合, 文字も出すか]
+const BARKS = { go: [6, 0, 1, 1], awk: [7, 0, 1, 1], ult: [8, 0, 1, 1], low: [6, 12, 1, 1], win: [9, 0, 1, 1], lose: [9, 0, 1, 1], k: [3, 4, 0.8, 0], hurt: [2, 9, 0.7, 0], mel: [1, 7, 0.45, 0] };
+const bark = (m, key) => {
+  if (!m || !m.pl || game.state !== 'play') return; const [pri, gap, odds, txt] = BARKS[key], B = m.bk || (m.bk = {}), t = performance.now() / 1000, own = !!m.seat; if (t - (B[key] || -99) < gap || Math.random() > odds * (own || pri > 5 ? 1 : 0.5)) return;
+  const H = m.seat ? m.seat.hud : hud, p = own ? pri : pri - 0.5; if (!voice.free(p) || H.cur && !H.cur.o.soft && !own) return; B[key] = t; const k = key === 'k' ? (B.n = !B.n) ? 'k1' : 'k2' : key, id = 'p' + m.pl, d = voice.play(id, k, { pri: p, radio: !own, vol: own ? 1 : 0.8 }); if (txt && (own || !game.duo)) H.murmur(m.pl, SAYS[id][k], d);
+};
 const hud = {
   pops: [], warns: [], hurts: [], comms: [], edge: 0,
-  init(root = $('play')) { const get = (n) => (n === 'play' ? root : root.querySelector('#' + n)); this.root = root; this.cv = get('mark'); this.g = this.cv.getContext('2d'); this.el = {}; for (const n of ['hp', 'hpn', 'hpl', 'en', 'gauge', 'goal', 'comm', 'commN', 'commT', 'note', 'cut', 'cutA', 'cutB', 'boss', 'bossN', 'bossB', 'bossL', 'hurt', 'white', 'awk', 'rack', 'play', 'mini', 'combo', 'barH', 'tag', 'padY', 'tip', 'duel', 'crew', 'watch']) this.el[n] = get(n); this.resize(); },
+  init(root = $('play')) { const get = (n) => (n === 'play' ? root : root.querySelector('#' + n)); this.root = root; this.cv = get('mark'); this.g = this.cv.getContext('2d'); this.el = {}; for (const n of ['hp', 'hpn', 'hpl', 'en', 'gauge', 'goal', 'comm', 'commN', 'commT', 'commP', 'cutP', 'face', 'note', 'cut', 'cutA', 'cutB', 'boss', 'bossN', 'bossB', 'bossL', 'hurt', 'white', 'awk', 'rack', 'play', 'mini', 'combo', 'barH', 'tag', 'padY', 'tip', 'duel', 'crew', 'watch']) this.el[n] = get(n); this.resize(); },
   resize() { if (!this.cv) return; const d = Math.min(2, devicePixelRatio || 1); this.d = d; this.w = this.root.clientWidth || innerWidth; this.h = this.root.clientHeight || innerHeight; this.cv.width = this.w * d; this.cv.height = this.h * d; const cs = getComputedStyle(this.root), n = (v) => parseFloat(cs.getPropertyValue(v)) || 0; this.sat = n('--sat'); this.sar = n('--sar'); },
   reset() { this.pops.length = this.warns.length = this.hurts.length = this.comms.length = 0; this.cur = null; this.el.comm.classList.remove('on'); this.el.note.classList.remove('on'); this.el.cut.classList.remove('on'); this.el.boss.classList.remove('on'); this.el.hurt.style.opacity = 0; this.el.white.style.opacity = 0; this.wh = 0; this.goal(''); this.last = {}; this.hitN = 0; this.nt = 0; this.crew([]); this.see(''); this.el.play.classList.remove('out'); },
   pop(t, p, c = '#fff', k = 1) { this.pops.push({ t, p: p.clone(), c, k, u: 0, life: 0.9, up: 5 }); },
   damage(p, d, crit) { const now = game.time; const q = this.pops.find((o) => o.dmg && o.u < 0.22 && o.p.distanceTo(p) < 9); this.hitT = now; this.hitN = now - (this.lastH || -9) < 1.6 ? this.hitN + 1 : 1; this.lastH = now; if (q) { q.dmg += d; q.t = String(Math.round(q.dmg)); q.crit = q.crit || crit; q.u = 0.05; return; } this.pops.push({ t: String(Math.round(d)), dmg: d, p: p.clone().add(V3(randS(3), 4 + randS(2), randS(3))), c: '#fff', crit, k: 1, u: 0, life: 0.75, up: 7 }); if (this.pops.length > 26) this.pops.shift(); },
   hurt(f, x, z) { this.hurts.push({ a: Math.atan2(x, z), u: 0 }); this.hv = Math.min(1, (this.hv || 0) + 0.35 + f * 3); if (this.hurts.length > 5) this.hurts.shift(); },
   note(t) { const e = this.el.note; e.textContent = t; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); this.nt = 2.2; },
-  cut(a, b) { const e = this.el.cut; this.el.cutA.textContent = a; this.el.cutB.textContent = b; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); this.ct = 1.25; },
+  cut(a, b, p) { const e = this.el.cut, P = this.el.cutP; P.hidden = !p; if (p) faceOn(P, p, innerHeight < 480 ? 150 : 200); this.el.cutA.textContent = a; this.el.cutB.textContent = b; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); this.ct = 1.25; },
   white(v) { this.wh = v; },
   // 対戦の表示：自分の組の取った数、残り時間、ほかの組の取った数。3組以上のときは色と数字で出す
   duel(L, need, t) {
@@ -21,14 +29,16 @@ const hud = {
   see(t) { if (this.wt === t) return; this.wt = t; this.el.watch.textContent = t; this.el.watch.classList.toggle('on', !!t); },
   warn(m) { this.warns.push({ m, u: 0 }); if (this.warns.length > 4) this.warns.shift(); audio.sfx('alert'); },
   goal(t) { if (this.el.goal.textContent !== t) this.el.goal.textContent = t; },
-  say(n, t) { this.comms.push([n, t]); },
+  // 通信。o：p 顔の番号、id と key 声、soft ひとりごと（ほかの通信が来たらゆずる）
+  say(n, t, o = {}) { if (this.cur && this.cur.o.soft) this.cur.u = 99; this.comms.push([n, t, o]); },
+  murmur(p, t, sec) { if (this.cur && !this.cur.o.soft || this.comms.length) return; this.cur = null; this.comms.push([PILOT[p].s, t, { p, soft: true, sec }]); },
   get talking() { return !!this.cur || this.comms.length > 0; },
   boss(b) { this.B = b; if (b) { this.el.bossN.textContent = b.name; this.el.boss.classList.add('on'); } else this.el.boss.classList.remove('on'); },
   // メイン、サブ、肩の枠と、タッチのボタン。同じ引き金の武器は1つの枠にまとめて、いま撃てる数を出す。付けていない場所の枠は消える
   rack(m) {
-    const R = this.el.rack, P = m.pod; this.m = m; this.sl = PLACE.map((p, i) => {
-      const L = m.arms.filter((A) => A.g === i), pod = i === 2 && P, q = L.length ? { s: L[0].W.s + (L.length > 1 ? ` ほか${L.length - 1}` : ''), n: L.map((A) => A.W.name).join('、') } : pod ? { s: P.s, n: P.n } : null, T = [R.children[i], this.root.querySelector('.b-arm[data-act="' + ['fire', 'sub', 'pod'][i] + '"]')];
-      for (const b of T) { b.hidden = !q; b.classList.remove('dry', 'on'); if (!q) continue; b.classList.toggle('multi', L.length > 1); b.querySelector('span').textContent = q.s; b.setAttribute('aria-label', p + '：' + q.n); } return q ? { i, L, T, v: null, w: -1, z: null, on: null } : null;
+    const R = this.el.rack, P = m.pod; this.m = m; this.root.querySelector('#stat').classList.toggle('pic', !!m.pl); if (m.pl) faceOn(this.el.face, m.pl, 58); this.sl = PLACE.map((p, i) => {
+      const L = m.arms.filter((A) => A.g === i), pod = i === 2 && P, q = L.length ? { s: L[0].W.s + (L.length > 1 ? ` ほか${L.length - 1}` : ''), t: L[0].W.s, n: L.map((A) => A.W.name).join('、') } : pod ? { s: P.s, t: P.s, n: P.n } : null, T = [R.children[i], this.root.querySelector('.b-arm[data-act="' + ['fire', 'sub', 'pod'][i] + '"]')];
+      T.forEach((b, z) => { b.hidden = !q; b.classList.remove('dry', 'on'); if (!q) return; b.classList.toggle('multi', L.length > 1); b.querySelector('span').textContent = z ? q.t : q.s; b.setAttribute('aria-label', p + '：' + q.n); }); return q ? { i, L, T, v: null, w: -1, z: null, on: null } : null;
     }).filter(Boolean); this.el.barH.hidden = !m.barMax; this.tag(''); this.caps();
   },
   // 枠に、いま使っている操作のボタンやキーを書く
@@ -58,7 +68,8 @@ const hud = {
     this.hv = damp(this.hv || 0, m.hp < m.maxHp * 0.25 && m.alive ? 0.32 + 0.12 * Math.sin(game.time * 6) : 0, 4, dt); const hv = Math.round(this.hv * 50) / 50; if (L.hv !== hv) { L.hv = hv; this.el.hurt.style.opacity = hv; } if (this.wh > 0 || L.wh) { this.wh = Math.max(0, this.wh - dt * 0.8); this.el.white.style.opacity = this.wh; L.wh = this.wh > 0; }
     if (this.nt > 0 && (this.nt -= dt) <= 0) this.el.note.classList.remove('on'); if (this.ct > 0 && (this.ct -= dt) <= 0) this.el.cut.classList.remove('on');
     // 通信は1文字ずつ
-    const c = this.cur; if (c) { c.u += dt; const n = Math.min(c.t.length, Math.floor(c.u * 26)); if (n !== c.n) { c.n = n; this.el.commT.textContent = c.t.slice(0, n); if (n % 3 === 1) audio.sfx('talk'); } if (c.u > c.t.length / 26 + 1.5 + c.t.length * 0.035) { this.cur = null; if (!this.comms.length) this.el.comm.classList.remove('on'); } } else if (this.comms.length) { const [n, t] = this.comms.shift(); this.cur = { t, u: 0, n: 0 }; this.el.commN.textContent = n; this.el.commT.textContent = ''; this.el.comm.classList.add('on'); }
+    const c = this.cur; if (c) { c.u += dt; const n = Math.min(c.t.length, Math.floor(c.u * (c.v ? 15 : 26))); if (n !== c.n) { c.n = n; this.el.commT.textContent = c.t.slice(0, n); if (n % 3 === 1 && !c.v) audio.sfx('talk'); } if (c.u > Math.max(c.v + 0.5, c.t.length / 26 + (c.o.soft ? 0.9 : 1.5) + c.t.length * 0.035)) { this.cur = null; if (!this.comms.length) this.el.comm.classList.remove('on'); } }
+    else if (this.comms.length) { const [n, t, o] = this.comms.shift(), v = o.sec || (o.id ? voice.play(o.id, o.key, { pri: 10, radio: true }) : 0); this.cur = { t, u: 0, n: 0, o, v }; this.el.commN.textContent = n; this.el.commT.textContent = ''; const P = this.el.commP; this.el.comm.classList.toggle('pic', !!o.p); if (o.p) faceOn(P, o.p, 66); this.el.comm.classList.add('on'); }
     const hn = this.hitN > 2 && game.time - this.lastH < 1.6 ? this.hitN + ' ヒット' : ''; this.text('combo', hn); for (const q of this.cw) { const v = Math.round(clamp01(q.m.hp / q.m.maxHp) * 100) / 100, on = q.m.alive; if (q.v !== v) { q.v = v; q.i.style.transform = `scaleX(${v})`; } if (q.on !== on) { q.on = on; q.d.classList.toggle('dead', !on); } } this.cls('play', 'out', !!game.vs && game.vs.n > 2 && !m.alive); this.draw(dt, game.watch || m);
   },
   draw(dt, m) {

@@ -66,7 +66,7 @@ function canvasTex(w, h, draw, o = {}) {
 const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 
 // ───────── セーブ（この端末のブラウザに保存。使えないときも動く） ─────────
-const SAVE_KEY = 'arkaion-save-v1', VEH_OK = { republic: ['u1', 'u2', 'u3', 'u4', 'u5'], empire: ['u6', 'u7', 'u8', 'u9', 'u10'] }; for (const k in VEH_OK) VEH_OK[k].push('u0', 'ace', 'tank', 'jet', 'spider', 'wheel', 'titan');
+const SAVE_KEY = 'arkaion-save-v1', VEH_OK = { republic: ['u1', 'u2', 'u3', 'u4', 'u5'], empire: ['u6', 'u7', 'u8', 'u9', 'u10'] }; for (const k in VEH_OK) VEH_OK[k].push('u0', 'u11', 'u12', 'u13', 'u14', 'ace', 'tank', 'jet', 'spider', 'wheel', 'titan');
 const save = {
   side: 'republic', cleared: { republic: 0, empire: 0 }, money: 0, best: {}, survival: 0,
   // 機体は陣営ごと、部品と塗装は機体ごとに覚える
@@ -79,9 +79,11 @@ const save = {
   get look() { const v = this.veh; return this.looks[v] || (this.looks[v] = fixLook()); },
   get tune() { const v = this.veh; return this.tunes[v] || (this.tunes[v] = fixTune()); },
   up: { armor: 0, gen: 0, fire: 0, blade: 0 },
-  opt: { bgm: 7, se: 8, sens: 5, quality: 'auto', invertY: false, shake: true, rumble: true, level: 1 },
+  // crew：陣営で最後に選んだパイロットと、「陣営-機体」ごとに決めたパイロット。train：パイロットごとの養成の段
+  crew: { republic: 1, empire: 8 }, train: {},
+  opt: { bgm: 7, se: 8, voice: 8, sens: 5, quality: 'auto', invertY: false, shake: true, rumble: true, level: 1 },
   // 対戦の設定（side、veh、set は、0 が1P、1 が2Pか1台目のCPU、2 と 3 がほかのCPU）。pair：2Pは敵か味方か、hc：ハンデ
-  vs: { two: false, net: false, form: '1v1', pair: 'foe', hc: true, side: ['republic', 'empire', 'empire', 'republic'], veh: ['u1', 'u10', 'u6', 'u3'], stage: '', need: 2, time: 90, lv: 1, dev: ['', ''], set: ['', '', '', ''] },
+  vs: { two: false, net: false, form: '1v1', pair: 'foe', hc: true, side: ['republic', 'empire', 'empire', 'republic'], veh: ['u1', 'u10', 'u6', 'u3'], stage: '', need: 2, time: 90, lv: 1, dev: ['', ''], set: ['', '', '', ''], plt: ['', '', '', ''] },
   load() {
     try {
       let d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); const H = /^#save=([\w-]+)$/.exec(location.hash);
@@ -91,6 +93,7 @@ const save = {
       for (const k of ['money', 'survival']) if (typeof d[k] === 'number') this[k] = d[k];
       for (const k of ['side']) if (typeof d[k] === 'string') this[k] = d[k];
       Object.assign(this.cleared, d.cleared); Object.assign(this.best, d.best); Object.assign(this.up, d.up); Object.assign(this.opt, d.opt); for (const k of ['vehs', 'kits', 'paints']) if (d[k] && typeof d[k] === 'object') Object.assign(this[k], d[k]); for (const v in this.kits) this.kits[v] = fixKit(this.kits[v]);
+      if (d.crew && typeof d.crew === 'object') for (const k in d.crew) if (/^(republic|empire)(-\w{2,6})?$/.test(k)) this.crew[k] = whole(d.crew[k], 1, 14); if (d.train && typeof d.train === 'object') for (let p = 1; p < 15; p++) if (Array.isArray(d.train[p])) this.train[p] = [0, 1, 2, 3, 4, 5].map((i) => whole(d.train[p][i], 0, 5));
       for (const k of ['looks', 'tunes']) if (d[k] && typeof d[k] === 'object') for (const v in d[k]) this[k][v] = (k === 'looks' ? fixLook : fixTune)(d[k][v]); this.mark = fixMark(d.mark);
       if (Array.isArray(d.sets)) this.sets = this.sets.map((_, i) => { const q = d.sets[i]; return q && typeof q.veh === 'string' && typeof q.side === 'string' ? { side: q.side, veh: q.veh, paint: whole(q.paint, 0, 99), kit: fixKit(q.kit), look: fixLook(q.look), tune: fixTune(q.tune) } : null; });
       if (d.vs && typeof d.vs === 'object') for (const k in this.vs) { const a = this.vs[k], b = d.vs[k]; if (Array.isArray(a)) { if (Array.isArray(b)) this.vs[k] = a.map((q, i) => (typeof b[i] === 'string' ? b[i] : q)); } else if (typeof b === typeof a) this.vs[k] = b; }
@@ -103,14 +106,14 @@ const save = {
       const d = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)))), o = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {}), n = (v, a, b) => (Number.isFinite(v) ? Math.min(b, Math.max(a, Math.round(v))) : a), sides = ['republic', 'empire']; if (!d || typeof d !== 'object') return null;
       // アドレスはだれでも書けるので、使える形のものだけを通す
       const veh = (s, v) => VEH_OK[s].includes(v), pickN = (src, base, a, b) => Object.fromEntries(Object.keys(base).filter((k) => Number.isFinite(o(src)[k])).map((k) => [k, n(src[k], a, b)])), own = (m, f) => Object.fromEntries(Object.entries(o(m)).filter(([k]) => veh('republic', k) || veh('empire', k)).map(([k, v]) => [k, f(v)])), V = o(d.vs), set = (a, f) => (Array.isArray(a) ? a.map(f) : undefined);
-      return { side: sides.includes(d.side) ? d.side : 'republic', cleared: pickN(d.cleared, this.cleared, 0, 5), best: Object.fromEntries(Object.entries(o(d.best)).filter(([k, v]) => /^(republic|empire)[0-4]$/.test(k) && ['S', 'A', 'B', 'C'].includes(v))), money: n(d.money, 0, 9999999), survival: n(d.survival, 0, 999), vehs: Object.fromEntries(sides.filter((s) => veh(s, o(d.vehs)[s])).map((s) => [s, d.vehs[s]])), kits: own(d.kits, (v) => o(v)), paints: own(d.paints, (v) => n(v, 0, 99)), looks: own(d.looks, (v) => o(v)), tunes: own(d.tunes, (v) => v), mark: o(d.mark), sets: set(d.sets, (q) => (q && sides.includes(q.side) && veh(q.side, q.veh) ? q : null)), up: pickN(d.up, this.up, 0, 5), opt: { ...pickN(d.opt, { bgm: 0, se: 0, sens: 0 }, 0, 10), ...pickN(d.opt, { level: 0 }, 0, 2), ...Object.fromEntries(['invertY', 'shake', 'rumble'].filter((k) => typeof o(d.opt)[k] === 'boolean').map((k) => [k, d.opt[k]])) },
+      return { side: sides.includes(d.side) ? d.side : 'republic', cleared: pickN(d.cleared, this.cleared, 0, 5), best: Object.fromEntries(Object.entries(o(d.best)).filter(([k, v]) => /^(republic|empire)[0-4]$/.test(k) && ['S', 'A', 'B', 'C'].includes(v))), money: n(d.money, 0, 9999999), survival: n(d.survival, 0, 999), vehs: Object.fromEntries(sides.filter((s) => veh(s, o(d.vehs)[s])).map((s) => [s, d.vehs[s]])), kits: own(d.kits, (v) => o(v)), paints: own(d.paints, (v) => n(v, 0, 99)), looks: own(d.looks, (v) => o(v)), tunes: own(d.tunes, (v) => v), mark: o(d.mark), sets: set(d.sets, (q) => (q && sides.includes(q.side) && veh(q.side, q.veh) ? q : null)), up: pickN(d.up, this.up, 0, 5), crew: o(d.crew), train: o(d.train), opt: { ...pickN(d.opt, { bgm: 0, se: 0, voice: 0, sens: 0 }, 0, 10), ...pickN(d.opt, { level: 0 }, 0, 2), ...Object.fromEntries(['invertY', 'shake', 'rumble'].filter((k) => typeof o(d.opt)[k] === 'boolean').map((k) => [k, d.opt[k]])) },
         vs: { form: ['1v1', '1v1v1', '1v1v1v1', '2v1', '1v2', '2v2'].includes(V.form) ? V.form : '1v1', side: [0, 1, 2, 3].map((i) => (sides.includes(o(V.side)[i] ?? (V.side || [])[i]) ? V.side[i] : this.vs.side[i])), veh: [0, 1, 2, 3].map((i) => { const s = sides.includes((V.side || [])[i]) ? V.side[i] : this.vs.side[i], v = (V.veh || [])[i]; return veh(s, v) ? v : s === this.vs.side[i] ? this.vs.veh[i] : VEH_OK[s][0]; }) } };
     } catch (e) { return null; }
   },
   store() {
     try {
-      const { side, cleared, money, best, survival, vehs, kits, paints, looks, tunes, mark, sets, up, opt, vs } = this;
-      localStorage.setItem(SAVE_KEY, JSON.stringify({ side, cleared, money, best, survival, vehs, kits, paints, looks, tunes, mark, sets, up, opt, vs }));
+      const { side, cleared, money, best, survival, vehs, kits, paints, looks, tunes, mark, sets, up, crew, train, opt, vs } = this;
+      localStorage.setItem(SAVE_KEY, JSON.stringify({ side, cleared, money, best, survival, vehs, kits, paints, looks, tunes, mark, sets, up, crew, train, opt, vs }));
     } catch (e) { /* 保存できない環境では何もしない */ }
   },
 };

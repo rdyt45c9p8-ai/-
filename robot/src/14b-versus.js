@@ -1,7 +1,8 @@
 // ───────── 対戦のルール：1対1から2対2、1対1対1対1まで ─────────
-// 機体ごとの強さの調整。AIどうしの総当たりの結果から決めた。平方根を、耐久と攻撃力の両方にかける
-const BALANCE = { ace: 1.98, tank: 1.41, jet: 1.33, spider: 0.92, wheel: 1.9, titan: 0.64, u0: 1.14, u1: 0.73, u2: 1.38, u3: 0.69, u4: 1.52, u5: 0.69, u6: 0.59, u7: 1.17, u8: 0.82, u9: 0.64, u10: 0.73 };
-// CPUの攻撃の強さ（難しさごと）と、勝ったときの資金
+// 機体ごとの強さの調整。AIどうしの総当たりの結果から決めた。硬い機体は硬いまま、もろい機体はもろいままにするため、耐久には少しだけ、攻撃力には多めにかける
+const BALANCE = { ace: 2.34, tank: 1.26, jet: 0.97, spider: 1.12, wheel: 1.51, titan: 0.52, u0: 1.6, u1: 1.0, u2: 1.23, u3: 0.55, u4: 1.75, u5: 0.8, u6: 0.52, u7: 1.4, u8: 1.0, u9: 0.55, u10: 0.9, u11: 0.39, u12: 3.1, u13: 0.21, u14: 1.0 };
+const evenHp = (v) => (BALANCE[v] || 1) ** 0.3, evenAtk = (v) => (BALANCE[v] || 1) ** 0.7;
+// CPUの攻撃の強さ（難しさごと）と、勝ったときのコイン
 const CPU_DMG = [0.4, 0.62, 0.9], CPU_PAY = [300, 600, 1200], NET_PAY = 900, VS_HP = 2.8;
 const VS_STAGES = ['city', 'night', 'desert', 'ice', 'moon'];
 // 形式。t は、席ごとの組の番号
@@ -31,8 +32,10 @@ const versus = {
   // 準備の画面で選んだ k 番目の機体（0 は自分）。部品と塗装は、保存した組み合わせか、格納庫で付けたもの。印は自分だけに付く
   own(k) {
     const C = save.vs, side = C.side[k], veh = C.veh[k], s = C.set[k] === '' ? null : save.sets[C.set[k]], q = s && s.side === side && s.veh === veh ? s : { paint: save.paints[veh] || 0, kit: save.kits[veh], look: save.looks[veh], tune: save.tunes[veh] };
-    return { side, veh, paint: q.paint < paintsOf(side, veh).length ? q.paint : 0, kit: q.kit || KIT0, look: q.look || LOOK0, tune: q.tune || TUNE0, mark: k ? null : save.mark };
+    return { side, veh, paint: q.paint < paintsOf(side, veh).length ? q.paint : 0, kit: q.kit || KIT0, look: q.look || LOOK0, tune: q.tune || TUNE0, mark: k ? null : save.mark, pl: this.pilot(k) };
   },
+  // k 番目の機体に乗る人。決めていないCPUには、機体が得意な人が乗る
+  pilot(k) { const C = save.vs, side = C.side[k], veh = C.veh[k], p = +C.plt[k]; if (k && crewOk(side, p)) return p; if (!k || C.two && k === 1) return riderOf(side, veh); const A = crewOf(side), L = A.filter((q) => fit(q, VEH[veh].cls) > 0); return L[k % L.length] || A[k]; },
   // すべての席の機体。まだ決まっていない席は null
   machines() {
     const C = this.cfg(), T = this.teams(C), L = []; let c = 0;
@@ -70,7 +73,7 @@ const versus = {
     const V = g.vs, T = V.T, D = V.n > 2 ? 74 : 66; g.wipe(); V.round++; V.t = V.time; V.live = false; V.end = V.ko = null; V.fall = []; V.fast = 0; V.ready = false; if (V.net) V.go = V.goR >= V.round; g.slow = g.stop = 0; g.player = null;
     const at = () => { const a = rand(TAU); return T.map((t, i) => { const L = T.map((q, j) => (q === t ? j : -1)).filter((j) => j >= 0), k = (L.indexOf(i) - (L.length - 1) / 2) * 34, b = a + (t * TAU) / V.nt, x = Math.sin(b), z = Math.cos(b); return g.free(x * D + z * k, z * D - x * k, 0, V.n > 2 ? 9 : 24, 0, PI, 12); }); }, Q = V.net ? net.same(at) : at(), K = V.net ? V.kit : this.machines();
     V.m = T.map((t, i) => {
-      const o = K[i], q = Q[i], hum = V.hum[i], far = V.net && V.own[i] !== net.me, k = Math.sqrt(BALANCE[o.veh] || 1), E = V.edge[i] ? ODDS : { hp: 1, dmg: 1 }; const m = g.spawn('ace', o.side, t, q.x, q.z, { ...o, player: hum, dropT: 1.3, here: false, net: far, wire: V.net && !far, vs: { hp: VS_HP * k * E.hp, dmg: (hum ? 1 : CPU_DMG[V.lv]) * k * E.dmg } }); if (hum || far) m.brain = null; m.no = i; m.stat = V.st[i]; m.tag = V.tag[i]; return m;
+      const o = K[i], q = Q[i], hum = V.hum[i], far = V.net && V.own[i] !== net.me, E = V.edge[i] ? ODDS : { hp: 1, dmg: 1 }; const m = g.spawn('ace', o.side, t, q.x, q.z, { ...o, player: hum, dropT: 1.3, here: false, net: far, wire: V.net && !far, vs: { hp: VS_HP * evenHp(o.veh) * E.hp, dmg: (hum ? 1 : CPU_DMG[V.lv]) * evenAtk(o.veh) * E.dmg } }); if (hum || far) m.brain = null; m.no = i; m.stat = V.st[i]; m.tag = V.tag[i]; return m;
     });
     trimUnits(new Set(V.m.map((m) => m.model))); V.m.forEach((m) => { const e = V.m.filter((q) => q.team !== m.team).sort((a, b) => a.pos.distanceTo(m.pos) - b.pos.distanceTo(m.pos))[0]; m.yaw = Math.atan2(e.pos.x - m.pos.x, e.pos.z - m.pos.z); });
     g.seats.forEach((s, i) => { const m = V.m[V.sit[i]], o = s === g.seat ? g : s, L = V.m.filter((e) => e !== m); s.m = m; m.seat = s; Object.assign(o, { player: m, camYaw: m.yaw, camPitch: -0.12, look: 9, shk: 0, fovKick: 0, seenT: [], watch: null, deadT: 0 }); o.anchor.copy(m.pos); s.hud.reset(); s.hud.dk = ''; s.hud.hl = 1; s.hud.rack(m); if (V.n > 2) s.hud.crew(L.sort((a, b) => (b.team === m.team) - (a.team === m.team)), m); else if (!V.two) s.hud.boss(L[0]); s.hud.el.play.dataset.side = m.side; s.inp.reset(); });
@@ -93,7 +96,7 @@ const versus = {
     if (n && now - V.ko < (V.net ? 0.26 : 0.1)) return; const last = Math.max(...V.fall.filter((v) => v !== undefined)); this.settle(g, L.map((v, t) => (n ? v : V.fall[t] > last - 0.6) ? t : -1).filter((t) => t >= 0));
   },
   // 機体が1台倒れた
-  kill(g, m, o = {}) { const V = g.vs, k = o.src && o.src.owner || o.src; if (k && k.stat && k.team !== m.team) k.stat.ko++; if (V.end === null && V.n > 2) this.tell(g, (t, s) => (s.m === m ? '機体大破' : V.tag[m.no] + ' 撃破')); },
+  kill(g, m, o = {}) { const V = g.vs, k = o.src && o.src.owner || o.src; if (k && k.team !== m.team && V.n > 2) bark(k, 'k'); if (k && k.stat && k.team !== m.team) k.stat.ko++; if (V.end === null && V.n > 2) this.tell(g, (t, s) => (s.m === m ? '機体大破' : V.tag[m.no] + ' 撃破')); },
   // 1本の決着。W：勝った組。2つ以上なら引き分けで、どれにも1本入る
   settle(g, W, time, win) {
     const V = g.vs; V.end = W.length === 1 ? W[0] : -1; V.live = false; if (win) V.win = win; else for (const t of W) V.win[t]++; for (const m of V.m) if (time || W.includes(m.team)) m.inv = 99; if (V.net && net.host) net.emit('E', V.round, W, time ? 1 : 0, V.win); g.slow = time ? 0 : 1.2; g.focus = null; if (Math.max(...V.win) >= V.need) audio.stop(1.6);
@@ -102,12 +105,12 @@ const versus = {
   // 全部の結果。w：いちばん多く取った組、-1 は引き分け
   finish(g) {
     const V = g.vs, top = Math.max(...V.win), L = V.win.map((v, t) => (v === top ? t : -1)).filter((t) => t >= 0), w = L.length === 1 ? L[0] : -1, my = V.T[V.me], foes = V.T.filter((t) => t !== my).length, one = V.net || !V.T.some((t, i) => V.hum[i] && t !== my), pay = one && w === my ? (V.net ? NET_PAY : Math.round(CPU_PAY[V.lv] * clamp(foes / (V.n - foes), 0.5, 2))) : 0;
-    if (pay) { save.money += pay; save.store(); } g.state = 'result'; net.menu = net.live = false; input.resetAll(); input.free(); input.mode(); ui.vsResult(V, w, pay);
+    if (pay) { save.money += pay; save.store(); } { const m = w === my || !one && w >= 0 ? V.m[V.T.findIndex((t, i) => t === w && (V.hum[i] || one && i === V.me))] : V.m[V.me]; voice.stop(); setTimeout(() => m && voice.play('p' + m.pl, w === -1 ? 'sel' : m.team === w ? 'win' : 'lose', { pri: 9 }), 500); } g.state = 'result'; net.menu = net.live = false; input.resetAll(); input.free(); input.mode(); ui.vsResult(V, w, pay);
   },
   // オンラインの相手がいなくなった
   abort(g, msg) { const V = g.vs, D = document.pointerLockElement; net.menu = net.live = false; g.state = 'result'; g.over = 'vs'; audio.thruster(0); input.resetAll(); if (D) input.free(); input.mode(); ui.vsResult(V, -2, 0, msg); },
 };
 // 何本か先に取るまで繰り返す（1本目は start で始めている）
 function* match(g) {
-  const V = g.vs; for (;;) { yield 0.02; versus.tell(g, () => '戦闘開始'); V.live = true; audio.sfx('alert'); yield () => V.end !== null; yield 2.7; if (Math.max(...V.win) >= V.need) return; versus.round(g); }
+  const V = g.vs; for (;;) { yield 0.02; versus.tell(g, () => '戦闘開始'); if (V.round === 1) bark(V.m[V.me], 'go'); V.live = true; audio.sfx('alert'); yield () => V.end !== null; yield 2.7; if (Math.max(...V.win) >= V.need) return; versus.round(g); }
 }

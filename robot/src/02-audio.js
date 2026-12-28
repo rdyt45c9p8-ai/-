@@ -13,7 +13,9 @@ const audio = {
     comp.connect(c.destination);
     this.master = c.createGain(); this.master.gain.value = 0.9; this.master.connect(comp);
     this.se = c.createGain(); this.se.connect(this.master);
-    this.bgm = c.createGain(); this.bgm.connect(this.master);
+    this.bgm = c.createGain(); this.dk = c.createGain(); this.bgm.connect(this.dk); this.dk.connect(this.master);
+    // 声。無線の声は、低い音と高い音を削って、少しだけ割れさせる
+    this.vo = c.createGain(); this.vo.connect(this.master); this.vr = c.createBiquadFilter(); this.vr.type = 'highpass'; this.vr.frequency.value = 330; { const l = c.createBiquadFilter(), w = c.createWaveShaper(), k = new Float32Array(257); l.type = 'lowpass'; l.frequency.value = 3900; for (let i = 0; i < 257; i++) k[i] = Math.tanh((i / 128 - 1) * 2.1) / Math.tanh(2.1); w.curve = k; this.vr.connect(l); l.connect(w); const g = c.createGain(); g.gain.value = 0.8; w.connect(g); g.connect(this.vo); }
     // 残響（短い合成インパルス）
     const len = c.sampleRate * 1.6, ir = c.createBuffer(2, len, c.sampleRate);
     for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
@@ -35,8 +37,10 @@ const audio = {
   volumes() {
     if (!this.ready) return;
     this.se.gain.value = save.opt.se / 10;
-    this.bgm.gain.value = (save.opt.bgm / 10) * 0.5;
+    this.bgm.gain.value = (save.opt.bgm / 10) * 0.5; this.vo.gain.value = (save.opt.voice / 10) * 1.6;
   },
+  // 声が出ている間、音楽を小さくする
+  duck(sec) { const g = this.dk.gain, t = this.ctx.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(0.45, t, 0.08); g.setTargetAtTime(1, t + sec, 0.35); },
   thruster(v, pitch = 1) {
     if (!this.ready) return;
     const t = this.ctx.currentTime;
