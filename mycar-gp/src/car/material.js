@@ -58,7 +58,7 @@ export function carMaterial(s, tex, D) {
           float lum = max(c.r, max(c.g, c.b));
           float red = smoothstep(0.02, 0.16, c.r - max(c.g, c.b) * 1.35);
           float fr = nz > 0.0 ? 1.0 : 0.0;
-          gGlow += vec3(1.0, 0.97, 0.9) * fr * zF * box(uLF, ap) * smoothstep(0.12, 0.5, lum) * uLamp.x * 3.2;
+          gGlow += vec3(1.0, 0.97, 0.9) * fr * zF * box(uLF, ap) * smoothstep(0.12, 0.5, lum) * (1.0 - smoothstep(0.32, 0.55, 1.0 - min(c.r, min(c.g, c.b)) / max(lum, 0.001))) * uLamp.x * 3.2;
           float rb = (1.0 - fr) * zF * box(uLR, ap) * red;
           gGlow += vec3(1.0, 0.045, 0.02) * rb * (uLamp.y * 0.55 + uLamp.z * 2.6);
           c = mix(c, vC.rgb, clamp(vC.a, 0.0, 1.0));

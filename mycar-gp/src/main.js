@@ -4,7 +4,7 @@ import { $, $$, clamp, damp, el, formatTime, lerp, wrapAngle } from "./util.js";
 import { World } from "./world.js";
 import { Course } from "./path.js";
 import { Race, POINTS } from "./race.js";
-import { CARS, byId } from "./car/roster.js";
+import { rivals, CARS, byId } from "./car/roster.js";
 import { CarView, loadCar, dropCars } from "./car/model.js";
 import { TRACKS, trackById } from "./tracks/index.js";
 import { Post } from "./post.js";
@@ -337,6 +337,7 @@ class App {
       }
       return;
     }
+    if (a === "jump") a = "car";
     if (a === "car") {
       if (s.cars[this.pick] === v) return quiet || (this.snd.blip(byId(v).eng), this.flash());
       s.cars[this.pick] = v;
@@ -523,7 +524,7 @@ class App {
   }
   // ---- レースの用意 ----
   startGP() {
-    const me = this.sel.cars[0], others = shuffle(CARS.filter((c) => c.id !== me).map((c) => c.id)).slice(0, 7);
+    const me = this.sel.cars[0], others = rivals([me], 7);
     this.gp = { idx: 0, level: this.sel.level, ids: [me, ...others], pts: Object.fromEntries([me, ...others].map((i) => [i, 0])), add: {}, wins: {} };
     return this.startRace();
   }
@@ -542,7 +543,7 @@ class App {
     else if (ta) ids = [hum[0]];
     else {
       const n = this.players > 1 && (this.mob || this.lv === "low") ? 4 : 6 + (this.players > 1 ? 0 : 1);
-      const cpu = gp ? shuffle(gp.ids.filter((i) => i !== hum[0])) : shuffle(CARS.filter((c) => !hum.includes(c.id)).map((c) => c.id)).slice(0, n);
+      const cpu = gp ? shuffle(gp.ids.filter((i) => i !== hum[0])) : shuffle(rivals(hum, n));
       ids = [...cpu];
       // 人は、うしろのほうから追い上げる
       hum.forEach((h, i) => ids.splice(Math.max(0, cpu.length - 1 + i), 0, h));

@@ -26,7 +26,35 @@ export const CARS = [
   { id: "shirokuma", name: "シロクマ", kind: "大型ピックアップ", note: "後ろのタイヤは4本。いちばん重くて、いちばん動じない。", p: [4, 6, 3, 4], kg: 3300, drive: "FR", eng: "diesel", gears: 6, red: 4200 },
   { id: "danran", name: "ダンラン", kind: "ミニバン", note: "家族の車も本気を出す。安定した走り。", p: [5, 5, 5, 6], kg: 2000, drive: "FF", eng: "v6", gears: 8, red: 6400 },
   { id: "hakobune", name: "ハコブネ", kind: "配送バン", note: "背が高くて風に弱い。それでも荷物は時間どおり。", p: [3, 4, 4, 5], kg: 2400, drive: "FR", eng: "v6", gears: 6, red: 5600 },
+  // ---- ここから、このゲームのために形から考えたオリジナルの車（tools/cars/draw/designs.js） ----
+  { id: "homura", name: "ホムラ", kind: "ターボクーペ", note: "アーチ形の羽と炎の絵。高い速度でまがるのが気持ちいい。", p: [9, 8, 8, 7], kg: 1510, drive: "FR", eng: "i6", gears: 6, red: 7000 },
+  { id: "ikazuchi", name: "イカヅチ", kind: "四駆クーペ", note: "稲妻の絵の四輪駆動。雪でも雨でも、出口が速い。", p: [8, 9, 8, 7], kg: 1560, drive: "4WD", eng: "i6", gears: 6, red: 8000 },
+  { id: "tsumuji", name: "ツムジ", kind: "ロータリークーペ", note: "山吹色の軽い車。つむじ風のように向きを変える。", p: [7, 7, 10, 8], kg: 1280, drive: "FR", eng: "rotary", gears: 5, red: 8500 },
+  { id: "kuroageha", name: "クロアゲハ", kind: "ミッドシップ", note: "黒い背中と赤い腹。すなおで、思ったラインにぴたりと乗る。", p: [8, 7, 9, 9], kg: 1370, drive: "MR", eng: "v6", gears: 6, red: 8000 },
+  { id: "hayate", name: "ハヤテ", kind: "ラリーセダン", note: "大きなランプと羽。せまい道と悪い路面で強い。", p: [7, 9, 9, 8], kg: 1420, drive: "4WD", eng: "i4t", gears: 6, red: 7200 },
+  { id: "narukami", name: "ナルカミ", kind: "ラリーセダン", note: "ドロドロとひびく音。金色のホイールで雪をけって進む。", p: [7, 8, 9, 8], kg: 1330, drive: "4WD", eng: "f4", gears: 6, red: 7600 },
+  { id: "kasasagi", name: "カササギ", kind: "小型ハッチ", note: "白と黒の小さな古い車。力はないけれど、下り坂では主役。", p: [4, 4, 10, 8], kg: 940, drive: "FR", eng: "i4", gears: 5, red: 7800 },
+  { id: "shirasagi", name: "シラサギ", kind: "ドリフトクーペ", note: "紫と青緑の羽の絵。サイドブレーキで、大きくすべる。", p: [7, 8, 7, 7], kg: 1250, drive: "FR", eng: "i4t", gears: 6, red: 7400 },
+  { id: "soyokaze", name: "ソヨカゼ", kind: "ロードスター", note: "ほろ屋根の小さな車。エンジンは9000回転までまわる。", p: [6, 6, 9, 9], kg: 1240, drive: "FR", eng: "i4", gears: 6, red: 9000 },
+  { id: "yuzuki", name: "ユウヅキ", kind: "V6クーペ", note: "朝焼けから夕焼けへ、色が変わるボディ。力とバランスの車。", p: [7, 7, 8, 8], kg: 1450, drive: "FR", eng: "v6", gears: 6, red: 7000 },
+  { id: "guren", name: "グレン", kind: "スーパーカー", note: "まんなかに3本の排気管。高い音で、どこまでも伸びる。", p: [10, 9, 9, 9], kg: 1430, drive: "MR", eng: "v8s", gears: 7, red: 8200 },
+  { id: "kamakiri", name: "カマキリ", kind: "スーパーカー", note: "カマの形のライト。地面にはりつく緑のくさび。", p: [10, 10, 8, 8], kg: 1480, drive: "4WD", eng: "v10", gears: 7, red: 8600 },
+  { id: "suzumebachi", name: "スズメバチ", kind: "サーキット専用車", note: "大きな羽でタイヤを路面におしつける。カーブと止まる力は1番。", p: [8, 8, 10, 10], kg: 1450, drive: "MR", eng: "f6", gears: 7, red: 8900 },
+  { id: "hagane", name: "ハガネ", kind: "四駆GT", note: "鋼のかたまり。重いのに、発進はだれよりもするどい。", p: [9, 10, 7, 8], kg: 1750, drive: "4WD", eng: "v6", gears: 6, red: 7100 },
+  { id: "seiran", name: "セイラン", kind: "ミッドシップ", note: "晴れた空の青と白い線。大きなエンジンを背中にのせる。", p: [9, 10, 8, 8], kg: 1530, drive: "MR", eng: "v8", gears: 8, red: 6800 },
+  { id: "tokiwa", name: "トキワ", kind: "グランドツアラー", note: "深い緑の長い鼻。長いコースを、ゆったり速く走る。", p: [9, 8, 7, 8], kg: 1600, drive: "FR", eng: "v8", gears: 8, red: 7000 },
+  { id: "kohaku", name: "コハク", kind: "スーパーカー", note: "しずくの形で風をよける。直線の速さがじまん。", p: [10, 9, 9, 8], kg: 1420, drive: "MR", eng: "v8s", gears: 7, red: 8500 },
+  { id: "yukikaze", name: "ユキカゼ", kind: "スポーツクーペ", note: "雪の結晶の絵と、はね上がった尾。短くて、よく曲がる。", p: [8, 8, 8, 8], kg: 1500, drive: "FR", eng: "i6", gears: 8, red: 7000 },
+  { id: "aranami", name: "アラナミ", kind: "マッスルクーペ", note: "波の絵と太い音。アクセル全開の直線は、だれも止められない。", p: [10, 10, 6, 7], kg: 1890, drive: "FR", eng: "v8", gears: 7, red: 7500 },
+  { id: "mizuchi", name: "ミズチ", kind: "ハイパーカー", note: "うろこもようの水の竜。重さを力でねじふせる、いちばん速い車。", p: [10, 10, 7, 9], kg: 1990, drive: "4WD", eng: "w16", gears: 7, red: 6900 },
 ];
+// 車えらびの見出し。[はじまりの番号, 名前]
+export const GROUPS = [[1, "スポーツ"], [5, "まち乗り"], [10, "クラシック"], [13, "大きな車"], [24, "チューン"], [34, "スーパー"]];
+// 相手をえらぶ。速さの近い車が出やすく、たまに速い車やおそい車もまざる
+export const rivals = (mine, n, rnd = Math.random) => {
+  const sum = (c) => c.p.reduce((a, b) => a + b, 0), me = mine.map((i) => sum(CARS.find((c) => c.id === i))), m = me.reduce((a, b) => a + b, 0) / me.length;
+  return CARS.filter((c) => !mine.includes(c.id)).map((c) => [Math.abs(sum(c) - m) + rnd() * 14, c.id]).sort((a, b) => a[0] - b[0]).slice(0, n).map((a) => a[1]);
+};
 export const byId = (id) => CARS.find((c) => c.id === id) ?? CARS[0];
 
 const G = 9.81;

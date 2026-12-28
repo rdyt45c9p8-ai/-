@@ -111,7 +111,10 @@ export function buildBody(s) {
   const crown = (u) => {
     if (truck && u > k3 - 0.002) return 0.004;
     const a = smoothstep(k0 - 0.03, k0 + 0.02, u), b = smoothstep(k1 - 0.02, k1 + 0.03, u), c = smoothstep(k2 - 0.03, k2 + 0.02, u), d = smoothstep(k3 - 0.02, k3 + 0.02, u);
-    return lerp(lerp(lerp(lerp(0.045, 0.075, a), 0.035, b), 0.05, c), 0.035, d);
+    let v = lerp(lerp(lerp(lerp(0.045, 0.075, a), 0.035, b), 0.05, c), 0.035, d);
+    // タイヤの上だけ、はしをもりあげる
+    if (s.hump) for (let i = 0; i < 2; i++) { const q = (u - wu[i]) / (ra[i] * 1.5); v -= s.hump[i] * Math.exp(-q * q); }
+    return v;
   };
   const shoulder = (u) => {
     if (truck && u > k3 - 0.002) return 0.03;
@@ -121,6 +124,8 @@ export function buildBody(s) {
   const PW = 2.3;
   const X = (u, y, e) => {
     let x = W(y);
+    // タイヤのまわりのふくらみ
+    if (s.flare) for (let i = 0; i < 2; i++) { const q = (u - wu[i]) / (ra[i] * 1.3), h = y / (wr[i] * L); x += s.flare[i] * Math.exp(-q * q) * smoothstep(0.3, 1.1, h) * (1 - smoothstep(1.9, 2.75, h)); }
     const lo = s.bottom[1] * L;
     x -= (s.tuck ?? 0.02) * (1 - smoothstep(lo, lo + 0.26, y));
     const rs = shoulder(u), t = clamp01((y - (e - rs)) / rs);
@@ -138,6 +143,7 @@ export function buildBody(s) {
     return o;
   };
   const cf = corner(s.nose, roomF), cr = corner(s.tail, roomR);
+  D.cf = cf;
   const lenF = cf[cf.length - 1][1] / L, lenR = cr[cr.length - 1][1] / L;
   // 横の断面の場所
   const us = new Set(), lo = Math.max(s.front[0][0], F(0.09), F(0.13)) + lenF + 0.006, hi = (truck || s.noarch ? Math.min(s.rear[0][0], rLow) : rLow) - lenR - 0.006;
@@ -253,9 +259,57 @@ function extras(s, D, M, { T, W }) {
     g.rbox(0.45 * H + 0.05, 0.05, 0.05, 0.015, { p: [0, 0.84, Z(0.008)], c: dark, rough: 0.5 }); g.rbox(0.45 * H + 0.05, 0.045, 0.045, 0.015, { p: [0, 0.6, Z(0.008)], c: dark, rough: 0.5 });
     for (const x of [0.225, -0.225]) for (const y of [0.4, 0.8]) g.box(0.03, 0.04, 0.2, { p: [x * H, y, Z(0.02)], c: dark, rough: 0.6 });
   }
+  aero(s, D, g, { T, W, body, dark, chrome });
   M.part(g);
   if (s.sign) { const q = new Geo(); q.rbox(0.42, 0.155, 0.17, 0.012, { p: [0, T(0.555) * L + 0.065, Z(0.555)], c: 0xffffff, rough: 0.4 }); M.part(q, 0); }
   if (s.kind === "rod") rod(s, D, M);
+}
+
+// 24番からの車につく、羽・空気の取り入れ口・排気管・前の板。数字はメートル
+function aero(s, D, g, { T, W, body, dark, chrome }) {
+  const { L, uc } = D, Z = (x) => uc * L - x, col = (c) => (c === "body" ? body : c === "dark" ? 0x1a1b1e : c);
+  // 断面をつないで面にする。rows[i][j] = [x,y,z]
+  const loft = (rows, o, caps = true) => {
+    const n = rows.length, m = rows[0].length, p = [], ix = [];
+    for (const r of rows) for (const v of r) p.push(...v);
+    for (let i = 0; i < n - 1; i++) for (let j = 0; j < m; j++) { const a = i * m + j, b = i * m + ((j + 1) % m), c = a + m, d = b + m; ix.push(a, c, b, b, c, d); }
+    if (caps) for (const [i, f] of [[0, 1], [n - 1, 0]]) for (let j = 1; j < m - 1; j++) ix.push(i * m, f ? i * m + j : i * m + j + 1, f ? i * m + j + 1 : i * m + j);
+    const q = new THREE.BufferGeometry(); q.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); q.setIndex(ix); q.computeVertexNormals(); g.add(q, o);
+  };
+  const w = s.wing;
+  if (w) {
+    // arch: まんなかを高くする、bend: はしを下へ曲げる
+    const sec = [[-0.5, 0], [-0.46, 0.05], [-0.25, 0.085], [0.1, 0.075], [0.5, 0.02], [0.5, -0.005], [0.1, -0.02], [-0.3, -0.03], [-0.47, -0.02]], rows = [], n = 18, c = w.c, yo = (t) => (w.arch ?? 0) * (1 - t * t) - (w.bend ?? 0) * Math.pow(Math.abs(t), 6);
+    for (let i = 0; i <= n; i++) { const t = -1 + (2 * i) / n, k = 1 - (w.end ? 0 : 0.28 * Math.pow(Math.abs(t), 5)); rows.push(sec.map(([a, b]) => { const u = a * c * k; return [t * w.hw, w.y + yo(t) + b * c + u * 0.16, Z(w.x) - u - (w.end ? 0 : 0.05 * t * t)]; })); }
+    loft(rows, { c: col(w.col), rough: 0.32 });
+    for (const x of w.st) for (const sx of [1, -1]) { const h = w.y + yo(x / w.hw) - w.sy + 0.03; g.box(0.02, h, c * 0.42, { p: [sx * x, w.sy + h / 2 - 0.03, Z(w.x) + 0.01], r: [0.12, 0, 0], c: w.col === "body" && !w.end ? body : 0x1a1b1e, rough: 0.4 }); }
+    if (w.end) for (const sx of [1, -1]) g.rbox(0.016, w.end, c * 1.25, 0.007, { p: [sx * (w.hw + 0.006), w.y - w.end * 0.12, Z(w.x)], c: col(w.ec ?? "dark"), rough: 0.35 });
+    // 足がない羽は、ボディから生えているように下をふさぐ
+    if (!w.st.length) loft([-1, -0.5, 0, 0.5, 1].map((t) => { const y1 = w.y + yo(t), x = t * w.hw * 0.97; return [[x, y1, Z(w.x - c * 0.3)], [x, y1 + 0.01, Z(w.x + c * 0.44)], [x, w.sy - 0.06, Z(w.x + c * 0.3)], [x, w.sy - 0.06, Z(w.x - c * 0.44)]]; }), { c: col(w.col), rough: 0.35 });
+  }
+  if (s.scoop) {
+    const q = s.scoop, rows = [], n = 8;
+    for (let i = 0; i <= n; i++) { const t = i / n, x = q.x0 + (q.x1 - q.x0) * t, y = T(x / L) * L, h = q.h * Math.pow(1 - t, 0.75) + 0.004, r = []; for (let j = 0; j <= 10; j++) { const a = Math.PI * (j / 10); r.push([Math.cos(a) * q.hw * (1 - t * 0.1), y - 0.028 - Math.abs(Math.cos(a)) * 0.02 + Math.pow(Math.sin(a), 0.45) * (h + 0.03), Z(x)]); } rows.push(r); }
+    loft(rows, { c: body, rough: 0.3 });
+    const y = T(q.x0 / L) * L; g.box(q.hw * 1.8, q.h * 0.62, 0.012, { p: [0, y + q.h * 0.42, Z(q.x0) + 0.004], c: 0x050506, rough: 0.9 });
+  }
+  for (const [x, y, r, k] of s.pipes ?? []) for (const sx of x === 0 ? [1] : s.pipe1 ? [1] : [1, -1]) for (let i = 0; i < k; i++) {
+    const px = sx * (Math.abs(x) - i * r * 2.15) * (x < 0 ? -1 : 1), v = y / L; let u = s.rear[0][0]; for (let j = 1; j < s.rear.length; j++) if (v <= s.rear[j - 1][1]) u = s.rear[j - 1][0] + (s.rear[j][0] - s.rear[j - 1][0]) * clamp01((s.rear[j - 1][1] - v) / Math.max(1e-4, s.rear[j - 1][1] - s.rear[j][1]));
+    const bow = (s.tail[2] ?? 0) * Math.pow(Math.abs(px) / D.half, 2), z = (uc - u) * L + bow;
+    g.cyl(r, r, 0.12, { p: [px, y, z + 0.02], r: [Math.PI / 2, 0, 0], c: chrome, rough: 0.18, metal: 0.9, seg: 18, open: true });
+    g.cyl(r * 0.84, r * 0.84, 0.11, { p: [px, y, z + 0.022], r: [Math.PI / 2, 0, 0], c: 0x050506, rough: 0.9, seg: 16 });
+    g.torus(r * 0.92, r * 0.09, { p: [px, y, z - 0.04], c: chrome, rough: 0.16, metal: 0.95, seg: 20, tube: 6 });
+  }
+  if (s.lip) {
+    // 鼻先の丸みにそった、うすい板
+    const [hw, , d] = s.lip, y = s.bottom[0] * L + 0.012, sh = new THREE.Shape(), pts = D.cf, um = Math.min(...s.front.map((p) => p[0])) * L + 0.013 * L * 0.6;
+    const o = pts.map(([a, b]) => [a * (D.W(0.16) + 0.012), Z(um) + d * 0.55 * (1 - a * 0.6) - b]);
+    sh.moveTo(-o[o.length - 1][0], o[o.length - 1][1]);
+    for (let i = o.length - 1; i > 0; i--) sh.lineTo(-o[i][0], o[i][1]);
+    for (const q of o) sh.lineTo(q[0], q[1]);
+    sh.closePath();
+    g.extrude(sh, 0.018, { p: [0, y, 0], r: [Math.PI / 2, 0, 0], c: 0x101113, rough: 0.7 });
+  }
 }
 
 // むき出しのエンジンと、外に出た前輪の車（20番）

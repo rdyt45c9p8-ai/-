@@ -57,13 +57,16 @@ header h2{font-size:1.9rem;text-shadow:0 .1rem .5rem rgba(0,0,0,.6)}
 .plate b{display:block;font-size:3.1rem;line-height:1.08;white-space:nowrap}
 .kind{margin-top:1.15rem;font-size:1.1rem;display:flex;flex-wrap:wrap;gap:.2rem 1rem;text-shadow:0 .06rem .35rem rgba(0,0,0,.7)}
 .kind span{opacity:.86}
-.note{font-size:1.08rem;line-height:1.55;margin-top:.45rem;text-shadow:0 .06rem .35rem rgba(0,0,0,.7);text-wrap:pretty}
+.note{font-size:1.08rem;line-height:1.55;margin-top:.45rem;text-shadow:0 .06rem .35rem rgba(0,0,0,.7);text-wrap:pretty;word-break:auto-phrase}
 .spec dl{display:grid;grid-template-columns:5.3rem 1fr;gap:.42rem .7rem;margin-top:1rem;align-items:center;font-size:1.08rem}
 .spec dd{display:flex;align-items:center;gap:.7rem;margin:0}
 .spec dd b{font-family:"MG Num";font-size:1.3rem;min-width:1.6rem;text-align:right;line-height:1}
 .lane{flex:1;display:flex;gap:.34rem;align-items:center;height:1.5rem;background:var(--pave);border-radius:.18rem;padding:0 .5rem;box-shadow:inset 0 0 0 .07rem rgba(255,255,255,.13)}
 .lane i{flex:1;height:.42rem;background:rgba(255,255,255,.12)}
 .lane i.on{background:var(--line)}
+.jump{position:absolute;right:calc(1.6rem + var(--sr));top:calc(1.5rem + var(--st));display:flex;gap:.45rem}
+.jump button{min-height:2.75rem;padding:.2rem .95rem;border-radius:.35rem;background:rgba(23,25,28,.72);font-size:1.08rem;font-weight:800;white-space:nowrap}
+.jump button[aria-pressed=true]{background:var(--line);color:var(--ink)}
 .strip{position:absolute;left:0;right:0;bottom:calc(1.2rem + var(--sb));display:flex;gap:.6rem;overflow-x:auto;padding:.6rem calc(1.6rem + var(--sr)) .6rem calc(1.6rem + var(--sl));scrollbar-width:none;scroll-padding:0 40%;overscroll-behavior-x:contain;touch-action:pan-x}
 .strip::-webkit-scrollbar{display:none}
 .strip button{position:relative;flex:0 0 9rem;height:5.3rem;border-radius:.45rem;background:rgba(23,25,28,.72);border-bottom:.28rem solid rgba(244,244,239,.5);overflow:hidden}
@@ -318,6 +321,7 @@ kbd{display:inline-block;font:inherit;font-family:"MG Num","MG Sign";background:
 .subs{bottom:calc(1rem + var(--sb))}
 .spec{top:4.7rem;width:20rem}.plate{min-width:13rem;padding:.05rem 1rem .25rem}.plate b{font-size:2.1rem}.plate small{font-size:.85rem}.kind{margin-top:.75rem;font-size:1rem}.spec .note{display:none}.spec dl{margin-top:.5rem;gap:.22rem .7rem;font-size:1rem}.lane{height:1.15rem}
 .strip{bottom:.35rem}.strip button{flex-basis:7.2rem;height:4.3rem}.cars .go{bottom:6.2rem;min-height:3.4rem;font-size:1.35rem;padding:.3rem 1.2rem}
+.jump{top:calc(.7rem + var(--st));gap:.35rem}.jump button{min-height:3.1rem;padding:.15rem .7rem;font-size:1rem}
 header h2{font-size:1.5rem}.crs{gap:.6rem 1.3rem;grid-template-columns:18rem minmax(0,1fr);padding-top:.8rem;padding-bottom:.7rem}.list>*{min-height:3.5rem;padding:.1rem .7rem;gap:.7rem}.list b{font-size:1.2rem}.list span i{font-size:.85rem}.shield{width:2.6rem;height:2.6rem}.shield b{font-size:1.35rem!important}
 .pic{height:28vh}.det h3{font-size:1.5rem;margin-top:.4rem}.det .note{margin-top:.1rem;font-size:1rem}.fact{margin-top:.3rem}.fact b{font-size:1.25rem}.opts{margin-top:.4rem;gap:.35rem .9rem;font-size:1rem}.seg button{min-height:2.5rem;padding:.1rem .85rem;font-size:1rem}.crs .go{min-height:3.2rem;font-size:1.3rem}
 .led{padding:.5rem 1rem;border-width:.4rem}.led li{height:2.55rem;font-size:1.15rem}.led li b{font-size:1.45rem}.led li img{height:2.3rem}.led li em,.led li u{font-size:1.25rem}.led header{padding-bottom:.3rem}.led h2{font-size:1.3rem}.lb{padding-top:.3rem;font-size:1rem}.lb b{font-size:1.3rem}.acts{min-width:12rem;gap:.55rem}
@@ -330,6 +334,7 @@ header h2{font-size:1.5rem}.crs{gap:.6rem 1.3rem;grid-template-columns:18rem min
 .nm b{font-size:1.7rem}.ttl nav button{grid-template-columns:3.1rem 1fr auto;padding:.8rem .2rem .75rem 0}.ttl nav em{font-size:1.1rem}
 .subs{left:1.1rem;right:1.1rem;gap:.7rem}.subs .blue{flex:1;padding:.6rem .5rem;text-align:center}.subs .blue b{font-size:1.16rem;white-space:nowrap}.subs .blue i{font-size:.86rem}
 .cars:before{background:linear-gradient(0deg,rgba(18,21,24,.78),rgba(18,21,24,.6) 40%,rgba(18,21,24,0) 64%)}.spec{top:auto;bottom:calc(12.4rem + var(--sb));left:1.2rem;right:1.2rem;width:auto}.plate b{font-size:2.6rem}
+.jump{left:1.2rem;right:1.2rem;top:calc(5.4rem + var(--st));display:grid;grid-template-columns:repeat(3,1fr)}.jump button{padding:.2rem .3rem}
 .cars .go{left:1.2rem;right:1.2rem;bottom:calc(7.6rem + var(--sb));min-height:3.8rem}.strip{bottom:calc(.8rem + var(--sb));padding-left:1.2rem}
 .crs{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;padding-left:1rem;padding-right:1rem;gap:.9rem}.crs:not(.gp) .list{flex-direction:row;overflow-x:auto;overflow-y:hidden;grid-row:auto;padding:.2rem}.crs:not(.gp) .list>*{flex:0 0 auto;min-height:4rem;padding-right:1.2rem}
 .gp .list{grid-row:auto;max-height:46vh}.crs .go{justify-self:stretch}

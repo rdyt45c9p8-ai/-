@@ -1,5 +1,5 @@
 // メニューの画面。高速道路の案内板の形でまとめる
-import { CARS, byId } from "./car/roster.js";
+import { GROUPS, CARS, byId } from "./car/roster.js";
 import { TRACKS, trackById } from "./tracks/index.js";
 import { LEVELS, POINTS } from "./race.js";
 import { ASSETS } from "virtual:assets";
@@ -44,6 +44,7 @@ export const spec = (id) => {
 // who: null（1人） / 0 / 1
 export const cars = (sel, who, mode) => `
 <div class="cars"><header>${back()}<h2>${mode === "garage" ? "ガレージ" : who === null ? "車をえらぶ" : `${who + 1}人目の車をえらぶ`}</h2></header>
+<nav class="jump" aria-label="車の種類">${GROUPS.map(([n, t], i) => { const on = carNo(sel) >= n && carNo(sel) < (GROUPS[i + 1]?.[0] ?? 999); return `<button data-act="jump" data-v="${CARS[n - 1].id}" aria-pressed="${on}">${t}</button>`; }).join("")}</nav>
 <section class="spec" aria-live="polite">${spec(sel)}</section>
 <div class="strip" role="listbox" aria-label="車の一覧">${CARS.map((c, i) => `<button data-act="car" data-v="${c.id}" role="option" aria-selected="${c.id === sel}"${c.id === sel ? " data-auto" : ""}><i>${i + 1}</i><img src="${ASSETS.thumbs[c.id] ?? ""}" alt="${c.name}" draggable="false"></button>`).join("")}</div>
 ${mode === "garage" ? "" : `<button class="go" data-act="carOk">${arrow("right")}この車にする</button>`}</div>`;

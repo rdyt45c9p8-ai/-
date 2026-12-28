@@ -32,7 +32,7 @@ const out = (c, w, h, q) => {
 window.ids = Object.keys(ASSETS.carData);
 window.tracks = TRACKS.map((t) => t.id);
 let r1, g1;
-window.thumb = async (id) => {
+window.thumb = async (id, o = {}) => {
   setAniso(8);
   r1 ??= mk(960, 540);
   new Post(r1);
@@ -43,16 +43,16 @@ window.thumb = async (id) => {
   const k = new THREE.DirectionalLight(0xfff6ea, 1.7);
   k.position.set(4, 9, 6);
   s.add(k, new THREE.HemisphereLight(0xffffff, 0x55585a, 1.0), v.g);
-  v.lamp(0.35, 0.3, 0);
+  v.lamp(o.lamp ?? 0.35, 0.3, o.brk ?? 0);
   v.sh.visible = false;
   v.pose(0, 0, -(D.front + D.back) / 2, 0, 0.3);
-  const cam = new THREE.PerspectiveCamera(11.4, 16 / 9, 0.1, 100), az = 0.62, R = Math.max(L * 3.5, D.height * 7.6);
-  cam.position.set(Math.sin(az) * R, 1.2 + R * 0.1, Math.cos(az) * R);
+  const cam = new THREE.PerspectiveCamera(11.4, 16 / 9, 0.1, 100), az = o.az ?? 0.62, R = Math.max(L * 3.5, D.height * 7.6) * (o.k ?? 1);
+  cam.position.set(Math.sin(az) * R, 1.2 + R * (o.up ?? 0.1), Math.cos(az) * R);
   cam.lookAt(0, D.height * 0.46, 0);
   r1.setClearColor(0, 0);
   r1.toneMappingExposure = 1.05;
   r1.render(s, cam);
-  const d = out(r1.domElement, 288, 162, 0.8);
+  const d = out(r1.domElement, o.w ?? 288, o.h ?? 162, 0.8);
   v.dispose();
   return d;
 };
