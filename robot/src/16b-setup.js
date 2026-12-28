@@ -1,6 +1,6 @@
 // ───────── 対戦の準備と結果の画面 ─────────
 // このゲームをWebに置いたページ。書いておくと、Claudeのページの「オンライン」から、ログインなしで遊べるページへ案内する
-const WEB_PAGE = '';
+const WEB_PAGE = 'https://arkaion.higgsfield.app/';
 const VS_RULES = [
   ['pair', '2Pの組', () => [['foe', '1Pの敵'], ['ally', '1Pの味方']], (C) => C.two && !!PAIRS[C.form]],
   ['lv', 'CPUの強さ', () => LEVEL.map((l, i) => [i, l.name]), (C) => versus.teams(C).some((_, i) => versus.seat(i, C) < 0) && (!C.net || C.form !== '1v1')],

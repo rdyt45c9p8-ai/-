@@ -22,6 +22,8 @@
   --jp: "Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif; --st: "Big Shoulders Stencil", "Zen Kaku Gothic New", "Hiragino Sans", Impact, sans-serif;
   --cut: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
 }
+/* 置いた場所が右下に印を付けるとき（site/）。ボタンが重ならないように、下の余白を広げる */
+body:has(#hf-watermark) { --sab: max(env(safe-area-inset-bottom, 0px), 34px); }
 [data-side="empire"] { --paint: #dc3a2a; --on-paint: #fff6ee; } [data-side="republic"] { --paint: #e8913a; --on-paint: #1b1c1e; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
@@ -8888,7 +8890,7 @@ function patIcon(g, t, a, b) {
 // ════════ 16b-setup.js ════════
 // ───────── 対戦の準備と結果の画面 ─────────
 // このゲームをWebに置いたページ。書いておくと、Claudeのページの「オンライン」から、ログインなしで遊べるページへ案内する
-const WEB_PAGE = '';
+const WEB_PAGE = 'https://arkaion.higgsfield.app/';
 const VS_RULES = [
   ['pair', '2Pの組', () => [['foe', '1Pの敵'], ['ally', '1Pの味方']], (C) => C.two && !!PAIRS[C.form]],
   ['lv', 'CPUの強さ', () => LEVEL.map((l, i) => [i, l.name]), (C) => versus.teams(C).some((_, i) => versus.seat(i, C) < 0) && (!C.net || C.form !== '1v1')],
