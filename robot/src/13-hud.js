@@ -24,10 +24,12 @@ const hud = {
   say(n, t) { this.comms.push([n, t]); },
   get talking() { return !!this.cur || this.comms.length > 0; },
   boss(b) { this.B = b; if (b) { this.el.bossN.textContent = b.name; this.el.boss.classList.add('on'); } else this.el.boss.classList.remove('on'); },
-  // メイン、サブ、肩の3つの枠と、タッチのボタン。名前、残りの弾、たまり具合を出す
+  // メイン、サブ、肩の枠と、タッチのボタン。同じ引き金の武器は1つの枠にまとめて、いま撃てる数を出す。付けていない場所の枠は消える
   rack(m) {
-    const R = this.el.rack, P = m.pod, L = [...m.arms.map((A) => ({ A, s: A.W.s, n: A.W.name })), ...(P ? [{ s: P.s, n: P.n }] : [])]; this.m = m; this.sl = PLACE.map((p, i) => { const q = L[i], T = [R.children[i], this.root.querySelector('.b-arm[data-act="' + ['fire', 'sub', 'pod'][i] + '"]')]; for (const b of T) { b.hidden = !q; b.classList.remove('dry', 'on'); if (!q) continue; b.querySelector('span').textContent = q.s; b.setAttribute('aria-label', p + '：' + q.n); } return q ? { i, A: q.A, T, v: null, w: -1, z: null, on: null } : null; }).filter(Boolean);
-    this.el.barH.hidden = !m.barMax; this.tag(''); this.caps();
+    const R = this.el.rack, P = m.pod; this.m = m; this.sl = PLACE.map((p, i) => {
+      const L = m.arms.filter((A) => A.g === i), pod = i === 2 && P, q = L.length ? { s: L[0].W.s + (L.length > 1 ? ` ほか${L.length - 1}` : ''), n: L.map((A) => A.W.name).join('、') } : pod ? { s: P.s, n: P.n } : null, T = [R.children[i], this.root.querySelector('.b-arm[data-act="' + ['fire', 'sub', 'pod'][i] + '"]')];
+      for (const b of T) { b.hidden = !q; b.classList.remove('dry', 'on'); if (!q) continue; b.classList.toggle('multi', L.length > 1); b.querySelector('span').textContent = q.s; b.setAttribute('aria-label', p + '：' + q.n); } return q ? { i, L, T, v: null, w: -1, z: null, on: null } : null;
+    }).filter(Boolean); this.el.barH.hidden = !m.barMax; this.tag(''); this.caps();
   },
   // 枠に、いま使っている操作のボタンやキーを書く
   caps() {
@@ -35,10 +37,12 @@ const hud = {
   },
   // いま効いている効果の表示。t 秒で消える（0なら出したまま）
   tag(s, t = 0) { this.el.tag.textContent = s; this.el.tag.classList.toggle('on', !!s); this.tgT = s && t ? t : 0; },
+  // 1つの武器の [残りの弾の文字, たまり具合, 撃てないか]
+  gauge1(m, A) { const W = A.W; if (W.k === 'melee') return ['', 1 - Math.max(0, A.cd) / W.cd, false]; if (W.ammo === 1) { const z = A.n <= 0; return [z ? String(Math.ceil((W.rt - A.rel) / (m.awake > 0 ? 1.7 : 1))) : '', z ? A.rel / W.rt : 1, z]; } return [A.dry ? '装填' : String(A.n), (A.n + (A.n < W.ammo ? Math.min(1, A.rel / W.rt) : 0)) / W.ammo, !!(A.dry || A.n <= 0)]; },
   slots(m, dt) {
     if (this.m !== m) this.rack(m);
     for (const q of this.sl) {
-      const A = q.A, W = A && A.W; let v, w, z; if (!A) { const T = m.pod.cd * m.mod.pod; z = m.podT > 0; v = z ? String(Math.ceil(m.podT)) : ''; w = 1 - m.podT / T; } else if (W.k === 'melee') { v = ''; z = false; w = 1 - Math.max(0, A.cd) / W.cd; } else if (W.ammo === 1) { z = A.n <= 0; v = z ? String(Math.ceil((W.rt - A.rel) / (m.awake > 0 ? 1.7 : 1))) : ''; w = z ? A.rel / W.rt : 1; } else { z = A.dry || A.n <= 0; v = A.dry ? '装填' : String(A.n); w = (A.n + (A.n < W.ammo ? Math.min(1, A.rel / W.rt) : 0)) / W.ammo; }
+      const n = q.L.length; let v, w, z; if (!n) { const T = m.pod.cd * m.mod.pod; z = m.podN <= 0; v = z ? String(Math.ceil(m.podT)) : m.podX > 1 ? '×' + m.podN : ''; w = m.podT > 0 ? 1 - m.podT / T : 1; } else if (n === 1) [v, w, z] = this.gauge1(m, q.L[0]); else { let k = 0; w = 0; for (const A of q.L) { const g = this.gauge1(m, A); w += g[1] / n; if (!g[2]) k++; } z = !k; v = k + '/' + n; }
       w = Math.round(clamp01(w) * 60) / 60; const on = !!m.ctrl[TRIG[q.i]]; for (const b of q.T) { if (q.v !== v) b.querySelector('em').textContent = v; if (q.w !== w) b.querySelector('i').style.setProperty('--w', w); if (q.z !== z) b.classList.toggle('dry', z); if (q.on !== on) b.classList.toggle('on', on); } q.v = v; q.w = w; q.z = z; q.on = on;
     }
     if (m.barMax) this.bar('barH', m.bar / m.barMax); if (this.tgT > 0 && (this.tgT -= dt) <= 0) this.tag('');

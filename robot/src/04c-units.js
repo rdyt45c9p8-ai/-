@@ -16,6 +16,26 @@ const UNIT = {
   u8: { no: 8, H: 22, W: 14, sh: 'wing', ant: 0, pal: upal('#474a55', '#363842', '#3c3f4a', '#5d5196', '#a98aff', '#a88cff', { h: '#b49aff' }), col: { vent: 'c', belly: 'a', knee: 's', foot: 'a' } },
   u9: { no: 9, H: 27, W: 19.5, sh: 'dome', ant: 1, pal: upal('#62666b', '#4a4d52', '#982b27', '#c8923a', '#ffc24a', '#58cfe8', { h: '#ff9a4a' }), col: { plate: 'b', belly: 'b', box: 'b', trim: 'c', fore: 'b', cuff: 'c', skirt: 'b', shin: 'b', knee: 'b', ank: 'c', helm: 'b', crest: 'b' } },
   u10: { no: 10, H: 25.5, W: 17, sh: 'spike', ant: 2, pal: upal('#2b2c30', '#3f4146', '#86211f', '#cdb792', '#ff2a1e', '#ee140c'), col: { belly: 'b', vent: 'b', trim: 'b', cuff: 'b', ank: 'b', foot: 'a', crest: 'a' } },
+  // ここから下は、設計図の機体の部品をもとに作った、くせの強い4台
+  u11: { no: 11, H: 26.5, W: 20.5, sh: 'slab', ant: 0, name: '砲台の緑', pal: upal('#59604a', '#3f4338', '#7a6a3c', '#d07a26', '#ffb03a', '#ff9c3a', { h: '#ff8a3a' }), col: { plate: 'b', belly: 'b', vent: 'c', knee: 'b', trim: 'c', ank: 's', crest: 'b' }, add(k, w) {
+    // 背中の大きな弾倉と、腕の外へ渡した給弾の帯
+    on(k, 'chest').x(5.2 * w, 1.5, 2.0, 's', 0, 0.9, -3.0, { c: 0.3, t: 1 }).x(5.4 * w, 0.5, 2.1, 'c', 0, 1.9, -3.0, { c: 0.1, t: 5 }); for (const s of [-1, 1]) { on(k, 'chest').t(1.05, 1.05, 1.5, 'b', 2.1 * w * s, 0.0, -3.0, 20, 8, 0, 0, PI / 2).t(0.5, 0.5, 1.7, 'd', 2.1 * w * s, 0.0, -3.0, 14, 11, 0, 0, PI / 2); for (let i = 0; i < 5; i++) on(k, 'chest').x(0.7, 0.34, 0.8, i % 2 ? 'c' : 'd', (2.5 * w + i * 0.2) * s, 1.3 + i * 0.34, -2.2 + i * 0.24, { c: 0.06 }, 0, 0, -0.5 * s); }
+    for (const [n, s] of SIDES) on(k, 'thigh' + n).x(0.7, 2.6, 2.3, 'b', 1.25 * w * s, -1.5, 0.1, { bx: 0.8, c: 0.24, t: 2 }); on(k, 'head').x(2.1, 0.5, 1.6, 'b', 0, 1.75, 0.2, { tz: 0.7, c: 0.12 });
+  } },
+  u12: { no: 12, H: 20.5, W: 11.2, sh: 'wing', ant: 0, name: '稲妻の黄', pal: upal('#d9a92e', '#2f3136', '#26282c', '#e9e4d6', '#5af0ff', '#7af4ff', { h: '#6af0ff' }), col: { plate: 's', belly: 's', thigh: 's', slab: 'a', cuff: 's', hip: 's', knee: 'c', foot: 's', skirt: 's', crest: 'c' }, add(k, w) {
+    // うしろへ流れる羽と、ふくらはぎの大きな噴射口
+    k.add('head', G.plate([[0, 0], [0.5, 0.9], [0.3, 1.5], [-2.6, 2.1], [-1.2, 0.8]], 0.26, { c: 0.06 }), 'c', 0, 1.3, -0.3, 0, -PI / 2, 0); for (const [n, s] of SIDES) { k.add('shin' + n, G.plate([[0, 0.9], [0, -1.6], [2.2, -2.6], [3.0, 1.3]], 0.3, { c: 0.08 }), 'a', 0.75 * w * s, -0.9, -0.9, 0, PI / 2, 0); on(k, 'shin' + n).x(0.95, 1.7, 1.1, 's', 0, -1.2, -1.3, { c: 0.26, t: 2 }); k.nozzle('shin' + n, 0.62, 0, -2.1, -1.6, -0.5); k.add('chest', G.plate([[0, 0], [0.4, 1.2], [3.4, 3.4], [2.6, 0.9]], 0.24, { c: 0.06 }), 'a', 1.3 * s, 1.9, -2.2, 0.5, 0.5 * s, 0, s < 0); }
+  } },
+  u13: { no: 13, H: 27.5, W: 22, sh: 'dome', ant: 0, name: '城壁の青', pal: upal('#51667a', '#38434f', '#c9ccca', '#d9b23c', '#ffe08a', '#7fd8ff', { h: '#ffd88a' }), col: { plate: 'b', belly: 's', box: 'a', trim: 'b', fore: 'a', cuff: 'b', knee: 'b', ank: 's', crest: 'c' }, add(k, w) {
+    // 胸の前と肩と脚に重ねた、厚い板
+    on(k, 'chest').p([[-1.7 * w, 2.0], [1.7 * w, 2.0], [2.1 * w, 0.6], [1.3 * w, -1.7], [-1.3 * w, -1.7], [-2.1 * w, 0.6]], 0.8, 'a', 0, 1.7, 2.35, -0.08, 0, 0, { c: 0.2, t: 1 }).p([[-0.5, 1.0], [0.5, 1.0], [0.35, -1.2], [-0.35, -1.2]], 0.5, 'c', 0, 1.8, 2.75, -0.08, 0, 0, { c: 0.12 }).x(3.4 * w, 1.1, 0.9, 'b', 0, 4.0, 0.9, { tz: 0.6, c: 0.22, t: 0 });
+    for (const [n, s] of SIDES) { on(k, 'shoulder' + n).x(0.8, 3.6, 3.7, 'b', 2.45 * w * s, -0.2, 0.1, { tz: 0.7, bz: 0.8, c: 0.24, t: 1 }, 0, 0, 0.1 * s).x(0.4, 2.2, 1.0, 'c', 2.75 * w * s, 0, 0.1, { c: 0.1 }, 0, 0, 0.1 * s); on(k, 'thigh' + n).p([[-0.9 * w, 1.3], [0.9 * w, 1.3], [1.0 * w, -1.2], [0, -1.8], [-1.0 * w, -1.2]], 0.6, 'a', 0.1 * s, -1.6, 1.35, 0, 0, 0, { c: 0.16, t: 0 }); on(k, 'shin' + n).p([[-0.95 * w, 1.6], [0.95 * w, 1.6], [1.1 * w, -1.6], [-1.1 * w, -1.6]], 0.6, 'b', 0, -1.7, 1.4, 0.05, 0, 0, { c: 0.16, t: 0 }); }
+  } },
+  u14: { no: 14, H: 25, W: 16.5, sh: 'spike', ant: 0, name: '獣の赤', pal: upal('#7c1f1c', '#2a2b2f', '#3a3c42', '#d8cdb0', '#ffe23a', '#ff7a2a', { h: '#ffb03a' }), col: { plate: 's', belly: 's', vent: 'd', trim: 's', cuff: 's', thigh: 's', knee: 'c', ank: 's', crest: 'c', helm: 's' }, add(k, w) {
+    // 前へ曲がった角、足の爪、背びれ
+    for (const [n, s] of SIDES) { on(k, 'head').t(0.34, 0.42, 1.1, 'd', 0.95 * s, 1.5, 0, 10, 0, 0, 0, -1.0 * s).t(0.24, 0.34, 1.3, 'c', 1.75 * s, 2.1, 0.25, 10, 0, 0.35, 0, -0.55 * s).t(0.03, 0.24, 1.6, 'c', 2.0 * s, 3.2, 0.75, 10, 0, 0.6, 0, 0.12 * s); for (const q of [-0.5, 0, 0.5]) on(k, 'foot' + n).t(0.02, 0.28, 1.4, 'c', q * w, -0.6, 2.9, 8, 0, PI / 2 + 0.25); on(k, 'fore' + n).t(0.02, 0.3, 2.2, 'c', 1.2 * w * s, -0.4, -0.5, 8, 0, -0.5, 0, -0.5 * s); }
+    for (let i = 0; i < 4; i++) k.add('chest', G.plate([[0, 0.5], [0, -0.5], [2.3 - i * 0.3, 0.9]], 0.28, { c: 0.05 }), 'c', 0, 3.1 - i * 0.85, -2.6, 0, PI / 2, 0);
+  } },
 };
 // 部品を1つの骨に置いていく道具。x=箱 t=筒 p=板 l=2点を結ぶ棒
 const on = (k, b) => { const q = {
@@ -201,8 +221,10 @@ function buildUnit(v, pal, kit) {
   const D = UNIT[v], w = D.W / D.H / (15 / 24), k = new MechKit(), M = MODS[v]; unitBody(k, D, w);
   // メインは右手、サブは左手に持つ。両手で使う武器は両方に付く
   const guns = kitW(v, kit), put = (id, left) => { const b = (left ? 'gul_' : 'gun_') + id, [fn, o] = WPN[id].m, t = k.tips[id]; k.bone(b, left ? 'rifleL' : 'rifle', 0, 0, 0); (left ? k.arms2 : k.arms)[id] = b; const z = GUN[fn](k, b, o || {}); if (t) k.tips[id] = t; (k.mz[id] = k.mz[id] || []).push(...z); };
-  guns.forEach((id, i) => { if (WPN[id].both) { put(id, 0); put(id, 1); } else put(id, i); }); k.o.guns = guns.map((id) => ({ id, two: !!WPN[id].both }));
-  const pick5 = (g) => M[g][kit[g] || 0]; OPT[pick5('o').m[0]](k); { const q = pick5('a'), r = ARMOD[q.m[0]](k, q.m[1] || {}); if (r) k.mz.under = r; } { const q = pick5('s'); k.mz.pod = POD[q.m[0]](k, q.m[1] || {}); } { const q = pick5('b'); BACK[q.m[0]](k, q.m[1] || {}); }
+  // 3つめからは、背中の上と腰の横に積む
+  const rack = (id, e) => { const s = e % 2 ? 1 : -1, low = e > 1, b = 'gux_' + id, [fn, o] = WPN[id].m; if (low) { k.bone(b, 'hips', (2.35 * w + 0.75) * s, 0.1, -0.6); on(k, 'hips').x(1.5, 0.7, 1.2, 'd', (2.0 * w + 0.3) * s, 0.3, -0.5, { c: 0.16, t: 4 }).t(0.42, 0.42, 1.0, 'f', (2.35 * w + 0.5) * s, 0.3, -0.5, 14, 11, 0, 0, PI / 2); } else { k.bone(b, 'chest', 1.5 * w * s, 4.75, -2.2); on(k, 'chest').l([0.9 * s, 2.0, -2.0], [1.5 * w * s, 4.7, -2.3], 0.26, 'f').l([1.5 * s, 1.6, -1.9], [1.5 * w * s, 4.7, -1.9], 0.16, 'd').x(1.0, 0.7, 1.3, 'd', 1.5 * w * s, 4.75, -2.2, { c: 0.16, t: 4 }); } (k.mz[id] = k.mz[id] || []).push(...GUN[fn](k, b, o || {})); };
+  guns.forEach((id, i) => { if (i > 1) rack(id, i - 2); else if (WPN[id].both) { put(id, 0); put(id, 1); } else put(id, i); }); k.o.guns = guns.map((id) => ({ id, two: !!WPN[id].both })); if (D.add) D.add(k, w);
+  const pick5 = (g) => M[g][kit[g] || 0]; OPT[pick5('o').m[0]](k); { const q = pick5('a'), r = ARMOD[q.m[0]](k, q.m[1] || {}); if (r) k.mz.under = r; } if (podsOf(v)) { const q = pick5('s'); k.mz.pod = POD[q.m[0]](k, q.m[1] || {}); } { const q = pick5('b'); BACK[q.m[0]](k, q.m[1] || {}); }
   return k.build({ ...CAT_PAL, r: '#a8301f', w: D.pal.w, ...pal });
 }
 const unitCache = new Map();

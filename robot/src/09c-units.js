@@ -31,18 +31,18 @@ Object.assign(Mech.prototype, {
   },
   // ── 部品の効果を毎フレーム進める ──
   tickParts(dt) {
-    const M = this.mod, c = this.ctrl; for (const k of ['podT', 'underT', 'ecmT', 'camoT', 'winT']) if (this[k] > 0) { this[k] = Math.max(0, this[k] - dt); if (k === 'podT' && !this[k] && this.player) audio.sfx('ready'); }
+    const M = this.mod, c = this.ctrl; for (const k of ['podT', 'podG', 'underT', 'ecmT', 'camoT', 'winT']) if (this[k] > 0) { this[k] = Math.max(0, this[k] - dt); if (k !== 'podT' || this[k]) continue; if (++this.podN < this.podX) this.podT = this.pod.cd * this.mod.pod; if (this.player) audio.sfx('ready'); }
     this.hidden = this.alive && this.state !== 'drop' && this.state !== 'ult' && (this.camoT > 0 || !!M.cloak && this.t - this.lastShot > (M.cloak > 1 ? 1.6 : 2.5) && this.t - (this.lastHit || -9) > 1.5); if (this.hidden !== this.wasH) { this.wasH = this.hidden; if (this.player && this.t > 1) { audio.sfx(this.hidden ? 'swap' : 'zap', this.center, 0.6); this.hud.tag(this.hidden ? '姿を隠している' : ''); } }
     if (this.barMax && this.bar < this.barMax && this.t - (this.lastHit || -9) > 4) { if (this.bar <= 0 && this.player) this.hud.note('バリア再展開'); this.bar = Math.min(this.barMax, this.bar + this.barMax * dt * 0.6); this.barV = Math.max(this.barV || 0, 0.25); }
-    const U = this.under; if (U && this.underT <= 0 && !this.busy && !this.guard && this.arms.some((A, i) => c[TRIG[i]] && A.W.k !== 'melee')) { const T = this.tgt && this.tgt.alive ? this.tgt : null; if (!U.near || T && this.gap(T) < U.near) { this.underT = U.cd; this.tell('u'); FIRE[U.k](this, U, { id: 'under', sub: 1 }); } }
-    if (c.pod && this.podT <= 0 && !['drop', 'ult', 'awaken', 'fly', 'down'].includes(this.state)) this.usePod();
+    const U = this.under; if (U && this.underT <= 0 && !this.busy && !this.guard && this.arms.some((A) => c[TRIG[A.g]] && A.W.k !== 'melee')) { const T = this.tgt && this.tgt.alive ? this.tgt : null; if (!U.near || T && this.gap(T) < U.near) { this.underT = U.cd; this.tell('u'); FIRE[U.k](this, U, { id: 'under', sub: 1 }); } }
+    if (c.pod && this.podOk && !['drop', 'ult', 'awaken', 'fly', 'down'].includes(this.state)) this.usePod();
   },
   usePod() {
-    const S = this.pod; this.podT = S.cd * this.mod.pod; if (!this.net) this.sideD = pick([-1, 1]); this.tell('p', this.sideD); if (S.k !== 'camo' && S.k !== 'jam' && S.k !== 'mark') this.lastShot = this.t; if (this.player) this.gain(3); FIRE[S.k](this, { ...S, n: S.num, cd: 0 }, { id: 'pod', sub: S.burst ? 0 : 1 });
+    const S = this.pod; this.podN = Math.max(0, this.podN - 1); this.podG = 0.7; if (!(this.podT > 0)) this.podT = S.cd * this.mod.pod; if (!this.net) this.sideD = pick([-1, 1]); this.tell('p', this.sideD); if (S.k !== 'camo' && S.k !== 'jam' && S.k !== 'mark') this.lastShot = this.t; if (this.player) this.gain(3); FIRE[S.k](this, { ...S, n: S.num, cd: 0 }, { id: 'pod', sub: S.burst ? 0 : 1 });
   },
 });
 const WINCH = { spd: 270, dmg: 70, st: 50 }, LEFT = ['foreL', [0, -2.4, 0.3], [0, -5.2, 0.3]];
-Object.defineProperties(Mech.prototype, { slashy: { get() { return this.rig.blades.length > 0 || this.man; } } });
+Object.defineProperties(Mech.prototype, { podOk: { get() { return !!this.pod && this.podN > 0 && !(this.podG > 0); } }, slashy: { get() { return this.rig.blades.length > 0 || this.man; } } });
 
 // 広がる輪
 const pulse = (p, r, T, c, flat = 1) => { let t = 0; game.procs.push((dt) => { t += dt; const u = t / T; if (u >= 1) return false; const s = easeOut(u) * r * 2.7; fx.quad(p.x, p.y, p.z, s, s, 3, c.r * 2, c.g * 2, c.b * 2, 1 - u, 1, flat ? 2 : 0); return true; }); };

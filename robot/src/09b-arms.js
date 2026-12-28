@@ -50,9 +50,9 @@ const ARMS = {
   tank: ['shell', 'coax', 'mortar', 'flame', 'mine'], jet: ['twin', 'hunter', 'bomb', 'beam', 'emp'], spider: ['rail', 'anchor', 'net', 'cluster', 'sentry'],
   wheel: ['smg', 'disc', 'shock', 'rocket', 'trail'], titan: ['quad', 'hole', 'orbit', 'swarm', 'mega'],
 };
-// その機体に付けている武器。[メイン, サブ]、特殊車両は [メイン, サブ, 肩]
+// その機体に付けている武器
 const armsOf = (side, v, kit) => (MODS[v] ? kitW(v, kit) : gunsOf(v, kit).map((i) => (ARMS[v] || ARMS[side])[i]));
-// 引き金とその名前。3つめは特殊車両の肩（設計図の機体の肩は 09c の usePod が受け持つ）
+// 引き金とその名前。同じ引き金の武器は、いっしょに撃つ。設計図の機体の肩は 09c の usePod が受け持つ
 const TRIG = ['fire', 'sub', 'podH'], PLACE = ['メイン', 'サブ', '肩'];
 
 // ── 共通の道具 ──
@@ -197,23 +197,23 @@ const FIRE = {
 // ── 機体に武器の動きを足す ──
 Object.assign(Mech.prototype, {
   setupArms() {
-    const ids = this.ace ? armsOf(this.side, this.veh, this.kit) : [], Q = this.ace ? VEH[this.veh] : {}; this.arms = ids.map((id) => ({ id, W: WPN[id], n: WPN[id].ammo, rel: 0, cd: 0, chg: 0, hold: 0 })); this.arcs = {}; this.fires = {}; this.beams = {};
+    const ids = this.ace ? armsOf(this.side, this.veh, this.kit) : [], Q = this.ace ? VEH[this.veh] : {}; const g = this.ace ? TRIG0[this.veh] : []; this.arms = ids.map((id, i) => ({ id, W: WPN[id], g: g[i], x: this.man && i > 1, n: WPN[id].ammo, rel: 0, cd: 0, chg: 0, hold: 0, kb: 0 })); this.arcs = {}; this.fires = {}; this.beams = {};
     // 同時に使えない組み合わせ：両手で使う武器があるときと、1本の腕で持ち替える機体
-    const [A, B] = this.arms, G = this.model.arms; this.shared = !!A && (this.man ? !!(A.W.both || B.W.both) : !!(G[A.id] && G[B.id]));
+    const [A, B] = this.arms, G = this.model.arms; this.shared = !!A && !!B && (this.man ? !!(A.W.both || B.W.both) : !!(G[A.id] && G[B.id])); this.arms.forEach((q, i) => { q.sh = this.shared && (this.man ? i < 2 : !!G[q.id] && !q.W.free); });
     // 必殺技で振る剣。付けていないときはほかの格闘武器を使い、それもなければ全門斉射に変わる
     this.ultA0 = null; if (this.man && Q.ultW !== undefined) { const own = wId(this.veh, Q.ultW); this.ultA0 = this.arms.find((q) => q.id === own) || this.arms.find((q) => q.W.k === 'melee') || null; } this.ultG = !!Q.gun || this.man && !this.ultA0; this.ultN = this.ultG && !Q.gun ? '全門斉射' : Q.ult; this.sel = 0; if (this.ace) this.rig.hold(this.arms[0].id);
   },
   // 使う武器を決める。持ち替える機体では、少しだけ間があく
-  wield(i) { if (i === this.sel || !this.arms[i]) return; this.sel = i; if (this.shared) { this.fireCd = Math.max(this.fireCd, 0.12); if (this.player) audio.sfx('swap'); } this.rig.hold(this.arm.id); },
+  wield(i) { const A = this.arms[i]; if (i === this.sel || !A || A.x || this.shared && !A.sh) return; this.sel = i; if (this.shared) { this.fireCd = Math.max(this.fireCd, 0.12); if (this.player) audio.sfx('swap'); } this.rig.hold(this.arm.id); },
   // 反動は、撃った方の腕に出す
-  kick(A, v) { if (this.man && A === this.arms[1]) this.recoilL = v; else this.recoil = v; },
+  kick(A, v) { if (A.x) A.kb = v; else if (this.man && A === this.arms[1]) this.recoilL = v; else this.recoil = v; },
   has(A) { return !A.dry && (A.W.k === 'melee' || A.n > 0); },
   tickArms(dt) {
     const c = this.ctrl, sp = this.awake > 0 ? 1.7 : 1; this.recoilL = damp(this.recoilL || 0, 0, 11, dt);
     this.arms.forEach((A, i) => {
-      const W = A.W; if (A.hold > 0) A.hold -= dt; if (A.sp > 0 && this.t - A.ls > 0.4) A.sp = Math.max(0, A.sp - dt * 1.3);
+      const W = A.W; if (A.hold > 0) A.hold -= dt; if (A.x) A.kb = damp(A.kb, 0, 9, dt); if (A.sp > 0 && this.t - A.ls > 0.4) A.sp = Math.max(0, A.sp - dt * 1.3);
       // ためるのをやめたら撃つ
-      if (A.chg > 0 && !c[TRIG[i]] && !this.net) this.chargeShot(i); if (A.cd > 0) { A.cd -= dt; return; } if (!(A.n < W.ammo)) { A.rel = 0; return; }
+      if (A.chg > 0 && !c[TRIG[A.g]] && !this.net) this.chargeShot(i); if (A.cd > 0) { A.cd -= dt; return; } if (!(A.n < W.ammo)) { A.rel = 0; return; }
       // 弾は撃っていない間に戻る。撃ちつくすと装填に入り、半分まで戻ると撃てる
       A.rel += dt * sp * this.mod.reload * (W.ammo === 1 ? 1 : A.dry ? 2.3 : 1.35); while (A.rel >= W.rt && A.n < W.ammo) { A.rel -= W.rt; A.n++; if (this.player && W.ammo === 1) audio.sfx('reload'); } if (A.dry && A.n >= W.ammo * 0.5) { A.dry = false; if (this.player) audio.sfx('reload'); }
     });
@@ -226,15 +226,15 @@ Object.assign(Mech.prototype, {
   ignite(src, t) { if (this.state === 'drop') return; this.burnT = Math.max(this.burnT || 0, t); this.burnBy = src; this.burnP = power(src); },
   snareBy(t, c) { if (this.K.fixed) t *= 0.6; this.snare = t; this.snareC = c; this.boosting = false; if (this.brain) { this.brain.q = null; this.brain.cd = Math.max(this.brain.cd, t * 0.6); } },
   zap(t) { if (this.brain) { this.brain.q = null; this.brain.cd = Math.max(this.brain.cd, t + 0.3); } this.stagger(t); },
-  // ── 引き金 ── 0=メイン、1=サブ、2=特殊車両の肩。別々の手に持っていれば、いっしょに撃てる
+  // ── 引き金 ── 同じ引き金の武器は全部いっしょに、別々の手に持っていればメインとサブもいっしょに撃てる
   triggers(dt) {
-    const c = this.ctrl, L = this.arms, s = this.state; if (!L.length) return; let a = c.fire, b = c.sub; if (a && b && this.shared) { if (this.has(L[1]) && L[1].cd < 0.2) a = false; else b = false; }
-    if (a) this.fire(0, dt); if (b && this.state === s) this.fire(1, dt); if (c.podH && L[2] && this.state === s) this.fire(2, dt);
+    const c = this.ctrl, L = this.arms, s = this.state, on = [c.fire, c.sub, c.podH]; if (!L.length) return; let skip = -1; if (this.shared && L[1].sh && on[L[0].g] && on[L[1].g]) skip = this.has(L[1]) && L[1].cd < 0.2 ? 0 : 1;
+    for (let i = 0; i < L.length && this.state === s; i++) if (on[L[i].g] && i !== skip) this.fire(i, dt);
   },
   fire(i, dt) {
-    const A = this.arms[i], W = A.W, L = this.man && i === 1, keep = (t) => { this.aimHold = Math.max(this.aimHold, t); A.hold = Math.max(A.hold, t); }; if (W.k === 'melee') { if (A.cd <= 0 && this.snare <= 0) { A.cd = W.cd; this.wield(i); this.startMelee(A); } return; } if (this.shared) this.wield(i);
-    if (this.fireCd > 0 || A.cd > 0) { if (W.auto) keep(0.4); return; } if (!this.has(A) && !A.chg) { if (this.player && this.t - (this.dryS || 0) > 0.7) { this.dryS = this.t; audio.sfx('empty'); } return; }
-    if (!W.free) { const R = this.rig; if (!this.K.turret && Math.abs(angDiff(this.yaw, Math.atan2(this.aim.x - this.pos.x, this.aim.z - this.pos.z))) > 1.4) return; keep(0.9); if (((L ? R.aimL : R.aim) || 0) < 0.55 || R.aimed === false) return; } else keep(0.5);
+    const A = this.arms[i], W = A.W, L = this.man && i === 1, keep = (t) => { this.aimHold = Math.max(this.aimHold, t); A.hold = Math.max(A.hold, t); }; if (W.k === 'melee') { if (A.cd <= 0 && this.snare <= 0) { A.cd = W.cd; this.wield(i); this.startMelee(A); } return; } if (A.sh) this.wield(i);
+    if (this.fireCd > 0 && !A.x || A.cd > 0) { if (W.auto) keep(0.4); return; } if (!this.has(A) && !A.chg) { if (this.player && this.t - (this.dryS || 0) > 0.7) { this.dryS = this.t; audio.sfx('empty'); } return; }
+    if (!W.free) { const R = this.rig; if (!this.K.turret && Math.abs(angDiff(this.yaw, Math.atan2(this.aim.x - this.pos.x, this.aim.z - this.pos.z))) > 1.4) return; keep(0.9); if (!A.x && (((L ? R.aimL : R.aim) || 0) < 0.55 || R.aimed === false)) return; } else keep(0.5);
     this.wield(i); if (this.player) game.lead(this, W); if (W.k === 'charge') { if (A.chg <= 0) audio.sfx('charge', this.center, 0.8); A.chg = Math.min(1, A.chg + dt / (1.05 * (W.ct || 1))); this.chargeFx(A, A.chg); if (A.chg >= 1 && !A.full) { A.full = true; if (this.player) audio.sfx('lock'); } return; }
     this.spend(A); A.cd = W.cd / (this.awake > 0 ? 1.3 : 1); if (W.spin) { A.sp = Math.min(1, (A.sp || 0) + 0.045); A.ls = this.t; A.cd *= lerp(3, 1, A.sp); } if (!W.quiet) this.lastShot = this.t; this.tell('f', i); FIRE[W.k](this, W, A);
   },

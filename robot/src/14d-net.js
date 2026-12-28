@@ -90,7 +90,7 @@ const net = {
     if (!Array.isArray(r) || typeof r[3] !== 'string' || !Object.hasOwn(FORMS, r[3])) return; const n = FORMS[r[3]].t.length, S = Array.isArray(r[6]) ? r[6].slice(0, n).map((p) => num(p, -1, 3, -1) | 0) : []; while (S.length < n) S.push(-1);
     this.rule = { stage: VS_STAGES.includes(r[0]) ? r[0] : '', need: num(r[1], 1, 3, 2) | 0, time: [0, 60, 90].includes(r[2]) ? r[2] : 90, form: r[3], lv: num(r[4], 0, 2, 1) | 0, hc: r[5] === 1, seat: S, cpu: Array.isArray(r[7]) ? r[7].slice(0, 4).map((l) => this.look(l)) : [] };
   },
-  look(l) { if (!Array.isArray(l)) return null; const [side, veh, paint, k, x] = l; if (side !== 'republic' && side !== 'empire' || !vehsOf(side).includes(veh) || !Array.isArray(k)) return null; return { side, veh, paint: num(paint, 0, paintsOf(side, veh).length - 1) | 0, kit: fixKit({ o: k[0], a: k[1], s: k[2], b: k[3], w: k.slice(4, 7) }), ...openLook(x) }; },
+  look(l) { if (!Array.isArray(l)) return null; const [side, veh, paint, k, x] = l; if (side !== 'republic' && side !== 'empire' || !vehsOf(side).includes(veh) || !Array.isArray(k)) return null; return { side, veh, paint: num(paint, 0, paintsOf(side, veh).length - 1) | 0, kit: fixKit({ o: k[0], a: k[1], s: k[2], b: k[3], w: k.slice(4, 4 + GUNMAX) }), ...openLook(x) }; },
   // 届いた位置などを相手の機体に入れる
   sync(m, a) {
     const v = (i, k, d) => num(a[i], -k, k, d), N = m.N, F = num(a[10], 0, 1023) | 0; N.t = performance.now(); N.rel = !!(F & NF.rel); N.p.set(v(0, 900), v(1, 900), v(2, 900)); N.v.set(v(3, 400), v(4, 400), v(5, 400)); N.yaw = v(6, 7); N.a.set(v(7, 900), v(8, 900), v(9, 900)); N.F = F; N.on = true; N.k = num(a[18], -1, 3, -1) | 0; N.b = num(a[19], -1, 3, -1) | 0; const s = NST[num(a[11], 0, 12) | 0], sel = num(a[12], 0, m.arms.length - 1) | 0;
@@ -108,11 +108,11 @@ const NEV = {
   f: act((m, [i]) => { i = num(i, 0, m.arms.length - 1) | 0; const A = m.arms[i], W = A.W; if (W.k === 'melee' || W.k === 'charge' || !FIRE[W.k]) return; m.wield(i); A.cd = W.cd; m.aimHold = A.hold = 0.9; if (!W.quiet) m.lastShot = m.t; FIRE[W.k](m, W, A); }),
   c: act((m, [i, u]) => { i = num(i, 0, m.arms.length - 1) | 0; const A = m.arms[i]; if (A.W.k !== 'charge') return; A.chg = num(u, 0, 1); m.wield(i); m.aimHold = A.hold = 0.9; m.chargeShot(i); }),
   u: act((m) => { const U = m.under; if (U) FIRE[U.k](m, U, { id: 'under', sub: 1 }); }),
-  p: act((m, [s]) => { if (!m.pod) return; m.sideD = s === 1 ? 1 : -1; m.podT = 0; m.usePod(); }),
+  p: act((m, [s]) => { if (!m.pod) return; m.sideD = s === 1 ? 1 : -1; m.podN = Math.max(1, m.podN); m.usePod(); }),
   W: act((m) => { if (m.mod.winch && m.tgt) FIRE.anchor(m, WINCH, { id: 'under', sub: 1 }); }),
   D: act((m, [x, z]) => { m.ctrl.mx = num(x, -1, 1); m.ctrl.mz = num(z, -1, 1); m.dash(); }),
   L: act((m) => { m.guard = false; m.mt = m.tgt; audio.sfx('draw', m.center); m.set('lunge'); }),
-  S: act((m, [i, w, sn]) => { const A = m.arms[num(w, -1, 2, -1) | 0]; m.swordOf(A && A.W.k === 'melee' ? A : null); if (m.mwA) m.wield(m.arms.indexOf(A)); m.sneak = sn === 1; m.mt = m.tgt; m.guard = false; const n = (m.man ? (m.mw ? MOVES[m.mw.set] : PUNCH) : SLASH).length; if (m.slashy) m.beginSlash(num(i, 0, n - 1) | 0); }),
+  S: act((m, [i, w, sn]) => { const A = m.arms[num(w, -1, GUNMAX - 1, -1) | 0]; m.swordOf(A && A.W.k === 'melee' ? A : null); if (m.mwA) m.wield(m.arms.indexOf(A)); m.sneak = sn === 1; m.mt = m.tgt; m.guard = false; const n = (m.man ? (m.mw ? MOVES[m.mw.set] : PUNCH) : SLASH).length; if (m.slashy) m.beginSlash(num(i, 0, n - 1) | 0); }),
   R: act((m) => { m.mt = m.tgt; if (!m.slashy) m.ramHit(); }),
   A: act((m) => { m.set('awaken'); m.shot = false; m.guard = false; audio.sfx('awaken', m.center); }),
   U: act((m) => m.startUlt()),

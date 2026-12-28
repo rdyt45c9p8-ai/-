@@ -1,7 +1,7 @@
 // ───────── 格納庫：乗る機体、武器、部品、性能、塗装、印、保存 ─────────
 // 上の項目 → 中の小さな項目
-const HTABS = [['機体', ['veh']], ['武器', ['m1', 'm2', 's']], ['部品', ['o', 'a', 'b']], ['性能', ['up', 'tune']], ['塗装', ['paint', 'dye', 'pat', 'fin']], ['印', ['mark', 'draw']], ['保存', ['set']]];
-const HSUB = { m1: 'メイン', m2: 'サブ', o: '頭', a: '腕', s: '肩', b: '背中', up: '強化', tune: '調整', paint: 'おすすめ', dye: '部分の色', pat: '模様', fin: '仕上げ', mark: '印と番号', draw: '自分で描く' };
+const HTABS = [['機体', ['veh']], ['武器', ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 's']], ['部品', ['o', 'a', 'b']], ['性能', ['up', 'tune']], ['塗装', ['paint', 'dye', 'pat', 'fin']], ['印', ['mark', 'draw']], ['保存', ['set']]];
+const HSUB = { o: '頭', a: '腕', s: '肩', b: '背中', up: '強化', tune: '調整', paint: 'おすすめ', dye: '部分の色', pat: '模様', fin: '仕上げ', mark: '印と番号', draw: '自分で描く' };
 const signed = (n) => (n > 0 ? '+' : n < 0 ? '−' : '±') + Math.abs(n) + '%';
 Object.assign(ui, {
   part: 'a', mcol: 'c', sym: true, cur2: 0, leaf: {},
@@ -9,9 +9,11 @@ Object.assign(ui, {
     const T = $('hTabs'); HTABS.forEach(([n, L], i) => { const b = el('button', '', n); b.dataset.tab = i; b.setAttribute('role', 'tab'); b.addEventListener('click', () => { audio.sfx('ui'); this.openTab(this.leaves(i).includes(this.leaf[i]) ? this.leaf[i] : this.leaves(i)[0]); }); T.append(b); void L; });
   },
   // いまの機体で開ける小さな項目（特殊車両には、頭、腕、背中の部品がない）
-  leaves(i) { return HTABS[i][1].filter((k) => k.length > 1 || k === 's' || MODS[save.veh]); },
-  // 武器の3か所の番号。設計図の機体の肩は部品なので、ここでは -1
-  place(k) { const i = ['m1', 'm2', 's'].indexOf(k); return i < 2 || !MODS[save.veh] ? i : -1; },
+  leaves(i) { const v = save.veh; return HTABS[i][1].filter((k) => (k === 's' ? podsOf(v) > 0 : this.place(k) >= 0 ? this.place(k) < TRIG0[v].length : k.length > 1 || MODS[v])); },
+  // 武器を付ける場所の番号。武器の項目でなければ -1
+  place(k) { return /^m\d$/.test(k) ? +k[1] - 1 : -1; },
+  // 場所の名前。同じ引き金の武器がいくつもあるときは、番号を付ける
+  spot(v, i) { const T = TRIG0[v], n = T.filter((g) => g === T[i]).length; return PLACE[T[i]] + (n > 1 ? T.slice(0, i + 1).filter((g) => g === T[i]).length : ''); },
   openTab(k) { this.tab = k; this.armed = -1; const i = this.place(k); this.show(i >= 0 ? armsOf(save.side, save.veh, save.kit)[i] : ''); this.hangar(); },
   // コントローラーの LB と RB：小さな項目も順に送る
   stepTab(d) { const A = HTABS.flatMap((_, i) => this.leaves(i)), i = A.indexOf(this.tab); audio.sfx('ui'); this.openTab(A[(i + d + A.length) % A.length]); },
@@ -41,18 +43,19 @@ Object.assign(ui, {
   pal() { const L = paintsOf(save.side, save.veh), p = L[save.paint] || L[0]; return dyed({ w: UNIT[save.veh] ? UNIT[save.veh].pal.w : SIDE[save.side].beam, ...p }, save.look); },
   hueOf(k) { return k === 'mk' ? save.mark.c : k === 'mkc' ? save.mark.kc : this.pal()[k]; },
   // ── 機体・武器・部品・強化 ──
-  h_veh(L, V, S) { vehsOf(S).forEach((k) => { if (k === 'u' + (S === 'republic' ? 1 : 6)) this.sep(L, '設計図の機体。武器はカタログからも選べる'); if (k === 'ace') this.sep(L, '特殊車両。その車両の武器から3つを選ぶ'); const Q = VEH[k], x = el('span', 'h-bar'); ['装甲', '速さ', '火力'].forEach((n, j) => { const r = el('span', '', n), p = el('span', 'pips'); for (let q = 0; q < 5; q++) p.append(el('i', q < Q.bar[j] ? 'on' : '')); r.append(p); x.append(r); }); this.opt(L, V === k, vehName(S, k), Q.note, () => { save.veh = k; this.look = ''; audio.sfx('reload'); this.refitH(); }, x, MODS[k] ? this.pic(k, 'f', 0, 54, 72, true) : null).querySelector('b').append(el('i', 'h-type', Q.type)); }); },
+  h_veh(L, V, S) { let cls = ''; vehsOf(S).forEach((k) => { const Q = VEH[k]; if (Q.cls !== cls) { cls = Q.cls; this.sep(L, CLS[cls].join('。')); } const x = el('span', 'h-bar'); ['装甲', '速さ', '火力'].forEach((n, j) => { const r = el('span', '', n), p = el('span', 'pips'); for (let q = 0; q < 5; q++) p.append(el('i', q < Q.bar[j] ? 'on' : '')); r.append(p); x.append(r); }); { const r = el('span', '', '武器'); r.append(el('b', 'h-num', String(armN(k)))); x.append(r); } this.opt(L, V === k, vehName(S, k), Q.note, () => { save.veh = k; this.look = ''; audio.sfx('reload'); this.refitH(); }, x, this.pic(k, 'f', 0, 54, 72, true, S)).querySelector('b').append(el('i', 'h-type', Q.type)); }); },
   art(V, i, w, h) { return i < 5 ? this.pic(V, 'w', i, w, h) : this.pic('cat', 'w', i - 5, w, h); },
   // いま付けているメイン、サブ、肩。押すと、その場所に付けるものの一覧になる
   places(V, S) {
-    const K = save.kit, w = gunsOf(V, K), A = armsOf(S, V, K), M = MODS[V]; ['m1', 'm2', 's'].forEach((k, i) => {
-      const P = M && i === 2 ? M.s[K.s] : WPN[A[i]], b = el('button', 'w-slot' + (this.tab === k ? ' sel' : '')); b.setAttribute('aria-pressed', this.tab === k); b.setAttribute('aria-label', `${PLACE[i]}：${P.name || P.n}`); b.append(el('span', 'w-at', PLACE[i])); if (M) b.append(i < 2 ? this.art(V, w[i], 104, 42) : K.s < 5 ? this.pic(V, 's', K.s, 104, 42) : this.pic('cat', 's', K.s - 5, 104, 42)); b.append(el('b', '', P.s)); b.addEventListener('click', () => { audio.sfx('ui'); this.openTab(k); }); $('hTop').append(b);
-    });
+    const K = save.kit, w = gunsOf(V, K), A = armsOf(S, V, K), M = MODS[V], T = TRIG0[V], at = [0, 1, 2].flatMap((g) => T.map((q, i) => (q === g ? i : -1)).filter((i) => i >= 0)); if (podsOf(V)) at.push(-1); $('hTop').style.setProperty('--n', at.length > 4 ? Math.ceil(at.length / 2) : at.length); $('hTop').classList.toggle('many', at.length > 4);
+    for (const i of at) {
+      const k = i < 0 ? 's' : 'm' + (i + 1), P = i < 0 ? M.s[K.s] : WPN[A[i]], n = i < 0 ? '肩' + (podsOf(V) > 1 ? ` ×${podsOf(V)}` : '') : this.spot(V, i), b = el('button', 'w-slot' + (this.tab === k ? ' sel' : '')); b.setAttribute('aria-pressed', this.tab === k); b.setAttribute('aria-label', `${n}：${P.name || P.n}`); b.append(el('span', 'w-at', n)); if (M) b.append(i >= 0 ? this.art(V, w[i], 104, 42) : K.s < 5 ? this.pic(V, 's', K.s, 104, 42) : this.pic('cat', 's', K.s - 5, 104, 42)); b.append(el('b', '', P.s)); b.addEventListener('click', () => { audio.sfx('ui'); this.openTab(k); }); $('hTop').append(b);
+    }
   },
   // 1か所に付ける武器を選ぶ。ほかの場所に付いているものを選ぶと、2つが入れ替わる
   guns(L, V, S, at) {
-    const K = save.kit, w = gunsOf(V, K), M = MODS[V], put = (i) => { const n = [...w], j = n.indexOf(i); if (j >= 0) n[j] = n[at]; n[at] = i; K.w = n.every((q, x) => q === GUN0[V][x]) ? null : n; this.look = armsOf(S, V, K)[at]; audio.sfx('reload'); this.refitH(); };
-    for (let i = 0; i < (M ? KITN.w : 5); i++) { if (M && i === 5) this.sep(L, 'カタログの武器。どの機体にも付く'); const W = WPN[M ? wId(V, i) : (ARMS[V] || ARMS[S])[i]], j = w.indexOf(i), b = this.opt(L, j === at, W.name, W.note, () => put(i), j >= 0 && j !== at ? el('em', 'w-in', PLACE[j]) : null, M ? this.art(V, i, 90, 50) : null); if (W.no) b.querySelector('b').append(el('i', 'h-type', W.no)); if (W.both) b.querySelector('b').append(el('i', 'h-type', '両手')); }
+    const K = save.kit, w = gunsOf(V, K), M = MODS[V], put = (i) => { const n = [...w], j = n.indexOf(i); if (j >= 0) { if (!okAt(V, j, n[at])) { audio.sfx('no'); return; } n[j] = n[at]; } n[at] = i; K.w = n.every((q, x) => q === GUN0[V][x]) ? null : n; this.look = armsOf(S, V, K)[at]; audio.sfx('reload'); this.refitH(); };
+    for (let i = 0; i < (M ? KITN.w : 5); i++) { if (M && i === 5) this.sep(L, 'カタログの武器。どの機体にも付く'); if (!okAt(V, at, i)) continue; const W = WPN[M ? wId(V, i) : (ARMS[V] || ARMS[S])[i]], j = w.indexOf(i), b = this.opt(L, j === at, W.name, W.note, () => put(i), j >= 0 && j !== at ? el('em', 'w-in', this.spot(V, j)) : null, M ? this.art(V, i, 90, 50) : null); if (W.no) b.querySelector('b').append(el('i', 'h-type', W.no)); if (W.both) b.querySelector('b').append(el('i', 'h-type', '両手')); }
     if (K.w) { const R = el('div', 'h-acts'); R.append(this.act('もとの武器に戻す', () => { K.w = null; this.look = armsOf(S, V, K)[at]; audio.sfx('reload'); this.refitH(); })); L.append(R); }
   },
   hPart(L, V) { const g = this.tab; MODS[V][g].forEach((q, i) => { if (i === 5) this.sep(L, 'カタログの部品。どの機体にも付く'); const b = this.opt(L, (save.kit[g] || 0) === i, q.n, q.t, () => { save.kit[g] = i; audio.sfx('reload'); this.refitH(); }, null, i < 5 ? this.pic(V, g, i, 90, 50) : this.pic('cat', g, i - 5, 90, 50)); if (q.no) b.querySelector('b').append(el('i', 'h-type', q.no)); }); },

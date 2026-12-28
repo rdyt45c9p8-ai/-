@@ -224,29 +224,54 @@ const MODS = {
     b: [bP('mob', '標準機動パック', 'mob'), bP('jump', '高出力ジャンプスラスター', 'jump'), bP('core', 'シールド発生コア', 'core'), bP('cargo', '補助燃料・弾薬パック', 'cargo'), bP('wing', '重飛行ウイング', 'wing')],
   },
 };
+// 11号機からの4台は、ほかの機体の武器と部品から選んで組む。src は絵の場所。x で少しだけ変える
+const cp = (v, g, i, x) => ({ ...MODS[v][g][i], src: [v, g, i], ...x }), cps = (g, L) => L.map(([v, i, x]) => cp(v, g, i, x));
+MODS.u11 = {
+  w: cps('w', [['u6', 1], ['u0', 0], ['u0', 4], ['u9', 3], ['u9', 2]]), a: cps('a', [['u3', 2], ['u6', 3], ['u3', 4], ['u10', 4], ['u9', 0]]),
+  s: cps('s', [['u6', 0], ['u9', 1], ['u6', 1], ['u9', 2], ['u3', 3]]), b: cps('b', [['u6', 3], ['u6', 0], ['u9', 2], ['u6', 1], ['u6', 4]]),
+};
+MODS.u12 = {
+  w: cps('w', [['u4', 3, { name: '電光カービン', s: '電光銃', note: 'たった1つの武器。走りながらでもよく当たり、重くて速い', dmg: 46, st: 17, ammo: 16, rt: 0.42, cd: 0.34 }], ['u2', 1], ['u2', 0], ['u7', 2], ['u2', 4]]), a: cps('a', [['u7', 0], ['u2', 0], ['u7', 2], ['u8', 0], ['u2', 3]]),
+  s: cps('s', [['u7', 1], ['u8', 0], ['u8', 1], ['u7', 2], ['u8', 4]]), b: cps('b', [['u7', 2], ['u7', 4], ['u2', 1], ['u8', 0], ['u7', 0]]),
+};
+MODS.u13 = {
+  w: cps('w', [['u3', 3], ['u9', 1], ['u1', 1], ['u9', 4], ['u5', 4]]), a: cps('a', [['u5', 0], ['u5', 1], ['u9', 0], ['u6', 3], ['u9', 1]]),
+  s: cps('s', [['u9', 3], ['u5', 2], ['u9', 1], ['u6', 4], ['u5', 3]]), b: cps('b', [['u9', 2], ['u9', 0], ['u5', 3], ['u9', 1], ['u9', 4]]),
+};
+MODS.u14 = {
+  w: cps('w', [['u5', 2], ['u8', 3], ['u10', 2], ['u9', 4], ['u7', 3]]), a: cps('a', [['u10', 3], ['u7', 3], ['u8', 3], ['u5', 3], ['u7', 0]]),
+  s: cps('s', [['u5', 1], ['u8', 3], ['u5', 2], ['u7', 1], ['u8', 4]]), b: cps('b', [['u5', 1], ['u7', 2], ['u5', 0], ['u10', 4], ['u5', 4]]),
+};
 for (const v in MODS) MODS[v].o = HEADS;
 // 選んだ部品の効果をまとめる
+const addMod = (m, e) => { for (const k in e) m[k] = MOD0[k] === 1 ? m[k] * e[k] : Math.max(m[k], e[k]); return m; };
 function modOf(v, kit) {
-  const m = { ...MOD0 }, M = MODS[v]; if (!M) return m; for (const g of ['o', 'a', 'b']) { const e = M[g][kit[g] || 0].e; for (const k in e) m[k] = MOD0[k] === 1 ? m[k] * e[k] : Math.max(m[k], e[k]); } return m;
+  const m = { ...MOD0 }, M = MODS[v]; if (VEH[v].e) addMod(m, VEH[v].e); if (M) for (const g of ['o', 'a', 'b']) addMod(m, M[g][kit[g] || 0].e); return m;
 }
 // 設計図の機体を乗れる機体の表に加える
-const uv = (no, name, en, side, type, note, ult, o, K, bar) => { const D = UNIT['u' + no], s = (D.H / 24) * 1.04; VEH['u' + no] = { name, en, side, type, note, ult, unit: 1, gun: o.w === undefined, ultW: o.w, K: { r: 3.7 * s * lerp(1, D.W / D.H / 0.625, 0.7), h: 15.4 * s, turn: 7, scale: s, cam: [33.5 * s + 1.5, 15 * s], eye: 10.6 * s, ...K }, bar }; };
-uv(1, 'アサルト', 'ASSAULT', 'republic', '1号機・突撃', '攻守のつり合いがよい。どの距離でも戦える', 'フルアサルト', {}, { hp: 1080, walk: 26, boost: 68, poise: 150 }, [3, 3, 3]);
-uv(2, 'リーコン', 'RECON', 'republic', '2号機・偵察', '小さくて速い。敵を見つけ、印をつけて弱らせる', '疾風一閃', { w: 4 }, { hp: 880, walk: 35, boost: 92, poise: 110, turn: 9 }, [2, 5, 2]);
-uv(3, 'ファイアサポート', 'FIRE SUPPORT', 'republic', '3号機・火力支援', '後ろから大砲で支える。足は遅め', '全門斉射', {}, { hp: 1280, walk: 20, boost: 52, poise: 240, turn: 5.4 }, [4, 2, 5]);
-uv(4, 'スナイパー', 'SNIPER', 'republic', '4号機・狙撃', '遠くから一発でしとめる。近づかれると弱い', '千里眼', {}, { hp: 930, walk: 27, boost: 70, poise: 110 }, [2, 3, 5]);
-uv(5, 'ヴァンガード', 'VANGUARD', 'republic', '5号機・前衛', '大盾と剣で斬りこむ。格闘がとても強い', '灼熱一閃', { w: 0 }, { hp: 1280, walk: 29, boost: 80, poise: 210 }, [4, 4, 4]);
-uv(6, 'シージデストロイヤー', 'SIEGE DESTROYER', 'empire', '6号機・攻城', '両腕の砲で街ごと壊す。重くて倒れにくい', '攻城一斉射', {}, { hp: 1560, walk: 18, boost: 45, poise: 360, heavy: true, turn: 4.6 }, [5, 1, 5]);
-uv(7, 'インターセプター', 'INTERCEPTOR', 'empire', '7号機・迎撃', '翼で空を駆ける。いちばん速い', '紅蓮一閃', { w: 0 }, { hp: 880, walk: 34, boost: 100, poise: 120, turn: 9 }, [2, 5, 3]);
-uv(8, 'ステルス', 'STEALTH', 'empire', '8号機・電子戦', '姿を消し、敵の狙いを狂わせる。不意打ちが得意', '影縫い', { w: 3 }, { hp: 940, walk: 32, boost: 84, poise: 120, turn: 8 }, [2, 4, 4]);
-uv(9, 'ジャガーノート', 'JUGGERNAUT', 'empire', '9号機・重装', 'いちばん硬い。ハンマーで地面ごと叩き割る', '最後の砦', {}, { hp: 1820, walk: 16, boost: 41, poise: 440, heavy: true, turn: 4.2 }, [5, 1, 4]);
-uv(10, 'エリートストライカー', 'ELITE STRIKER', 'empire', '10号機・指揮官', '親衛隊の隊長機。すべてが高い水準にある', '終の一太刀', { w: 2 }, { hp: 1250, walk: 28, boost: 78, poise: 220 }, [4, 4, 4]);
-uv(0, 'スタンダード', 'STANDARD', 'both', '標準機', 'すべての元になった機体。部品を付け替えて育てる', '全門斉射', {}, { hp: 1020, walk: 25, boost: 65, poise: 150 }, [3, 3, 3]);
+const uv = (no, name, en, side, type, note, ult, o, K, bar, x) => { const D = UNIT['u' + no], s = (D.H / 24) * 1.04; VEH['u' + no] = { name, en, side, type, note, ult, unit: 1, gun: o.w === undefined, ultW: o.w, K: { r: 3.7 * s * lerp(1, D.W / D.H / 0.625, 0.7), h: 15.4 * s, turn: 7, scale: s, cam: [33.5 * s + 1.5, 15 * s], eye: 10.6 * s, ...K }, bar, ...x }; };
+// cls：L 軽量、M 中量、H 重量、S 特殊車両。fk は1つ1つの武器の威力（たくさん積むほど下げてある）、e は機体がはじめから持つ効果
+uv(1, 'アサルト', 'ASSAULT', 'republic', '1号機・突撃', '攻守のつり合いがよい。どの距離でも戦える', 'フルアサルト', {}, { hp: 1100, walk: 26, boost: 68, poise: 150 }, [3, 3, 3], { cls: 'M' });
+uv(2, 'リーコン', 'RECON', 'republic', '2号機・偵察', '武器は1つだけ。そのぶん身軽で、敵に印をつけて弱らせる', '疾風一閃', { w: 4 }, { hp: 780, walk: 40, boost: 106, poise: 100, turn: 9 }, [2, 5, 2], { cls: 'L', fk: 1.35, e: { dashC: 0.8 } });
+uv(3, 'ファイアサポート', 'FIRE SUPPORT', 'republic', '3号機・火力支援', 'メインの大砲を2つ積んで、後ろから支える。足は遅い', '全門斉射', {}, { hp: 1420, walk: 18, boost: 46, poise: 260, turn: 5 }, [4, 2, 5], { cls: 'H', fk: 0.86 });
+uv(4, 'スナイパー', 'SNIPER', 'republic', '4号機・狙撃', '遠くから一発でしとめる。装甲はとてもうすい', '千里眼', {}, { hp: 760, walk: 27, boost: 70, poise: 100 }, [1, 3, 5], { cls: 'M', fk: 1.25, e: { spd: 1.15 } });
+uv(5, 'ヴァンガード', 'VANGUARD', 'republic', '5号機・前衛', '大盾と剣で斬りこむ。格闘がとても強い', '灼熱一閃', { w: 0 }, { hp: 1320, walk: 29, boost: 82, poise: 210 }, [4, 4, 4], { cls: 'M' });
+uv(6, 'シージデストロイヤー', 'SIEGE DESTROYER', 'empire', '6号機・攻城', 'メインもサブも2つずつ。街ごと壊すが、とても遅い', '攻城一斉射', {}, { hp: 1720, walk: 14, boost: 37, poise: 380, heavy: true, turn: 4 }, [5, 1, 5], { cls: 'H', fk: 0.72 });
+uv(7, 'インターセプター', 'INTERCEPTOR', 'empire', '7号機・迎撃', '肩の装備を捨てて、翼で空を駆ける', '紅蓮一閃', { w: 0 }, { hp: 820, walk: 37, boost: 114, poise: 110, turn: 9 }, [2, 5, 3], { cls: 'L', e: { air: 1.15, jumpC: 0.7 } });
+uv(8, 'ステルス', 'STEALTH', 'empire', '8号機・電子戦', '姿を消し、敵の狙いを狂わせる。不意打ちが得意', '影縫い', { w: 3 }, { hp: 880, walk: 33, boost: 88, poise: 120, turn: 8 }, [2, 4, 4], { cls: 'M' });
+uv(9, 'ジャガーノート', 'JUGGERNAUT', 'empire', '9号機・重装', '重くて硬く、倒れない。ハンマーで地面ごと叩き割る', '最後の砦', {}, { hp: 2150, walk: 15, boost: 39, poise: 480, heavy: true, turn: 4 }, [5, 1, 4], { cls: 'H' });
+uv(10, 'エリートストライカー', 'ELITE STRIKER', 'empire', '10号機・指揮官', '親衛隊の隊長機。肩の装備を2回続けて使える', '終の一太刀', { w: 2 }, { hp: 1260, walk: 28, boost: 78, poise: 220 }, [4, 4, 4], { cls: 'M' });
+uv(0, 'スタンダード', 'STANDARD', 'both', '標準機', 'すべての元になった機体。部品を付け替えて育てる', '全門斉射', {}, { hp: 1040, walk: 25, boost: 65, poise: 150 }, [3, 3, 3], { cls: 'M' });
+uv(11, 'アーセナル', 'ARSENAL', 'both', '11号機・重武装', '武器を8つも積んだ動く火薬庫。火力はすさまじいが、いちばん遅い', '全門斉射', {}, { hp: 1580, walk: 10, boost: 27, poise: 420, heavy: true, turn: 3 }, [4, 1, 5], { cls: 'H', fk: 0.6, e: { dashC: 1.35 } });
+uv(12, 'スプリンター', 'SPRINTER', 'both', '12号機・高速', '武器は1つ、装甲は紙。そのかわり、だれも追いつけない', '疾風一閃', { w: 4 }, { hp: 560, walk: 48, boost: 136, dash: 190, poise: 80, turn: 11 }, [1, 5, 2], { cls: 'L', fk: 1.6, e: { dashC: 0.55, regen: 1.3 } });
+uv(13, 'バスティオン', 'BASTION', 'both', '13号機・要塞', 'いちばん硬い、歩く城壁。前からの攻撃はほとんど通さない', '最後の砦', {}, { hp: 2700, walk: 16, boost: 36, poise: 620, heavy: true, turn: 3.8 }, [5, 1, 2], { cls: 'H', e: { front: 0.78, guardC: 0.35 } });
+uv(14, 'ベルセルク', 'BERSERK', 'both', '14号機・格闘', '撃つ武器を持たない。飛びこんで、斬って、斬り続ける', '終の一太刀', { w: 0 }, { hp: 1400, walk: 33, boost: 96, poise: 260, turn: 9 }, [4, 4, 5], { cls: 'M', cut: 1, e: { winch: 1, reach: 2.5, dashC: 0.7, melee: 1.15 } });
 // 物語のエース機（相手の陣営の隊長が乗る）
 const RIVAL = { republic: 'u5', empire: 'u10' };
-// 陣営で選べる機体の順番
-const vehsOf = (side) => [...(side === 'republic' ? ['u1', 'u2', 'u3', 'u4', 'u5'] : ['u6', 'u7', 'u8', 'u9', 'u10']), 'u0', 'ace', 'tank', 'jet', 'spider', 'wheel', 'titan'];
-const paintsOf = (side, v) => (UNIT[v] ? [UNIT[v].pal, ...PAINTS[side]] : PAINTS[side]);
+// 陣営で選べる機体の順番（中量、軽量、重量、特殊車両）
+const CLS = { M: ['中量機', 'つり合いがよく、扱いやすい'], L: ['軽量機', '速いが、もろい。武器は少ない'], H: ['重量機', '硬くて武器が多いが、遅い'], S: ['特殊車両', 'その車両の武器5種から選ぶ'] };
+const vehsOf = (side) => (side === 'republic' ? ['u1', 'u5', 'u4', 'u0', 'u14', 'u2', 'u12', 'u3', 'u13', 'u11'] : ['u10', 'u8', 'u0', 'u14', 'u7', 'u12', 'u6', 'u9', 'u13', 'u11']).concat('ace', 'wheel', 'jet', 'spider', 'tank', 'titan');
+const paintsOf = (side, v) => (UNIT[v] ? [UNIT[v].name ? { ...UNIT[v].pal, name: UNIT[v].name } : UNIT[v].pal, ...PAINTS[side]] : PAINTS[side]);
 // 自分で決めた色を、選んだ塗装に重ねる。関節の色は暗い部分にも、目の色は噴射口にも使う
 const dyed = (pal, l) => { const o = { ...pal, ...l.c }; if (l.c.f) o.d = '#' + col(l.c.f).multiplyScalar(0.28).getHexString(); if (l.c.g) o.h = l.c.g; return o; };
 const vehModel = (side, v, paint = 0, kit = {}, look = null) => {
@@ -256,11 +281,20 @@ const vehModel = (side, v, paint = 0, kit = {}, look = null) => {
 // 調整の効果を、部品の効果に重ねる（1つ上げるごとに、よくなる所と悪くなる所がある）
 const tuned = (M, t) => { if (!t || !t.some(Boolean)) return M; const [w, f, e] = t, m = { ...M }; m.hp *= 1 + w * 0.07; m.poise *= 1 + w * 0.08; m.walk *= 1 - w * 0.06; m.boost *= 1 - w * 0.06; m.dashV *= 1 - w * 0.03; m.fire = 1 + f * 0.06; m.slash = 1 - f * 0.1; m.en *= 1 + e * 0.12; m.regen *= 1 - e * 0.13; return m; };
 const KIT0 = { o: 0, a: 0, s: 0, b: 0, w: null };
-// はじめから付いている武器。[メイン, サブ]、特殊車両は [メイン, サブ, 肩]
-const GUN0 = { u0: [0, 3], u1: [0, 3], u2: [0, 4], u3: [0, 3], u4: [0, 3], u5: [0, 1], u6: [0, 1], u7: [0, 4], u8: [1, 3], u9: [0, 1], u10: [0, 2], ace: [0, 1, 4], tank: [0, 1, 2], jet: [0, 3, 1], spider: [0, 3, 4], wheel: [0, 3, 1], titan: [0, 4, 3] };
+// 武器の数と、それぞれを撃つ引き金（TRIG0：0=メイン、1=サブ、2=肩）は機体ごとに違う。設計図の機体は、1つめを右手、2つめを左手に持ち、3つめからは背中と腰に積む
+const TRIG0 = { u0: [0, 1], u1: [0, 1], u2: [0], u3: [0, 1, 0], u4: [0, 1], u5: [0, 1], u6: [0, 1, 0, 1], u7: [0, 1], u8: [0, 1], u9: [0, 1], u10: [0, 1], u11: [0, 1, 0, 1, 0, 1], u12: [0], u13: [0], u14: [0, 1], ace: [0, 1, 2], tank: [0, 0, 1, 2], jet: [0, 1], spider: [0, 1, 2], wheel: [0, 1], titan: [0, 1, 1, 2, 2] };
+// 設計図の機体が、続けて使える肩の装備の数
+const PODN = { u7: 0, u10: 2, u11: 2, u12: 0 }, podsOf = (v) => (MODS[v] ? PODN[v] ?? 1 : 0);
+const armN = (v) => TRIG0[v].length + podsOf(v);
+const GUN0 = { u0: [0, 3], u1: [0, 3], u2: [3], u3: [0, 3, 2], u4: [0, 3], u5: [0, 1], u6: [1, 4, 2, 3], u7: [0, 4], u8: [1, 3], u9: [0, 1], u10: [0, 2], u11: [0, 1, 2, 3, 4, 7], u12: [0], u13: [0], u14: [0, 1], ace: [0, 1, 4], tank: [0, 1, 3, 2], jet: [0, 1], spider: [0, 3, 4], wheel: [0, 1], titan: [0, 1, 4, 3, 2] };
+// 背中と腰には、剣と、両手で使う武器は積めない
+const okAt = (v, at, i) => !MODS[v] || at < 2 || !(WPN[wId(v, i)].both || WPN[wId(v, i)].k === 'melee');
 // その機体で使える番号だけでできていれば、選んだ武器を返す
-const gunsOf = (v, kit) => { const D = GUN0[v], N = MODS[v] ? KITN.w : 5, w = kit && kit.w; return w && w.length === D.length && w.every((i) => i < N) ? w : D; };
+const gunsOf = (v, kit) => { const D = GUN0[v], N = MODS[v] ? KITN.w : 5, w = kit && kit.w; return w && w.length === D.length && w.every((i, at) => i < N && okAt(v, at, i)) ? w : D; };
 // 敵と味方の部品はでたらめに選ぶ。武器は、もとの武器とカタログの武器をまぜる。近くでしか使えない武器だけにはしない
 const randKit = (v) => {
-  const r = (n) => (Math.random() * n) | 0, g = () => (Math.random() < 0.4 ? 5 + r(KITN.w - 5) : r(5)), far = (i) => { const W = wId(v, i); return WPN[W].k !== 'melee' && WPN[W].rng[1] >= 100; }, w = [g(), g()]; if (MODS[v]) for (let i = 0; i < 40 && (w[0] === w[1] || !w.some(far)); i++) w[i % 2] = g(); return { o: r(KITN.o), a: r(KITN.a), s: r(KITN.s), b: r(KITN.b), w: MODS[v] ? w : null };
+  const r = (n) => (Math.random() * n) | 0, g = () => (Math.random() < 0.4 ? 5 + r(KITN.w - 5) : r(5)), far = (i) => { const W = WPN[wId(v, i)]; return W.k !== 'melee' && W.rng[1] >= 100; }, w = []; if (!MODS[v]) return { o: 0, a: 0, s: 0, b: 0, w: null };
+  // 格闘だけの機体は、もとの剣のまま
+  const n = GUN0[v].length, own = VEH[v].cut; for (let k = 0; k < 60 && !own; k++) { w.length = 0; for (let at = 0; at < n; at++) { let i = g(); for (let q = 0; q < 40 && (w.includes(i) || !okAt(v, at, i)); q++) i = g(); w.push(i); } if (w.some(far)) break; }
+  return { o: r(KITN.o), a: r(KITN.a), s: r(KITN.s), b: r(KITN.b), w: own ? null : w };
 };

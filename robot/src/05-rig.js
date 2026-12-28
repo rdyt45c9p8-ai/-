@@ -28,7 +28,7 @@ class Rig {
     const g = (n) => model.bones[model.idx[n]];
     if (g('shinL')) { this.L1 = -g('shinL').y; this.L2 = -g('footL').y; this.hip0 = g('hips').y; this.hy = g('thighL').y; this.pk = model.o.man ? this.hip0 / 11.6 : 1; }
     this.bd = model.o.drop || 0; this.fo = model.o.foot || 0; if (this.has('saber')) { this.bone('saber').rotation.x = PI / 2; this.bone('saberL').rotation.x = PI / 2; }
-    this.blades = [];
+    if (model.o.guns) model.o.guns.forEach((q, i) => { if (i > 1) this.bone('gux_' + q.id).rotation.x = -PI / 2; }); this.blades = [];
     if (o.blade) for (const [b, on] of [['saber', 1], ['saberL', o.dual]]) if (on) {
       const len = o.bladeLen || 11, c = col(o.blade);
       const core = new THREE.Mesh(bladeGeometry(len, 0.17), new THREE.MeshBasicMaterial({ color: col('#ffffff').lerp(c, 0.18).multiplyScalar(2.2) }));
@@ -118,9 +118,11 @@ class Rig {
   }
   // 持っている武器を見せる。右手のメインと左手のサブは出したままで、両手で使う武器のときだけ、もう一方をしまう。fist は左腕で殴るとき
   hold(id, fist = false) {
-    const A = this.model.arms, B = this.model.arms2 || {}, G = this.model.o.guns; this.fist = fist; if (G) { const on = G.find((q) => q.id === id) || G[0], [M, S] = G; this.show(A[M.id], !S.two || on === M); this.show(B[S.id], (!M.two || on === S) && !fist); if (M.two) this.show(B[M.id], on === M && !fist); if (S.two) this.show(A[S.id], on === S); this.show('shield', !on.two || fist); this.held = on.id; return; }
+    const A = this.model.arms, B = this.model.arms2 || {}, G = this.model.o.guns; this.fist = fist; if (G) { const on = G.find((q) => q.id === id) || G[0], [M, S] = G; this.show(A[M.id], !S || !S.two || on === M); if (S) this.show(B[S.id], (!M.two || on === S) && !fist); if (M.two) this.show(B[M.id], on === M && !fist); if (S && S.two) this.show(A[S.id], on === S); this.show('shield', !on.two || fist); this.held = on.id; return; }
     if (this.held && !A[id]) return; const on = A[id] ? id : Object.keys(A)[0]; for (const k in A) this.show(A[k], k === on); this.held = on;
   }
+  // 背中と腰に積んだ武器を、狙いの高さに向ける。撃つと後ろへ下がる
+  mounts(L, ap, dt) { for (let i = 2; i < L.length; i++) { const n = 'gux_' + L[i].id, b = this.bone(n), d = this.model.bones[this.model.idx[n]]; b.rotation.x = damp(b.rotation.x, -PI / 2 - ap, 9, dt); b.position.z = d.z - L[i].kb * 0.9; } }
   // ガトリングの銃身は、骨ごと少し揺らして回っているように見せる
   spinGun(id, a) { const b = this.model.arms[id] || (this.model.arms2 || {})[id]; if (b) { const B = this.bone(b); this.sg = (this.sg || 0) + a; B.position.x = Math.sin(this.sg * 3) * Math.min(0.05, a * 0.1); } }
   setBlades(on, dt, color) {

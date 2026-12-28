@@ -1,12 +1,12 @@
 // ───────── 乗れる機体：動き方も武器も1台ごとに違う ─────────
 // hp=耐久, walk/boost=速さ, r/h=大きさ, turn=旋回, cam=[カメラの距離, 高さ], eye=照準の高さ
 const VEH = {
-  ace: { type: '歩行機', note: '光の剣で3段まで斬れる。何でもこなす', blade: true, ult: '一閃', K: { hp: 1000, walk: 25, boost: 66, r: 4.2, h: 16, turn: 7, poise: 130, scale: 1, cam: [35, 15.5], eye: 11 }, bar: [3, 3, 3] },
-  tank: { name: 'サンドレイ', en: 'SANDRAY', type: 'ホバー戦車', note: '砲塔が全周に回る。走りながら別の向きを撃てる', build: buildTank, ult: '全門斉射', gun: true, K: { hp: 1350, walk: 30, boost: 60, r: 5.6, h: 8.6, turn: 3.6, poise: 230, scale: 1.2, cam: [34, 13], eye: 6.4, turret: true, hover: true }, bar: [4, 3, 4] },
-  jet: { name: 'ヴェスパー', en: 'VESPER', type: '戦闘機', note: 'ずっと空を飛ぶ。速いが、装甲はうすい', build: buildJet, ult: '流星突撃', K: { hp: 760, walk: 46, boost: 104, r: 4.6, h: 8, turn: 6, poise: 110, scale: 1.1, cam: [37, 13], eye: 5, fly: true }, bar: [2, 5, 3] },
-  spider: { name: 'アラクネ', en: 'ARACHNE', type: '六脚機', note: '建物や岩の壁を登れる。敵を止める武器が多い', build: buildSpider, ult: '全門斉射', gun: true, K: { hp: 1080, walk: 31, boost: 62, r: 5.6, h: 11.5, turn: 6, poise: 190, scale: 1, cam: [37, 15.5], eye: 10.4, climb: true }, bar: [3, 3, 4] },
-  wheel: { name: 'ロンド', en: 'RONDO', type: '一輪機', note: 'いちばん速く走る。近くを駆け抜けて戦う', build: buildWheel, ult: '流星突撃', K: { hp: 820, walk: 46, boost: 112, r: 4.4, h: 12, turn: 9, poise: 120, scale: 1.08, cam: [34, 14.5], eye: 6.6 }, bar: [2, 5, 3] },
-  titan: { name: 'ドルメン', en: 'DOLMEN', type: '重砲撃機', note: '足は遅い。火力と装甲は6台でいちばん高い', build: buildTitan, ult: '全門斉射', gun: true, K: { hp: 1800, walk: 17, boost: 40, r: 6.2, h: 19, turn: 4.2, poise: 420, scale: 1.16, cam: [42, 19], eye: 13.5, heavy: true, both: true }, bar: [5, 1, 5] },
+  ace: { cls: 'S', type: '歩行機', note: '光の剣で3段まで斬れる。何でもこなす', blade: true, ult: '一閃', K: { hp: 1000, walk: 25, boost: 66, r: 4.2, h: 16, turn: 7, poise: 130, scale: 1, cam: [35, 15.5], eye: 11 }, bar: [3, 3, 3] },
+  tank: { cls: 'S', fk: 0.92, name: 'サンドレイ', en: 'SANDRAY', type: 'ホバー戦車', note: '武器は4つ。走りながら別の向きを撃てる', build: buildTank, ult: '全門斉射', gun: true, K: { hp: 1380, walk: 29, boost: 60, r: 5.6, h: 8.6, turn: 3.6, poise: 230, scale: 1.2, cam: [34, 13], eye: 6.4, turret: true, hover: true }, bar: [4, 3, 4] },
+  jet: { cls: 'S', fk: 1.1, name: 'ヴェスパー', en: 'VESPER', type: '戦闘機', note: 'ずっと空を飛ぶ。武器は2つ、装甲はうすい', build: buildJet, ult: '流星突撃', K: { hp: 740, walk: 48, boost: 110, r: 4.6, h: 8, turn: 6, poise: 110, scale: 1.1, cam: [37, 13], eye: 5, fly: true }, bar: [2, 5, 3] },
+  spider: { cls: 'S', name: 'アラクネ', en: 'ARACHNE', type: '六脚機', note: '建物や岩の壁を登れる。敵を止める武器が多い', build: buildSpider, ult: '全門斉射', gun: true, K: { hp: 1080, walk: 31, boost: 62, r: 5.6, h: 11.5, turn: 6, poise: 190, scale: 1, cam: [37, 15.5], eye: 10.4, climb: true }, bar: [3, 3, 4] },
+  wheel: { cls: 'S', fk: 1.15, name: 'ロンド', en: 'RONDO', type: '一輪機', note: '武器は2つ。近くを駆け抜けて戦う', build: buildWheel, ult: '流星突撃', K: { hp: 800, walk: 47, boost: 118, r: 4.4, h: 12, turn: 9, poise: 120, scale: 1.08, cam: [34, 14.5], eye: 6.6 }, bar: [2, 5, 3] },
+  titan: { cls: 'S', fk: 0.8, name: 'ドルメン', en: 'DOLMEN', type: '重砲撃機', note: '武器を5つとも積んで歩く。火力は高いが、足は遅い', build: buildTitan, ult: '全門斉射', gun: true, K: { hp: 1850, walk: 13, boost: 33, r: 6.2, h: 19, turn: 4.2, poise: 420, scale: 1.16, cam: [42, 19], eye: 13.5, heavy: true, both: true }, bar: [5, 1, 5] },
 };
 const vehName = (side, v) => VEH[v].name || SIDE[side].ace;
 const vehEn = (side, v) => VEH[v].en || SIDE[side].aceEn;
