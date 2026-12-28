@@ -1,8 +1,8 @@
 // ───────── 対戦：CPUとの1対1と、1台の画面を分ける2人対戦 ─────────
-// 機体ごとの耐久の調整。機体どうしを総当たりで戦わせた結果から決めた（1より大きいと打たれ強い）
-const BALANCE = {};
+// 機体ごとの強さの調整。AIどうしの総当たりの結果から決めた。平方根を、耐久と攻撃力の両方にかける
+const BALANCE = { ace: 1.92, tank: 1.67, jet: 1.56, spider: 0.9, wheel: 1.93, titan: 0.53, u0: 0.96, u1: 0.89, u2: 1.27, u3: 0.66, u4: 1.25, u5: 0.75, u6: 0.56, u7: 1.14, u8: 0.88, u9: 0.46, u10: 0.82 };
 // CPUの攻撃の強さ（難しさごと）と、勝ったときの資金
-const CPU_DMG = [0.4, 0.62, 0.9], CPU_PAY = [300, 600, 1200], NET_PAY = 900, VS_HP = 1.7;
+const CPU_DMG = [0.4, 0.62, 0.9], CPU_PAY = [300, 600, 1200], NET_PAY = 900, VS_HP = 2.8;
 const VS_STAGES = ['city', 'night', 'desert', 'ice', 'moon'];
 const versus = {
   mission() { return { versus: true, stage: save.vs.stage, name: '対戦', goal: `${(save.vs.net && net.rule || save.vs).need}本先取`, song: 'battle', run: match }; },
@@ -25,7 +25,7 @@ const versus = {
   round(g) {
     const V = g.vs, D = 66; g.wipe(); V.round++; V.t = V.time; V.live = false; V.end = null; V.ko = 0; V.ready = false; if (V.net) V.go = V.goR >= V.round; g.slow = g.stop = 0; g.player = null;
     const at = () => { const a = rand(TAU); return [-1, 1].map((k) => g.free(Math.sin(a) * D * k, Math.cos(a) * D * k, 0, 24, 0, PI, 12)); }, Q = V.net ? net.same(at) : at(); if (V.net && !net.host) Q.reverse();
-    V.m = [0, 1].map((i) => { const q = Q[i], o = this.machine(i), hum = !i || V.two || V.net; const m = g.spawn('ace', o.side, i, q.x, q.z, { ...o, player: hum, dropT: 1.3, here: false, net: !!i && V.net, wire: !i && V.net, vs: { hp: VS_HP * (BALANCE[o.veh] || 1), dmg: hum ? 1 : CPU_DMG[V.lv] } }); m.no = i; m.stat = V.st[i]; return m; });
+    V.m = [0, 1].map((i) => { const q = Q[i], o = this.machine(i), hum = !i || V.two || V.net, k = Math.sqrt(BALANCE[o.veh] || 1); const m = g.spawn('ace', o.side, i, q.x, q.z, { ...o, player: hum, dropT: 1.3, here: false, net: !!i && V.net, wire: !i && V.net, vs: { hp: VS_HP * k, dmg: (hum ? 1 : CPU_DMG[V.lv]) * k } }); m.no = i; m.stat = V.st[i]; return m; });
     trimUnits(new Set(V.m.map((m) => m.model))); V.m.forEach((m, i) => { const e = V.m[1 - i]; m.yaw = Math.atan2(e.pos.x - m.pos.x, e.pos.z - m.pos.z); });
     g.seats.forEach((s, i) => { const m = V.m[i], o = s === g.seat ? g : s; s.m = m; m.seat = s; o.player = m; Object.assign(o, { camYaw: m.yaw, camPitch: -0.12, look: 9, shk: 0, fovKick: 0, seenT: [] }); o.anchor.copy(m.pos); s.hud.reset(); s.hud.dk = ''; s.hud.hl = 1; s.hud.rack(m); if (!V.two) s.hud.boss(V.m[1]); s.hud.el.play.dataset.side = m.side; s.inp.reset(); });
     // 1人のときは相手、自分の順に映す。2人のときは自分の機体を映す

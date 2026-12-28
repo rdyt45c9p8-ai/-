@@ -13,7 +13,7 @@ const js = readdirSync(join(root, 'src')).filter((f) => /^\d\d[a-z]?-.*\.js$/.te
 const cells = JSON.parse(readFileSync(join(root, 'blueprints', 'cells.json'), 'utf8'));
 for (const k in cells) cells[k].i = 'data:image/webp;base64,' + readFileSync(join(root, 'blueprints', k + '.webp')).toString('base64');
 // オンライン対戦で、ブラウザどうしをつなぐときだけ読みこむ
-const peer = '/* PeerJS 1.5.4 — MIT License — https://peerjs.com */\n' + readFileSync(join(root, 'node_modules/peerjs/dist/peerjs.min.js'), 'utf8').replace(/\/\/# sourceMappingURL.*/, '');
+const peer = '/* PeerJS 1.5.4 — Copyright (c) 2015 Michelle Bu and Eric Zhang — MIT License — https://peerjs.com */\n' + readFileSync(join(root, 'node_modules/peerjs/dist/peerjs.min.js'), 'utf8').replace(/\/\/# sourceMappingURL.*/, '');
 const safe = (s) => s.replace(/<\/script/gi, '<\\/script');
 const html = read('page.html')
   .replace('/*__CSS__*/', () => read('style.css'))
