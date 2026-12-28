@@ -4893,18 +4893,22 @@ audio.step16 = function (s, song, chords, mel) {
 
 // ════════ 02b-voice.js ════════
 // ───────── 声：パイロットのせりふ。音は index.html の中にあり、使うときにほどく ─────────
+// サーバー付きのページ（site/）では、音は /voice/ の mp3 で、VOICE には大きさ（バイト）だけが入っている
 const V_RATE = 40000; // 声のファイルの1秒あたりの大きさ（ビット）
 const voice = {
   bank: new Map(), now: null,
   has(id, key) { return !!(VOICE[id] && VOICE[id][key]); },
   // だいたいの長さ（秒）
-  len(id, key) { return this.has(id, key) ? (VOICE[id][key].length * 0.75 * 8) / V_RATE : 0; },
+  len(id, key) { const v = VOICE[id] && VOICE[id][key]; return v ? ((v.length ? v.length * 0.75 : v) * 8) / V_RATE : 0; },
   // いま、この強さのせりふを言えるか。強い（大事な）せりふは、弱いせりふを止めて言う
   free(pri) { return !this.now || performance.now() > this.now.end || this.now.pri < pri; },
   buf(id, key) {
     const k = id + '_' + key, B = this.bank; let p = B.get(k); if (p) { B.delete(k); B.set(k, p); return p; }
-    p = new Promise((ok, no) => { const s = atob(VOICE[id][key]), u = new Uint8Array(s.length); for (let i = 0; i < u.length; i++) u[i] = s.charCodeAt(i); audio.ctx.decodeAudioData(u.buffer, ok, no); }); p.catch(() => B.delete(k)); B.set(k, p); if (B.size > 40) B.delete(B.keys().next().value); return p;
+    const v = VOICE[id][key], raw = v.length ? Promise.resolve().then(() => { const s = atob(v), u = new Uint8Array(s.length); for (let i = 0; i < u.length; i++) u[i] = s.charCodeAt(i); return u.buffer; }) : fetch(`/voice/${id}_${key}.mp3`).then((r) => { if (!r.ok) throw new Error('voice ' + r.status); return r.arrayBuffer(); });
+    p = raw.then((u) => new Promise((ok, no) => audio.ctx.decodeAudioData(u, ok, no))); p.catch(() => B.delete(k)); B.set(k, p); if (B.size > 40) B.delete(B.keys().next().value); return p;
   },
+  // 出番の前に用意しておく（別のファイルから読むときに、出おくれないように）
+  warm(id) { if (audio.ctx && VOICE[id]) for (const k of ['go', 'sel', 'k1', 'k2', 'mel', 'hurt', 'low', 'awk', 'ult']) if (this.has(id, k)) this.buf(id, k); },
   // radio：無線を通した声。戻り値は長さ（鳴らせないときは 0）
   play(id, key, { pri = 5, radio = false, vol = 1 } = {}) {
     const a = audio; if (!a.ready || !a.vo || a.ctx.state !== 'running' || !(save.opt.voice > 0) || !this.has(id, key) || !this.free(pri)) return 0;
@@ -8392,7 +8396,7 @@ const versus = {
     V.m = T.map((t, i) => {
       const o = K[i], q = Q[i], hum = V.hum[i], far = V.net && V.own[i] !== net.me, E = V.edge[i] ? ODDS : { hp: 1, dmg: 1 }; const m = g.spawn('ace', o.side, t, q.x, q.z, { ...o, player: hum, dropT: 1.3, here: false, net: far, wire: V.net && !far, vs: { hp: VS_HP * evenHp(o.veh) * E.hp, dmg: (hum ? 1 : CPU_DMG[V.lv]) * evenAtk(o.veh) * E.dmg } }); if (hum || far) m.brain = null; m.no = i; m.stat = V.st[i]; m.tag = V.tag[i]; return m;
     });
-    trimUnits(new Set(V.m.map((m) => m.model))); V.m.forEach((m) => { const e = V.m.filter((q) => q.team !== m.team).sort((a, b) => a.pos.distanceTo(m.pos) - b.pos.distanceTo(m.pos))[0]; m.yaw = Math.atan2(e.pos.x - m.pos.x, e.pos.z - m.pos.z); });
+    trimUnits(new Set(V.m.map((m) => m.model))); if (V.round === 1) for (const m of V.m) if (m.pl) voice.warm('p' + m.pl); V.m.forEach((m) => { const e = V.m.filter((q) => q.team !== m.team).sort((a, b) => a.pos.distanceTo(m.pos) - b.pos.distanceTo(m.pos))[0]; m.yaw = Math.atan2(e.pos.x - m.pos.x, e.pos.z - m.pos.z); });
     g.seats.forEach((s, i) => { const m = V.m[V.sit[i]], o = s === g.seat ? g : s, L = V.m.filter((e) => e !== m); s.m = m; m.seat = s; Object.assign(o, { player: m, camYaw: m.yaw, camPitch: -0.12, look: 9, shk: 0, fovKick: 0, seenT: [], watch: null, deadT: 0 }); o.anchor.copy(m.pos); s.hud.reset(); s.hud.dk = ''; s.hud.hl = 1; s.hud.rack(m); if (V.n > 2) s.hud.crew(L.sort((a, b) => (b.team === m.team) - (a.team === m.team)), m); else if (!V.two) s.hud.boss(L[0]); s.hud.el.play.dataset.side = m.side; s.inp.reset(); });
     // 1人のときは、ほかの機体を順に映してから自分を映す。2人のときは自分の機体を映す
     const show = !V.two && V.round === 1, O = V.m.filter((m) => m !== V.m[V.me]), each = V.n > 2 ? 1.25 : 1.77, len = show ? O.length * each + 1.65 : V.round > 1 ? 1.9 : 2.6;
@@ -8809,6 +8813,7 @@ const game = {
     if (M.versus) return versus.start(this, M, idx);
     this.mission = M; this.idx = idx; this.side = save.side; this.foe = this.side === 'republic' ? 'empire' : 'republic'; this.load(M.survival ? pick(['city', 'night', 'desert', 'ice', 'moon']) : M.stage); this.time = this.dealt = this.taken = this.score = this.kills = this.slow = this.stop = 0; this.over = null; this.waveNo = 0; this.goal = M.goal; this.goalFn = null; this.bossHelp = null; this.dist0 = 0; this.lvl = save.opt.level;
     const q = this.free(0, -120, 0, 20, 0, PI, 12); this.player = this.spawn('ace', this.side, 0, q.x, q.z, { player: true, veh: save.veh, paint: save.paint, kit: save.kit, look: save.look, tune: save.tune, mark: save.mark, pl: riderOf(this.side, save.veh), tr: save.train[riderOf(this.side, save.veh)], dropT: 1.7 }); trimUnits(new Set([this.player.model])); const P = this.player; this.seat.m = P; P.seat = this.seat; P.yaw = this.camYaw = Math.atan2(-q.x, -q.z); this.camPitch = -0.12; this.look = 9; camera.position.set(q.x - Math.sin(this.camYaw) * 40, 26, q.z - Math.cos(this.camYaw) * 40); document.body.dataset.side = this.side; hud.reset(); hud.rack(P); hud.hl = 1; input.reset(); this.script = M.run(this); this.wait = 0.4;
+    voice.warm('p' + P.pl);
     this.cineOn(2.1, (t) => { const a = P.yaw + 0.55, h = this.stage.h(P.pos.x, P.pos.z); camera.position.set(P.pos.x + Math.sin(a) * 27, h + 4, P.pos.z + Math.cos(a) * 27); this.clearCam(_v1.set(P.pos.x, h + 10, P.pos.z)); camera.lookAt(P.pos.x, Math.min(P.pos.y + 11, h + 70), P.pos.z); void t; }); audio.play(M.song); this.state = 'play'; if (!M.train) this.later(0.7, () => bark(P, 'go'));
   },
   run(dt) { if (!this.script || this.over || this.calm) return; if (this.wait > 0) { this.wait -= dt; return; } if (this.until) { if (!this.until()) return; this.until = null; } const r = this.script.next(); if (r.done && this.vs) { this.script = null; this.over = 'vs'; this.overT = 0.2; } else if (r.done) { this.script = null; this.over = 'win'; this.overT = 1.6; hud.note('作戦成功'); audio.play('win'); setTimeout(() => bark(this.player, 'win'), 700); } else if (typeof r.value === 'number') this.wait = r.value; else this.until = r.value; },
