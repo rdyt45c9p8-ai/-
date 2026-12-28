@@ -4,7 +4,7 @@ const noted = (L, h) => L.map((q, i) => ({ ...q, no: h + String(i + 1).padStart(
 const CATW = noted([
   wp('cRotary', {}, 'rotary', '重回転機関砲', '重機関砲', '撃ち続けるほど回転が上がり、連射が速くなる', { ammo: 130, cd: 0.048, rt: 0.066, dmg: 17.5, spin: 1, w: 0.7 }),
   wp('cShotgun', {}, 'scatter', 'プラズマ散弾銃', 'プラズマ', '熱い弾を8発まとめて撃つ。当たった敵は燃える', { n: 8, dmg: 25, burn: 2, spread: 0.066 }),
-  wp('cLaser', {}, 'beam', '高出力レーザー砲', 'レーザー', '同じ敵に当て続けると、光が太くなり威力が2倍以上に上がる', { ammo: 56, dmg: 14, ramp: 1.1 }),
+  wp('cLaser', {}, 'beam', '高出力レーザー砲', 'レーザー', '同じ敵に当て続けると、光が太くなり威力が2倍以上に上がる', { ammo: 56, dmg: 14.5, ramp: 1.25 }),
   wp('cRail', {}, 'rail', 'リニアレールガン', 'レール', '一瞬で届く重い弾。敵も壁もまとめて貫く', { ammo: 2, rt: 2.8, cd: 1.1, dmg: 290, st: 130, kick: 18 }),
   wp('cCarbine', {}, 'auto', '戦術カービン', 'カービン', '速い連射。当てた弾の4割がそのまま戻ってくる', { ammo: 36, rt: 0.13, cd: 0.1, dmg: 25, spd: 410, st: 12, w: 0.85, spread: 0.012, refund: 0.4 }),
   wp('cGauss', {}, 'canon', 'ガウスライフル', 'ガウス', '1発ずつ撃つ速い弾。盾も敵も貫いて飛ぶ', { ammo: 10, rt: 0.62, cd: 0.34, spd: 640, dmg: 84, st: 40, w: 1.2, len: 24, splash: 0, kick: 5, prc: 1, turn: 0.5, sfx: 'beam', rng: [0, 220], ai: 2 }),
