@@ -1,6 +1,6 @@
 // ───────── 音：効果音もBGMもすべてその場で合成 ─────────
 const audio = {
-  ctx: null, ready: false, lx: 0, lz: 0, lyaw: 0, last: {},
+  ctx: null, ready: false, ears: [[0, 0, 0]], last: {},
 
   start() {
     if (this.ctx) { if (this.ctx.state !== 'running') this.ctx.resume().catch(() => {}); return; }
@@ -48,11 +48,11 @@ const audio = {
     const c = this.ctx, g = c.createGain();
     let v = vol, pan = 0;
     if (pos) {
-      const dx = pos.x - this.lx, dz = pos.z - this.lz, d = hyp(dx, dz);
+      let dx = 0, dz = 0, d = 1e9, y = 0; for (const e of this.ears) { const x = pos.x - e[0], z = pos.z - e[1], l = hyp(x, z); if (l < d) { d = l; dx = x; dz = z; y = e[2]; } }
       v *= clamp01(1 - d / far) ** 1.6;
       if (v < 0.004) return null;
-      const a = Math.atan2(dx, dz) - this.lyaw;
-      pan = clamp(-Math.sin(a) * Math.min(1, d / 40), -0.85, 0.85);
+      const a = Math.atan2(dx, dz) - y;
+      if (this.ears.length < 2) pan = clamp(-Math.sin(a) * Math.min(1, d / 40), -0.85, 0.85);
     }
     g.gain.value = v;
     if (c.createStereoPanner && pan) { const p = c.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(this.se); p.connect(this.rev); }
@@ -75,7 +75,7 @@ const audio = {
   },
   // 効果音
   sfx(name, pos, k = 1) {
-    if (!this.ready || this.ctx.state !== 'running') return;
+    if (!this.ready || this.ctx.state !== 'running' || this.hush && !pos) return;
     const t = this.ctx.currentTime;
     const gap = { gat: 0.045, spark: 0.05, crumble: 0.12, step: 0.06, boom: 0.05, pew: 0.05, flame: 0.11, laser: 0.09, zap: 0.08 }[name] || 0.02;
     if (this.last[name] && t - this.last[name] < gap) return;

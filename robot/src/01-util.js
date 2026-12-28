@@ -76,6 +76,8 @@ const save = {
   get kit() { const v = this.veh; return this.kits[v] || (this.kits[v] = { o: 0, a: 0, s: 0, b: 0 }); },
   up: { armor: 0, gen: 0, fire: 0, blade: 0 },
   opt: { bgm: 7, se: 8, sens: 5, quality: 'auto', invertY: false, shake: true, rumble: true, level: 1 },
+  // 対戦の設定（0 が1P、1 が2PかCPU）
+  vs: { two: false, net: false, side: ['republic', 'empire'], veh: ['u1', 'u10'], stage: '', need: 2, time: 90, lv: 1, dev: ['', ''] },
   load() {
     try {
       const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
@@ -83,12 +85,13 @@ const save = {
       for (const k of ['money', 'survival']) if (typeof d[k] === 'number') this[k] = d[k];
       for (const k of ['side']) if (typeof d[k] === 'string') this[k] = d[k];
       Object.assign(this.cleared, d.cleared); Object.assign(this.best, d.best); Object.assign(this.up, d.up); Object.assign(this.opt, d.opt); for (const k of ['vehs', 'kits', 'paints']) if (d[k] && typeof d[k] === 'object') Object.assign(this[k], d[k]); for (const v in this.kits) { const q = this.kits[v] || {}, k = {}; for (const g of 'oasb') k[g] = q[g] >= 0 && q[g] < 5 ? q[g] | 0 : 0; this.kits[v] = k; }
+      if (d.vs && typeof d.vs === 'object') for (const k in this.vs) { const a = this.vs[k], b = d.vs[k]; if (Array.isArray(a) ? Array.isArray(b) && b.length === 2 && b.every((q) => typeof q === 'string') : typeof b === typeof a) this.vs[k] = b; }
     } catch (e) { /* 保存が読めない環境では初期値のまま遊べる */ }
   },
   store() {
     try {
-      const { side, cleared, money, best, survival, vehs, kits, paints, up, opt } = this;
-      localStorage.setItem(SAVE_KEY, JSON.stringify({ side, cleared, money, best, survival, vehs, kits, paints, up, opt }));
+      const { side, cleared, money, best, survival, vehs, kits, paints, up, opt, vs } = this;
+      localStorage.setItem(SAVE_KEY, JSON.stringify({ side, cleared, money, best, survival, vehs, kits, paints, up, opt, vs }));
     } catch (e) { /* 保存できない環境では何もしない */ }
   },
 };

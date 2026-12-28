@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>銀河戦線 ARKAION</title>
-<meta name="claude:search" content="帝国軍と共和国軍に分かれて戦う、大型ロボットの3Dアクションゲーム。1号機から10号機までの設計図の機体と、戦車や戦闘機などの特殊車両に乗る。1台に5種ずつの武器を持ち替え、頭、腕、肩、背中の部品も付け替えて、壊せる街、砂漠、氷原、月面を戦い抜く。陣営ごとに5つの作戦と、終わりのない無限戦線がある。スマホのタッチ操作、キーボードとマウス、Xboxのコントローラーで遊べる。">
+<meta name="claude:search" content="帝国軍と共和国軍に分かれて戦う、大型ロボットの3Dアクションゲーム。1号機から10号機までの設計図の機体と、戦車や戦闘機などの特殊車両に乗る。1台に5種ずつの武器を持ち替え、頭、腕、肩、背中の部品も付け替えて、壊せる街、砂漠、氷原、月面を戦い抜く。陣営ごとに5つの作戦と、終わりのない無限戦線がある。CPUとの1対1の対戦と、1台の画面を分けて遊ぶ2人対戦もできる。スマホのタッチ操作、キーボードとマウス、Xboxのコントローラーで遊べる。">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -35,6 +35,7 @@
     <div id="tag"></div>
   </div>
   <div id="boss"><span id="bossN"></span><div class="bar"><i id="bossL"></i><i id="bossB"></i></div></div>
+  <div id="duel"><span></span><b></b><span></span></div>
   <div id="comm"><b id="commN"></b><p id="commT"></p></div>
   <div id="tip"></div>
   <div id="note"></div>
@@ -63,7 +64,7 @@
 
 <section class="screen" id="s-title">
   <header class="logo"><p>銀河戦線</p><h1 aria-label="ARKAION">ARKAION</h1></header>
-  <nav class="menu"><button class="go" data-go="sortie">出撃する</button><button data-go="hangar">格納庫</button><button data-go="help">操作のしかた</button><button data-go="settings">設定</button></nav>
+  <nav class="menu"><button class="go" data-go="sortie">出撃する</button><button data-go="versus">対戦する</button><button data-go="hangar">格納庫</button><button data-go="help">操作のしかた</button><button data-go="settings">設定</button></nav>
 </section>
 
 <section class="screen" id="s-side">
@@ -91,6 +92,17 @@
     <div class="tabs" role="tablist"><button data-tab="veh" role="tab">機体</button><button data-tab="arm" role="tab">武器</button><button data-tab="o" role="tab">頭</button><button data-tab="a" role="tab">腕</button><button data-tab="s" role="tab">肩</button><button data-tab="b" role="tab">背中</button><button data-tab="up" role="tab">強化</button><button data-tab="paint" role="tab">塗装</button></div>
     <div id="hList" class="scroll"></div>
     <button id="hTry" data-go="try">試し撃ち</button>
+  </div>
+</section>
+
+<section class="screen" id="s-versus">
+  <button class="back" data-go="title">戻る</button>
+  <p class="v-name" id="vA"><b></b><span></span><small></small></p><p class="v-name" id="vB"><b></b><span></span><small></small></p>
+  <div class="v-wrap">
+    <div class="seg"><button data-two="">CPUと対戦</button><button data-two="1">2人で対戦</button><button data-two="net">オンライン</button></div>
+    <div class="tabs" role="tablist"><button data-vt="0" role="tab">1Pの機体</button><button data-vt="1" role="tab">CPUの機体</button><button data-vt="2" role="tab">ルール</button></div>
+    <div id="vList" class="scroll"></div>
+    <button class="go" id="vGo" data-go="vs-start">対戦を始める</button>
   </div>
 </section>
 
@@ -142,11 +154,15 @@
 </section>
 
 <section class="screen panel" id="s-pause">
-  <div class="sheet"><h2>一時停止</h2><nav class="menu"><button class="go" data-go="resume">戦闘に戻る</button><button data-go="retry">最初からやり直す</button><button data-go="help">操作のしかた</button><button data-go="settings">設定</button><button data-go="quit">作戦をやめる</button></nav></div>
+  <div class="sheet"><h2 id="pHead">一時停止</h2><p id="pNote" hidden>オンラインの対戦は止まらない。機体は無防備になる。</p><nav class="menu"><button class="go" data-go="resume">戦闘に戻る</button><button data-go="retry">最初からやり直す</button><button data-go="help">操作のしかた</button><button data-go="settings">設定</button><button data-go="quit">作戦をやめる</button></nav></div>
 </section>
 
 <section class="screen panel" id="s-result">
   <div class="sheet res scroll"><div class="r-top"><h2 id="rHead"></h2><div class="rank"><span id="rRank"></span><small id="rRankL"></small></div></div><dl id="rTable"></dl><p id="rNote"></p><div class="m-btn"><button class="go" id="rNext" data-go="next">次の作戦へ</button><button id="rRetry" data-go="retry">もう一度</button><button data-go="hangar">格納庫</button><button data-go="missions">作戦の一覧</button></div></div>
+</section>
+
+<section class="screen panel" id="s-versus-end">
+  <div class="sheet res scroll"><h2 id="wHead"></h2><p id="wName"></p><table id="wTable"></table><p id="wNote"></p><div class="m-btn"><button class="go" data-go="retry">もう一度対戦</button><button data-go="versus">機体を選び直す</button><button data-go="title">タイトルへ</button></div></div>
 </section>
 
 <script>/*__LIB__*/</script>

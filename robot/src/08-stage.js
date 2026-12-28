@@ -130,7 +130,7 @@ class Stage {
     }
     this.lastHit = hit; return floor;
   }
-  damageOb(o, d, p) { if (!o.alive || o.hp > 1e8) return false; o.hp -= d; if (o.hp <= 0) { this.collapse(o); return true; } return false; }
+  damageOb(o, d, p) { if (!o.alive || o.hp > 1e8) return false; o.hp -= d; if (o.hp <= 0) { this.collapse(o); if (net.playing && !net.deaf) net.emit('B', this.obs.indexOf(o)); return true; } return false; }
   blast(p, r, d) { for (const o of this.near(p.x, p.z, r, []).slice()) { const q = hyp(Math.max(0, Math.abs(p.x - o.x) - o.hw), Math.max(0, Math.abs(p.z - o.z) - o.hd)); if (q < r && p.y < o.top + r) this.damageOb(o, d * (1 - q / r), p); } }
   collapse(o) { o.alive = false; this.broken++; this.fall.push({ o, t: 0, rx: randS(0.35), rz: randS(0.35), L: clamp(o.h / 26, 0.7, 2.1) }); _v2.set(o.x, o.y + Math.min(8, o.h * 0.3), o.z); audio.sfx('crumble', _v2, clamp(o.h / 30, 0.5, 1.2)); if (this.onBreak) this.onBreak(o); }
   update(dt, cp) {
