@@ -43,7 +43,7 @@ Object.assign(Stage.prototype, {
     craft(-50, -4, 1); craft(-50, 52, 1); craft(50, 6, 1);
     // 働く人。機体の大きさがわかる
     const man = (x, z, c = '#b5722c', y = 0) => { const a = r(-0.1, 0.1); B.push([0.24, 0.86, 0.3, x - 0.17, y, z, '#33363a'], [0.24, 0.86, 0.3, x + 0.17, y, z + a, '#33363a'], [0.66, 0.72, 0.38, x, y + 0.86, z, c, 0.86], [0.16, 0.66, 0.2, x - 0.42, y + 0.88, z + a, c], [0.16, 0.66, 0.2, x + 0.42, y + 0.88, z - a, c], [0.32, 0.34, 0.34, x, y + 1.64, z, '#d9d4c6', 0.8]); };
-    for (const [x, z, c] of [[-15.6, 6], [-17, 7.2, '#52606a'], [17, 1.4], [15.4, -9, '#52606a'], [31, -20], [33, -21, '#52606a'], [-34, -28], [-30, 14, '#52606a'], [24, 26], [-6, -40], [9, -46, '#52606a'], [40, 20]]) man(x, z, c); for (const s of [-1, 1]) for (const z of [-40, 5, 28]) man(s * (X - 1), z, '#52606a', 15.4);
+    for (const [x, z, c] of [[31, -20], [33, -21, '#52606a'], [-34, -28], [-30, 14, '#52606a'], [24, 26], [-6, -40], [9, -46, '#52606a'], [40, 20]]) man(x, z, c); for (const s of [-1, 1]) for (const z of [-40, 5, 28]) man(s * (X - 1), z, '#52606a', 15.4);
     const near = (x, y, z) => clamp(0.3 + 1.0 * Math.exp(-(hyp(x * 0.8, z) / 52)) + 0.22 * clamp01(1 - Math.abs(y - 22) / 26), 0.28, 1.15);
     const body = (L, cast) => { const m = new THREE.Mesh(shadeGeo(blockGeo(L), near), plainMat({ roughness: 0.62, metalness: 0.55 }, { scale: 0.05, amt: 0.6, bump: 0.35 })); m.castShadow = cast; m.receiveShadow = true; return m; };
     this.group.add(body(B, false));
@@ -54,7 +54,7 @@ Object.assign(Stage.prototype, {
       G.push([9, 1.3, 2.2, s * 14, 13.6, -17, '#8a6a34', 0.9], [2.6, 2.6, 3, s * 10.4, 13, -17, mid, 0.8], [0.4, 28, 0.4, s * 27, 32, -34, dark]); 
     }
     G.push([64, 1.5, 2, 0, 30.6, -34, rib], [64, 0.5, 3, 0, 32, -34, dark]); for (let i = 0; i < 9; i++) G.push([0.5, 0.35, 0.5, -28 + i * 7, 30.2, -33, lamp]); this.tower = body(G, true); this.group.add(this.tower);
-    this.deck(); this.signs(); this.shafts(); this.studio();
+    this.deck(); this.signs(); this.shafts(); this.studio(); this.people();
   },
   // 床。昇降台の所には穴をあける
   deck() {

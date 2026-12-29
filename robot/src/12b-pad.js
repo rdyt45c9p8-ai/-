@@ -5,6 +5,7 @@ const PB = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, VIEW: 8, MENU: 
 const PAD_PLAY = { [PB.RT]: 'fire', [PB.LT]: 'guard', [PB.A]: 'jump', [PB.B]: 'dash', [PB.L3]: 'dash', [PB.X]: 'melee', [PB.Y]: 'awaken', [PB.LB]: 'pod', [PB.RB]: 'sub', [PB.R3]: 'next', [PB.RIGHT]: 'next', [PB.LEFT]: 'next', [PB.UP]: 'next', [PB.DOWN]: 'next' };
 // 画面の下に出す案内
 const PAD_KEYS = {
+  staff: [['LB', ''], ['RB', '人を替える'], ['A', '近くで見る'], ['B', '戻る']],
   title: [['LB', ''], ['RB', '機体を替える'], ['A', '決定']],
   side: [['A', 'この軍で戦う'], ['B', '戻る']],
   missions: [['LB', ''], ['RB', '章を替える'], ['A', '決定'], ['Y', '格納庫'], ['B', '戻る']],
@@ -19,7 +20,7 @@ const PAD_KEYS = {
   admin: [['LB', ''], ['RB', '項目を替える'], ['A', '決定'], ['B', '閉じる']],
 };
 // 一覧の箱（中だけがスクロールする）
-const LISTS = '#hList, #mList, #vList, #aList';
+const LISTS = '#hList, #mList, #vList, #aList, #stGear';
 const pad = {
   id: -1, was: [], on: [], mv: { x: 0, y: 0 }, lk: { x: 0, y: 0 }, at: null, scr: null, mem: {}, rep: 0, dir: '',
   init() {
@@ -71,7 +72,7 @@ const pad = {
     for (const i in PAD_PLAY) { const n = PAD_PLAY[i]; if (hit(i)) I.press(n); else if (was[i] && !(I === input ? this : I).on[i]) I.release(n); } if (game.cine) I.tap = {};
   },
   // ── メニュー ──
-  items() { const s = $('s-' + ui.cur); return s ? [...s.querySelectorAll('button, input, select')].filter((e) => !e.disabled && !e.matches('[data-tab], [data-vt], [data-leaf], [data-at], [data-ct], [type="color"]') && e.offsetParent !== null) : []; },
+  items() { const s = $('s-' + ui.cur); return s ? [...s.querySelectorAll('button, input, select')].filter((e) => !e.disabled && !e.matches('[data-tab], [data-vt], [data-leaf], [data-at], [data-ct], [data-st], [type="color"]') && e.offsetParent !== null) : []; },
   mark(e, scroll = true) { if (this.at !== e) { if (this.at) this.at.classList.remove('at'); this.at = e; } if (!e) return; e.classList.add('at'); const p = e.closest(LISTS); this.pos = p ? [p.id, [...p.querySelectorAll('button')].indexOf(e)] : null; this.mem[ui.cur] = e; if (scroll) (e.closest('label') || e).scrollIntoView({ block: 'nearest' }); if (e.closest('#hTop') && e.matches('.pl-f')) $('hList').scrollTop = 0; this.hint(); },
   first() {
     const n = ui.cur, I = this.items().filter((e) => !e.hidden), q = (s) => I.find((e) => e.matches(s)), m = this.mem[n];
@@ -114,8 +115,8 @@ const pad = {
     if (admin.on && hit(PB.VIEW)) { ui.admin(); return; } if (n === 'title' && [PB.LB, PB.RB, PB.LT, PB.RT].every((i) => o[i])) { if ((this.quad = (this.quad || 0) + dt) > 0.8) { this.quad = -99; ui.secret(); return; } } else this.quad = 0;
     // ロビーでは、LB か RB を離したときに機体を替える。4つ同時押しの途中では替えない
     if (n === 'title') { const l = o[PB.LB], r = o[PB.RB]; if (l || r) { this.lbT = l && r || o[PB.LT] || o[PB.RT] ? 0 : this.lbT ?? (l ? -1 : 1); } else { const q = this.lbT; this.lbT = null; if (q) { ui.turn(q); this.hint(); } } return; }
-    if (n === 'missions' && hit(PB.Y)) { go('[data-go="hangar"]'); return; } if (!['hangar', 'versus', 'admin', 'missions'].includes(n)) return; if ((n === 'hangar' || n === 'versus') && hit(PB.X)) { go('#hTry, #vGo'); return; }
-    const t = hit(PB.RB) ? 1 : hit(PB.LB) ? -1 : 0; if (t && n === 'hangar') { ui.stepTab(t); this.mark(this.first() || null); } else if (t) { const T = [...s.querySelectorAll('[data-tab], [data-vt], [data-at], [data-ct]')].filter((b) => !b.hidden), i = T.findIndex((b) => b.getAttribute('aria-selected') === 'true'); T[(i + t + T.length) % T.length].click(); this.mark(this.first() || null); }
+    if (n === 'missions' && hit(PB.Y)) { go('[data-go="hangar"]'); return; } if (!['hangar', 'versus', 'admin', 'missions', 'staff'].includes(n)) return; if ((n === 'hangar' || n === 'versus') && hit(PB.X)) { go('#hTry, #vGo'); return; }
+    const t = hit(PB.RB) ? 1 : hit(PB.LB) ? -1 : 0; if (t && n === 'hangar') { ui.stepTab(t); this.mark(this.first() || null); } else if (t) { const T = [...s.querySelectorAll('[data-tab], [data-vt], [data-at], [data-ct], [data-st]')].filter((b) => !b.hidden), i = T.findIndex((b) => b.getAttribute('aria-selected') === 'true'); T[(i + t + T.length) % T.length].click(); this.mark(this.first() || null); }
   },
   // ── 振動。強さは画面の揺れと同じ数字で受け取る ──
   rumble(k, s = game.seat) {

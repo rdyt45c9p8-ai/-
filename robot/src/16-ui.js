@@ -25,6 +25,7 @@ const ui = {
   go(n) {
     switch (n) {
       case 'title': net.leave(); this.fresh('title'); this.lobby(); this.screen('title'); audio.play('title'); break;
+      case 'staff': this.stG = ''; this.st = this.st || 0; this.fresh('staff'); this.staff(); this.screen('staff'); break;
       case 'play': return this.go(save.cleared.republic || save.cleared.empire ? 'missions' : 'sortie');
       case 'sortie': this.fresh('side'); this.side(); this.screen('side'); audio.play('title'); break;
       case 'missions': this.fresh('side'); this.pickM(Math.min(CAMP - 1, save.cleared[save.side])); this.missions(); this.screen('missions'); break;

@@ -77,9 +77,14 @@
       <button class="go" data-go="play"><b>出撃する</b><small id="lbNext"></small></button>
       <button class="lb-tile" data-go="versus"><b>対戦する</b><small>CPUか友だちと</small></button>
       <button class="lb-tile" data-go="hangar"><b>格納庫</b><small>武器、部品、塗装</small></button>
-      <button class="lb-txt" data-go="help">操作のしかた</button><button class="lb-txt" data-go="settings">設定</button>
+      <div class="lb-row"><button class="lb-txt" data-go="staff">整備士</button><button class="lb-txt" data-go="help">操作のしかた</button><button class="lb-txt" data-go="settings">設定</button></div>
     </nav>
   </div>
+</section>
+
+<section class="screen" id="s-staff">
+  <button class="back" data-go="title">ロビーに戻る</button>
+  <div class="st-wrap"><div class="tabs" id="stTabs" role="tablist"></div><h2 id="stName"></h2><p id="stText" aria-live="polite"></p><div id="stGear" class="scroll"></div></div>
 </section>
 
 <section class="screen" id="s-side">

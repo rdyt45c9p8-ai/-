@@ -23,4 +23,12 @@ Object.assign(ui, {
     faceOn($('lbFace'), p, gfx.h < 480 ? 58 : gfx.portrait ? (gfx.h < 760 ? 54 : 82) : 104, 0.94); $('lbPilot').textContent = P.name; $('lbFit').textContent = k > 0 ? 'この機体は得意' : k < 0 ? 'この機体は苦手' : P.trait[0]; $('lbCrew').setAttribute('aria-label', `パイロット ${P.name}。格納庫で替える`);
     $('lbNext').textContent = done ? '20の作戦を全部クリア' : `作戦${c + 1}「${MISSIONS[S][c].name}」`;
   },
+  // ── 整備士の画面 ── 人を選ぶと持ち場へ、道具を選ぶとその道具へ寄る
+  staff() {
+    game.cut = true;
+    const i = this.st, P = STAFF[i], T = $('stTabs'), L = $('stGear'), same = L.dataset.who === String(i), y = L.scrollTop; if (!T.children.length) STAFF.forEach((q, k) => { const b = el('button', '', q.n); b.type = 'button'; b.dataset.st = k; b.setAttribute('role', 'tab'); b.addEventListener('click', () => { if (this.st === k && !this.stG) return; this.st = k; this.stG = ''; audio.sfx('ui'); this.staff(); }); T.append(b); });
+    for (const b of T.children) b.setAttribute('aria-selected', +b.dataset.st === i); const g = this.stG && GEAR_N[this.stG]; $('stName').textContent = g ? g[0] : P.n; $('stText').textContent = g ? g[1] + '。' : P.d;
+    if (!same) { L.dataset.who = i; L.replaceChildren(...P.gear.map((id) => { const b = el('button', 'st-g', GEAR_N[id][0]); b.type = 'button'; b.dataset.gear = id; b.addEventListener('click', () => { this.stG = this.stG === id ? '' : id; audio.sfx('ui'); this.staff(); }); return b; })); L.scrollTop = 0; } else L.scrollTop = y;
+    for (const b of L.children) b.setAttribute('aria-pressed', b.dataset.gear === this.stG);
+  },
 });
