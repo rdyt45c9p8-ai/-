@@ -4808,7 +4808,7 @@ const cloud = {
   get on() { return !!this.url && !this.off && (this.home || !!this.code); },
   get busy() { return ui.ready && (game.state !== 'menu' || net.phase !== 'off'); },
   get show() { return this.code.replace(/(.{4})(?=.)/g, '$1-'); },
-  get link() { return (this.home ? location.origin + '/' : WEB_PAGE) + '#code=' + this.code; },
+  get link() { return (this.home ? location.origin + '/' : location.hostname.endsWith('.github.io') ? location.origin + location.pathname : WEB_PAGE) + '#code=' + this.code; },
   // 貼り付けた文から、コードを取り出す。リンクごとでも、区切りや小文字、0とO、1とIとLのちがいがあってもよい
   parse(t) { t = String(t || '').normalize('NFKC'); const m = /#code=([\w-]+)/.exec(t), c = (m ? m[1] : t).toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1'); return new RegExp(`^[${CODE_ABC}]{16}$`).test(c) ? c : ''; },
   keep() { try { const { code, rev, h, t, off } = this; localStorage.setItem(CLOUD_KEY, JSON.stringify({ code, rev, h, t, off })); } catch (e) { /* 保存が使えない環境 */ } },
@@ -11033,7 +11033,7 @@ Object.assign(ui, {
     const btn = (t, c, f) => { const b = el('button', c, t); b.addEventListener('click', () => { audio.sfx('ui'); f(b); }); return b; }, p = (t, c = 'v-how') => el('p', c, t), sp = (c) => c.slice(0, 3) + ' ' + c.slice(3), k = net.kind(), n = versus.teams(E).length; if (net.msg) L.append(p(net.msg, 'r-msg'));
     if (net.phase === 'off' && this.guest && this.guest === this.num) { L.append(p('招待された部屋', 'r-or'), p(sp(this.num), 'r-code'), btn('この部屋に入る', 'go r-make', () => net.open(this.num)), p(net.kind() === 'ws' ? 'ログインはいらない。' : 'ログインはいらない。入ると、中継サービスのPeerJSとGoogle、それに部屋を作った人の端末へ、接続先の情報（IPアドレスなど）が伝わる。'), btn('入らない', 'key r-no', () => { this.guest = this.num = ''; this.versus(); })); return; }
     if (net.phase === 'off') {
-      if (k !== 'ws' && WEB_PAGE) { const w = el('a', 'r-web', 'ログインなしで遊べるページを開く'); w.href = WEB_PAGE + '#save=' + save.pack(); w.target = '_blank'; w.rel = 'noopener'; L.append(w, p('機体の見た目やコインも、いまのまま持っていける。遊ぶ人は全員、開いた先のページで部屋を作るか、番号を入れる。'), p('ここで遊ぶ', 'r-or')); }
+      if (k !== 'ws' && WEB_PAGE && !location.hostname.endsWith('.github.io')) { const w = el('a', 'r-web', 'ログインなしで遊べるページを開く'); w.href = WEB_PAGE + '#save=' + save.pack(); w.target = '_blank'; w.rel = 'noopener'; L.append(w, p('機体の見た目やコインも、いまのまま持っていける。遊ぶ人は全員、開いた先のページで部屋を作るか、番号を入れる。'), p('ここで遊ぶ', 'r-or')); }
       L.append(btn(FORMS[E.form].n + 'の部屋を作る', 'go r-make', () => net.open()), p('入るときは、部屋を作った人の番号を入れる。', 'r-or')); const D = el('div', 'r-num'); for (let i = 0; i < 6; i++) D.append(el('span', this.num.length === i ? 'now' : '', this.num[i] || '')); L.append(D);
       const G = el('div', 'r-keys'), go = btn('入る', 'r-in', () => net.open(this.num)), key = (c) => btn(c, 'key', () => this.digit(c)); go.disabled = this.num.length < 6; G.append(...[...'12345'].map(key), btn('消す', 'r-del', () => this.digit('')), ...[...'67890'].map(key), go); L.append(G);
       L.append(p(n > 2 ? `${n}人まで入れる。足りない席は、CPUが入る。形式は「ルール」で変えられる。` : '3人や4人で遊ぶときは、先に「ルール」で形式を変える。'), p(k === 'ws' ? 'ログインはいらない。入る人も、同じページを開くだけでいい。' : k === 'room' ? 'このページで部屋を作る場合は、全員がClaudeにログインしていて、入る人がこのページの「共有」で招待されていると、つながる。リンクを開いただけの人とは、つながらない。' : k === 'rtc' ? 'ログインはいらない。入る人も同じページを開く。つなぐときに、中継サービスのPeerJSとGoogle、それに部屋を作った人の端末へ、接続先の情報（IPアドレスなど）が伝わる。' : NET_ERR.off)); return;

@@ -10,7 +10,7 @@ const cloud = {
   get on() { return !!this.url && !this.off && (this.home || !!this.code); },
   get busy() { return ui.ready && (game.state !== 'menu' || net.phase !== 'off'); },
   get show() { return this.code.replace(/(.{4})(?=.)/g, '$1-'); },
-  get link() { return (this.home ? location.origin + '/' : WEB_PAGE) + '#code=' + this.code; },
+  get link() { return (this.home ? location.origin + '/' : location.hostname.endsWith('.github.io') ? location.origin + location.pathname : WEB_PAGE) + '#code=' + this.code; },
   // 貼り付けた文から、コードを取り出す。リンクごとでも、区切りや小文字、0とO、1とIとLのちがいがあってもよい
   parse(t) { t = String(t || '').normalize('NFKC'); const m = /#code=([\w-]+)/.exec(t), c = (m ? m[1] : t).toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1'); return new RegExp(`^[${CODE_ABC}]{16}$`).test(c) ? c : ''; },
   keep() { try { const { code, rev, h, t, off } = this; localStorage.setItem(CLOUD_KEY, JSON.stringify({ code, rev, h, t, off })); } catch (e) { /* 保存が使えない環境 */ } },
