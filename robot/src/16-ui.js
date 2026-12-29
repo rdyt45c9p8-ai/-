@@ -8,7 +8,7 @@ const ui = {
     this.tidy();
     document.addEventListener('click', (e) => { audio.start(); const b = e.target.closest('[data-go]'); if (b && !b.disabled) { audio.sfx('ui'); this.go(b.dataset.go); } });
     for (const b of document.querySelectorAll('[data-side-pick]')) b.addEventListener('click', () => { save.side = b.dataset.sidePick; save.store(); this.side(); });
-    this.initHangar();
+    this.initHangar(); this.initLobby();
     for (const n of ['bgm', 'se', 'voice', 'sens']) { const i = $('o-' + n), v = $('v-' + n); i.addEventListener('input', () => { save.opt[n] = +i.value; v.textContent = i.value; audio.volumes(); save.store(); if (n === 'se') audio.sfx('ui'); }); if (n === 'voice') i.addEventListener('change', () => { voice.stop(); voice.play('p' + riderOf(save.side, save.veh), 'k2', { pri: 9 }); }); }
     for (const n of ['quality', 'level']) { const i = $('o-' + n); i.addEventListener('change', () => { save.opt[n] = n === 'level' ? +i.value : i.value; save.store(); if (n === 'quality') { gfx.level = { high: 3, mid: 2, low: 0 }[i.value] ?? (isTouch ? 2 : 3); gfx.apply(); } }); }
     for (const n of ['invertY', 'shake', 'rumble']) { const i = $('o-' + n); i.addEventListener('change', () => { save.opt[n] = i.checked; save.store(); }); }
@@ -24,7 +24,8 @@ const ui = {
   screen(n) { for (const s of document.querySelectorAll('.screen')) s.classList.toggle('on', s.id === 's-' + n); this.cur = n; document.body.dataset.screen = n || 'play'; document.body.dataset.side = game.vs ? game.side : save.side; const s = n && $('s-' + n); if (s) { const f = s.querySelector('.scroll'); if (f) f.scrollTop = 0; } },
   go(n) {
     switch (n) {
-      case 'title': net.leave(); this.fresh('title'); this.screen('title'); audio.play('title'); break;
+      case 'title': net.leave(); this.fresh('title'); this.lobby(); this.screen('title'); audio.play('title'); break;
+      case 'play': return this.go(save.cleared.republic || save.cleared.empire ? 'missions' : 'sortie');
       case 'sortie': this.fresh('side'); this.side(); this.screen('side'); audio.play('title'); break;
       case 'missions': this.fresh('side'); this.pickM(Math.min(CAMP - 1, save.cleared[save.side])); this.missions(); this.screen('missions'); break;
       case 'hangar': this.back = this.cur === 'pause' ? this.back : this.cur; this.tab = 'veh'; this.look = ''; this.fresh('hangar'); this.hangar(); this.screen('hangar'); audio.play('hangar'); break;
@@ -34,7 +35,7 @@ const ui = {
       case 'help': case 'settings': this.over = this.cur; this.cloudLine(); this.screen(n); break;
       case 'cloud': this.cloud(); this.screen('cloud'); break;
       case 'cloud-back': this.screen('settings'); break;
-      case 'over-back': this.screen(this.over || 'title'); break;
+      case 'over-back': if (this.over === 'title') this.lobby(); this.screen(this.over || 'title'); break;
       case 'cmd-back': this.screen('title'); break;
       case 'admin-back': this.adminBack(); break;
       case 'launch': this.launch(this.sel < CAMP ? MISSIONS[save.side][this.sel] : SURVIVAL, this.sel); break;
@@ -45,7 +46,7 @@ const ui = {
       case 'try': this.launch(TRAIN, 0); break;
     }
   },
-  fresh(v) { if (game.state !== 'menu') { game.menu(v); game.cut = true; } else if (game.view !== v && [v, game.view].some((q) => q === 'hangar' || q === 'versus')) { game.menu(v); game.cut = true; } game.view = v; },
+  fresh(v) { if (game.state !== 'menu') { game.menu(v); game.cut = true; } else if (game.view !== v) { game.menu(v); game.cut = true; } game.view = v; },
   side() { document.body.dataset.side = save.side; for (const b of document.querySelectorAll('[data-side-pick]')) b.setAttribute('aria-pressed', b.dataset.sidePick === save.side); $('sideGo').textContent = SIDE[save.side].name + 'で戦う'; },
   // 作戦を選び、その章を開く
   pickM(i) { this.sel = i; if (i < CAMP) this.chap = Math.floor(i / 5); },

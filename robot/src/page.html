@@ -68,8 +68,18 @@
 <section class="screen on" id="s-load"><div class="load"><h2 id="ldName">起動中</h2><p id="ldGoal">機体と戦場を組み立てています</p></div></section>
 
 <section class="screen" id="s-title">
-  <header class="logo"><p>銀河戦線</p><h1 aria-label="ARKAION">ARKAION</h1></header>
-  <nav class="menu"><button class="go" data-go="sortie">出撃する</button><button data-go="versus">対戦する</button><button data-go="hangar">格納庫</button><button data-go="help">操作のしかた</button><button data-go="settings">設定</button></nav>
+  <header class="logo"><h1 aria-label="ARKAION">ARKAION</h1><p>銀河戦線</p></header>
+  <div class="lb-top"><div class="lb-side" role="group" aria-label="自分の軍"><button type="button" data-army="republic">共和国</button><button type="button" data-army="empire">帝国</button></div><p class="lb-coin"><b id="lbCoin">0</b>コイン</p></div>
+  <div class="lb-mech"><button type="button" class="lb-ar" data-turn="-1" aria-label="前の機体"></button><div class="lb-name" aria-live="polite"><h2 id="lbName"></h2><p id="lbType"></p></div><button type="button" class="lb-ar" data-turn="1" aria-label="次の機体"></button></div>
+  <div class="lb-dock">
+    <button type="button" class="lb-crew" id="lbCrew"><i id="lbFace"></i><span><b id="lbPilot"></b><small id="lbFit"></small></span></button>
+    <nav class="menu">
+      <button class="go" data-go="play"><b>出撃する</b><small id="lbNext"></small></button>
+      <button class="lb-tile" data-go="versus"><b>対戦する</b><small>CPUか友だちと</small></button>
+      <button class="lb-tile" data-go="hangar"><b>格納庫</b><small>武器、部品、塗装</small></button>
+      <button class="lb-txt" data-go="help">操作のしかた</button><button class="lb-txt" data-go="settings">設定</button>
+    </nav>
+  </div>
 </section>
 
 <section class="screen" id="s-side">
@@ -83,9 +93,9 @@
 </section>
 
 <section class="screen" id="s-missions">
-  <button class="back" data-go="sortie">陣営を変える</button>
+  <button class="back" data-go="title">ロビーに戻る</button>
   <div class="m-wrap">
-    <div class="m-left"><h2 id="mSide"></h2><div class="tabs" id="mTabs" role="tablist"></div><div id="mList" class="scroll"></div></div>
+    <div class="m-left"><div class="m-army"><h2 id="mSide"></h2><button type="button" data-go="sortie">軍を替える</button></div><div class="tabs" id="mTabs" role="tablist"></div><div id="mList" class="scroll"></div></div>
     <div class="m-right"><h3 id="mTitle"></h3><p id="mPlace"></p><p id="mBrief"></p><dl><div><dt>目標</dt><dd id="mGoal"></dd></div><div><dt>難しさ</dt><dd id="mLevel"></dd></div></dl><div class="m-btn"><button class="go" data-go="launch">出撃</button><button data-go="hangar">格納庫</button></div></div>
   </div>
 </section>
@@ -149,9 +159,14 @@
       <li>飛ぶ、走る、守るはエネルギーを使う。使い切るとしばらく動きが重くなる。</li>
       <li>建物は壊せる。盾にも、足場にもなる。</li>
     </ul>
+    <h3>ロビー</h3>
+    <ul>
+      <li>最初の画面。左右の矢印で機体を、上のボタンで軍を替える。コントローラーはLBとRB、キーボードは左右の矢印キー。</li>
+      <li>何もない所を横になぞると、機体が回る。パイロットの絵を押すと、乗る人を選べる。</li>
+    </ul>
     <h3>対戦</h3>
     <ul>
-      <li>タイトルの「対戦する」から始める。相手は、CPU、同じ端末の人、オンラインの人の3種類。</li>
+      <li>ロビーの「対戦する」から始める。相手は、CPU、同じ端末の人、オンラインの人の3種類。</li>
       <li>形式は6つ。1対1、1対1対1、1対1対1対1、2対1、1対2、2対2。「ルール」の上から選ぶ。</li>
       <li>味方は緑、敵は組ごとに違う色で出る。倒れたあとは、残りの機体を観戦できる。「標的」で見る相手を替える。</li>
       <li>2対1では、1機の側が互角になるように強くなる。ルールの「ハンデ」で止められる。</li>

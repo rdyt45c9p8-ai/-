@@ -31,7 +31,7 @@ Object.assign(ui, {
     audio.sfx('ui'); this.adFrom = f; this.sure = false; this.atab = f === 'play' || f === 'pause' ? 'war' : this.atab; this.screen('admin'); this.panel(true);
   },
   adminBack() {
-    const f = this.adFrom; this.crown(); if (f === 'play') return this.resume(); if (this.adNew && ['title', 'side', 'missions', 'hangar', 'versus'].includes(f)) { game.menu(game.view); game.cut = true; } this.adNew = false;
+    const f = this.adFrom; this.crown(); if (f === 'play') return this.resume(); if (this.adNew && ['title', 'side', 'missions', 'hangar', 'versus'].includes(f)) { game.menu(game.view); game.cut = true; } this.adNew = false; if (f === 'title') this.lobby();
     if (f === 'hangar') this.hangar(); if (f === 'missions') this.missions(); if (f === 'versus') this.versus(); if (f === 'side') this.side(); this.screen(f);
   },
   // パネルを描く。top：一覧の先頭へ戻す

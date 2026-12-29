@@ -5,7 +5,7 @@ const PB = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, VIEW: 8, MENU: 
 const PAD_PLAY = { [PB.RT]: 'fire', [PB.LT]: 'guard', [PB.A]: 'jump', [PB.B]: 'dash', [PB.L3]: 'dash', [PB.X]: 'melee', [PB.Y]: 'awaken', [PB.LB]: 'pod', [PB.RB]: 'sub', [PB.R3]: 'next', [PB.RIGHT]: 'next', [PB.LEFT]: 'next', [PB.UP]: 'next', [PB.DOWN]: 'next' };
 // 画面の下に出す案内
 const PAD_KEYS = {
-  title: [['A', '決定']],
+  title: [['LB', ''], ['RB', '機体を替える'], ['A', '決定']],
   side: [['A', 'この軍で戦う'], ['B', '戻る']],
   missions: [['LB', ''], ['RB', '章を替える'], ['A', '決定'], ['Y', '格納庫'], ['B', '戻る']],
   hangar: [['LB', ''], ['RB', '項目を替える'], ['A', '選ぶ'], ['X', '試し撃ち'], ['B', '戻る']],
@@ -112,6 +112,8 @@ const pad = {
     if (hit(PB.B)) { if (n === 'pause') { audio.sfx('ui'); ui.resume(); } else if (n === 'result') go('[data-go="missions"]'); else if (n === 'versus-end') go('[data-go="versus"]'); else go('.back, [data-go$="-back"]'); return; }
     if (hit(PB.MENU)) { if (n === 'pause') { audio.sfx('ui'); ui.resume(); } else if (n === 'title') go('.go'); return; }
     if (admin.on && hit(PB.VIEW)) { ui.admin(); return; } if (n === 'title' && [PB.LB, PB.RB, PB.LT, PB.RT].every((i) => o[i])) { if ((this.quad = (this.quad || 0) + dt) > 0.8) { this.quad = -99; ui.secret(); return; } } else this.quad = 0;
+    // ロビーでは、LB か RB を離したときに機体を替える。4つ同時押しの途中では替えない
+    if (n === 'title') { const l = o[PB.LB], r = o[PB.RB]; if (l || r) { this.lbT = l && r || o[PB.LT] || o[PB.RT] ? 0 : this.lbT ?? (l ? -1 : 1); } else { const q = this.lbT; this.lbT = null; if (q) { ui.turn(q); this.hint(); } } return; }
     if (n === 'missions' && hit(PB.Y)) { go('[data-go="hangar"]'); return; } if (!['hangar', 'versus', 'admin', 'missions'].includes(n)) return; if ((n === 'hangar' || n === 'versus') && hit(PB.X)) { go('#hTry, #vGo'); return; }
     const t = hit(PB.RB) ? 1 : hit(PB.LB) ? -1 : 0; if (t && n === 'hangar') { ui.stepTab(t); this.mark(this.first() || null); } else if (t) { const T = [...s.querySelectorAll('[data-tab], [data-vt], [data-at], [data-ct]')].filter((b) => !b.hidden), i = T.findIndex((b) => b.getAttribute('aria-selected') === 'true'); T[(i + t + T.length) % T.length].click(); this.mark(this.first() || null); }
   },

@@ -41,25 +41,49 @@ button { background: none; border: 0; padding: 0; cursor: pointer; touch-action:
 .scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; scrollbar-width: thin; scrollbar-color: var(--dim) transparent; }
 .go { background: var(--paint); color: var(--on-paint); font-weight: 900; font-size: 20px; line-height: 1.2; padding: 14px 30px; clip-path: var(--cut); }
 .go:active { filter: brightness(1.15); }
-.back { align-self: flex-start; font-weight: 700; padding: 8px 14px 8px 0; min-height: 44px; text-shadow: 0 1px 8px #000; }
+.back { position: relative; z-index: 2; align-self: flex-start; font-weight: 700; padding: 8px 14px 8px 0; min-height: 44px; text-shadow: 0 1px 8px #000; }
 .back::before { content: ""; display: inline-block; width: 9px; height: 9px; border-left: 3px solid var(--paint); border-bottom: 3px solid var(--paint); transform: rotate(45deg); margin: 0 10px 2px 4px; }
 #s-load { background: #131416; justify-content: flex-end; }
 .load h2 { font: 900 clamp(34px, 7vw, 72px)/1.1 var(--jp); }
 .load p { color: var(--dim); margin-top: 8px; }
 
-/* ── タイトル ── */
-#s-title { justify-content: space-between; }
-#s-title::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8, 9, 10, .62), transparent 52%); pointer-events: none; }
-.logo { position: relative; }
-.logo p { font-weight: 900; font-size: clamp(18px, 3.2vh, 30px); line-height: 1; letter-spacing: .32em; }
-.logo h1 { font: 900 clamp(76px, min(17vw, 40vh), 250px)/.82 var(--st); letter-spacing: -.012em; margin: .06em 0 0 -.03em; color: var(--bone); }
+/* ── ロビー ── */
 .menu { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
 .menu button:not(.go) { font-weight: 700; font-size: 18px; padding: 8px 4px; min-height: 44px; text-shadow: 0 1px 8px rgba(0, 0, 0, .8); }
 .menu button:not(.go):hover, .m-btn button:not(.go):hover { color: var(--paint); }
 .menu .go { margin-bottom: 6px; min-width: 210px; text-align: left; }
+#s-title { --w: min(400px, 40vw); cursor: grab; } #s-title:active { cursor: grabbing; }
+#s-title::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8, 9, 10, .74), rgba(8, 9, 10, .3) 34%, transparent 54%); pointer-events: none; }
+.logo { position: relative; align-self: flex-start; cursor: default; }
+.logo h1 { font: 900 clamp(54px, 9.4vh, 92px)/.84 var(--st); letter-spacing: -.004em; color: var(--bone); }
+.logo p { font-weight: 900; font-size: clamp(13px, 2vh, 18px); line-height: 1; margin-top: 7px; }
+.lb-top { position: relative; align-self: flex-start; display: flex; align-items: center; gap: 16px; margin-top: 16px; }
+.lb-coin { font-size: 14px; font-weight: 700; text-shadow: 0 1px 8px #000; white-space: nowrap; } .lb-coin b { font: 900 25px/1 var(--st); margin-right: 5px; }
+.lb-side { display: flex; background: var(--plate); clip-path: var(--cut); }
+.lb-side button { min-height: 40px; padding: 0 16px; font-weight: 700; font-size: 15px; color: var(--dim); } .lb-side [aria-pressed="true"] { color: var(--bone); box-shadow: inset 0 -4px 0 var(--army); background: rgba(235, 230, 217, .1); }
+.lb-side [data-army="republic"] { --army: #4d95c4; } .lb-side [data-army="empire"] { --army: #dc3a2a; }
+.lb-dock { position: relative; margin-top: auto; width: var(--w); }
+.lb-crew { display: flex; align-items: flex-end; gap: 14px; width: 100%; text-align: left; margin-bottom: 0; }
+.lb-crew i { flex: none; display: block; -webkit-mask: linear-gradient(#000 78%, transparent); mask: linear-gradient(#000 78%, transparent); }
+.lb-crew span { padding-bottom: 12px; min-width: 0; text-shadow: 0 1px 8px #000; } .lb-crew b { display: block; font-weight: 900; font-size: 19px; line-height: 1.3; } .lb-crew small { display: block; font-size: 13px; line-height: 1.45; color: #cfc9ba; }
+#s-title .menu { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: stretch; }
+#s-title .menu button b { display: block; font-weight: 900; } #s-title .menu button small { display: block; font-weight: 700; line-height: 1.35; }
+#s-title .menu .go { grid-column: 1 / 3; margin: 0; padding: 12px 22px 13px; } #s-title .go b { font-size: 25px; line-height: 1.25; } #s-title .go small { font-size: 14px; }
+#s-title .menu .lb-tile { background: var(--plate); clip-path: var(--cut); text-align: left; padding: 10px 18px 11px; text-shadow: none; } .lb-tile b { font-size: 18px; line-height: 1.35; } .lb-tile small { font-size: 12px; color: var(--dim); } #s-title .menu .lb-tile:hover { color: var(--bone); background: rgba(52, 54, 57, .88); }
+#s-title .menu .lb-txt { font-size: 15px; text-align: left; padding: 6px 18px; min-height: 40px; }
+.lb-mech { position: absolute; left: calc(var(--w) + 50px); right: calc(28px + var(--sar)); bottom: calc(30px + var(--sab)); display: flex; justify-content: center; align-items: center; gap: 10px; }
+.lb-name { flex: 0 1 340px; min-width: 0; white-space: nowrap; text-align: center; text-shadow: 0 1px 10px #000, 0 0 3px rgba(0, 0, 0, .8); } .lb-name h2 { font: 900 clamp(24px, 4.4vh, 38px)/1.2 var(--jp); } .lb-name h2.long { font-size: clamp(19px, 3.6vh, 30px); } .lb-name p { font-size: 14px; font-weight: 700; line-height: 1.45; }
+.new { display: inline-block; font: 900 12px/1 var(--jp); font-style: normal; color: var(--on-paint); background: var(--paint); padding: 5px 7px; margin-left: 9px; vertical-align: middle; text-shadow: none; }
+.h-pic { position: relative; } .h-pic .new { position: absolute; left: 0; bottom: 0; margin: 0; padding: 4px 5px; font-size: 11px; }
+.lb-ar { width: 54px; height: 60px; background: var(--plate); clip-path: var(--cut); display: grid; place-items: center; flex: none; } .lb-ar::before { content: ""; width: 14px; height: 14px; border: solid var(--bone); border-width: 0 0 4px 4px; transform: translateX(3px) rotate(45deg); } .lb-ar[data-turn="1"]::before { transform: translateX(-3px) rotate(-135deg); } .lb-ar:hover { background: rgba(52, 54, 57, .9); } .lb-ar:active { background: var(--paint); }
+.m-army { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; } .m-army button { font-weight: 700; font-size: 15px; min-height: 40px; padding: 0 4px; text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--paint); }
+@media (orientation: portrait) and (max-height: 760px) { .lb-crew span { padding-bottom: 6px; } .lb-crew b { font-size: 17px; } #s-title .menu { gap: 6px; } #s-title .menu .go { padding: 8px 20px 9px; } #s-title .go b { font-size: 22px; } #s-title .menu .lb-tile { padding: 7px 16px 8px; } #s-title .menu .lb-txt { min-height: 36px; padding: 2px 16px; } #s-title .lb-ar { height: 48px; width: 48px; } #s-title .lb-mech { margin-bottom: 0; } #s-title { padding-bottom: calc(10px + var(--sab)); } }
+@media (orientation: portrait) and (max-height: 620px) { #s-title .menu .lb-tile small { display: none; } .lb-tile { text-align: center; } #s-title .lb-name h2 { font-size: 5.4vw; } #s-title .new { margin-left: 6px; padding: 4px 5px; font-size: 11px; } }
+@media (orientation: landscape) and (max-width: 760px) { .lb-name h2 { font-size: 20px; } .lb-name h2.long { font-size: 17px; } }
+@media (prefers-reduced-motion: no-preference) { body.intro #s-title > * { animation: lb-in .7s 1.3s both; } body.intro #s-title > .logo { animation-delay: .2s; } @keyframes lb-in { from { opacity: 0; } } }
 
 /* ── 陣営 ── */
-.ask { font: 900 clamp(24px, 5vh, 40px)/1.2 var(--jp); text-shadow: 0 2px 14px #000; }
+.ask { pointer-events: none; font: 900 clamp(24px, 5vh, 40px)/1.2 var(--jp); text-shadow: 0 2px 14px #000; }
 .sides { flex: 1; display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 16px; min-height: 0; margin-bottom: 14px; }
 .pick { text-align: left; padding: 14px 20px 16px; background: var(--plate); border-top: 6px solid #6b6a64; opacity: .72; }
 .pick b { display: block; font: 900 clamp(26px, 6vh, 46px)/1.15 var(--jp); }
@@ -171,7 +195,9 @@ body[data-screen="play"] #play { opacity: 1; pointer-events: auto; } body[data-s
   #s-hangar[data-leaf="draw"] #hTry { display: none; }
   .pick { padding: 12px 14px 14px; } .pick b { font-size: clamp(24px, 7.6vw, 46px); white-space: nowrap; } .sides { gap: 10px; }
   .screen { padding-left: calc(20px + var(--sal)); padding-right: calc(20px + var(--sar)); }
-  #s-title::before { background: linear-gradient(180deg, rgba(8, 9, 10, .5), transparent 34%, transparent 58%, rgba(8, 9, 10, .7)); } .logo h1 { font-size: clamp(80px, 27vw, 210px); }
+  #s-title::before { background: linear-gradient(180deg, rgba(8, 9, 10, .55), transparent 15%, transparent 58%, rgba(8, 9, 10, .7)); } .logo h1 { font-size: clamp(44px, 14.5vw, 110px); } .logo p { font-size: clamp(12px, 3.3vw, 22px); margin-top: 5px; }
+  #s-title { --w: 100%; padding-left: calc(16px + var(--sal)); padding-right: calc(16px + var(--sar)); } .lb-top { position: absolute; margin: 0; top: calc(18px + var(--sat)); right: calc(16px + var(--sar)); flex-direction: column; align-items: flex-end; gap: 7px; } body.adm .lb-top { right: calc(60px + var(--sar)); } body.adm .logo h1 { font-size: 12.4vw; } .lb-side button { padding: 0 13px; }
+  .lb-mech { position: relative; inset: auto; margin-top: auto; margin-bottom: 4px; gap: 4px; justify-content: space-between; } .lb-name { flex: 1; width: auto; min-width: 0; } .lb-name h2 { font-size: clamp(23px, 6.6vw, 40px); white-space: nowrap; } .lb-name h2.long { font-size: min(5.1vw, 32px); } .lb-dock { margin-top: 0; } .lb-crew i { margin-left: 4px; }
   .m-wrap { display: flex; flex-direction: column; gap: 12px; } .m-left { flex: 1; } .m-right { align-self: stretch; }
   .h-wrap { width: 100%; margin: auto 0 0; flex: none; height: 50%; } #s-hangar:is([data-leaf^="m"]:not([data-leaf="mark"]), [data-leaf="s"]) .h-wrap { height: 57%; } #s-hangar[data-leaf="pilot"] .h-wrap { height: 62%; } #btnPause { right: calc(8px + var(--sar)); }
   #comm { top: calc(150px + var(--sat)); left: 20px; right: 20px; width: auto; transform: translateY(-14px); } #comm.on { transform: none; } #boss { top: calc(118px + var(--sat)); width: calc(100% - 150px); left: 16px; transform: none; } #boss.on ~ #comm { top: calc(168px + var(--sat)); }
@@ -180,7 +206,8 @@ body[data-screen="play"] #play { opacity: 1; pointer-events: auto; } body[data-s
   #note { top: 30%; } .touch #tip { top: 41%; }
 }
 @media (orientation: landscape) and (max-height: 480px) {
-  .screen { padding-top: calc(12px + var(--sat)); padding-bottom: calc(12px + var(--sab)); } .logo h1 { font-size: clamp(70px, 37vh, 160px); } #s-title .menu { flex-flow: row wrap; gap: 4px 22px; align-items: center; } .menu .go { margin: 0; }
+  .screen { padding-top: calc(12px + var(--sat)); padding-bottom: calc(12px + var(--sab)); } .logo h1 { font-size: 50px; } .logo p { font-size: 13px; margin-top: 4px; } .menu .go { margin: 0; }
+  #s-title { --w: min(330px, 41vw); } .lb-top { margin-top: 10px; } .lb-side button { min-height: 36px; } #s-title .menu { gap: 6px; } #s-title .menu .go { padding: 7px 18px 8px; } #s-title .go b { font-size: 21px; } #s-title .go small { font-size: 13px; } #s-title .menu .lb-tile { padding: 6px 14px 7px; } .lb-tile b { font-size: 16px; } #s-title .menu .lb-txt { font-size: 14px; padding: 2px 14px; min-height: 34px; } .lb-crew span { padding-bottom: 7px; } .lb-crew b { font-size: 16px; } .lb-crew small { font-size: 12px; } .lb-mech { bottom: calc(14px + var(--sab)); } .lb-ar { width: 48px; height: 48px; }
   .w-slot { padding: 3px 4px 3px; gap: 1px; } .w-slot .h-pic { height: 28px; } .w-slot .bp { transform: scale(.68); } .w-slot b { font-size: 13px; line-height: 1.25; }
   .m-row { min-height: 46px; padding-top: 5px; padding-bottom: 5px; } .m-left h2 { font-size: 20px; margin: -40px 0 8px 130px; } .m-right { padding: 12px 18px 14px; } #mBrief { margin: 6px 0; font-size: 14px; line-height: 1.5; } #mTabs { margin-bottom: 6px; } #mTabs button { min-height: 40px; } #mList { gap: 3px; } #mList .m-row { min-height: 43px; padding-top: 1px; padding-bottom: 2px; } #mList .m-name b, #mList .m-name small { line-height: 1.25; } .m-btn { margin-top: 8px; } .go { padding: 11px 24px; font-size: 18px; } #sideGo { align-self: flex-end; } #s-side .ask { margin-top: -40px; text-align: center; }
   .sheet { padding: 14px 22px 16px; } .sheet h2 { font-size: 24px; margin-bottom: 4px; } .r-top h2 { font-size: 34px; } .rank span { font-size: 78px; } #rTable { margin: 4px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 26px; } #s-pause .menu { flex-flow: row wrap; gap: 6px 24px; }
@@ -352,8 +379,18 @@ body.split #play { background: none; } #play.duo { overflow: hidden; container-t
 <section class="screen on" id="s-load"><div class="load"><h2 id="ldName">起動中</h2><p id="ldGoal">機体と戦場を組み立てています</p></div></section>
 
 <section class="screen" id="s-title">
-  <header class="logo"><p>銀河戦線</p><h1 aria-label="ARKAION">ARKAION</h1></header>
-  <nav class="menu"><button class="go" data-go="sortie">出撃する</button><button data-go="versus">対戦する</button><button data-go="hangar">格納庫</button><button data-go="help">操作のしかた</button><button data-go="settings">設定</button></nav>
+  <header class="logo"><h1 aria-label="ARKAION">ARKAION</h1><p>銀河戦線</p></header>
+  <div class="lb-top"><div class="lb-side" role="group" aria-label="自分の軍"><button type="button" data-army="republic">共和国</button><button type="button" data-army="empire">帝国</button></div><p class="lb-coin"><b id="lbCoin">0</b>コイン</p></div>
+  <div class="lb-mech"><button type="button" class="lb-ar" data-turn="-1" aria-label="前の機体"></button><div class="lb-name" aria-live="polite"><h2 id="lbName"></h2><p id="lbType"></p></div><button type="button" class="lb-ar" data-turn="1" aria-label="次の機体"></button></div>
+  <div class="lb-dock">
+    <button type="button" class="lb-crew" id="lbCrew"><i id="lbFace"></i><span><b id="lbPilot"></b><small id="lbFit"></small></span></button>
+    <nav class="menu">
+      <button class="go" data-go="play"><b>出撃する</b><small id="lbNext"></small></button>
+      <button class="lb-tile" data-go="versus"><b>対戦する</b><small>CPUか友だちと</small></button>
+      <button class="lb-tile" data-go="hangar"><b>格納庫</b><small>武器、部品、塗装</small></button>
+      <button class="lb-txt" data-go="help">操作のしかた</button><button class="lb-txt" data-go="settings">設定</button>
+    </nav>
+  </div>
 </section>
 
 <section class="screen" id="s-side">
@@ -367,9 +404,9 @@ body.split #play { background: none; } #play.duo { overflow: hidden; container-t
 </section>
 
 <section class="screen" id="s-missions">
-  <button class="back" data-go="sortie">陣営を変える</button>
+  <button class="back" data-go="title">ロビーに戻る</button>
   <div class="m-wrap">
-    <div class="m-left"><h2 id="mSide"></h2><div class="tabs" id="mTabs" role="tablist"></div><div id="mList" class="scroll"></div></div>
+    <div class="m-left"><div class="m-army"><h2 id="mSide"></h2><button type="button" data-go="sortie">軍を替える</button></div><div class="tabs" id="mTabs" role="tablist"></div><div id="mList" class="scroll"></div></div>
     <div class="m-right"><h3 id="mTitle"></h3><p id="mPlace"></p><p id="mBrief"></p><dl><div><dt>目標</dt><dd id="mGoal"></dd></div><div><dt>難しさ</dt><dd id="mLevel"></dd></div></dl><div class="m-btn"><button class="go" data-go="launch">出撃</button><button data-go="hangar">格納庫</button></div></div>
   </div>
 </section>
@@ -433,9 +470,14 @@ body.split #play { background: none; } #play.duo { overflow: hidden; container-t
       <li>飛ぶ、走る、守るはエネルギーを使う。使い切るとしばらく動きが重くなる。</li>
       <li>建物は壊せる。盾にも、足場にもなる。</li>
     </ul>
+    <h3>ロビー</h3>
+    <ul>
+      <li>最初の画面。左右の矢印で機体を、上のボタンで軍を替える。コントローラーはLBとRB、キーボードは左右の矢印キー。</li>
+      <li>何もない所を横になぞると、機体が回る。パイロットの絵を押すと、乗る人を選べる。</li>
+    </ul>
     <h3>対戦</h3>
     <ul>
-      <li>タイトルの「対戦する」から始める。相手は、CPU、同じ端末の人、オンラインの人の3種類。</li>
+      <li>ロビーの「対戦する」から始める。相手は、CPU、同じ端末の人、オンラインの人の3種類。</li>
       <li>形式は6つ。1対1、1対1対1、1対1対1対1、2対1、1対2、2対2。「ルール」の上から選ぶ。</li>
       <li>味方は緑、敵は組ごとに違う色で出る。倒れたあとは、残りの機体を観戦できる。「標的」で見る相手を替える。</li>
       <li>2対1では、1機の側が互角になるように強くなる。ルールの「ハンデ」で止められる。</li>
@@ -8011,8 +8053,8 @@ class Stage {
     const r = seeded(this.env.seed + 77), detail = (hulls, n, cs, win) => { const L = hulls.slice(); for (let i = 0; i < n; i++) { const H = r.pick(hulls), [w, h, d, x, y, z] = H, T = H[7] ?? 1, up = r() < 0.6; const a = r(-0.45, 0.45) * d, b = r(1.2, 6), c = r(0.4, 2.2); if (up) L.push([b, c, r(2, 9), x + r(-0.42, 0.42) * w * T, y + h, z + a * T, r.pick(cs), 0.9]); else { const s = r() < 0.5 ? -1 : 1; L.push([1.0, r(0.5, 2.6), r(2, 10), x + s * (w / 2) * lerp(1, T, 0.4), y + r(0.1, 0.6) * h, z + a, r.pick(cs)]); } } for (let i = 0; i < n * 0.8; i++) { const [w, h, d, x, y, z, , T = 1] = r.pick(hulls), s = r() < 0.5 ? -1 : 1, t = r(0.15, 0.85); L.push([0.5, 0.35, r(0.5, 4), x + s * (w / 2) * lerp(1, T, t) + s * 0.1, y + t * h, z + r(-0.42, 0.42) * d, '*' + win]); } return blockGeo(L); };
     const rw = '#a8a69e', rb = '#35566f', rd = '#4a4e52', rep = detail([[16, 9, 130, 0, 0, 0, rw, 0.8], [11, 7, 60, 0, 1, 84, rw, 0.6], [30, 6, 50, 0, 2, -34, rw, 0.86], [8, 12, 24, 0, 9, -30, rw, 0.6], [7, 9, 60, 22, -1, -40, rw, 0.8], [7, 9, 60, -22, -1, -40, rw, 0.8], [44, 3, 14, 0, 3, -44, rd, 0.9], [16.4, 1, 26, 0, 8.6, 20, rb], [5, 3, 34, 0, 9, 26, rd, 0.7]], 170, [rw, rd, '#7f7d76', rb], '#ffd9a0'); const re2 = blockGeo([[5, 6, 2, 22, 0, -70.5, '*#8fdcff'], [5, 6, 2, -22, 0, -70.5, '*#8fdcff'], [9, 5, 2, 0, 1.5, -65.5, '*#8fdcff']]);
     const ea = '#45484d', eb = '#2a2c30', es = '#5f6267', emp = detail([[38, 7, 84, 0, 0, -24, ea, 0.82], [12, 7, 110, 15, 0, 56, ea, 0.7], [12, 7, 110, -15, 0, 56, ea, 0.7], [68, 4, 38, 0, 1.6, -48, eb, 0.8], [18, 12, 26, 0, 6, -36, es, 0.7], [10, 14, 12, 0, 18, -38, ea, 0.6], [28, 3, 7, 0, 30, -38, eb, 0.9], [5, 16, 46, 36, -5, -42, ea, 0.8], [5, 16, 46, -36, -5, -42, ea, 0.8], [14, 3, 40, 0, 7, 0, es, 0.7]], 200, [ea, eb, es], '#ffc890'), ee = blockGeo([[10, 4, 2, 11, 1.5, -66.6, '*#ff6a3a'], [10, 4, 2, -11, 1.5, -66.6, '*#ff6a3a'], [3, 1, 60, 0, 10.2, 0, '*#c8281c']]);
-    const mat = this.keep(plainMat({ roughness: 0.6, metalness: 0.5, fog: false, emissive: scene.fog.color.clone(), emissiveIntensity: this.env.night || this.env.kind === 'moon' ? 0.06 : 0.22 }, { scale: 0.012, amt: 0.6, bump: 0.3 }));
-    for (let i = 0; i < 9; i++) { const side = i % 2 ? 'empire' : 'republic', m = new THREE.Mesh(side === 'empire' ? emp : rep, mat); m.add(new THREE.Mesh(side === 'empire' ? ee : re2, mat)); const a = -0.95 + (i / 8) * 1.9 + r(-0.08, 0.08), d = r(820, 1250), s = r(1.5, 2.7); m.position.set(Math.sin(a) * d * (side === 'empire' ? 1 : -1), r(210, 430), -Math.cos(a) * d); m.scale.setScalar(s); m.rotation.y = (side === 'empire' ? -1 : 1) * r(0.9, 1.7); m.rotation.z = r(-0.06, 0.06); this.group.add(m); this.ships.push({ m, side, v: r(2, 5), cd: r(0, 1), s }); }
+    const mat = this.keep(plainMat({ roughness: 0.6, metalness: 0.5, fog: false, emissive: scene.fog.color.clone(), emissiveIntensity: this.env.night || ['moon', 'dock'].includes(this.env.kind) ? 0.06 : 0.22 }, { scale: 0.012, amt: 0.6, bump: 0.3 }));
+    for (let i = 0; i < 9; i++) { const side = i % 2 ? 'empire' : 'republic', m = new THREE.Mesh(side === 'empire' ? emp : rep, mat); m.add(new THREE.Mesh(side === 'empire' ? ee : re2, mat)); const a = -0.95 + (i / 8) * 1.9 + r(-0.08, 0.08), d = r(820, 1250), s = r(1.5, 2.7); m.position.set(Math.sin(a) * d * (side === 'empire' ? 1 : -1), r(210, 430) * (this.env.kind === 'dock' ? 0.36 : 1), -Math.cos(a) * d); m.scale.setScalar(s); m.rotation.y = (side === 'empire' ? -1 : 1) * r(0.9, 1.7); m.rotation.z = r(-0.06, 0.06); this.group.add(m); this.ships.push({ m, side, v: r(2, 5), cd: r(0, 1), s }); }
     this.fcd = 2; this.fighters = []; this.bolts = [];
   }
   updateFleet(dt) {
@@ -8022,7 +8064,7 @@ class Stage {
     this.fcd -= dt; if (this.fcd < 0) { this.fcd = rand(3, 7); const a = rand(TAU), n = 3, c = Math.random() < 0.5 ? C_CYAN : C_RED; for (let i = 0; i < n; i++) this.fighters.push({ x: Math.sin(a) * 700 + (i - 1) * 16, y: rand(70, 80) + i * 5, z: Math.cos(a) * 700 + i * 20, dx: -Math.sin(a + 0.2), dz: -Math.cos(a + 0.2), t: 6, c }); }
     for (let i = this.fighters.length - 1; i >= 0; i--) { const f = this.fighters[i]; f.t -= dt; f.x += f.dx * 250 * dt; f.z += f.dz * 250 * dt; fx.quad(f.x, f.y, f.z, 9, 3, 6, 0.85, 0.88, 0.95, 1, 0, 1, f.dx, 0, f.dz); fx.quad(f.x - f.dx * 22, f.y, f.z - f.dz * 22, 38, 2.4, 5, f.c.r * 1.6, f.c.g * 1.6, f.c.b * 1.6, 0.8, 1, 1, f.dx, 0, f.dz); if (f.t < 0) this.fighters.splice(i, 1); }
   }
-  dispose() { this.group.removeFromParent(); this.group.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.isSkinnedMesh) o.skeleton.dispose(); if (o.material) { for (const k of ['map', 'emissiveMap', 'roughnessMap', 'metalnessMap']) if (o.material[k]) o.material[k].dispose(); o.material.dispose(); } }); for (const t of this.trash) t.dispose(); }
+  dispose() { this.group.removeFromParent(); this.group.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.isSkinnedMesh) o.skeleton.dispose(); if (o.material) for (const m of [].concat(o.material)) { for (const k of ['map', 'emissiveMap', 'roughnessMap', 'metalnessMap']) if (m[k]) m[k].dispose(); m.dispose(); } }); for (const t of this.trash) t.dispose(); }
 
   terrain(fn, colorFn, size = 1500, seg = 150) {
     this.h = fn; const g = new THREE.PlaneGeometry(size, size, seg, seg); g.rotateX(-PI / 2); const P = g.attributes.position; for (let i = 0; i < P.count; i++) P.setY(i, fn(P.getX(i), P.getZ(i))); g.computeVertexNormals(); const q = g, Q = q.attributes.position, C = new Float32Array(Q.count * 3), n = q.attributes.normal;
@@ -8129,6 +8171,113 @@ const leaf = (q, x, y, z, c) => { const g = new THREE.IcosahedronGeometry(q, 1),
   }
 }
 const _near2 = [], _near = [], _c1 = new THREE.Color(), C_BLUE = col('#4aa8ff'), C_RAIN = col('#a8c4d4');
+
+// ════════ 08b-dock.js ════════
+// ───────── 艦内デッキ：ロビー、格納庫、対戦の準備で見せる場所 ─────────
+// x は左右、−z が宇宙へ出る口。機体は、まん中の丸い昇降台に立つ
+ENV.dock = { name: '艦内デッキ', kind: 'dock', seed: 52, grav: 1, env: 1, sky: { top: '#020308', mid: '#070a12', low: '#141821', cloud: 0, cl: '#ffffff', cs: '#000000', stars: 1, sunC: '#ffe6c4' }, sun: [-0.44, 0.78, 0.5], sunC: '#ffe8cf', sunI: 3.3, hemi: ['#8796a8', '#39332c', 0.42], fog: ['#171a1e', 80, 460], rim: '#cfe0ff', dust: '#8d8a84', planet: { c1: '#ecd6ae', c2: '#8a5638', dir: [0.17, 0.075, -0.98], r: 0.2, bands: 1, ring: 1, haze: 0 } };
+const C_WELD = col('#ffd9a0'), Z_FLAG = -61, LIFT = 12.4, DECK = { x: 66, z0: -66, z1: 106, top: 60 };
+// 軍のしるし。共和国は上を向いた三つの翼、帝国は割れた刃
+function crest(g, side, s, c) {
+  g.save(); g.scale(s / 100, s / 100); g.fillStyle = g.strokeStyle = c; g.lineJoin = 'miter';
+  if (side === 'empire') { for (const m of [1, -1]) { g.save(); g.scale(m, 1); g.beginPath(); g.moveTo(3, -50); g.lineTo(17, -18); g.lineTo(44, -6); g.lineTo(17, 8); g.lineTo(3, 50); g.fill(); g.restore(); } }
+  else { for (let i = 0; i < 3; i++) { const y = -34 + i * 27, w = 44 - i * 11; g.beginPath(); g.moveTo(0, y - 12); g.lineTo(w, y + 14); g.lineTo(w - 9, y + 24); g.lineTo(0, y + 6); g.lineTo(9 - w, y + 24); g.lineTo(-w, y + 14); g.fill(); } }
+  g.restore();
+}
+// 明かりから遠い所ほど暗くする。光る面はそのまま
+const shadeGeo = (g, f) => { const P = g.attributes.position, C = g.attributes.color; for (let i = 0; i < P.count; i++) { if (Math.max(C.getX(i), C.getY(i), C.getZ(i)) > 1.3) continue; const k = f(P.getX(i), P.getY(i), P.getZ(i)); C.setXYZ(i, C.getX(i) * k, C.getY(i) * k, C.getZ(i) * k); } return g; };
+Object.assign(Stage.prototype, {
+  dock() {
+    const r = this.r, { x: X, z0: Z0, z1: Z1, top: H } = DECK, B = [], T = [[], []], glow = (s, ...b) => T[s].push([...b, '#ffffff']);
+    this.h = () => 0; this.tint = []; this.crew = new THREE.Group(); this.group.add(this.crew);
+    const wall = '#5c5f62', dark = '#2f3235', mid = '#45484b', rib = '#6d6c68', warn = '#c98a2c', lamp = '*#ffd9a4';
+    // 左右の壁：柱、奥まった区画、通路、窓
+    for (const s of [-1, 1]) {
+      const c = s < 0 ? 0 : 1; B.push([3, H, Z1 - Z0, s * (X + 5), 0, (Z0 + Z1) / 2, dark]);
+      for (let i = 0; i < 8; i++) {
+        const z = Z0 + 6 + i * 22.5; B.push([9, H, 5, s * (X + 1), 0, z, rib, 0.94], [6, 5, 8, s * (X - 1), 0, z, mid], [5, 3, 7, s * (X - 1), H - 14, z, mid]); glow(c, 0.5, 26, 1.1, s * (X - 3.7), 7, z);
+        if (i > 6) continue; const m = z + 11.25; B.push([4, 13, 15, s * (X + 3), 0, m, mid], [1.2, 9.5, 11, s * (X + 1), 0, m, i % 3 ? '#26282b' : '#54483a'], [6.4, 0.9, 17.5, s * (X + 1), 14.5, m, '#3a3c3f']);
+        for (let k = 0; k < 6; k++) B.push([0.16, 2.2, 0.16, s * (X - 2), 15.4, m - 7.5 + k * 3, warn]); B.push([0.2, 0.2, 17.5, s * (X - 2), 17.5, m, warn], [0.2, 0.2, 17.5, s * (X - 2), 16.5, m, warn]);
+        B.push([3, 11, 14, s * (X + 3.4), 21, m, wall]); for (let k = 0; k < 5; k++) if (r() < 0.75) B.push([0.4, 1.3, 1.9, s * (X + 1.8), 25 + (k % 2) * 3, m - 5.2 + k * 2.6, r() < 0.7 ? lamp : '*#b9d4e4']);
+        for (let k = 0; k < 3; k++) B.push([1.1, 1.1, 22, s * (X + 0.6 - k * 0.1), 35 + k * 2.4, m, r.pick([dark, mid, '#5d4a38'])]);
+      }
+    }
+    // 天井：はり、レール、明かりの列
+    for (let i = 0; i < 8; i++) { const z = Z0 + 6 + i * 22.5; B.push([X * 2 + 8, 4.5, 4, 0, H - 4, z, rib], [X * 2 + 8, 1, 6.5, 0, H - 5, z, mid]); }
+    B.push([X * 2 + 10, 1, Z1 - Z0, 0, H + 0.5, (Z0 + Z1) / 2, '#1d1f21']); for (const x of [-44, -16, 16, 44]) B.push([2.2, 1.6, Z1 - Z0 - 4, x, H - 7, (Z0 + Z1) / 2, dark]);
+    for (const x of [-30, 30]) for (let i = 0; i < 7; i++) B.push([5, 0.7, 13, x, H - 6.4, Z0 + 17 + i * 22.5, '*#fff0d8'], [6.4, 1.4, 14.4, x, H - 5.9, Z0 + 17 + i * 22.5, dark]);
+    // 出口：上が広い六角の口。まわりに注意の帯
+    B.push([X * 2 + 10, 15, 7, 0, H - 15, Z0, wall], [X * 2 + 10, 2.4, 9, 0, H - 17, Z0, dark]); for (const s of [-1, 1]) { B.push([17, H, 7, s * (X - 5), 0, Z0, wall], [5, 21, 9, s * (X - 15), 0, Z0, rib, 0.6], [7, 6, 8.4, s * (X - 15), H - 22, Z0, rib]); for (let i = 0; i < 9; i++) B.push([2.1, 2.4, 0.5, s * (X - 12.8), 1 + i * 4.4, Z0 + 4.4, i % 2 ? '#232426' : warn]); glow(s < 0 ? 0 : 1, 1, 34, 0.6, s * (X - 9), 4, Z0 + 3.8); }
+    B.push([X * 2 - 26, 0.9, 1.4, 0, 0, Z0 - 21, warn], [X * 2 - 26, 6, 26, 0, -6.4, Z0 - 8, mid]);
+    // 手前の壁と大きな扉
+    B.push([X * 2 + 10, H, 4, 0, 0, Z1, dark], [64, 40, 3, 0, 0, Z1 - 2, wall], [2, 40, 4, 0, 0, Z1 - 3, dark]); for (let i = 0; i < 5; i++) for (const s of [-1, 1]) B.push([27, 5, 3, s * 16, 3 + i * 7.4, Z1 - 3, mid, 0.96]); for (const s of [-1, 1]) B.push([3, 0.8, 1, s * 24, 42, Z1 - 3, lamp]);
+    // 床の荷物、燃料の車、止めてある小型機
+    const crate = (x, z, n) => { for (let i = 0; i < n; i++) { const c = r.pick(['#5a5d50', '#6a4a34', '#4a525a', '#77716a']), w = r(3, 4.4), q = [x + (i % 2) * 5 + r(-0.4, 0.4), z + (i >> 2) * 5.4]; const y = i % 4 > 1 ? 3 : 0; B.push([w, 3, w, q[0], y, q[1], c], [w + 0.2, 0.4, w * 0.4, q[0], y + 1.2, q[1], '#2a2b2d']); } };
+    crate(-54, -34, 6); crate(48, -38, 7); crate(-55, 26, 5); crate(50, 44, 6); crate(38, -50, 4);
+    const craft = (x, z, d) => B.push([3.4, 2.2, 17, x, 2.2, z, '#77746c', 0.6], [2, 1.6, 6, x, 4, z + d * 2, '#1c2226', 0.5], [17, 0.6, 6, x, 3, z - d * 4, '#5f6062'], [0.8, 5, 5, x - 8, 2.4, z - d * 5, '#7c5a3a', 0.6], [0.8, 5, 5, x + 8, 2.4, z - d * 5, '#7c5a3a', 0.6], [0.5, 2.4, 0.5, x - 3, 0, z - d * 4, dark], [0.5, 2.4, 0.5, x + 3, 0, z - d * 4, dark], [0.5, 2.4, 0.5, x, 0, z + d * 6, dark], [2, 1.2, 0.6, x, 2.7, z - d * 8.6, '*#8fc0d8']);
+    craft(-50, -4, 1); craft(-50, 52, 1); craft(50, 6, 1);
+    // 働く人。機体の大きさがわかる
+    const man = (x, z, c = '#b5722c', y = 0) => { const a = r(-0.1, 0.1); B.push([0.24, 0.86, 0.3, x - 0.17, y, z, '#33363a'], [0.24, 0.86, 0.3, x + 0.17, y, z + a, '#33363a'], [0.66, 0.72, 0.38, x, y + 0.86, z, c, 0.86], [0.16, 0.66, 0.2, x - 0.42, y + 0.88, z + a, c], [0.16, 0.66, 0.2, x + 0.42, y + 0.88, z - a, c], [0.32, 0.34, 0.34, x, y + 1.64, z, '#d9d4c6', 0.8]); };
+    for (const [x, z, c] of [[-15.6, 6], [-17, 7.2, '#52606a'], [17, 1.4], [15.4, -9, '#52606a'], [31, -20], [33, -21, '#52606a'], [-34, -28], [-30, 14, '#52606a'], [24, 26], [-6, -40], [9, -46, '#52606a'], [40, 20]]) man(x, z, c); for (const s of [-1, 1]) for (const z of [-40, 5, 28]) man(s * (X - 1), z, '#52606a', 15.4);
+    const near = (x, y, z) => clamp(0.3 + 1.0 * Math.exp(-(hyp(x * 0.8, z) / 52)) + 0.22 * clamp01(1 - Math.abs(y - 22) / 26), 0.28, 1.15);
+    const body = (L, cast) => { const m = new THREE.Mesh(shadeGeo(blockGeo(L), near), plainMat({ roughness: 0.62, metalness: 0.55 }, { scale: 0.05, amt: 0.6, bump: 0.35 })); m.castShadow = cast; m.receiveShadow = true; return m; };
+    this.group.add(body(B, false));
+    T.forEach((L, i) => { const m = new THREE.Mesh(blockGeo(L), (this.tint[i] = new THREE.MeshBasicMaterial({ color: '#ffffff', fog: false }))); this.group.add(m); });
+    // ロビーだけで見せる整備塔と、名前を載せたはり
+    const G = []; for (const s of [-1, 1]) {
+      for (const [dx, dz] of [[-3, -3], [3, -3], [-3, 3], [3, 3]]) G.push([0.7, 22.4, 0.7, s * 21 + dx, 0, -17 + dz, rib]); for (let i = 0; i < 3; i++) { const y = 6 + i * 7.6; G.push([7.4, 0.5, 7.4, s * 21, y, -17, '#3a3c3f'], [0.16, 0.16, 7.4, s * 17.5, y + 1.9, -17, warn], [7.4, 0.16, 0.16, s * 21, y + 1.9, -13.4, warn], [7.4, 0.16, 0.16, s * 21, y + 1.1, -13.4, warn], [0.5, 0.5, 0.2, s * 23.6, y - 0.7, -13.4, lamp]); }
+      G.push([9, 1.3, 2.2, s * 14, 13.6, -17, '#8a6a34', 0.9], [2.6, 2.6, 3, s * 10.4, 13, -17, mid, 0.8], [0.4, 28, 0.4, s * 27, 32, -34, dark]); 
+    }
+    G.push([64, 1.5, 2, 0, 30.6, -34, rib], [64, 0.5, 3, 0, 32, -34, dark]); for (let i = 0; i < 9; i++) G.push([0.5, 0.35, 0.5, -28 + i * 7, 30.2, -33, lamp]); this.tower = body(G, true); this.group.add(this.tower);
+    this.deck(); this.signs(); this.shafts(); this.studio();
+  },
+  // 床。昇降台の所には穴をあける
+  deck() {
+    const { x: X, z0: Z0, z1: Z1 } = DECK, W = X * 2, L = Z1 - Z0 + 22, cz = (Z1 + Z0 - 22) / 2, k = gfx.level > 0 ? 9 : 6, r = seeded(8), px = (x) => (x + X) * k, pz = (z) => (z - cz + L / 2) * k;
+    const map = canvasTex(W * k, L * k, (g, w, h) => {
+      g.fillStyle = '#6b6a67'; g.fillRect(0, 0, w, h); const cell = 8 * k; for (let y = 0; y < h; y += cell) for (let x = 0; x < w; x += cell) { g.fillStyle = `rgba(${r() < 0.5 ? '20,21,23' : '150,146,138'},${r(0.02, 0.14)})`; g.fillRect(x, y, cell, cell); } g.strokeStyle = 'rgba(16,17,18,.7)'; g.lineWidth = 1.6; g.beginPath(); for (let y = 0; y < h; y += cell) { g.moveTo(0, y); g.lineTo(w, y); } for (let x = 0; x < w; x += cell) { g.moveTo(x, 0); g.lineTo(x, h); } g.stroke();
+      // 滑走の線と、こすれた跡
+      const line = (x, z, a, b, c) => { g.fillStyle = c; g.fillRect(px(x) - a * k / 2, pz(z), a * k, b * k); }; for (const s of [-1, 1]) { line(s * 17, Z0 - 18, 0.7, Z1 - Z0 + 10, 'rgba(214,206,188,.72)'); line(s * 36, Z0 - 18, 0.35, Z1 - Z0 + 10, 'rgba(201,138,44,.7)'); } for (let z = Z0 - 14; z < -20; z += 9) line(0, z, 1.1, 5, 'rgba(214,206,188,.75)'); for (let z = 22; z < Z1; z += 9) line(0, z, 1.1, 5, 'rgba(214,206,188,.6)');
+      for (let i = 0; i < 46; i++) { g.fillStyle = `rgba(14,14,15,${r(0.04, 0.16)})`; g.fillRect(px(r(-15, 15)), pz(r(Z0, Z1 - 20)), r(1, 5) * 1.3, r(8, 50) * k * 0.6); }
+      g.save(); g.translate(px(0), pz(0)); for (let i = 0; i < 40; i++) { g.fillStyle = i % 2 ? '#1d1e20' : '#c08630'; const a = (i / 40) * TAU, b = ((i + 1) / 40) * TAU; g.beginPath(); g.arc(0, 0, (LIFT + 3) * k, a, b); g.arc(0, 0, (LIFT + 1) * k, b - 0.05, a - 0.05, true); g.fill(); } g.restore();
+      const q = g.createRadialGradient(px(0), pz(0), 12 * k, px(0), pz(0), 88 * k); q.addColorStop(0, 'rgba(10,11,13,0)'); q.addColorStop(0.5, 'rgba(10,11,13,.42)'); q.addColorStop(1, 'rgba(10,11,13,.8)'); g.fillStyle = q; g.fillRect(0, 0, w, h);
+      g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(px(0), pz(0), LIFT * k, 0, TAU); g.fill(); g.globalCompositeOperation = 'source-over';
+    }, { aniso: 8 });
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(W, L), worldMat({ map, color: '#c4c4c6', vertexColors: false, alphaTest: 0.5, roughness: 0.66, metalness: 0.3 }, { scale: 0.035, amt: 0.6, bump: 0.16, wet: 0.24 })); m.rotation.x = -PI / 2; m.position.set(0, 0, cz); m.receiveShadow = true; this.group.add(m);
+    // 昇降台と、その下のたて穴
+    const top = canvasTex(512, 512, (g) => { g.fillStyle = '#75736e'; g.fillRect(0, 0, 512, 512); g.translate(256, 256); g.strokeStyle = 'rgba(18,19,20,.85)'; g.lineWidth = 3; for (const q of [70, 150, 214]) { g.beginPath(); g.arc(0, 0, q, 0, TAU); g.stroke(); } for (let i = 0; i < 12; i++) { g.rotate(TAU / 12); g.beginPath(); g.moveTo(70, 0); g.lineTo(256, 0); g.stroke(); g.fillStyle = 'rgba(18,19,20,.55)'; for (let k = 0; k < 4; k++) g.fillRect(222, 14 + k * 9, 24, 4); } g.strokeStyle = 'rgba(226,218,200,.8)'; g.lineWidth = 7; g.beginPath(); g.arc(0, 0, 182, 0, TAU); g.stroke(); });
+    const L0 = (this.lift = new THREE.Group()), pl = new THREE.Mesh(new THREE.CylinderGeometry(LIFT - 0.15, LIFT - 0.15, 1.6, 48).translate(0, -0.8, 0), [plainMat({ vertexColors: false, color: '#3c3e41', metalness: 0.6 }), worldMat({ map: top, vertexColors: false, roughness: 0.5, metalness: 0.45 }, { scale: 0.05, amt: 0.55, bump: 0.2 }), plainMat({ vertexColors: false, color: '#222426' })]); pl.receiveShadow = true; L0.add(pl); this.group.add(L0);
+    const pit = new THREE.Mesh(new THREE.CylinderGeometry(LIFT, LIFT, 40, 48, 1, true).translate(0, -20.05, 0), new THREE.MeshStandardMaterial({ color: '#26282b', side: THREE.BackSide, roughness: 0.8 })); this.group.add(pit);
+    this.halo = new THREE.MeshBasicMaterial({ color: '#ffffff', fog: false }); const ring = new THREE.Mesh(new THREE.TorusGeometry(LIFT + 0.35, 0.22, 6, 72).rotateX(PI / 2).translate(0, 0.06, 0), this.halo); this.group.add(ring); for (let i = 1; i < 4; i++) { const q = new THREE.Mesh(new THREE.TorusGeometry(LIFT - 0.1, 0.16, 6, 48).rotateX(PI / 2).translate(0, -i * 9, 0), this.halo); this.group.add(q); }
+  },
+  // 機体の名前と、壁の旗
+  signs() {
+    const mat = () => new THREE.MeshBasicMaterial({ color: col('#ffffff').multiplyScalar(1.04), transparent: true, fog: false, depthWrite: false }); this.name = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat()); this.name.position.set(0, 32, -33.4); this.name.visible = false; this.group.add(this.name);
+    this.flags = [-1, 1].map((s) => { const g = new THREE.PlaneGeometry(13, 30, 6, 10), P = g.attributes.position; for (let i = 0; i < P.count; i++) P.setZ(i, Math.sin(P.getX(i) * 0.7 + s) * 0.35); g.computeVertexNormals(); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: '#c9c4b8', roughness: 0.95, side: THREE.DoubleSide })); m.position.set(s * 47.5, 30, Z_FLAG); this.group.add(m); return m; });
+  },
+  label(text) {
+    if (this.nameT === text) return; this.nameT = text; const m = this.name.material, f = '900 200px "Big Shoulders Stencil","Arial Narrow",Impact,sans-serif'; let w = 0; makeCanvas(8, 8, (g) => { g.font = f; w = g.measureText(text).width; }); w = Math.ceil(w + 24); if (m.map) m.map.dispose();
+    m.map = canvasTex(w, 190, (g) => { g.font = f; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = '#f0e9d8'; g.fillText(text, w / 2, 172); }); m.needsUpdate = true; this.nameW = w / 172;
+  },
+  // 軍の色と旗を替える。左右で違う軍にもできる
+  dress(a, b = a) {
+    if (this.who === a + b) return; this.who = a + b; [a, b].forEach((sd, i) => {
+      this.tint[i].color.set(SIDE[sd].beam).lerp(_c1.set('#ffffff'), sd === 'empire' ? 0.02 : 0.14).multiplyScalar(sd === 'empire' ? 1.1 : 1.6); const M = this.flags[i].material; if (M.map) M.map.dispose();
+      M.map = canvasTex(260, 600, (g, w, h) => { g.fillStyle = sd === 'empire' ? '#5e1512' : '#1f3d58'; g.fillRect(0, 0, w, h); g.fillStyle = sd === 'empire' ? '#17181a' : '#d8d2c2'; g.fillRect(0, 0, w, 34); g.fillRect(0, h - 90, w, 14); g.fillRect(0, h - 64, w, 6); g.translate(w / 2, h * 0.42); crest(g, sd, 172, sd === 'empire' ? '#d9d2c2' : '#e6e0d0'); }); M.needsUpdate = true;
+    }); this.halo.color.copy(this.tint[0].color).lerp(this.tint[1].color, 0.5);
+  },
+  // 上から落ちる光の筒
+  shafts() {
+    const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { c: { value: col('#ffe2bc') } }, vertexShader: 'varying vec2 u; varying vec3 n, v; void main(){ u = uv; vec4 p = modelViewMatrix*vec4(position,1.); n = normalMatrix*normal; v = -p.xyz; gl_Position = projectionMatrix*p; }', fragmentShader: 'uniform vec3 c; varying vec2 u; varying vec3 n, v; void main(){ float f = abs(dot(normalize(n), normalize(v))); gl_FragColor = vec4(c, pow(f, 2.2)*pow(u.y, 1.7)*.17); }' });
+    for (const [x, z, R, k] of [[0, 0, 13, 1], [-34, -30, 9, 0], [34, -30, 9, 0], [-34, 40, 9, 0], [34, 40, 9, 0]]) { const m = new THREE.Mesh(new THREE.CylinderGeometry(2.2, R, 52, 28, 1, true).translate(0, 26, 0), mat); m.position.set(x, 0.1, z); m.renderOrder = 3; void k; this.group.add(m); }
+  },
+  // 金属に映りこむ、明かりのある部屋
+  studio() {
+    const sc = new THREE.Scene(), box = (w, h, d, x, y, z, c, k = 1, side = THREE.FrontSide) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ color: col(c).multiplyScalar(k), side })); m.position.set(x, y, z); sc.add(m); };
+    box(130, 62, 170, 0, 26, 0, '#24272b', 1, THREE.BackSide); box(128, 1, 168, 0, -4, 0, '#3a3835'); for (const x of [-30, 30]) box(9, 1, 150, x, 54, 0, '#fff0d8', 9); box(90, 34, 1, 0, 20, -83, '#3c4c60', 1.4); for (const s of [-1, 1]) for (let i = 0; i < 5; i++) box(1, 26, 3, s * 63, 20, -60 + i * 30, '#dfe6ee', 2.6); box(40, 12, 1, -20, 34, 82, '#ffe0b8', 5);
+    const pm = new THREE.PMREMGenerator(renderer), en = this.keep(pm.fromScene(sc, 0.025)); pm.dispose(); scene.environment = en.texture; scene.environmentIntensity = 0.85; sc.traverse((o) => { if (o.geometry) { o.geometry.dispose(); o.material.dispose(); } });
+  },
+});
 
 // ════════ 09-mech.js ════════
 // ───────── 機体の共通処理：移動・射撃・格闘・被弾 ─────────
@@ -9097,7 +9246,7 @@ const PB = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, VIEW: 8, MENU: 
 const PAD_PLAY = { [PB.RT]: 'fire', [PB.LT]: 'guard', [PB.A]: 'jump', [PB.B]: 'dash', [PB.L3]: 'dash', [PB.X]: 'melee', [PB.Y]: 'awaken', [PB.LB]: 'pod', [PB.RB]: 'sub', [PB.R3]: 'next', [PB.RIGHT]: 'next', [PB.LEFT]: 'next', [PB.UP]: 'next', [PB.DOWN]: 'next' };
 // 画面の下に出す案内
 const PAD_KEYS = {
-  title: [['A', '決定']],
+  title: [['LB', ''], ['RB', '機体を替える'], ['A', '決定']],
   side: [['A', 'この軍で戦う'], ['B', '戻る']],
   missions: [['LB', ''], ['RB', '章を替える'], ['A', '決定'], ['Y', '格納庫'], ['B', '戻る']],
   hangar: [['LB', ''], ['RB', '項目を替える'], ['A', '選ぶ'], ['X', '試し撃ち'], ['B', '戻る']],
@@ -9204,6 +9353,8 @@ const pad = {
     if (hit(PB.B)) { if (n === 'pause') { audio.sfx('ui'); ui.resume(); } else if (n === 'result') go('[data-go="missions"]'); else if (n === 'versus-end') go('[data-go="versus"]'); else go('.back, [data-go$="-back"]'); return; }
     if (hit(PB.MENU)) { if (n === 'pause') { audio.sfx('ui'); ui.resume(); } else if (n === 'title') go('.go'); return; }
     if (admin.on && hit(PB.VIEW)) { ui.admin(); return; } if (n === 'title' && [PB.LB, PB.RB, PB.LT, PB.RT].every((i) => o[i])) { if ((this.quad = (this.quad || 0) + dt) > 0.8) { this.quad = -99; ui.secret(); return; } } else this.quad = 0;
+    // ロビーでは、LB か RB を離したときに機体を替える。4つ同時押しの途中では替えない
+    if (n === 'title') { const l = o[PB.LB], r = o[PB.RB]; if (l || r) { this.lbT = l && r || o[PB.LT] || o[PB.RT] ? 0 : this.lbT ?? (l ? -1 : 1); } else { const q = this.lbT; this.lbT = null; if (q) { ui.turn(q); this.hint(); } } return; }
     if (n === 'missions' && hit(PB.Y)) { go('[data-go="hangar"]'); return; } if (!['hangar', 'versus', 'admin', 'missions'].includes(n)) return; if ((n === 'hangar' || n === 'versus') && hit(PB.X)) { go('#hTry, #vGo'); return; }
     const t = hit(PB.RB) ? 1 : hit(PB.LB) ? -1 : 0; if (t && n === 'hangar') { ui.stepTab(t); this.mark(this.first() || null); } else if (t) { const T = [...s.querySelectorAll('[data-tab], [data-vt], [data-at], [data-ct]')].filter((b) => !b.hidden), i = T.findIndex((b) => b.getAttribute('aria-selected') === 'true'); T[(i + t + T.length) % T.length].click(); this.mark(this.first() || null); }
   },
@@ -10232,18 +10383,27 @@ const game = {
     if (this.vs) return versus.finish(this);
     const M = this.mission, win = this.over === 'win', P = this.player; input.reset(); input.free(); const t = this.time, tk = this.taken / P.maxHp; let pt = 0, rank = 'C'; if (win) { pt = clamp(50 - (t - (M.par || 210)) * 0.14, 0, 50) + clamp(50 - tk * 32, 0, 50); rank = pt > 78 ? 'S' : pt > 58 ? 'A' : pt > 34 ? 'B' : 'C'; } const far = !M.survival && !M.extra && !M.train ? Math.max(0, this.idx - 4) * 0.05 : 0, pay = Math.round((this.score + (win ? (800 + pt * 12) * (1 + far * 2) : 0)) * [0.8, 1, 1.4][this.lvl]); save.money += pay; const first = win && !M.survival && !M.extra && save.cleared[this.side] < this.idx + 1; if (first) save.cleared[this.side] = this.idx + 1; if (win && !M.survival && !M.extra) { const k = this.side + this.idx, o = 'CBAS'; if (o.indexOf(rank) > o.indexOf(save.best[k] || ' ')) save.best[k] = rank; } save.store(); this.state = 'result'; ui.result({ win, rank, t, kills: this.kills, taken: Math.round(this.taken), dealt: Math.round(this.dealt), pay, first, wave: this.waveNo, why: win ? '' : this.why });
   },
-  // ── メニューの背景 ──
+  // ── メニューの背景。艦内デッキ（08b-dock.js）に機体を並べる ──
   trash: [], sweep() { for (const r of this.trash) r.dispose(); this.trash = []; },
-  menu(kind) {
-    this.state = 'menu'; if (!this.show || this.stage.id !== 'moon' || this.stage.broken) { this.load('moon'); this.show = []; } this.sweep(); for (const r of this.show) { r.group.removeFromParent(); this.trash.push(r); } this.show = []; this.view = kind; this.stage.sunDir.set(-0.62, 0.55, 0.62).normalize(); hemi.intensity = 0.8; const add = (side, x, z, yaw, o = {}) => { const r = new Rig(vehModel(side, o.veh || 'ace', o.paint || 0, o.kit, o.look), VEH[o.veh || 'ace'].K.scale, { blade: VEH[o.veh || 'ace'].blade ? o.look && o.look.c.w || SIDE[side].blade : null, bladeLen: 12.5, look: o.look, mark: o.mark }); scene.add(r.group); r.group.position.set(x, this.stage.h(x, z), z); r.group.rotation.y = kind === 'hangar' && ui.tab === 'b' ? PI : yaw; r.side = side; r.sw = o.sword; r.K = VEH[o.veh || 'ace'].K; if (o.sel) { r.sel = o.sel; r.hold(o.sel); } this.show.push(r); for (let i = 0; i < 40; i++) r.animate(0.05, this.idle(r)); return r; };
-    if (kind === 'hangar') add(save.side, 0, 0, 0.3, { paint: save.paint, veh: save.veh, kit: save.kit, look: save.look, mark: save.mark, sel: ui.look }); else if (kind === 'versus') { const M = versus.machines(); versus.cols().forEach((L, c) => L.forEach((i, k) => { const o = M[i]; if (!o) return; const r = add(o.side, c ? 18 : -18, 0, c ? -0.8 : 0.8, o); r.col = c; r.row = k; r.cnt = L.length; })); } else for (const [sd, x] of [['republic', -13], ['empire', 13]]) { const v = save.vehs[sd]; add(sd, x, 0, x < 0 ? 0.62 : -0.62, { veh: v, paint: save.paints[v] || 0, kit: save.kits[v], look: save.looks[v], mark: sd === save.side ? save.mark : null }); } trimUnits(new Set(this.show.map((r) => r.model)));
+  menu(kind, keep) {
+    this.state = 'menu'; if (!keep) { this.hy = 0; this.hq = false; } if (!this.show || this.stage.id !== 'dock') { this.load('dock'); this.show = []; } this.sweep(); for (const r of this.show) { r.group.removeFromParent(); this.trash.push(r); } this.show = []; this.view = kind; const home = kind === 'title', add = (side, x, z, yaw, o = {}) => { const r = new Rig(vehModel(side, o.veh || 'ace', o.paint || 0, o.kit, o.look), VEH[o.veh || 'ace'].K.scale, { blade: VEH[o.veh || 'ace'].blade ? o.look && o.look.c.w || SIDE[side].blade : null, bladeLen: 12.5, look: o.look, mark: o.mark }); scene.add(r.group); r.group.position.set(x, this.stage.h(x, z), z); r.group.rotation.y = kind === 'hangar' && ui.tab === 'b' ? PI : yaw; r.side = side; r.sw = o.sword; r.K = VEH[o.veh || 'ace'].K; if (o.sel) { r.sel = o.sel; r.hold(o.sel); } this.show.push(r); for (let i = 0; i < 40; i++) r.animate(0.05, this.idle(r)); return r; };
+    if (kind === 'hangar' || home) add(save.side, 0, 0, 0.3, { paint: save.paint, veh: save.veh, kit: save.kit, look: save.look, mark: save.mark, sel: home ? '' : ui.look }); else if (kind === 'versus') { const M = versus.machines(); versus.cols().forEach((L, c) => L.forEach((i, k) => { const o = M[i]; if (!o) return; const r = add(o.side, c ? 18 : -18, 0, c ? -0.8 : 0.8, o); r.col = c; r.row = k; r.cnt = L.length; })); } else for (const [sd, x] of [['republic', -13], ['empire', 13]]) { const v = save.vehs[sd]; add(sd, x, 0, x < 0 ? 0.62 : -0.62, { veh: v, paint: save.paints[v] || 0, kit: save.kits[v], look: save.looks[v], mark: sd === save.side ? save.mark : null }); } trimUnits(new Set(this.show.map((r) => r.model)));
+    const D = this.stage, C = [0, 1].map((c) => (this.show.find((r) => r.col === c) || {}).side || save.side); D.tower.visible = D.name.visible = home; if (home) D.label(vehEn(save.side, save.veh)); if (kind === 'side') D.dress('republic', 'empire'); else D.dress(...(kind === 'versus' ? C : [save.side]));
+  },
+  // ロビーで機体を替える。昇降台が下がり、次の機体を載せて上がる
+  hoist() { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return this.menu('title'); this.hq = true; this.hv = 0; },
+  lobby(dt) {
+    const D = this.stage; if (this.hq) { this.hv += 260 * dt; this.hy -= this.hv * dt; if (this.hy < -27) { this.hy = -27; this.hq = false; this.menu('title', true); audio.sfx('ready', null, 0.5); } } else if (this.hy < 0) { this.hy += Math.max(3.5, -this.hy * 4.6) * dt; if (this.hy >= 0) { this.hy = 0; audio.sfx('land', null, 0.4); for (let i = 0; i < 10; i++) { const a = (i / 10) * TAU; fx.dust(_v3.set(Math.sin(a) * LIFT, 0.4, Math.cos(a) * LIFT), 0.32); } } }
+    D.lift.position.y = this.hy; const r = this.show && this.show[0]; if (r) { r.group.position.y = this.hy; this.spin = this.spin || 0; if (!this.held) this.spin += (this.spinV || 0) * dt; this.spinV = (this.spinV || 0) * Math.exp(-3 * dt); r.group.rotation.y = 0.42 + this.spin + Math.sin(this.time * 0.35) * 0.07; }
+    // 壁ぎわで、ときどき溶接の火花が散る
+    if ((this.weld = (this.weld ?? 1) - dt) < 0) { const n = (this.weldN = (this.weldN || 0) + 1); this.weld = n % 7 ? 0.09 : rand(1.6, 4); this.weldP = n % 7 === 1 || !this.weldP ? pick([[-24, 14.6, -14], [24, 22, -14], [-45, 5, -8], [45, 5, 2]]) : this.weldP; fx.sparks(_v3.set(...this.weldP), 5, 9, C_WELD, 2.6, 0.32); }
   },
   // 格納庫で見せる姿勢。武器を選んでいるときは構える
   idle(r) { const a = this.view === 'hangar' && r.sel && r.sel !== 'chain', G = r.model.o.guns, R = a && !!r.model.arms[r.sel], L = a && !!(r.model.arms2 || {})[r.sel]; return { st: a && (r.sel === 'mega' || r.sel === 'cannon') ? 'cannon' : 'move', sel: r.sel || '', claw: this.view === 'hangar' && r.sel === 'chain', both: a && r.K.both && r.sel === 'quad', speed: 0, dirX: 0, dirZ: 1, ground: !r.K.fly, vy: 0, pose: r.sel && this.view === 'hangar' ? null : POSES.hero, aiming: R || a && r.sel === 'quad', aimL: !!G && L, aimYaw: 0, aimPitch: 0.03, jolt: 0 }; },
   menuTick(dt) {
     this.time += dt; const t = this.time; if (this.trash.length && (this.trashN = (this.trashN || 0) + 1) > 2) { this.trashN = 0; this.sweep(); } if (this.show) for (const r of this.show) { r.animate(dt, this.idle(r)); r.setBlades(!!r.sw && this.view !== 'hangar', dt); r.group.updateMatrixWorld(true); }
-    const W = this.w4 || (this.w4 = { p: V3(0, 8, 60), l: V3(0, 12, 0), f: 40 }), P = gfx.portrait, h = this.stage.h(0, 0); let p, l, f = 40; if (this.view === 'hangar') { const Q = HANGAR_CAM[ui.tab], K = this.show[0].K, z = clamp(Math.max(K.h / 16, K.r / 5), 0.95, 1.3) * (K.fly ? 1.12 : 1), D = 37 * z * (Q ? Q[1] : 1), m = K.h * (Q ? Q[2] : 0.55) + 1; { const g = this.show[0].group; g.rotation.y = dampAng(g.rotation.y, ui.tab === 'b' ? PI : 0, 5, dt); } if (!Q) this.ha = (this.ha || 0) + dt * 0.16; else this.ha = dampAng(this.ha || 0, Q[0] + Math.sin(t * 0.4) * 0.16, 3, dt); const a = this.ha; p = [Math.sin(a) * D, h + m + 5, Math.cos(a) * D]; l = [0, h + m - (P ? 6 * z : 0), 0]; f = P ? 56 : 44; if (!P) { const s = 9 * (Q ? Q[1] : 1); l[0] += Math.cos(a) * s; l[2] -= Math.sin(a) * s; } else if (ui.tab === 'm1' || ui.tab === 'm2') for (const q of [p, l]) { const s = ui.tab === 'm1' ? 3.4 : -3.4; q[0] += Math.cos(a) * s; q[2] -= Math.sin(a) * s; } } else if (this.view === 'versus') { const Z = this.show.reduce((q, r) => Math.max(q, r.K.h / 15, r.K.r / 4.6), 1), A = gfx.w / gfx.h, D = (P ? 74 : A > 1.95 ? 34 : 40) * Z, X = D * Math.tan((P ? 28 : 20) * PI / 180) * A * (P ? 0.5 : 0.72), y = h + 7.4 * Z; f = P ? 56 : 40; this.show.forEach((r) => { const s = r.col ? 1 : -1, two = r.cnt > 1, z = r.row ? -D * 0.52 : 0, g = r.group.position; g.x = s * X * (!two ? 1 : r.row ? (P ? 0.94 : 1.12) : P ? 1.1 : 1.16); g.z = z; g.y = this.stage.h(g.x, z); r.group.rotation.y = -s * (0.62 + 0.12 * Math.sin(t * 0.5 + r.row)); }); p = [0, y + 2, D]; l = [0, P ? y - D * 0.235 : y, 0]; } else if (this.view === 'side') { const s = save.side === 'republic' ? -1 : 1; p = [P ? s * 9 : s * 6, h + 8, P ? 52 : 40]; l = [P ? s * 13 : s * 9, h + (P ? 6 : 10), 0]; f = P ? 56 : 42; } else { p = [Math.sin(t * 0.12) * 3 + (P ? 0 : -9), h + 5, P ? 92 : 42]; l = [P ? 0 : -8, h + (P ? 13 : 12), 0]; f = P ? 58 : 46; }
-    const k = this.cut ? 60 : 3.2; this.cut = false; W.p.set(damp(W.p.x, p[0], k, dt), damp(W.p.y, p[1], k, dt), damp(W.p.z, p[2], k, dt)); W.l.set(damp(W.l.x, l[0], k, dt), damp(W.l.y, l[1], k, dt), damp(W.l.z, l[2], k, dt)); W.f = damp(W.f, f, k, dt); camera.position.copy(W.p); camera.lookAt(W.l); this.fov(W.f); this.sunAt(0, 0); this.stage.update(dt, camera.position); fx.update(dt, this.stage);
+    const W = this.w4 || (this.w4 = { p: V3(0, 8, 60), l: V3(0, 12, 0), f: 40 }), P = gfx.portrait, h = this.stage.h(0, 0); let p, l, f = 40; if (this.view === 'title') { const K = this.show[0].K, z = clamp(Math.max(K.h / 16, K.r / 5), 0.9, 1.32) * (K.fly ? 1.1 : 1), q = Math.sin(t * 0.17); this.lobby(dt); if (P) { const s = clamp((760 - gfx.h) / 190, 0, 1); p = [q * 3, 9 + 2 * z, (66 + 5 * s) * z]; l = [0, (1.5 - 1.9 * s) * z, 0]; f = 50; } else { const s = clamp(gfx.w / gfx.h - 1.2, 0.2, 1) * 13 * z; p = [-s * 0.6 + q * 2.4, 6.5, 47 * z]; l = [-s, 10.5 * z, 0]; f = 42; } { const N = this.stage.name, k = Math.min((P ? 34 : 52) / (this.stage.nameW || 5), P ? 7.5 : gfx.h < 480 ? 8 : 11.5); N.scale.set(k * this.stage.nameW, k, 1); N.position.y = P ? 29.4 - k / 2 : 32.2 + k / 2; N.visible = !P || gfx.h > 610; } } else if (this.view === 'hangar') { const Q = HANGAR_CAM[ui.tab], K = this.show[0].K, z = clamp(Math.max(K.h / 16, K.r / 5), 0.95, 1.3) * (K.fly ? 1.12 : 1), D = 37 * z * (Q ? Q[1] : 1), m = K.h * (Q ? Q[2] : 0.55) + 1; { const g = this.show[0].group; g.rotation.y = dampAng(g.rotation.y, ui.tab === 'b' ? PI : 0, 5, dt); } if (!Q) this.ha = (this.ha || 0) + dt * 0.16; else this.ha = dampAng(this.ha || 0, Q[0] + Math.sin(t * 0.4) * 0.16, 3, dt); const a = this.ha; p = [Math.sin(a) * D, h + m + 5, Math.cos(a) * D]; l = [0, h + m - (P ? 6 * z : 0), 0]; f = P ? 56 : 44; if (!P) { const s = 9 * (Q ? Q[1] : 1); l[0] += Math.cos(a) * s; l[2] -= Math.sin(a) * s; } else if (ui.tab === 'm1' || ui.tab === 'm2') for (const q of [p, l]) { const s = ui.tab === 'm1' ? 3.4 : -3.4; q[0] += Math.cos(a) * s; q[2] -= Math.sin(a) * s; } } else if (this.view === 'versus') { const Z = this.show.reduce((q, r) => Math.max(q, r.K.h / 15, r.K.r / 4.6), 1), A = gfx.w / gfx.h, D = (P ? 74 : A > 1.95 ? 34 : 40) * Z, X = D * Math.tan((P ? 28 : 20) * PI / 180) * A * (P ? 0.5 : 0.72), y = h + 7.4 * Z; f = P ? 56 : 40; this.show.forEach((r) => { const s = r.col ? 1 : -1, two = r.cnt > 1, z = r.row ? -D * 0.52 : 0, g = r.group.position; g.x = s * X * (!two ? 1 : r.row ? (P ? 0.94 : 1.12) : P ? 1.1 : 1.16); g.z = z; g.y = this.stage.h(g.x, z); r.group.rotation.y = -s * (0.62 + 0.12 * Math.sin(t * 0.5 + r.row)); }); p = [0, y + 2, D]; l = [0, P ? y - D * 0.235 : y, 0]; } else if (this.view === 'side') { const s = save.side === 'republic' ? -1 : 1; p = [P ? s * 9 : s * 6, h + 8, P ? 52 : 40]; l = [P ? s * 13 : s * 9, h + (P ? 6 : 10), 0]; f = P ? 56 : 42; } else { p = [Math.sin(t * 0.12) * 3 + (P ? 0 : -9), h + 5, P ? 92 : 42]; l = [P ? 0 : -8, h + (P ? 13 : 12), 0]; f = P ? 58 : 46; }
+    const k = this.cut ? 60 : this.time < 4 && this.view === 'title' ? 1.5 : 3.2; this.cut = false; W.p.set(damp(W.p.x, p[0], k, dt), damp(W.p.y, p[1], k, dt), damp(W.p.z, p[2], k, dt)); W.l.set(damp(W.l.x, l[0], k, dt), damp(W.l.y, l[1], k, dt), damp(W.l.z, l[2], k, dt)); W.f = damp(W.f, f, k, dt); camera.position.copy(W.p); camera.lookAt(W.l); this.fov(W.f); this.sunAt(0, 0); this.stage.update(dt, camera.position); fx.update(dt, this.stage);
   },
   fov(v) { if (Math.abs(camera.fov - v) > 0.01) { camera.fov = v; camera.updateProjectionMatrix(); } },
   sunAt(x, z) { this.sunX = x; this.sunZ = z; const g = 4; x = Math.round(x / g) * g; z = Math.round(z / g) * g; fill.position.copy(camera.position); fill.position.y += 30; camera.getWorldDirection(_v4); fill.target.position.copy(camera.position).add(_v4.multiplyScalar(60)); sun.target.position.set(x, 0, z); sun.position.copy(this.stage.sunDir).multiplyScalar(320).add(sun.target.position); },
@@ -10300,7 +10460,7 @@ const ui = {
     this.tidy();
     document.addEventListener('click', (e) => { audio.start(); const b = e.target.closest('[data-go]'); if (b && !b.disabled) { audio.sfx('ui'); this.go(b.dataset.go); } });
     for (const b of document.querySelectorAll('[data-side-pick]')) b.addEventListener('click', () => { save.side = b.dataset.sidePick; save.store(); this.side(); });
-    this.initHangar();
+    this.initHangar(); this.initLobby();
     for (const n of ['bgm', 'se', 'voice', 'sens']) { const i = $('o-' + n), v = $('v-' + n); i.addEventListener('input', () => { save.opt[n] = +i.value; v.textContent = i.value; audio.volumes(); save.store(); if (n === 'se') audio.sfx('ui'); }); if (n === 'voice') i.addEventListener('change', () => { voice.stop(); voice.play('p' + riderOf(save.side, save.veh), 'k2', { pri: 9 }); }); }
     for (const n of ['quality', 'level']) { const i = $('o-' + n); i.addEventListener('change', () => { save.opt[n] = n === 'level' ? +i.value : i.value; save.store(); if (n === 'quality') { gfx.level = { high: 3, mid: 2, low: 0 }[i.value] ?? (isTouch ? 2 : 3); gfx.apply(); } }); }
     for (const n of ['invertY', 'shake', 'rumble']) { const i = $('o-' + n); i.addEventListener('change', () => { save.opt[n] = i.checked; save.store(); }); }
@@ -10316,7 +10476,8 @@ const ui = {
   screen(n) { for (const s of document.querySelectorAll('.screen')) s.classList.toggle('on', s.id === 's-' + n); this.cur = n; document.body.dataset.screen = n || 'play'; document.body.dataset.side = game.vs ? game.side : save.side; const s = n && $('s-' + n); if (s) { const f = s.querySelector('.scroll'); if (f) f.scrollTop = 0; } },
   go(n) {
     switch (n) {
-      case 'title': net.leave(); this.fresh('title'); this.screen('title'); audio.play('title'); break;
+      case 'title': net.leave(); this.fresh('title'); this.lobby(); this.screen('title'); audio.play('title'); break;
+      case 'play': return this.go(save.cleared.republic || save.cleared.empire ? 'missions' : 'sortie');
       case 'sortie': this.fresh('side'); this.side(); this.screen('side'); audio.play('title'); break;
       case 'missions': this.fresh('side'); this.pickM(Math.min(CAMP - 1, save.cleared[save.side])); this.missions(); this.screen('missions'); break;
       case 'hangar': this.back = this.cur === 'pause' ? this.back : this.cur; this.tab = 'veh'; this.look = ''; this.fresh('hangar'); this.hangar(); this.screen('hangar'); audio.play('hangar'); break;
@@ -10326,7 +10487,7 @@ const ui = {
       case 'help': case 'settings': this.over = this.cur; this.cloudLine(); this.screen(n); break;
       case 'cloud': this.cloud(); this.screen('cloud'); break;
       case 'cloud-back': this.screen('settings'); break;
-      case 'over-back': this.screen(this.over || 'title'); break;
+      case 'over-back': if (this.over === 'title') this.lobby(); this.screen(this.over || 'title'); break;
       case 'cmd-back': this.screen('title'); break;
       case 'admin-back': this.adminBack(); break;
       case 'launch': this.launch(this.sel < CAMP ? MISSIONS[save.side][this.sel] : SURVIVAL, this.sel); break;
@@ -10337,7 +10498,7 @@ const ui = {
       case 'try': this.launch(TRAIN, 0); break;
     }
   },
-  fresh(v) { if (game.state !== 'menu') { game.menu(v); game.cut = true; } else if (game.view !== v && [v, game.view].some((q) => q === 'hangar' || q === 'versus')) { game.menu(v); game.cut = true; } game.view = v; },
+  fresh(v) { if (game.state !== 'menu') { game.menu(v); game.cut = true; } else if (game.view !== v) { game.menu(v); game.cut = true; } game.view = v; },
   side() { document.body.dataset.side = save.side; for (const b of document.querySelectorAll('[data-side-pick]')) b.setAttribute('aria-pressed', b.dataset.sidePick === save.side); $('sideGo').textContent = SIDE[save.side].name + 'で戦う'; },
   // 作戦を選び、その章を開く
   pickM(i) { this.sel = i; if (i < CAMP) this.chap = Math.floor(i / 5); },
@@ -10409,7 +10570,7 @@ Object.assign(ui, {
   pal() { const L = paintsOf(save.side, save.veh), p = L[save.paint] || L[0]; return dyed({ w: UNIT[save.veh] ? UNIT[save.veh].pal.w : SIDE[save.side].beam, ...p }, save.look); },
   hueOf(k) { return k === 'mk' ? save.mark.c : k === 'mkc' ? save.mark.kc : this.pal()[k]; },
   // ── 機体・武器・部品・強化 ──
-  h_veh(L, V, S) { let cls = ''; vehsOf(S).forEach((k) => { const Q = VEH[k], c = Q.K.king ? 'X' : Q.cls; if (c !== cls) { cls = c; this.sep(L, CLS[cls].join('。')); } const x = el('span', 'h-bar'); ['装甲', '速さ', '火力'].forEach((n, j) => { const r = el('span', '', n), p = el('span', 'pips'); for (let q = 0; q < 5; q++) p.append(el('i', q < Q.bar[j] ? 'on' : '')); r.append(p); x.append(r); }); { const r = el('span', '', '武器'); r.append(el('b', 'h-num', String(armN(k)))); x.append(r); } this.opt(L, V === k, vehName(S, k), Q.note, () => { save.veh = k; this.look = ''; audio.sfx('reload'); this.refitH(); }, x, this.pic(k, 'f', 0, 54, 72, true, S)).querySelector('b').append(el('i', 'h-type', Q.type)); }); },
+  h_veh(L, V, S) { let cls = ''; vehsOf(S).forEach((k) => { const Q = VEH[k], c = Q.K.king ? 'X' : Q.cls; if (c !== cls) { cls = c; this.sep(L, CLS[cls].join('。')); } const x = el('span', 'h-bar'); ['装甲', '速さ', '火力'].forEach((n, j) => { const r = el('span', '', n), p = el('span', 'pips'); for (let q = 0; q < 5; q++) p.append(el('i', q < Q.bar[j] ? 'on' : '')); r.append(p); x.append(r); }); { const r = el('span', '', '武器'); r.append(el('b', 'h-num', String(armN(k)))); x.append(r); } this.opt(L, V === k, vehName(S, k), Q.note, () => { save.veh = k; this.look = ''; audio.sfx('reload'); this.refitH(); }, x, ((q) => { if (FRESH.includes(k)) q.append(newTag()); return q; })(this.pic(k, 'f', 0, 54, 72, true, S))).querySelector('b').append(el('i', 'h-type', Q.type)); }); },
   // ── パイロット：上に7人の顔、下に選んだ人の能力と養成 ──
   faces(box, S, now, f) { for (const p of crewMine(S)) { const b = el('button', 'pl-f' + (p === now ? ' sel' : '')); b.setAttribute('aria-pressed', p === now); b.setAttribute('aria-label', PILOT[p].name); b.append(faceOn(el('i'), p, 48, 0.94), el('b', PILOT[p].s.length > 4 ? 'long' : '', PILOT[p].s)); b.addEventListener('click', () => f(p)); box.append(b); } },
   h_pilot(L, V, S) {
@@ -10655,7 +10816,7 @@ Object.assign(ui, {
     audio.sfx('ui'); this.adFrom = f; this.sure = false; this.atab = f === 'play' || f === 'pause' ? 'war' : this.atab; this.screen('admin'); this.panel(true);
   },
   adminBack() {
-    const f = this.adFrom; this.crown(); if (f === 'play') return this.resume(); if (this.adNew && ['title', 'side', 'missions', 'hangar', 'versus'].includes(f)) { game.menu(game.view); game.cut = true; } this.adNew = false;
+    const f = this.adFrom; this.crown(); if (f === 'play') return this.resume(); if (this.adNew && ['title', 'side', 'missions', 'hangar', 'versus'].includes(f)) { game.menu(game.view); game.cut = true; } this.adNew = false; if (f === 'title') this.lobby();
     if (f === 'hangar') this.hangar(); if (f === 'missions') this.missions(); if (f === 'versus') this.versus(); if (f === 'side') this.side(); this.screen(f);
   },
   // パネルを描く。top：一覧の先頭へ戻す
@@ -10755,7 +10916,35 @@ Object.assign(ui, {
   },
   cloud() { this.cloudLine(); this.sureUse(false); $('ccMsg').textContent = ''; if (!cloud.url) $('ccOut').href = WEB_PAGE + '#save=' + save.pack(); if (cloud.offer) { $('ccT').value = cloud.offer.replace(/(.{4})(?=.)/g, '$1-'); $('ccMsg').textContent = 'リンクのコードを入れた。「使う」を押すと、その記録に替わる。'; cloud.offer = ''; } },
   // ほかの端末の記録が届いたとき、いまの画面に映す
-  reload() { this.tidy(); this.crown(); if (game.state !== 'menu') return; audio.volumes(); const n = this.cur; if (n === 'title' || n === 'side') { game.menu(game.view); game.cut = true; } if (n === 'side') this.side(); else if (n === 'hangar') this.hangar(); else if (n === 'missions') this.missions(); document.body.dataset.side = save.side; },
+  reload() { this.tidy(); this.crown(); if (game.state !== 'menu') return; audio.volumes(); const n = this.cur; if (n === 'title' || n === 'side') { game.menu(game.view); game.cut = true; } if (n === 'title') this.lobby(); if (n === 'side') this.side(); else if (n === 'hangar') this.hangar(); else if (n === 'missions') this.missions(); document.body.dataset.side = save.side; },
+});
+
+// ════════ 16e-lobby.js ════════
+// ───────── ロビー：最初の画面。自分の機体とパイロットがいて、ここから全部へ行ける ─────────
+const FRESH = ['u16', 'u17', 'u18'];
+const newTag = () => el('i', 'new', '新しい');
+Object.assign(ui, {
+  initLobby() {
+    const S = $('s-title'); for (const b of S.querySelectorAll('[data-turn]')) b.addEventListener('click', () => this.turn(+b.dataset.turn));
+    for (const b of S.querySelectorAll('[data-army]')) b.addEventListener('click', () => { if (save.side === b.dataset.army) return; save.side = b.dataset.army; audio.sfx('ok'); this.swapIn(); });
+    $('lbCrew').addEventListener('click', () => { audio.sfx('ui'); this.go('hangar'); this.openTab('pilot'); });
+    // 何もない所を横になぞると、機体が回る
+    let x = 0, id = null; S.addEventListener('pointerdown', (e) => { if (e.target.closest('button, .logo')) return; id = e.pointerId; x = e.clientX; game.held = true; game.spinV = 0; });
+    addEventListener('pointermove', (e) => { if (e.pointerId !== id || !game.held) return; const d = (e.clientX - x) * 0.011; x = e.clientX; game.spin = (game.spin || 0) + d; game.spinV = clamp(d * 45, -5, 5); });
+    for (const n of ['pointerup', 'pointercancel']) addEventListener(n, (e) => { if (e.pointerId === id) { id = null; game.held = false; } });
+    document.addEventListener('keydown', (e) => { if (this.cur !== 'title' || e.repeat && this.lbBusy || /^(INPUT|SELECT)$/.test(e.target.tagName)) return; const d = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0; if (d) { e.preventDefault(); this.turn(d); } });
+  },
+  // 機体を1つ送る
+  turn(d) { const L = vehsOf(save.side), i = L.indexOf(save.veh); save.veh = L[(i + d + L.length) % L.length]; audio.sfx('swap'); this.swapIn(); },
+  // 替えた機体を呼び出す。乗る人も替わるなら、ひとこと話す
+  swapIn() { const was = this.lbP; save.store(); this.lobby(); game.spin = game.spinV = 0; game.hoist(); const p = riderOf(save.side, save.veh); if (p !== was) { voice.stop(); voice.play('p' + p, 'sel', { pri: 9 }); } },
+  lobby() {
+    const S = save.side, V = save.veh, Q = VEH[V], p = (this.lbP = riderOf(S, V)), P = PILOT[p], k = fit(p, Q.cls), c = Math.min(CAMP - 1, save.cleared[S]), done = save.cleared[S] >= CAMP; document.body.dataset.side = S;
+    $('lbCoin').textContent = save.money.toLocaleString('ja-JP'); for (const b of document.querySelectorAll('[data-army]')) b.setAttribute('aria-pressed', b.dataset.army === S);
+    const N = $('lbName'); N.replaceChildren(vehName(S, V)); N.classList.toggle('long', vehName(S, V).length > 8); if (FRESH.includes(V)) N.append(newTag()); $('lbType').textContent = `${Q.type}、武器${armN(V)}つ`;
+    faceOn($('lbFace'), p, gfx.h < 480 ? 58 : gfx.portrait ? (gfx.h < 760 ? 54 : 82) : 104, 0.94); $('lbPilot').textContent = P.name; $('lbFit').textContent = k > 0 ? 'この機体は得意' : k < 0 ? 'この機体は苦手' : P.trait[0]; $('lbCrew').setAttribute('aria-label', `パイロット ${P.name}。格納庫で替える`);
+    $('lbNext').textContent = done ? '20の作戦を全部クリア' : `作戦${c + 1}「${MISSIONS[S][c].name}」`;
+  },
 });
 
 // ════════ 17-main.js ════════
@@ -10764,7 +10953,7 @@ Object.assign(ui, {
   try { gfx.init(); } catch (e) { $('s-load').classList.add('on'); $('ldName').textContent = '3Dを表示できません'; $('ldGoal').textContent = 'WebGLが使えるブラウザ（SafariかChromeの新しい版）で開いてください。'; return; }
   $('s-load').classList.add('on'); $('ldName').textContent = '銀河戦線'; $('ldGoal').textContent = '記録を読みこんでいる'; await cloud.start();
   fx.init(); hud.init(); input.init(); ui.init(); pad.init(); canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); let n = 0; try { n = +sessionStorage.getItem('ark-lost') || 0; sessionStorage.setItem('ark-lost', n + 1); } catch (_) { n = 9; } if (n < 2) { save.opt.quality = 'low'; save.store(); location.reload(); } else { game.state = 'boot'; ui.screen('load'); $('ldName').textContent = '描画が止まりました'; $('ldGoal').textContent = 'ほかのアプリやタブを閉じてから、もう一度開いてください。'; } });
-  const boot = () => { ui.go('title'); if (cloud.offer) { ui.go('settings'); ui.go('cloud'); } setTimeout(() => ui.cloudNews(), 900); game.last = performance.now(); requestAnimationFrame((t) => game.frame(t)); }; setTimeout(boot, 30);
+  const boot = () => { document.body.classList.add('intro'); setTimeout(() => document.body.classList.remove('intro'), 2600); ui.go('title'); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { game.cut = false; game.w4 = { p: V3(9, 15, 19), l: V3(0, 11, 0), f: 36 }; } if (cloud.offer) { ui.go('settings'); ui.go('cloud'); } setTimeout(() => ui.cloudNews(), 900); game.last = performance.now(); requestAnimationFrame((t) => game.frame(t)); }; setTimeout(boot, 30);
   // 動作確認用の入口（#debug を付けて開いたときだけ）
   if (location.hash === '#debug') window.ARK = { cloud, RUNS, STORY, ENV, SIDE, route, foeModel, ANIM, admin, KINGM, sha256, stretch, THREE, MechKit, GUN, ARMOD, POD, OPT, BACK, CATW, CAT_PAL, propMat, FIRE, kitW, wId, KITN, fixKit, randKit, gunsOf, GUN0, versus, net, game, ui, hud, input, pad, save, gfx, shots, fx, audio, camera, MISSIONS, SURVIVAL, scene, renderer: () => renderer, Mech, Boss, Brain, V3, VEH, WPN, ARMS, MODS, UNIT, TRAIN, unitCache, unitModel, say, BALANCE, VS_HP, vehsOf, PILOT, ABIL, piloted, abil, riderOf, voice, SAYS, VOICE, bark, TRIG0, PODN, podsOf, okAt, TH, KIT0, vehModel, markSpots, Rig, paintsOf, packLook, openLook, versus, versusHP: BALANCE, net, RTC, RoomLink, RtcLink, WsLink, RELAY, NEV, FORMS, ODDS };
 })();
