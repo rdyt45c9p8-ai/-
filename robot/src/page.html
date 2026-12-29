@@ -2,14 +2,16 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<title>銀河戦線 ARKAION</title>
+<title>銀河戦線 ALKALION</title>
+<link rel="icon" type="image/png" href="data:image/png;base64,__ICON64__">
+<link rel="apple-touch-icon" href="data:image/png;base64,__ICON180__">
 <meta name="claude:search" content="帝国軍と共和国軍に分かれて戦う、大型ロボットの3Dアクションゲーム。1号機から10号機までの設計図の機体と、戦車や戦闘機などの特殊車両に乗る。武器はメイン、サブ、肩に1つずつ付け、頭、腕、背中の部品も付け替える。色、模様、仕上げ、自分で描いた印で機体を飾り、組み合わせを8つまで保存できる。壊せる街、砂漠、氷原、月面を戦い抜く。陣営ごとに5つの作戦と、終わりのない無限戦線がある。1対1、1対1対1、2対1、2対2など6つの形式の対戦があり、CPUと、1台の画面を分けて2人で、部屋の番号でつないだオンラインで最大4人まで戦える。スマホのタッチ操作、キーボードとマウス、Xboxのコントローラーで遊べる。">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#17181a">
-<meta property="og:title" content="銀河戦線 ARKAION">
+<meta property="og:title" content="銀河戦線 ALKALION">
 <meta property="og:description" content="大型ロボットの3D対戦ゲーム。最大4人のオンライン対戦ができる。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -65,10 +67,10 @@
 <div id="toast" role="status"></div>
 <div id="keys"></div>
 
-<section class="screen on" id="s-load"><div class="load"><h2 id="ldName">起動中</h2><p id="ldGoal">機体と戦場を組み立てています</p></div></section>
+<section class="screen on" id="s-load"><div class="load"><img class="ld-mark" src="data:image/webp;base64,__MARK__" alt=""><img class="ld-word" src="data:image/webp;base64,__WORD__" alt="ALKALION"><h2 id="ldName">起動中</h2><p id="ldGoal">機体と戦場を組み立てています</p></div></section>
 
 <section class="screen" id="s-title">
-  <header class="logo"><h1 aria-label="ARKAION">ARKAION</h1><p>銀河戦線</p></header>
+  <header class="logo"><img class="lg-mark" src="data:image/webp;base64,__MARK__" alt=""><div><h1><img src="data:image/webp;base64,__WORD__" alt="ALKALION"></h1><p>銀河戦線<span>アルカリオン</span></p></div></header>
   <div class="lb-top"><div class="lb-side" role="group" aria-label="自分の軍"><button type="button" data-army="republic">共和国</button><button type="button" data-army="empire">帝国</button></div><p class="lb-coin"><b id="lbCoin">0</b>コイン</p></div>
   <div class="lb-mech"><button type="button" class="lb-ar" data-turn="-1" aria-label="前の機体"></button><div class="lb-name" aria-live="polite"><h2 id="lbName"></h2><p id="lbType"></p></div><button type="button" class="lb-ar" data-turn="1" aria-label="次の機体"></button></div>
   <div class="lb-dock">
@@ -151,7 +153,7 @@
       <li>コントローラーは、本体とBluetoothかケーブルでつなぎ、画面を1回タップしてから、どれかのボタンを押すと使える。</li>
       <li>装備は、メインの武器、サブの武器、肩、腕、頭、背中に1つずつ。どれも格納庫で付け替えられる。</li>
       <li>1〜10号機と標準機は、右手にメイン、左手にサブを持つ。2つのボタンをいっしょに押すと、両手で撃てる。</li>
-      <li>両手で使う武器と、アルカイオンが右腕に持つ武器どうしは、同時には撃てない。両方押すとサブが先に出る。</li>
+      <li>両手で使う武器と、アルカリオンが右腕に持つ武器どうしは、同時には撃てない。両方押すとサブが先に出る。</li>
       <li>弾は撃っていない間に戻る。撃ちつくすと装填に入り、半分まで戻ると撃てる。その間はもう一方で戦う。</li>
       <li>特殊車両は、その車両の5種の武器から3つを選んで、メイン、サブ、肩に付ける。頭、腕、背中の部品はない。</li>
       <li>格納庫の「調整」で、軽さと硬さ、格闘と射撃のつり合いを変えられる。上げた分だけ、もう一方が下がる。</li>

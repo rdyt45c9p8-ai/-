@@ -2,7 +2,7 @@
 // s=短い名前, k=撃ち方(FIREの名前), ammo=弾数, rt=1発が戻る秒数, cd=次を撃つまで, spd=弾の速さ, dmg=威力, st=よろけ
 // rng=AIが使う距離, ai=AIが選ぶ重み, free=腕や砲塔の向きを待たずに使える, auto=押しっぱなしで撃つ
 const WPN = {
-  // アルカイオン（共和国軍のエース機）
+  // アルカリオン（共和国軍のエース機）
   rifle: { name: 'ブラスターライフル', s: 'ライフル', note: '威力と連射のつり合いがよい', k: 'gun', ammo: 9, rt: 0.85, cd: 0.36, spd: 390, dmg: 92, st: 34, w: 1.5, len: 17, turn: 0.75, sfx: 'beam', rng: [0, 190], ai: 2 },
   gat: { name: 'ガトリング砲', s: 'ガトリング', note: '弾をばらまいて足を止める', k: 'gun', ammo: 90, rt: 0.07, cd: 0.062, spd: 330, dmg: 15.5, st: 7, w: 0.62, len: 9, spread: 0.022, turn: 0.35, sfx: 'gat', shell: 1, auto: 1, rng: [0, 120], ai: 1.6 },
   spread: { name: '拡散ブラスター', s: '拡散砲', note: '9発を扇のように撃つ。近いほど効く', k: 'gun', n: 9, ammo: 5, rt: 1.15, cd: 0.62, spd: 320, dmg: 26, st: 17, w: 0.9, len: 9, spread: 0.075, life: 0.3, push: 9, sfx: 'scatter', rng: [0, 48], ai: 2.4 },

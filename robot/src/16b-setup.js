@@ -106,7 +106,7 @@ Object.assign(ui, {
   // 招待のリンクを使えるのは、Webに置いたページだけ
   get linkable() { return net.kind() !== 'room' && location.protocol.startsWith('http'); },
   async invite(b) {
-    const L = this.linkable, t = L ? location.href.split('#')[0] + '#room=' + net.code : net.code; if (L && navigator.share && isTouch) try { await navigator.share({ title: '銀河戦線 ARKAION', text: `対戦の部屋 ${net.code}`, url: t }); return; } catch (e) { if (e.name === 'AbortError') return; }
+    const L = this.linkable, t = L ? location.href.split('#')[0] + '#room=' + net.code : net.code; if (L && navigator.share && isTouch) try { await navigator.share({ title: '銀河戦線 ALKALION', text: `対戦の部屋 ${net.code}`, url: t }); return; } catch (e) { if (e.name === 'AbortError') return; }
     try { await navigator.clipboard.writeText(t); b.textContent = 'コピーした'; } catch (_) { pad.toast('コピーできなかった。番号を伝えて。'); }
   },
 });

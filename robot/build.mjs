@@ -19,8 +19,11 @@ const says = Object.fromEntries(Object.entries(JSON.parse(readFileSync(join(root
 if (existsSync(vdir)) for (const f of readdirSync(vdir).sort()) { const m = /^(\w+)_(\w+)\.mp3$/.exec(f); if (m) (snd[m[1]] ||= {})[m[2]] = readFileSync(join(vdir, f)).toString('base64'); }
 // オンライン対戦で、ブラウザどうしをつなぐときだけ読みこむ
 const peer = '/* PeerJS 1.5.4 — Copyright (c) 2015 Michelle Bu and Eric Zhang — MIT License — https://peerjs.com */\n' + readFileSync(join(root, 'node_modules/peerjs/dist/peerjs.min.js'), 'utf8').replace(/\/\/# sourceMappingURL.*/, '');
+// 名前のマーク（brand/）。ロビー、読み込み画面、アイコンに使う
+const art = (f) => readFileSync(join(root, 'brand', f)).toString('base64'), BRAND = { MARK: art('mark.webp'), WORD: art('word.webp'), ICON64: art('icon64.png'), ICON180: art('icon180.png') };
 const safe = (s) => s.replace(/<\/script/gi, '<\\/script');
 const html = read('page.html')
+  .replace(/__(MARK|WORD|ICON64|ICON180)__/g, (_, k) => BRAND[k])
   .replace('/*__CSS__*/', () => read('style.css'))
   .replace('/*__LIB__*/', () => '/* three.js r170 — MIT License — https://threejs.org */\n' + safe(lib.outputFiles[0].text))
   .replace('/*__PEER__*/', () => safe(peer))

@@ -1,7 +1,7 @@
 // ───────── 機体デザイン（すべてオリジナル） ─────────
 // 陣営。色・ビーム・名前をここで決める
 const SIDE = {
-  republic: { name: '共和国軍', short: '共和国', beam: '#3aa8ff', blade: '#3f9bff', ui: '#2f7bff', foe: 'empire', ace: 'アルカイオン', aceEn: 'ARKAION',
+  republic: { name: '共和国軍', short: '共和国', beam: '#3aa8ff', blade: '#3f9bff', ui: '#2f7bff', foe: 'empire', ace: 'アルカリオン', aceEn: 'ALKALION',
     names: { grunt: 'セントリー', elite: '近衛セントリー', heavy: 'ブルワーク', flyer: 'スワロー', turret: '防衛砲台', boss: '移動要塞アトラス' } },
   empire: { name: '帝国軍', short: '帝国', beam: '#ff3b2e', blade: '#ff2f3c', ui: '#e0212f', foe: 'republic', ace: 'ノクス', aceEn: 'NOX',
     names: { grunt: 'ガルム', elite: '親衛ガルム', heavy: 'バスティオン', flyer: 'レイヴン', turret: '要塞砲台', boss: '機動要塞テュポーン' } },

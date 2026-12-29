@@ -3,7 +3,7 @@ Object.assign(ui, {
   initCloud() {
     const C = (id, f) => $(id).addEventListener('click', f), T = $('ccT');
     C('ccCopy', async () => { audio.sfx('ui'); this.said($('ccCopy'), (await this.copyText(cloud.show)) ? 'コピーした' : '', 'コピーできなかった。コードを長押しして選ぶ。'); });
-    C('ccLink', async () => { audio.sfx('ui'); if (navigator.share && isTouch) try { await navigator.share({ title: '銀河戦線 ARKAION', url: cloud.link }); return; } catch (e) { if (e.name === 'AbortError') return; } this.said($('ccLink'), (await this.copyText(cloud.link)) ? 'リンクをコピーした' : '', 'コピーできなかった。'); });
+    C('ccLink', async () => { audio.sfx('ui'); if (navigator.share && isTouch) try { await navigator.share({ title: '銀河戦線 ALKALION', url: cloud.link }); return; } catch (e) { if (e.name === 'AbortError') return; } this.said($('ccLink'), (await this.copyText(cloud.link)) ? 'リンクをコピーした' : '', 'コピーできなかった。'); });
     C('ccPaste', async () => { audio.sfx('ui'); let t = ''; try { t = await navigator.clipboard.readText(); } catch (e) { $('ccMsg').textContent = '自動で貼り付けられなかった。入力欄を長押しして「ペースト」を選ぶ。'; T.focus(); return; } T.value = t.slice(0, 200); const c = cloud.parse(t); if (!c) { $('ccMsg').textContent = 'コピーしてある文に、コードが入っていない。'; return; } T.value = c.replace(/(.{4})(?=.)/g, '$1-'); this.useCode(); });
     $('ccF').addEventListener('submit', (e) => { e.preventDefault(); this.useCode(); }); T.addEventListener('input', () => { $('ccMsg').textContent = ''; this.sureUse(false); });
     T.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); T.blur(); } });
