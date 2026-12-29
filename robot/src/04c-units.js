@@ -218,7 +218,7 @@ function unitBody(k, D, w) {
 }
 // 設計図の機体を、選んだ部品で組み立てる
 function buildUnit(v, pal, kit) {
-  const D = UNIT[v], w = D.W / D.H / (15 / 24), k = new MechKit(), M = MODS[v]; unitBody(k, D, w);
+  const D = UNIT[v], w = D.W / D.H / (15 / 24), k = new MechKit(), M = MODS[v]; (D.body || unitBody)(k, D, w);
   // メインは右手、サブは左手に持つ。両手で使う武器は両方に付く
   const guns = kitW(v, kit), put = (id, left) => { const b = (left ? 'gul_' : 'gun_') + id, [fn, o] = WPN[id].m, t = k.tips[id]; k.bone(b, left ? 'rifleL' : 'rifle', 0, 0, 0); (left ? k.arms2 : k.arms)[id] = b; const z = GUN[fn](k, b, o || {}); if (t) k.tips[id] = t; (k.mz[id] = k.mz[id] || []).push(...z); };
   // 3つめからは、背中の上と腰の横に積む

@@ -73,7 +73,7 @@ Object.assign(BK, {
     { m: ['cO5'], n: '電子妨害ヘッド', t: '敵の弾が追ってこなくなり、エネルギーの量が10%増える', e: { ecm: 1, en: 1.1 } },
     { m: ['cO6'], n: 'サーマルスコープ', t: '耐久力が半分を切った敵に、30%多く傷を与える', e: { hunt: 1.3 } },
   ], 'O'));
-  MODS.u15.o = [...MODS.u15.o, ...HEADS.slice(5)];
+  for (const v of ['u15', 'u16', 'u17', 'u18']) MODS[v].o = [...MODS[v].o, ...HEADS.slice(5)];
   for (const v in MODS) { MODS[v].a.push(...A); MODS[v].s.push(...S); MODS[v].b.push(...B); }
 }
 // 武器の番号：0〜4 はその機体の武器、5 からはカタログの武器

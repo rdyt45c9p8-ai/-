@@ -7,7 +7,7 @@ export {
   LinearMipmapLinearFilter, LineBasicMaterial, LineSegments, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, MeshStandardMaterial,
   NearestFilter, NoColorSpace, NormalBlending, Object3D, OneFactor, OneMinusSrcAlphaFactor,
   PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, PointLight, Points, Quaternion, RepeatWrapping, RingGeometry,
-  Scene, ShaderMaterial, Shape, Skeleton, SkinnedMesh, SphereGeometry, SRGBColorSpace, TorusGeometry,
+  Path, Scene, ShaderMaterial, Shape, Skeleton, SkinnedMesh, SphereGeometry, SRGBColorSpace, TorusGeometry, TubeGeometry,
   UniformsUtils, UniformsLib, Vector2, Vector3, Vector4, WebGLRenderTarget, WebGLRenderer, MathUtils
 } from 'three';
 export { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';

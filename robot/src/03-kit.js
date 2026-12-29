@@ -84,7 +84,7 @@ const G = {
   },
   // XY平面の形を厚みdで押し出した板（縁は面取り）
   plate(pts, d, o = {}) {
-    const b = o.c ?? 0.08, s = new THREE.Shape(pts.map((q) => new THREE.Vector2(q[0], q[1])));
+    const b = o.c ?? 0.08, s = new THREE.Shape(pts.map((q) => new THREE.Vector2(q[0], q[1]))); for (const H of o.holes || []) s.holes.push(new THREE.Path(H.map((q) => new THREE.Vector2(q[0], q[1]))));
     const g = new THREE.ExtrudeGeometry(s, { depth: Math.max(0.01, d - 2 * b), bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelOffset: -b, bevelSegments: 1, curveSegments: 1 });
     g.translate(0, 0, -(d - 2 * b) / 2);
     const r = G._from(g, o.t ?? 0); delete r.g; return r;
@@ -97,6 +97,56 @@ const G = {
     const r = G._from(new THREE.SphereGeometry(r0, 12, 8, 0, TAU, 0, o.half ? PI / 2 : PI), o.t ?? 0); r.n = Array.from(r.g.attributes.normal.array); delete r.g; return r;
   },
 };
+
+// ── 絞りや丸みのある形 ──
+// 角を落とした断面を、下から上へつなぐ。rows = [高さ, 幅, 奥行き, {c:角の落とし x,z:ずれ f:前の幅 b:後ろの幅}]
+Object.assign(G, {
+  loft(rows, o = {}) {
+    const p = [], u = [], e = [], tex = o.t ?? 0, bv = o.bev ?? 0.09, R = rows.map(([y, w, d, q = {}]) => ({ y, w, d, c: q.c ?? o.c ?? Math.min(w, d) * 0.16, x: q.x || 0, z: q.z || 0, f: q.f ?? o.f ?? 1, b: q.b ?? o.b ?? 1 }));
+    if (bv) { const A = R[0], B = R[R.length - 1], cut = (r, dy) => ({ ...r, y: r.y + dy, w: Math.max(0.02, r.w - bv * 2), d: Math.max(0.02, r.d - bv * 2), c: Math.max(0.005, r.c - bv * 0.5) }); const a = cut(A, 0), b = cut(B, 0); A.y += Math.min(bv, (R[1].y - A.y) * 0.4); B.y -= Math.min(bv, (B.y - R[R.length - 2].y) * 0.4); R.unshift(a); R.push(b); }
+    const ring8 = (r) => { const D = r.d / 2, F = (r.w / 2) * r.f, K = (r.w / 2) * r.b, c = Math.min(r.c, D * 0.95, F * 0.95, K * 0.95); return [[-F + c, D], [F - c, D], [F, D - c], [K, -D + c], [K - c, -D], [-K + c, -D], [-K, -D + c], [-F, D - c]].map(([x, z]) => [x + r.x, r.y, z + r.z]); };
+    const V = R.map(ring8), y0 = R[0].y, yh = R[R.length - 1].y - y0 || 1, flat = cellUV(0, 0.5, 0.75), tri = (a, b, c, U, ed) => { for (const [v, q] of [[a, U[0]], [b, U[1]], [c, U[2]]]) { p.push(...v); u.push(...q); e.push(ed); } };
+    for (let i = 0; i < V.length - 1; i++) for (let j = 0; j < 8; j++) {
+      const k = (j + 1) % 8, a = V[i][j], b = V[i][k], c = V[i + 1][k], d = V[i + 1][j], end = bv && (i === 0 || i === V.length - 2), ch = j % 2 === 1, v0 = (a[1] - y0) / yh, v1 = (d[1] - y0) / yh, T = j === 4 ? o.tb ?? tex : j === 0 ? tex : o.ts ?? tex;
+      const U = ch || end ? [flat, flat, flat, flat] : [cellUV(T, 0, v0), cellUV(T, 1, v0), cellUV(T, 1, v1), cellUV(T, 0, v1)], ed = end || ch && R[i].c < 0.2 ? 1 : 0; tri(a, b, c, [U[0], U[1], U[2]], ed); tri(a, c, d, [U[0], U[2], U[3]], ed);
+    }
+    for (const [L, up] of [[V[0], 0], [V[V.length - 1], 1]]) for (let j = 1; j < 7; j++) tri(L[0], up ? L[j] : L[j + 1], up ? L[j + 1] : L[j], [flat, flat, flat], 0);
+    return { p, u, e };
+  },
+  // 格子の面。法線をならして、なめらかに見せる。pt(i,j) が点を返す
+  grid(ni, nj, pt, o = {}) {
+    const P = [], N = [], p = [], u = [], e = [], n = [], tex = o.t ?? 0; for (let i = 0; i <= ni; i++) { P.push([]); N.push([]); for (let j = 0; j <= nj; j++) { P[i].push(pt(i / ni, j / nj, i, j)); N[i].push([0, 0, 0]); } }
+    const cr = (a, b, c) => { const x = b[0] - a[0], y = b[1] - a[1], z = b[2] - a[2], X = c[0] - a[0], Y = c[1] - a[1], Z = c[2] - a[2]; return [y * Z - z * Y, z * X - x * Z, x * Y - y * X]; }, T = [];
+    for (let i = 0; i < ni; i++) for (let j = 0; j < nj; j++) for (const t of [[[i, j], [i + 1, j], [i + 1, j + 1]], [[i, j], [i + 1, j + 1], [i, j + 1]]]) { const c = cr(...t.map(([a, b]) => P[a][b])); for (const [a, b] of t) for (let q = 0; q < 3; q++) N[a][b][q] += c[q]; T.push([t, c]); }
+    if (o.ring) for (let j = 0; j <= nj; j++) { const a = N[0][j], b = N[ni][j], s = a.map((v, q) => v + b[q]); N[0][j] = s; N[ni][j] = s; }
+    const un = (v) => { const L = Math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]) || 1; return [v[0] / L, v[1] / L, v[2] / L]; }, hard = o.hard ?? 0.62;
+    for (const [t, c] of T) { const f = un(c); if (!c[0] && !c[1] && !c[2]) continue; for (const [a, b] of t) { const m = un(N[a][b]), ok = m[0] * f[0] + m[1] * f[1] + m[2] * f[2] > hard; p.push(...P[a][b]); n.push(...(ok ? m : f)); u.push(...cellUV(tex, a / ni, b / nj)); e.push(0); } }
+    return { p, u, e, n };
+  },
+  join(...L) { const r = { p: [], u: [], e: [], n: [] }; for (const g of L) { r.p.push(...g.p); r.u.push(...g.u); r.e.push(...g.e); if (g.n) r.n.push(...g.n); else for (let i = 0; i < g.p.length; i += 9) { const a = V3(g.p[i], g.p[i + 1], g.p[i + 2]), b = V3(g.p[i + 3], g.p[i + 4], g.p[i + 5]).sub(a), c = V3(g.p[i + 6], g.p[i + 7], g.p[i + 8]).sub(a), n = b.cross(c).normalize(); for (let j = 0; j < 3; j++) r.n.push(n.x, n.y, n.z); } } return r; },
+  // 丸みのある断面をつなぐ。rows = [高さ, 幅, 奥行き, xのずれ, zのずれ, 角ばり(2=円、4=四角に近い)]
+  hull(rows, o = {}) {
+    const n = o.n || 20, m = o.m || 3, R = [], K = 1; void K; // 段のあいだを滑らかに補う
+    for (let i = 0; i < rows.length - 1; i++) { const A = rows[Math.max(0, i - 1)], B = rows[i], C = rows[i + 1], D = rows[Math.min(rows.length - 1, i + 2)]; for (let q = 0; q < m; q++) { const t = q / m; R.push([0, 1, 2, 3, 4, 5].map((k) => { const v = (r) => r[k] ?? (k === 5 ? o.p || 2.6 : 0), a = v(A), b = v(B), c = v(C), d = v(D); if (o.line) return lerp(b, c, t); const s = (x) => 0.5 * (2 * b + (c - a) * x + (2 * a - 5 * b + 4 * c - d) * x * x + (3 * b - a - 3 * c + d) * x * x * x); return k === 0 || k === 5 ? lerp(b, c, t) : Math.max(0.01, k < 3 ? s(t) : 1e3 + s(t)) - (k < 3 ? 0 : 1e3); })); } }
+    { const L = rows[rows.length - 1]; R.push([0, 1, 2, 3, 4, 5].map((k) => L[k] ?? (k === 5 ? o.p || 2.6 : 0))); }
+    const pt = (a, b, i, j) => { const r = R[j], t = -a * TAU, c = Math.cos(t), s = Math.sin(t), g = 2 / r[5]; return [Math.sign(c) * Math.abs(c) ** g * r[1] / 2 + r[3], r[0], Math.sign(s) * Math.abs(s) ** g * r[2] / 2 + r[4]]; };
+    const S = G.grid(n, R.length - 1, pt, { t: o.t, ring: 1, hard: o.hard ?? 0.5 }), cap = { p: [], u: [], e: [] }, fl = cellUV(0, 0.5, 0.75); for (const j of [0, R.length - 1]) for (let i = 1; i < n - 1; i++) { const a = pt(0, 0, 0, j), b = pt(i / n, 0, 0, j), c = pt((i + 1) / n, 0, 0, j); for (const v of j ? [a, b, c] : [a, c, b]) { cap.p.push(...v); cap.u.push(...fl); cap.e.push(0); } } return G.join(S, cap);
+  },
+  // 反った板。rows = [高さ, 左端, 右端, ふくらみ, 前後のずれ]。前（+Z）へふくらむ
+  curve(rows, o = {}) {
+    const n = o.n || 8, th = o.th || 0.3, nj = rows.length - 1, at = (dz, k = 1) => (a, b, i, j) => { const r = rows[j], u = a * 2 - 1, m = (r[1] + r[2]) / 2, w = (r[2] - r[1]) / 2; return [m + u * w * k, r[0], (r[4] || 0) + (r[3] || 0) * (1 - Math.abs(u) ** (o.pw || 2)) + dz]; };
+    const F = at(0), B = at(-th), S = G.grid(n, nj, F, { t: o.t, hard: o.hard ?? 0.55 }), Q = G.grid(n, nj, (a, b, i, j) => B(1 - a, b, n - i, j), { t: 0, hard: 0.55 }), E = { p: [], u: [], e: [] }, fl = cellUV(0, 0.5, 0.75), quad = (a, b, c, d) => { for (const v of [a, b, c, a, c, d]) { E.p.push(...v); E.u.push(...fl); E.e.push(0); } };
+    for (let j = 0; j < nj; j++) { quad(F(1, 0, n, j), B(1, 0, n, j), B(1, 0, n, j + 1), F(1, 0, n, j + 1)); quad(B(0, 0, 0, j), F(0, 0, 0, j), F(0, 0, 0, j + 1), B(0, 0, 0, j + 1)); } for (let i = 0; i < n; i++) { const a = i / n, b = (i + 1) / n; quad(F(a, 0, i, nj), F(b, 0, i, nj), B(b, 0, i, nj), B(a, 0, i, nj)); quad(B(a, 0, i, 0), B(b, 0, i, 0), F(b, 0, i, 0), F(a, 0, i, 0)); }
+    return G.join(S, Q, E);
+  },
+  // ろくろ。prof = [半径, 高さ] を下から上へ
+  lathe(prof, seg = 18, o = {}) {
+    if (!o.open) { prof = [...prof]; if (prof[0][0] > 0.001) prof.unshift([0, prof[0][1]]); if (prof[prof.length - 1][0] > 0.001) prof.push([0, prof[prof.length - 1][1]]); }
+    const p = [], u = [], e = [], n = [], tex = o.t ?? 0, L = prof.length - 1, y0 = prof[0][1], yh = prof[L][1] - y0 || 1; for (let j = 0; j < L; j++) { const [r0, a] = prof[j], [r1, b] = prof[j + 1], ny = r0 - r1, nr = b - a, q = hyp(ny, nr) || 1, T = Array.isArray(tex) ? tex[j] ?? 0 : tex; for (let i = 0; i < seg; i++) { const t0 = (i / seg) * TAU, t1 = ((i + 1) / seg) * TAU, v = (r, t, y, w, h) => { p.push(Math.sin(t) * r, y, Math.cos(t) * r); n.push((Math.sin(t) * nr) / q, ny / q, (Math.cos(t) * nr) / q); u.push(...cellUV(T, w, clamp01(h))); e.push(0); }; const h0 = (a - y0) / yh, h1 = (b - y0) / yh, w0 = i / seg, w1 = (i + 1) / seg; if (r0 > 1e-4) { v(r0, t0, a, w0, h0); v(r0, t1, a, w1, h0); v(r1, t1, b, w1, h1); } if (r1 > 1e-4) { v(r0, t0, a, w0, h0); v(r1, t1, b, w1, h1); v(r1, t0, b, w0, h1); } } } return { p, u, e, n };
+  },
+  // 点を通る管
+  tube(P, r, o = {}) { const C = new THREE.CatmullRomCurve3(P.map((q) => V3(...q)), !!o.close, 'catmullrom', o.ten ?? 0.5), g = new THREE.TubeGeometry(C, o.n || P.length * 4, r, o.seg || 8, !!o.close), q = G._from(g, o.t ?? 0); q.n = Array.from(q.g.attributes.normal.array); delete q.g; return q; },
+});
 
 class MechKit {
   constructor() { this.bones = []; this.idx = {}; this.parts = []; }

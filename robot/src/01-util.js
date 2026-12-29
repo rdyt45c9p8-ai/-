@@ -66,7 +66,7 @@ function canvasTex(w, h, draw, o = {}) {
 const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 
 // ───────── セーブ（この端末のブラウザに保存。使えないときも動く） ─────────
-const SAVE_KEY = 'arkaion-save-v1', VEH_OK = { republic: ['u1', 'u2', 'u3', 'u4', 'u5'], empire: ['u6', 'u7', 'u8', 'u9', 'u10'] }; for (const k in VEH_OK) VEH_OK[k].push('u0', 'u11', 'u12', 'u13', 'u14', 'u15', 'ace', 'tank', 'jet', 'spider', 'wheel', 'titan');
+const SAVE_KEY = 'arkaion-save-v1', VEH_OK = { republic: ['u1', 'u2', 'u3', 'u4', 'u5', 'u16'], empire: ['u6', 'u7', 'u8', 'u9', 'u10', 'u17'] }; for (const k in VEH_OK) VEH_OK[k].push('u0', 'u11', 'u12', 'u13', 'u14', 'u15', 'u18', 'ace', 'tank', 'jet', 'spider', 'wheel', 'titan');
 const save = {
   side: 'republic', cleared: { republic: 0, empire: 0 }, money: 0, best: {}, survival: 0,
   // 機体は陣営ごと、部品と塗装は機体ごとに覚える
