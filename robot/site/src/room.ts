@@ -10,6 +10,7 @@
  */
 import { DurableObject } from "cloudflare:workers";
 import type { Env } from "./env";
+import { saveBox } from "./save";
 
 type Seat = { k: string; ok: boolean } | null;
 interface State { key: string; v: string; lost: number; seats: Seat[] }
@@ -40,6 +41,8 @@ export class Room extends DurableObject<Env> {
   private async end(): Promise<void> { for (const w of this.all()) this.cut(w, { x: "left" }); this.s = null; await this.ctx.storage.deleteAlarm(); await this.ctx.storage.deleteAll(); }
 
   override async fetch(request: Request): Promise<Response> {
+    // 同じ入れ物を、クラウド保存（名前が save: と lim: で始まるもの）にも使う。外からの /ws/ がここに入ることはない
+    if (new URL(request.url).host === "box") return saveBox(request, this.ctx.storage);
     const q = new URL(request.url).searchParams, host = q.get("r") === "h", k = q.get("k") ?? "", v = (q.get("v") ?? "").slice(0, 8), re = q.get("re") === "1";
     if (!KEY.test(k)) return new Response("bad key", { status: 400 });
     const pair = new WebSocketPair(), ws = pair[1], done = () => new Response(null, { status: 101, webSocket: pair[0] });
@@ -111,5 +114,5 @@ export class Room extends DurableObject<Env> {
     if (!s.seats[a.i]?.ok) await this.free(a.i, true);
   }
   override async webSocketError(ws: WebSocket): Promise<void> { await this.webSocketClose(ws); }
-  override async alarm(): Promise<void> { if (this.s && !this.of(0)) await this.end(); }
+  override async alarm(): Promise<void> { if (await this.ctx.storage.get("lim")) { await this.ctx.storage.deleteAll(); return; } if (this.s && !this.of(0)) await this.end(); }
 }

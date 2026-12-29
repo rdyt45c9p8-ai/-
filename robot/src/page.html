@@ -183,7 +183,24 @@
     <label>視点の上下を逆にする<input type="checkbox" id="o-invertY"></label>
     <label>画面の揺れ<input type="checkbox" id="o-shake"></label>
     <label id="rumbleRow" hidden>コントローラーの振動<input type="checkbox" id="o-rumble"></label>
+    <button type="button" class="c-row" data-go="cloud">クラウド保存<span id="ccMini"></span></button>
     <button class="go" data-go="over-back">閉じる</button></div>
+</section>
+
+<section class="screen panel" id="s-cloud">
+  <div class="sheet scroll"><h2>クラウド保存</h2>
+    <p id="ccState" role="status"></p>
+    <a id="ccOut" class="go" target="_blank" rel="noopener" hidden>クラウド保存ができるページを開く</a>
+    <button type="button" class="go" id="ccOn" hidden>クラウドに保存を始める</button>
+    <div id="ccHave"><h3>引きつぎコード</h3>
+      <p class="c-code" id="ccCode"></p>
+      <div class="c-two"><button type="button" class="go" id="ccCopy">コードをコピー</button><button type="button" class="c-sub" id="ccLink">コード入りのリンクを送る</button></div>
+      <p class="a-note">ほかの端末でリンクを開くと、貼り付けなしで続きから遊べる。</p><p class="a-note warn" id="ccAdm"></p></div>
+    <form id="ccF" autocomplete="off"><h3>コードを使う</h3>
+      <input type="text" class="cmd" id="ccT" aria-label="引きつぎコード" placeholder="XXXX-XXXX-XXXX-XXXX" maxlength="200" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go">
+      <div class="c-two"><button type="button" class="go" id="ccPaste">貼り付けて使う</button><button type="submit" class="c-sub" id="ccUse">使う</button></div>
+      <p id="ccMsg" role="status"></p></form>
+    <div class="m-btn"><button type="button" data-go="cloud-back">戻る</button><span id="ccMore"><button type="button" id="ccNew"></button><button type="button" id="ccStop"></button></span></div></div>
 </section>
 
 <section class="screen panel" id="s-cmd">

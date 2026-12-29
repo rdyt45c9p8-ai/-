@@ -295,6 +295,12 @@ body.split #play { background: none; } #play.duo { overflow: hidden; container-t
 @media (orientation: landscape) { .adm .h-head { padding-right: 16px; } } @media (orientation: landscape) and (max-height: 480px) { .adm #hTry { right: 32px; } .adm .h-head { padding-right: 122px; } } @media (orientation: portrait) { .adm #toast { top: calc(58px + var(--sat)); } }
 @media (orientation: landscape) { .adm #play:not(.duo) #btnPause { right: calc(168px + var(--sar)); } } .adm :is(.duo.atR, .duo.atT:not(.flip)) #btnPause { right: calc(118px + var(--sar)); }
 
+/* ── クラウド保存 ── */
+.c-row { display: flex; width: 100%; align-items: center; min-height: 50px; font-weight: 700; text-align: left; border-bottom: 1px solid #35363a; } .c-row span { margin-left: auto; color: var(--dim); font-weight: 500; font-size: 15px; } .c-row::after { content: ''; width: 8px; height: 8px; margin: 0 6px 0 12px; border: solid var(--bone); border-width: 2px 2px 0 0; transform: rotate(45deg); } .c-row:hover { color: var(--paint); }
+#s-cloud .sheet p { line-height: 1.65; } #s-cloud .sheet > .go { display: inline-block; } #s-cloud h3 { margin: 20px 0 8px; } .c-code { font: 800 clamp(20px, 6.5vw, 38px)/1.25 var(--st); letter-spacing: .02em; padding: 10px 14px; background: #0d0e0f; white-space: nowrap; user-select: all; -webkit-user-select: all; }
+.c-two { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; } .c-two > button { flex: 1 1 200px; min-height: 48px; padding: 8px 14px; font-size: 17px; margin: 0; } .c-sub { background: rgba(235, 230, 217, .14); font-weight: 700; } .c-sub:hover { background: rgba(235, 230, 217, .24); } #ccMsg { min-height: 1.6em; color: #ffb08f; font-weight: 700; } #ccMore { display: contents; } #ccMore[hidden] { display: none; } #ccMore button { color: var(--dim); }
+.pad .c-row.at, .pad .c-sub.at { background: var(--bone); color: var(--soot); outline: 0; } .pad .c-row.at span { color: var(--soot); } .pad .c-row.at::after { border-color: var(--soot); }
+
 </style>
 </head>
 <body data-side="republic" data-screen="load">
@@ -461,7 +467,24 @@ body.split #play { background: none; } #play.duo { overflow: hidden; container-t
     <label>視点の上下を逆にする<input type="checkbox" id="o-invertY"></label>
     <label>画面の揺れ<input type="checkbox" id="o-shake"></label>
     <label id="rumbleRow" hidden>コントローラーの振動<input type="checkbox" id="o-rumble"></label>
+    <button type="button" class="c-row" data-go="cloud">クラウド保存<span id="ccMini"></span></button>
     <button class="go" data-go="over-back">閉じる</button></div>
+</section>
+
+<section class="screen panel" id="s-cloud">
+  <div class="sheet scroll"><h2>クラウド保存</h2>
+    <p id="ccState" role="status"></p>
+    <a id="ccOut" class="go" target="_blank" rel="noopener" hidden>クラウド保存ができるページを開く</a>
+    <button type="button" class="go" id="ccOn" hidden>クラウドに保存を始める</button>
+    <div id="ccHave"><h3>引きつぎコード</h3>
+      <p class="c-code" id="ccCode"></p>
+      <div class="c-two"><button type="button" class="go" id="ccCopy">コードをコピー</button><button type="button" class="c-sub" id="ccLink">コード入りのリンクを送る</button></div>
+      <p class="a-note">ほかの端末でリンクを開くと、貼り付けなしで続きから遊べる。</p><p class="a-note warn" id="ccAdm"></p></div>
+    <form id="ccF" autocomplete="off"><h3>コードを使う</h3>
+      <input type="text" class="cmd" id="ccT" aria-label="引きつぎコード" placeholder="XXXX-XXXX-XXXX-XXXX" maxlength="200" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go">
+      <div class="c-two"><button type="button" class="go" id="ccPaste">貼り付けて使う</button><button type="submit" class="c-sub" id="ccUse">使う</button></div>
+      <p id="ccMsg" role="status"></p></form>
+    <div class="m-btn"><button type="button" data-go="cloud-back">戻る</button><span id="ccMore"><button type="button" id="ccNew"></button><button type="button" id="ccStop"></button></span></div></div>
 </section>
 
 <section class="screen panel" id="s-cmd">
@@ -4616,9 +4639,10 @@ const save = {
   opt: { bgm: 7, se: 8, voice: 8, sens: 5, quality: 'auto', invertY: false, shake: true, rumble: true, level: 1 },
   // 対戦の設定（side、veh、set は、0 が1P、1 が2Pか1台目のCPU、2 と 3 がほかのCPU）。pair：2Pは敵か味方か、hc：ハンデ
   vs: { two: false, net: false, form: '1v1', pair: 'foe', hc: true, side: ['republic', 'empire', 'empire', 'republic'], veh: ['u1', 'u10', 'u6', 'u3'], stage: '', need: 2, time: 90, lv: 1, dev: ['', ''], set: ['', '', '', ''], plt: ['', '', '', ''] },
-  load() {
+  // got：クラウドから届いた記録。なければ、この端末の記録を読む
+  load(got) {
     try {
-      let d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); const H = /^#save=([\w-]+)$/.exec(location.hash);
+      let d = got || JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); const H = !got && /^#save=([\w-]+)$/.exec(location.hash); if (!got) this.had = !!d;
       // ほかのページから、記録を持ってきたとき。ここでまだ遊んでいなければ使う
       if (H) { history.replaceState(null, '', location.pathname + location.search); if (!d || !d.money && !d.survival && !Object.values(d.cleared || {}).some(Boolean)) { d = this.unpack(H[1]) || d; this.moved = !!d; } }
       if (!d) return;
@@ -4633,22 +4657,27 @@ const save = {
   },
   // 記録をアドレスに入れられる文字にする、戻す
   pack() { try { this.store(); return btoa(String.fromCharCode(...new TextEncoder().encode(localStorage.getItem(SAVE_KEY) || ''))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); } catch (e) { return ''; } },
-  unpack(t) {
+  unpack(t) { try { return this.clean(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0))))); } catch (e) { return null; } },
+  // 外から届いた記録を確かめる
+  clean(d) {
     try {
-      const d = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)))), o = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {}), n = (v, a, b) => (Number.isFinite(v) ? Math.min(b, Math.max(a, Math.round(v))) : a), sides = ['republic', 'empire']; if (!d || typeof d !== 'object') return null;
+      const str = (a, r) => (Array.isArray(a) ? [0, 1, 2, 3].map((i) => (r.test(a[i]) ? String(a[i]) : '')) : undefined), o = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {}), n = (v, a, b) => (Number.isFinite(v) ? Math.min(b, Math.max(a, Math.round(v))) : a), sides = ['republic', 'empire']; if (!d || typeof d !== 'object') return null;
       // アドレスはだれでも書けるので、使える形のものだけを通す
       const veh = (s, v) => VEH_OK[s].includes(v), pickN = (src, base, a, b) => Object.fromEntries(Object.keys(base).filter((k) => Number.isFinite(o(src)[k])).map((k) => [k, n(src[k], a, b)])), own = (m, f) => Object.fromEntries(Object.entries(o(m)).filter(([k]) => veh('republic', k) || veh('empire', k)).map(([k, v]) => [k, f(v)])), V = o(d.vs), set = (a, f) => (Array.isArray(a) ? a.map(f) : undefined);
       return { side: sides.includes(d.side) ? d.side : 'republic', cleared: pickN(d.cleared, this.cleared, 0, 20), best: Object.fromEntries(Object.entries(o(d.best)).filter(([k, v]) => /^(republic|empire)(1?[0-9])$/.test(k) && ['S', 'A', 'B', 'C'].includes(v))), money: n(d.money, 0, 9999999), survival: n(d.survival, 0, 999), vehs: Object.fromEntries(sides.filter((s) => veh(s, o(d.vehs)[s])).map((s) => [s, d.vehs[s]])), kits: own(d.kits, (v) => o(v)), paints: own(d.paints, (v) => n(v, 0, 99)), looks: own(d.looks, (v) => o(v)), tunes: own(d.tunes, (v) => v), mark: o(d.mark), sets: set(d.sets, (q) => (q && sides.includes(q.side) && veh(q.side, q.veh) ? q : null)), up: pickN(d.up, this.up, 0, 5), crew: o(d.crew), train: o(d.train), opt: { ...pickN(d.opt, { bgm: 0, se: 0, voice: 0, sens: 0 }, 0, 10), ...pickN(d.opt, { level: 0 }, 0, 2), ...Object.fromEntries(['invertY', 'shake', 'rumble'].filter((k) => typeof o(d.opt)[k] === 'boolean').map((k) => [k, d.opt[k]])) },
-        vs: { form: ['1v1', '1v1v1', '1v1v1v1', '2v1', '1v2', '2v2'].includes(V.form) ? V.form : '1v1', side: [0, 1, 2, 3].map((i) => (sides.includes(o(V.side)[i] ?? (V.side || [])[i]) ? V.side[i] : this.vs.side[i])), veh: [0, 1, 2, 3].map((i) => { const s = sides.includes((V.side || [])[i]) ? V.side[i] : this.vs.side[i], v = (V.veh || [])[i]; return veh(s, v) ? v : s === this.vs.side[i] ? this.vs.veh[i] : VEH_OK[s][0]; }) } };
+        vs: { stage: /^\w{0,12}$/.test(V.stage) ? V.stage : '', need: V.need, time: V.time, lv: V.lv, hc: V.hc, pair: V.pair, set: str(V.set, /^\d?$/), plt: str(V.plt, /^\d{0,2}$/), form: ['1v1', '1v1v1', '1v1v1v1', '2v1', '1v2', '2v2'].includes(V.form) ? V.form : '1v1', side: [0, 1, 2, 3].map((i) => (sides.includes(o(V.side)[i] ?? (V.side || [])[i]) ? V.side[i] : this.vs.side[i])), veh: [0, 1, 2, 3].map((i) => { const s = sides.includes((V.side || [])[i]) ? V.side[i] : this.vs.side[i], v = (V.veh || [])[i]; return veh(s, v) ? v : s === this.vs.side[i] ? this.vs.veh[i] : VEH_OK[s][0]; }) } };
     } catch (e) { return null; }
   },
+  // 初めの値に戻す
+  reset() { Object.assign(this, JSON.parse(this.zero)); },
   store() {
     try {
       const { side, cleared, money, best, survival, vehs, kits, paints, looks, tunes, mark, sets, up, crew, train, opt, vs } = this;
-      localStorage.setItem(SAVE_KEY, JSON.stringify({ side, cleared, money, best, survival, vehs, kits, paints, looks, tunes, mark, sets, up, crew, train, opt, vs }));
+      localStorage.setItem(SAVE_KEY, JSON.stringify({ side, cleared, money, best, survival, vehs, kits, paints, looks, tunes, mark, sets, up, crew, train, opt, vs })); if (this.hook) this.hook();
     } catch (e) { /* 保存できない環境では何もしない */ }
   },
 };
+{ const { side, cleared, money, best, survival, vehs, kits, paints, looks, tunes, mark, sets, up, crew, train, opt, vs } = save; save.zero = JSON.stringify({ side, cleared, money, best, survival, vehs, kits, paints, looks, tunes, mark, sets, up, crew, train, opt, vs }); }
 save.load(); if (save.moved) save.store();
 
 // ════════ 01b-admin.js ════════
@@ -4672,12 +4701,16 @@ const plainWord = (t) => String(t).normalize('NFKC').toLowerCase().replace(/[^\p
 // 総当たりに時間がかかるように、何度も重ねる
 const stretch = (t) => { let h = sha256('arkaion:' + plainWord(t)); for (let i = 0; i < 6000; i++) h = sha256(h + i); return h; };
 const admin = {
-  on: false,
+  on: false, mem: '',
   // 戦闘中の効き目。ページを開き直すと元に戻る
   ch: { god: false, ammo: false, ult: false, power: 1, speed: 1, time: 1 },
-  load() { try { const t = localStorage.getItem(ADMIN_KEY); this.on = !!t && sha256('ok:' + t) === ADMIN_OK; } catch (e) { /* 保存が使えない環境では、開くたびに合言葉を入れる */ } },
-  unlock(t) { if (!plainWord(t)) return false; const h = stretch(t); if (sha256('ok:' + h) !== ADMIN_OK) return false; this.on = true; try { localStorage.setItem(ADMIN_KEY, h); } catch (e) { /* 同上 */ } return true; },
-  quit() { this.on = false; Object.assign(this.ch, { god: false, ammo: false, ult: false, power: 1, speed: 1, time: 1 }); try { localStorage.removeItem(ADMIN_KEY); } catch (e) { /* 同上 */ } },
+  load() { try { const t = localStorage.getItem(ADMIN_KEY); this.on = !!t && sha256('ok:' + t) === ADMIN_OK; this.mem = this.on ? t : ''; } catch (e) { /* 保存が使えない環境では、開くたびに合言葉を入れる */ } },
+  unlock(t) { if (!plainWord(t)) return false; const h = stretch(t); if (sha256('ok:' + h) !== ADMIN_OK) return false; this.take(h); save.store(); return true; },
+  // クラウド保存に入れる印。合言葉そのものではない
+  get token() { return this.on ? this.mem : ''; },
+  // クラウドから届いた印を確かめて、この端末でも覚える
+  take(h) { const ok = !!h && sha256('ok:' + h) === ADMIN_OK; if (!ok) { if (this.on) this.quit(true); return; } this.on = true; this.mem = h; try { localStorage.setItem(ADMIN_KEY, h); } catch (e) { /* 同上 */ } },
+  quit(still) { this.on = false; this.mem = ''; Object.assign(this.ch, { god: false, ammo: false, ult: false, power: 1, speed: 1, time: 1 }); try { localStorage.removeItem(ADMIN_KEY); } catch (e) { /* 同上 */ } if (!still) save.store(); },
   // 効くのは、1人で遊んでいる戦闘だけ。オンラインと2人対戦では効かない
   get live() { return this.on && !!game.player && !game.duo && !(game.vs && (game.vs.net || game.vs.two)); },
   get god() { return this.ch.god && this.live; }, get fast() { return this.live ? this.ch.speed : 1; },
@@ -4706,6 +4739,85 @@ const admin = {
   ride() { save.veh = 'u15'; save.crew[save.side + '-u15'] = KING; save.store(); },
 };
 admin.load();
+
+// ════════ 01c-cloud.js ════════
+// ───────── クラウド保存：記録と管理者の印を、サーバーにも置く。ログインはない ─────────
+// 記録を開く鍵は、16文字の「引きつぎコード」。サーバーの側は site/src/save.ts。
+// サーバー付きのページでは自動で始まる。index.html だけを開いたときは、本人が始めるか、コードを入れたときだけ通信する
+const CLOUD_KEY = 'arkaion-cloud-v1', CODE_ABC = '0-9A-HJKMNP-TV-Z', PROG = (s) => !!(s.money || s.survival || Object.values(s.cleared || {}).some(Boolean) || Object.values(s.up || {}).some(Boolean));
+const cloud = {
+  // st：'' 何もしていない、ok 保存した、go 通信中、net つながらない、gone コードが使えなくなった。rev：最後に合わせた記録の番号、h：そのときの中身、t：最後に変えた時刻
+  code: '', rev: 0, h: '', t: 0, off: false, st: '', at: 0, offer: '', news: '', fresh: false, run: null, wait: 0, last: 0,
+  get home() { return !!RELAY.el; },
+  get url() { return this.home ? location.origin + '/save' : net.kind() === 'room' ? '' : WEB_PAGE + 'save'; },
+  get on() { return !!this.url && !this.off && (this.home || !!this.code); },
+  get busy() { return ui.ready && (game.state !== 'menu' || net.phase !== 'off'); },
+  get show() { return this.code.replace(/(.{4})(?=.)/g, '$1-'); },
+  get link() { return (this.home ? location.origin + '/' : WEB_PAGE) + '#code=' + this.code; },
+  // 貼り付けた文から、コードを取り出す。リンクごとでも、区切りや小文字、0とO、1とIとLのちがいがあってもよい
+  parse(t) { t = String(t || '').normalize('NFKC'); const m = /#code=([\w-]+)/.exec(t), c = (m ? m[1] : t).toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1'); return new RegExp(`^[${CODE_ABC}]{16}$`).test(c) ? c : ''; },
+  keep() { try { const { code, rev, h, t, off } = this; localStorage.setItem(CLOUD_KEY, JSON.stringify({ code, rev, h, t, off })); } catch (e) { /* 保存が使えない環境 */ } },
+  body() { try { return { d: JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'), adm: admin.token }; } catch (e) { return { d: null, adm: '' }; } },
+  hash() { const b = this.body(); return b.d ? sha256(JSON.stringify([b.d, b.adm])) : ''; },
+  get dirty() { const h = this.hash(); return !!h && h !== this.h; },
+  async call(method, o = {}) {
+    const c = new AbortController(), k = setTimeout(() => c.abort(), 12000), H = {}; if (o.code) H.Authorization = 'Bearer ' + o.code; if (o.body) H['Content-Type'] = 'application/json';
+    try { const r = await fetch(this.url, { method, headers: H, body: o.body && JSON.stringify(o.body), signal: c.signal, keepalive: !!o.last, cache: 'no-store', credentials: this.home ? 'same-origin' : 'omit' }); let q = null; try { q = await r.json(); } catch (e) { /* 中身のない返事 */ } return { s: q ? r.status : 0, q: q || {} }; }
+    catch (e) { return { s: 0, q: {} }; } finally { clearTimeout(k); }
+  },
+  // 通信は1つずつ
+  line(f) { const p = (this.run || Promise.resolve()).then(f, f); this.run = p.catch(() => {}); return p; },
+  mark(s) { this.st = s; if (s === 'ok') this.at = Date.now(); if (ui.cur === 'cloud' || ui.cur === 'settings') ui.cloudLine(); },
+  // ページを開いたとき。ゲームの画面を出す前に、少しだけ待つ
+  async start() {
+    try { const m = JSON.parse(localStorage.getItem(CLOUD_KEY) || 'null'); if (m) { this.code = this.parse(m.code); this.rev = +m.rev || 0; this.h = String(m.h || ''); this.t = +m.t || 0; this.off = m.off === true; } } catch (e) { return; }
+    this.fresh = !save.had && !PROG(save); if (!this.t && !this.fresh) this.t = Date.now();
+    const H = /^#code=/.test(location.hash) ? this.parse(location.hash) : ''; if (/^#code=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+    save.hook = () => this.touch(); addEventListener('online', () => this.soon(500)); addEventListener('pagehide', () => this.leave()); document.addEventListener('visibilitychange', () => { if (document.hidden) this.leave(); else if (Date.now() - this.last > 30000) this.sync(); });
+    if (!this.url) return; if (H && H !== this.code) { if (this.fresh && !this.code) await this.first(this.use(H)); else { this.offer = H; await this.first(this.sync()); } return; } if (H) this.offer = '';
+    await this.first(this.sync());
+  },
+  first(p) { return Promise.race([p, new Promise((r) => setTimeout(r, 2500))]); },
+  touch() { if (PROG(save)) this.fresh = false; if (!this.dirty) return; this.t = Date.now(); this.keep(); if (this.on && this.st !== 'gone') this.soon(2500); },
+  soon(ms) { clearTimeout(this.wait); this.wait = setTimeout(() => this.sync(), ms); },
+  // 画面を閉じるとき、まだ送っていない分を送りきる
+  leave() { if (!this.on || !this.code || !this.rev || !this.dirty) return; clearTimeout(this.wait); const b = this.body(); this.call('PUT', { code: this.code, body: { base: this.rev, ...b }, last: true }).then((r) => { if (r.s === 200) this.done(r.q, sha256(JSON.stringify([b.d, b.adm]))); }); },
+  done(q, h) { this.fresh = false; this.rev = q.rev; this.h = h; if (q.code) this.code = q.code; this.keep(); this.mark('ok'); },
+  sync() { return this.line(() => this.step()); },
+  async step() {
+    if (!this.on || this.st === 'gone') return; clearTimeout(this.wait); this.last = Date.now(); this.mark('go');
+    // 戦闘中とオンラインの部屋にいる間は、送るだけにする。届いた記録で、いまの機体や対戦のルールが変わらないように
+    if (this.busy) { if (!this.code || !this.rev || !this.dirty) { this.mark('ok'); return this.soon(20000); } const b = this.body(), h = this.hash(), q = await this.call('PUT', { code: this.code, body: { base: this.rev, ...b } }); if (q.s === 200) return this.done(q.q, h); if (q.s !== 409) return this.fail(q); this.mark('ok'); return this.soon(20000); }
+    let r = await this.call('GET', { code: this.code }); if (this.busy) { this.mark('ok'); return this.soon(20000); } if (r.s === 200) { if (r.q.code) this.code = r.q.code; if (r.q.rev !== this.rev) this.take(r.q); }
+    else if (r.s === 404 && !this.code) { if (!this.dirty) return this.mark(''); const b = this.body(), h = this.hash(); r = await this.call('POST', { body: b }); if (r.s === 200) return this.done(r.q, h); return this.fail(r); }
+    else return this.fail(r);
+    for (let i = 0; i < 3 && this.dirty; i++) { const b = this.body(), h = this.hash(); r = await this.call('PUT', { code: this.code, body: { base: this.rev, ...b } }); if (r.s === 200) { this.done(r.q, h); return; } if (r.s !== 409) return this.fail(r); if (this.busy) { this.mark('ok'); return this.soon(20000); } this.take(r.q); }
+    this.keep(); this.mark('ok');
+  },
+  // 404：コードが消されたか、作り直された。古いコードで勝手に作り直さない
+  fail(r) { if (r.s === 404 || r.s === 400) { this.code = ''; this.rev = 0; this.off = true; this.keep(); this.mark('gone'); return; } this.mark('net'); this.soon(r.s === 429 ? 60000 : 30000); },
+  // サーバーの記録のほうが新しい。ここで変えていなければそのまま使い、両方で変えていれば、進んだほうを残して1つにする
+  take(q) {
+    const d = save.clean(q.d); if (!d) return; const mine = this.dirty && !this.fresh, a = mine ? this.body() : null, adm = q.adm || (a && a.adm) || ''; this.put(a && a.d ? this.join(save.clean(a.d), d, this.t > (q.at || 0)) : d, adm); this.rev = q.rev; if (!a) { this.h = this.hash(); this.t = q.at || 0; if (this.fresh) this.news = 'クラウドから、記録を戻した'; } this.fresh = false; this.keep();
+  },
+  put(d, adm) { const q = save.opt.quality; save.reset(); save.load(d); save.opt.quality = q; admin.take(adm); const k = save.hook; save.hook = null; save.store(); save.hook = k; if (ui.ready) ui.reload(); },
+  join(a, b, mineNew) {
+    const N = mineNew ? a : b, O = mineNew ? b : a, top = (x = {}, y = {}) => { const o = { ...y, ...x }; for (const k in y) o[k] = Math.max(+x[k] || 0, +y[k] || 0); return o; }, R = 'CBAS', o = { ...O, ...N };
+    for (const k of ['kits', 'paints', 'looks', 'tunes', 'vehs', 'crew']) o[k] = { ...O[k], ...N[k] }; o.cleared = top(a.cleared, b.cleared); o.up = top(a.up, b.up); o.money = Math.max(a.money, b.money); o.survival = Math.max(a.survival, b.survival);
+    o.best = { ...a.best }; for (const k in b.best) if (!o.best[k] || R.indexOf(b.best[k]) > R.indexOf(o.best[k])) o.best[k] = b.best[k];
+    o.train = { ...a.train }; for (const p in b.train) o.train[p] = Array.isArray(o.train[p]) && Array.isArray(b.train[p]) ? b.train[p].map((v, i) => Math.max(v, o.train[p][i] || 0)) : b.train[p];
+    o.sets = Array.from({ length: SLOTS }, (_, i) => (N.sets || [])[i] || (O.sets || [])[i] || null); return o;
+  },
+  // 引きつぎコードを使う。いまの記録は、コードの記録に置きかわる。できないときは理由を返す
+  use(t) {
+    const c = this.parse(t); if (!c) return Promise.resolve('コードは16文字。もう一度コピーして貼り付ける。');
+    return this.line(async () => { const r = await this.call('GET', { code: c }), d = r.s === 200 && save.clean(r.q.d); if (!d) return r.s === 404 || r.s === 400 ? 'このコードの記録はない。作り直す前の、古いコードかもしれない。' : r.s === 429 ? '混み合っている。少し待って、もう一度押す。' : 'つながらない。電波を確かめて、もう一度押す。'; this.code = c; this.off = false; this.put(d, r.q.adm); this.rev = r.q.rev; this.h = this.hash(); this.t = r.q.at || 0; this.fresh = false; this.offer = ''; this.news = 'クラウドから、記録を戻した'; this.keep(); this.mark('ok'); return ''; });
+  },
+  // いまの記録で、新しいコードを作る。古いコードは使えなくなる
+  renew() { return this.line(async () => { const old = this.code, b = this.body(), h = this.hash(); if (!b.d) return false; const r = await this.call('POST', { body: b }); if (r.s !== 200) { this.mark(this.st); return false; } this.code = ''; this.off = false; this.done(r.q, h); if (old) await this.call('DELETE', { code: old }); return true; }); },
+  // クラウドの記録を消して、保存をやめる。端末の記録は残る
+  stop() { return this.line(async () => { if (this.code) { const r = await this.call('DELETE', { code: this.code }); if (r.s !== 200 && r.s !== 404) return false; } this.code = ''; this.rev = 0; this.h = ''; this.off = true; this.keep(); this.mark(''); return true; }); },
+};
 
 // ════════ 02-audio.js ════════
 // ───────── 音：効果音もBGMもすべてその場で合成 ─────────
@@ -10185,15 +10297,21 @@ const upCost = (l) => [600, 1200, 2200, 3600, 5500][l];
 const ui = {
   cur: null, tab: 'veh', sel: 0, chap: 0, look: '',
   init() {
-    for (const sd of ['republic', 'empire']) if (!vehsOf(sd).includes(save.vehs[sd])) save.vehs[sd] = sd === 'republic' ? 'u1' : 'u10';
-    { const C = save.vs; C.side.forEach((sd, i) => { if (!Object.hasOwn(VEH_OK, sd)) C.side[i] = sd = i % 3 ? 'empire' : 'republic'; if (!vehsOf(sd).includes(C.veh[i])) C.veh[i] = sd === 'republic' ? 'u1' : 'u10'; }); if (C.stage && !VS_STAGES.includes(C.stage)) C.stage = ''; if (![1, 2, 3].includes(C.need)) C.need = 2; if (![0, 60, 90].includes(C.time)) C.time = 90; if (!LEVEL[C.lv]) C.lv = 1; if (!Object.hasOwn(FORMS, C.form)) C.form = '1v1'; if (C.pair !== 'ally') C.pair = 'foe'; }
+    this.tidy();
     document.addEventListener('click', (e) => { audio.start(); const b = e.target.closest('[data-go]'); if (b && !b.disabled) { audio.sfx('ui'); this.go(b.dataset.go); } });
     for (const b of document.querySelectorAll('[data-side-pick]')) b.addEventListener('click', () => { save.side = b.dataset.sidePick; save.store(); this.side(); });
-    save.sets = save.sets.map((q) => (q && Object.hasOwn(VEH_OK, q.side) && vehsOf(q.side, true).includes(q.veh) ? q : null)); this.initHangar();
-    const O = save.opt; for (const n of ['bgm', 'se', 'voice', 'sens']) { const i = $('o-' + n), v = $('v-' + n); i.value = O[n]; v.textContent = O[n]; i.addEventListener('input', () => { O[n] = +i.value; v.textContent = i.value; audio.volumes(); save.store(); if (n === 'se') audio.sfx('ui'); }); if (n === 'voice') i.addEventListener('change', () => { voice.stop(); voice.play('p' + riderOf(save.side, save.veh), 'k2', { pri: 9 }); }); }
-    for (const n of ['quality', 'level']) { const i = $('o-' + n); i.value = String(O[n]); i.addEventListener('change', () => { O[n] = n === 'level' ? +i.value : i.value; save.store(); if (n === 'quality') { gfx.level = { high: 3, mid: 2, low: 0 }[i.value] ?? (isTouch ? 2 : 3); gfx.apply(); } }); }
-    for (const n of ['invertY', 'shake', 'rumble']) { const i = $('o-' + n); i.checked = O[n]; i.addEventListener('change', () => { O[n] = i.checked; save.store(); }); }
-    $('btnPause').addEventListener('click', () => this.pause()); this.initVs(); this.initAdmin();
+    this.initHangar();
+    for (const n of ['bgm', 'se', 'voice', 'sens']) { const i = $('o-' + n), v = $('v-' + n); i.addEventListener('input', () => { save.opt[n] = +i.value; v.textContent = i.value; audio.volumes(); save.store(); if (n === 'se') audio.sfx('ui'); }); if (n === 'voice') i.addEventListener('change', () => { voice.stop(); voice.play('p' + riderOf(save.side, save.veh), 'k2', { pri: 9 }); }); }
+    for (const n of ['quality', 'level']) { const i = $('o-' + n); i.addEventListener('change', () => { save.opt[n] = n === 'level' ? +i.value : i.value; save.store(); if (n === 'quality') { gfx.level = { high: 3, mid: 2, low: 0 }[i.value] ?? (isTouch ? 2 : 3); gfx.apply(); } }); }
+    for (const n of ['invertY', 'shake', 'rumble']) { const i = $('o-' + n); i.addEventListener('change', () => { save.opt[n] = i.checked; save.store(); }); }
+    $('btnPause').addEventListener('click', () => this.pause()); this.initVs(); this.initAdmin(); this.initCloud(); this.ready = true;
+  },
+  // 記録の中の、もう使えない値を直し、設定の画面に映す
+  tidy() {
+    for (const sd of ['republic', 'empire']) if (!vehsOf(sd).includes(save.vehs[sd])) save.vehs[sd] = sd === 'republic' ? 'u1' : 'u10';
+    { const C = save.vs; C.side.forEach((sd, i) => { if (!Object.hasOwn(VEH_OK, sd)) C.side[i] = sd = i % 3 ? 'empire' : 'republic'; if (!vehsOf(sd).includes(C.veh[i])) C.veh[i] = sd === 'republic' ? 'u1' : 'u10'; }); if (C.stage && !VS_STAGES.includes(C.stage)) C.stage = ''; if (![1, 2, 3].includes(C.need)) C.need = 2; if (![0, 60, 90].includes(C.time)) C.time = 90; if (!LEVEL[C.lv]) C.lv = 1; if (!Object.hasOwn(FORMS, C.form)) C.form = '1v1'; if (C.pair !== 'ally') C.pair = 'foe'; }
+    save.sets = save.sets.map((q) => (q && Object.hasOwn(VEH_OK, q.side) && vehsOf(q.side, true).includes(q.veh) ? q : null));
+    const O = save.opt; for (const n of ['bgm', 'se', 'voice', 'sens']) { $('o-' + n).value = O[n]; $('v-' + n).textContent = O[n]; } for (const n of ['quality', 'level']) $('o-' + n).value = String(O[n]); for (const n of ['invertY', 'shake', 'rumble']) $('o-' + n).checked = O[n];
   },
   screen(n) { for (const s of document.querySelectorAll('.screen')) s.classList.toggle('on', s.id === 's-' + n); this.cur = n; document.body.dataset.screen = n || 'play'; document.body.dataset.side = game.vs ? game.side : save.side; const s = n && $('s-' + n); if (s) { const f = s.querySelector('.scroll'); if (f) f.scrollTop = 0; } },
   go(n) {
@@ -10205,7 +10323,9 @@ const ui = {
       case 'hangar-back': this.go(this.back === 'missions' || this.back === 'result' ? 'missions' : 'title'); break;
       case 'versus': this.fresh('versus'); if (save.vs.net && net.phase === 'off') this.vt = 'n'; this.versus(); this.screen('versus'); audio.play('hangar'); break;
       case 'vs-start': if (save.vs.net) { if (net.on) net.ready(!net.ok); break; } this.launch(versus.mission(), 9); break;
-      case 'help': case 'settings': this.over = this.cur; this.screen(n); break;
+      case 'help': case 'settings': this.over = this.cur; this.cloudLine(); this.screen(n); break;
+      case 'cloud': this.cloud(); this.screen('cloud'); break;
+      case 'cloud-back': this.screen('settings'); break;
       case 'over-back': this.screen(this.over || 'title'); break;
       case 'cmd-back': this.screen('title'); break;
       case 'admin-back': this.adminBack(); break;
@@ -10603,14 +10723,50 @@ Object.assign(ui, {
   },
 });
 
+// ════════ 16d-cloud.js ════════
+// ───────── クラウド保存の画面 ─────────
+Object.assign(ui, {
+  initCloud() {
+    const C = (id, f) => $(id).addEventListener('click', f), T = $('ccT');
+    C('ccCopy', async () => { audio.sfx('ui'); this.said($('ccCopy'), (await this.copyText(cloud.show)) ? 'コピーした' : '', 'コピーできなかった。コードを長押しして選ぶ。'); });
+    C('ccLink', async () => { audio.sfx('ui'); if (navigator.share && isTouch) try { await navigator.share({ title: '銀河戦線 ARKAION', url: cloud.link }); return; } catch (e) { if (e.name === 'AbortError') return; } this.said($('ccLink'), (await this.copyText(cloud.link)) ? 'リンクをコピーした' : '', 'コピーできなかった。'); });
+    C('ccPaste', async () => { audio.sfx('ui'); let t = ''; try { t = await navigator.clipboard.readText(); } catch (e) { $('ccMsg').textContent = '自動で貼り付けられなかった。入力欄を長押しして「ペースト」を選ぶ。'; T.focus(); return; } T.value = t.slice(0, 200); const c = cloud.parse(t); if (!c) { $('ccMsg').textContent = 'コピーしてある文に、コードが入っていない。'; return; } T.value = c.replace(/(.{4})(?=.)/g, '$1-'); this.useCode(); });
+    $('ccF').addEventListener('submit', (e) => { e.preventDefault(); this.useCode(); }); T.addEventListener('input', () => { $('ccMsg').textContent = ''; this.sureUse(false); });
+    T.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); T.blur(); } });
+    for (const [id, label, sure, f] of [['ccNew', 'コードを作り直す', 'もう一度押すと、古いコードは使えなくなる', async () => ((await cloud.renew()) ? '新しいコードにした' : '')], ['ccStop', 'クラウドの記録を消す', 'もう一度押すと、クラウドの記録を消す', async () => ((await cloud.stop()) ? 'クラウドの記録を消した。この端末の記録は残っている' : '')]]) {
+      const b = $(id); b.textContent = label; C(id, async () => { audio.sfx('ui'); if (!b.dataset.s) { b.dataset.s = 1; b.textContent = sure; setTimeout(() => { b.dataset.s = ''; b.textContent = label; }, 5000); return; } b.dataset.s = ''; b.textContent = label; b.disabled = true; const r = await f(); b.disabled = false; audio.sfx(r ? 'ok' : 'no'); pad.toast(r || 'つながらない。もう一度押す。'); this.cloud(); });
+    }
+    C('ccOn', async () => { audio.sfx('ui'); $('ccOn').disabled = true; save.store(); const r = await cloud.renew(); $('ccOn').disabled = false; if (!r) $('ccState').textContent = 'つながらない。電波を確かめて、もう一度押す。'; else this.cloud(); });
+  },
+  async copyText(t) { try { await navigator.clipboard.writeText(t); return true; } catch (e) { const a = el('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0;user-select:text;-webkit-user-select:text'; document.body.append(a); a.select(); let r = false; try { r = document.execCommand('copy'); } catch (_) { /* 使えない */ } a.remove(); return r; } },
+  said(b, ok, no) { audio.sfx(ok ? 'ok' : 'no'); if (!ok) return pad.toast(no); const t = b.dataset.t || (b.dataset.t = b.textContent); b.textContent = ok; clearTimeout(b.tt); b.tt = setTimeout(() => { b.textContent = t; }, 1800); },
+  sureUse(v) { this.csure = v; $('ccUse').textContent = v ? 'この記録に替える' : '使う'; },
+  // すでに遊んだ記録があるときは、替えてよいか1回たずねる
+  async useCode() {
+    const T = $('ccT'), M = $('ccMsg'), c = cloud.parse(T.value); if (!c) { audio.sfx('no'); M.textContent = 'コードは16文字。もう一度コピーして貼り付ける。'; return; } if (c === cloud.code) { M.textContent = 'いま使っているコードと同じ。'; return; }
+    if (game.state !== 'menu') { M.textContent = '戦闘を終えてから使う。'; return; } if (!this.csure && PROG(save)) { this.sureUse(true); M.textContent = '「この記録に替える」を押すと、この端末のいまの記録は、コードの記録に置きかわる。残したいときは、先に上のコードをコピーしておく。'; $('ccUse').focus({ preventScroll: true }); M.scrollIntoView({ block: 'end' }); return; }
+    this.sureUse(false); M.textContent = '読みこんでいる'; $('ccUse').disabled = $('ccPaste').disabled = true; const r = await cloud.use(c); $('ccUse').disabled = $('ccPaste').disabled = false; M.textContent = r; if (r) M.scrollIntoView({ block: 'nearest' }); audio.sfx(r ? 'no' : 'ok'); if (!r) { T.value = ''; T.blur(); this.cloud(); this.cloudNews(); }
+  },
+  cloudNews() { if (!cloud.news) return; pad.toast(cloud.news + (admin.on ? '。管理者も戻った' : ''), 4); cloud.news = ''; },
+  cloudLine() {
+    const S = cloud.st, at = cloud.at ? new Date(cloud.at).toLocaleTimeString('ja-JP', { hour: 'numeric', minute: '2-digit' }) : ''; $('ccMini').textContent = !cloud.url ? 'このページでは使えない' : S === 'gone' ? 'コードが使えなくなった' : S === 'net' ? 'つながらない' : cloud.code ? '自動で保存中' : 'まだ保存していない';
+    $('ccState').textContent = !cloud.url ? 'このページは、外と通信できないので、クラウドに保存できない。下のページなら、ログインなしで自動で保存される。いまの記録も持っていける。' : S === 'gone' ? 'このコードは、ほかの端末で作り直されたか、消された。新しいコードを下に貼り付けるか、いまの記録で始め直す。' : S === 'net' ? 'いまはつながらない。記録はこの端末に残っていて、つながったら自動で送る。' : cloud.code ? `遊ぶたびに自動で保存する。${at ? `最後に確かめたのは ${at}。` : ''}同じブラウザなら、コードがなくても自動で戻る。` : cloud.home && !cloud.off ? '遊び始めると、自動で保存する。' : '始めると、記録と設定をサーバーに預ける。名前やメールアドレスはいらない。';
+    const has = !!cloud.code; $('ccHave').hidden = !has; $('ccCode').textContent = cloud.show; $('ccF').hidden = !cloud.url; $('ccMore').hidden = !has; $('ccOn').hidden = has || !cloud.url || (cloud.home && !cloud.off); $('ccOut').hidden = !!cloud.url; $('ccAdm').textContent = admin.on ? 'このコードには、管理者の権限も入っている。人に見せないこと。' : 'コードを知っている人は、この記録を使える。人に見せないこと。';
+  },
+  cloud() { this.cloudLine(); this.sureUse(false); $('ccMsg').textContent = ''; if (!cloud.url) $('ccOut').href = WEB_PAGE + '#save=' + save.pack(); if (cloud.offer) { $('ccT').value = cloud.offer.replace(/(.{4})(?=.)/g, '$1-'); $('ccMsg').textContent = 'リンクのコードを入れた。「使う」を押すと、その記録に替わる。'; cloud.offer = ''; } },
+  // ほかの端末の記録が届いたとき、いまの画面に映す
+  reload() { this.tidy(); this.crown(); if (game.state !== 'menu') return; audio.volumes(); const n = this.cur; if (n === 'title' || n === 'side') { game.menu(game.view); game.cut = true; } if (n === 'side') this.side(); else if (n === 'hangar') this.hangar(); else if (n === 'missions') this.missions(); document.body.dataset.side = save.side; },
+});
+
 // ════════ 17-main.js ════════
 // ───────── 起動 ─────────
-(() => {
+(async () => {
   try { gfx.init(); } catch (e) { $('s-load').classList.add('on'); $('ldName').textContent = '3Dを表示できません'; $('ldGoal').textContent = 'WebGLが使えるブラウザ（SafariかChromeの新しい版）で開いてください。'; return; }
+  $('s-load').classList.add('on'); $('ldName').textContent = '銀河戦線'; $('ldGoal').textContent = '記録を読みこんでいる'; await cloud.start();
   fx.init(); hud.init(); input.init(); ui.init(); pad.init(); canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); let n = 0; try { n = +sessionStorage.getItem('ark-lost') || 0; sessionStorage.setItem('ark-lost', n + 1); } catch (_) { n = 9; } if (n < 2) { save.opt.quality = 'low'; save.store(); location.reload(); } else { game.state = 'boot'; ui.screen('load'); $('ldName').textContent = '描画が止まりました'; $('ldGoal').textContent = 'ほかのアプリやタブを閉じてから、もう一度開いてください。'; } });
-  const boot = () => { ui.go('title'); game.last = performance.now(); requestAnimationFrame((t) => game.frame(t)); }; setTimeout(boot, 30);
+  const boot = () => { ui.go('title'); if (cloud.offer) { ui.go('settings'); ui.go('cloud'); } setTimeout(() => ui.cloudNews(), 900); game.last = performance.now(); requestAnimationFrame((t) => game.frame(t)); }; setTimeout(boot, 30);
   // 動作確認用の入口（#debug を付けて開いたときだけ）
-  if (location.hash === '#debug') window.ARK = { RUNS, STORY, ENV, SIDE, route, foeModel, ANIM, admin, KINGM, sha256, stretch, THREE, MechKit, GUN, ARMOD, POD, OPT, BACK, CATW, CAT_PAL, propMat, FIRE, kitW, wId, KITN, fixKit, randKit, gunsOf, GUN0, versus, net, game, ui, hud, input, pad, save, gfx, shots, fx, audio, camera, MISSIONS, SURVIVAL, scene, renderer: () => renderer, Mech, Boss, Brain, V3, VEH, WPN, ARMS, MODS, UNIT, TRAIN, unitCache, unitModel, say, BALANCE, VS_HP, vehsOf, PILOT, ABIL, piloted, abil, riderOf, voice, SAYS, VOICE, bark, TRIG0, PODN, podsOf, okAt, TH, KIT0, vehModel, markSpots, Rig, paintsOf, packLook, openLook, versus, versusHP: BALANCE, net, RTC, RoomLink, RtcLink, WsLink, RELAY, NEV, FORMS, ODDS };
+  if (location.hash === '#debug') window.ARK = { cloud, RUNS, STORY, ENV, SIDE, route, foeModel, ANIM, admin, KINGM, sha256, stretch, THREE, MechKit, GUN, ARMOD, POD, OPT, BACK, CATW, CAT_PAL, propMat, FIRE, kitW, wId, KITN, fixKit, randKit, gunsOf, GUN0, versus, net, game, ui, hud, input, pad, save, gfx, shots, fx, audio, camera, MISSIONS, SURVIVAL, scene, renderer: () => renderer, Mech, Boss, Brain, V3, VEH, WPN, ARMS, MODS, UNIT, TRAIN, unitCache, unitModel, say, BALANCE, VS_HP, vehsOf, PILOT, ABIL, piloted, abil, riderOf, voice, SAYS, VOICE, bark, TRIG0, PODN, podsOf, okAt, TH, KIT0, vehModel, markSpots, Rig, paintsOf, packLook, openLook, versus, versusHP: BALANCE, net, RTC, RoomLink, RtcLink, WsLink, RELAY, NEV, FORMS, ODDS };
 })();
 
 })();</script>

@@ -1,6 +1,7 @@
 /** 部屋の入り口。ページの本体（dist/client）は、これより先に配られる。 */
 import type { Env } from "./env";
 import { Room } from "./room";
+import { saveGate } from "./save";
 
 export { Room };
 
@@ -14,6 +15,7 @@ export default {
       if (from !== url.host) return new Response("forbidden", { status: 403 });
       return env.ROOMS.get(env.ROOMS.idFromName(room)).fetch(request);
     }
+    if (url.pathname === "/save") return saveGate(request, env.ROOMS);
     if (request.method === "GET" && request.headers.get("Accept")?.includes("text/html")) return env.ASSETS.fetch(new Request(new URL("/", url), request));
     return new Response("not found", { status: 404 });
   },

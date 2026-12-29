@@ -18,12 +18,16 @@ const plainWord = (t) => String(t).normalize('NFKC').toLowerCase().replace(/[^\p
 // 総当たりに時間がかかるように、何度も重ねる
 const stretch = (t) => { let h = sha256('arkaion:' + plainWord(t)); for (let i = 0; i < 6000; i++) h = sha256(h + i); return h; };
 const admin = {
-  on: false,
+  on: false, mem: '',
   // 戦闘中の効き目。ページを開き直すと元に戻る
   ch: { god: false, ammo: false, ult: false, power: 1, speed: 1, time: 1 },
-  load() { try { const t = localStorage.getItem(ADMIN_KEY); this.on = !!t && sha256('ok:' + t) === ADMIN_OK; } catch (e) { /* 保存が使えない環境では、開くたびに合言葉を入れる */ } },
-  unlock(t) { if (!plainWord(t)) return false; const h = stretch(t); if (sha256('ok:' + h) !== ADMIN_OK) return false; this.on = true; try { localStorage.setItem(ADMIN_KEY, h); } catch (e) { /* 同上 */ } return true; },
-  quit() { this.on = false; Object.assign(this.ch, { god: false, ammo: false, ult: false, power: 1, speed: 1, time: 1 }); try { localStorage.removeItem(ADMIN_KEY); } catch (e) { /* 同上 */ } },
+  load() { try { const t = localStorage.getItem(ADMIN_KEY); this.on = !!t && sha256('ok:' + t) === ADMIN_OK; this.mem = this.on ? t : ''; } catch (e) { /* 保存が使えない環境では、開くたびに合言葉を入れる */ } },
+  unlock(t) { if (!plainWord(t)) return false; const h = stretch(t); if (sha256('ok:' + h) !== ADMIN_OK) return false; this.take(h); save.store(); return true; },
+  // クラウド保存に入れる印。合言葉そのものではない
+  get token() { return this.on ? this.mem : ''; },
+  // クラウドから届いた印を確かめて、この端末でも覚える
+  take(h) { const ok = !!h && sha256('ok:' + h) === ADMIN_OK; if (!ok) { if (this.on) this.quit(true); return; } this.on = true; this.mem = h; try { localStorage.setItem(ADMIN_KEY, h); } catch (e) { /* 同上 */ } },
+  quit(still) { this.on = false; this.mem = ''; Object.assign(this.ch, { god: false, ammo: false, ult: false, power: 1, speed: 1, time: 1 }); try { localStorage.removeItem(ADMIN_KEY); } catch (e) { /* 同上 */ } if (!still) save.store(); },
   // 効くのは、1人で遊んでいる戦闘だけ。オンラインと2人対戦では効かない
   get live() { return this.on && !!game.player && !game.duo && !(game.vs && (game.vs.net || game.vs.two)); },
   get god() { return this.ch.god && this.live; }, get fast() { return this.live ? this.ch.speed : 1; },

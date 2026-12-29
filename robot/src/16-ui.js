@@ -5,15 +5,21 @@ const upCost = (l) => [600, 1200, 2200, 3600, 5500][l];
 const ui = {
   cur: null, tab: 'veh', sel: 0, chap: 0, look: '',
   init() {
-    for (const sd of ['republic', 'empire']) if (!vehsOf(sd).includes(save.vehs[sd])) save.vehs[sd] = sd === 'republic' ? 'u1' : 'u10';
-    { const C = save.vs; C.side.forEach((sd, i) => { if (!Object.hasOwn(VEH_OK, sd)) C.side[i] = sd = i % 3 ? 'empire' : 'republic'; if (!vehsOf(sd).includes(C.veh[i])) C.veh[i] = sd === 'republic' ? 'u1' : 'u10'; }); if (C.stage && !VS_STAGES.includes(C.stage)) C.stage = ''; if (![1, 2, 3].includes(C.need)) C.need = 2; if (![0, 60, 90].includes(C.time)) C.time = 90; if (!LEVEL[C.lv]) C.lv = 1; if (!Object.hasOwn(FORMS, C.form)) C.form = '1v1'; if (C.pair !== 'ally') C.pair = 'foe'; }
+    this.tidy();
     document.addEventListener('click', (e) => { audio.start(); const b = e.target.closest('[data-go]'); if (b && !b.disabled) { audio.sfx('ui'); this.go(b.dataset.go); } });
     for (const b of document.querySelectorAll('[data-side-pick]')) b.addEventListener('click', () => { save.side = b.dataset.sidePick; save.store(); this.side(); });
-    save.sets = save.sets.map((q) => (q && Object.hasOwn(VEH_OK, q.side) && vehsOf(q.side, true).includes(q.veh) ? q : null)); this.initHangar();
-    const O = save.opt; for (const n of ['bgm', 'se', 'voice', 'sens']) { const i = $('o-' + n), v = $('v-' + n); i.value = O[n]; v.textContent = O[n]; i.addEventListener('input', () => { O[n] = +i.value; v.textContent = i.value; audio.volumes(); save.store(); if (n === 'se') audio.sfx('ui'); }); if (n === 'voice') i.addEventListener('change', () => { voice.stop(); voice.play('p' + riderOf(save.side, save.veh), 'k2', { pri: 9 }); }); }
-    for (const n of ['quality', 'level']) { const i = $('o-' + n); i.value = String(O[n]); i.addEventListener('change', () => { O[n] = n === 'level' ? +i.value : i.value; save.store(); if (n === 'quality') { gfx.level = { high: 3, mid: 2, low: 0 }[i.value] ?? (isTouch ? 2 : 3); gfx.apply(); } }); }
-    for (const n of ['invertY', 'shake', 'rumble']) { const i = $('o-' + n); i.checked = O[n]; i.addEventListener('change', () => { O[n] = i.checked; save.store(); }); }
-    $('btnPause').addEventListener('click', () => this.pause()); this.initVs(); this.initAdmin();
+    this.initHangar();
+    for (const n of ['bgm', 'se', 'voice', 'sens']) { const i = $('o-' + n), v = $('v-' + n); i.addEventListener('input', () => { save.opt[n] = +i.value; v.textContent = i.value; audio.volumes(); save.store(); if (n === 'se') audio.sfx('ui'); }); if (n === 'voice') i.addEventListener('change', () => { voice.stop(); voice.play('p' + riderOf(save.side, save.veh), 'k2', { pri: 9 }); }); }
+    for (const n of ['quality', 'level']) { const i = $('o-' + n); i.addEventListener('change', () => { save.opt[n] = n === 'level' ? +i.value : i.value; save.store(); if (n === 'quality') { gfx.level = { high: 3, mid: 2, low: 0 }[i.value] ?? (isTouch ? 2 : 3); gfx.apply(); } }); }
+    for (const n of ['invertY', 'shake', 'rumble']) { const i = $('o-' + n); i.addEventListener('change', () => { save.opt[n] = i.checked; save.store(); }); }
+    $('btnPause').addEventListener('click', () => this.pause()); this.initVs(); this.initAdmin(); this.initCloud(); this.ready = true;
+  },
+  // 記録の中の、もう使えない値を直し、設定の画面に映す
+  tidy() {
+    for (const sd of ['republic', 'empire']) if (!vehsOf(sd).includes(save.vehs[sd])) save.vehs[sd] = sd === 'republic' ? 'u1' : 'u10';
+    { const C = save.vs; C.side.forEach((sd, i) => { if (!Object.hasOwn(VEH_OK, sd)) C.side[i] = sd = i % 3 ? 'empire' : 'republic'; if (!vehsOf(sd).includes(C.veh[i])) C.veh[i] = sd === 'republic' ? 'u1' : 'u10'; }); if (C.stage && !VS_STAGES.includes(C.stage)) C.stage = ''; if (![1, 2, 3].includes(C.need)) C.need = 2; if (![0, 60, 90].includes(C.time)) C.time = 90; if (!LEVEL[C.lv]) C.lv = 1; if (!Object.hasOwn(FORMS, C.form)) C.form = '1v1'; if (C.pair !== 'ally') C.pair = 'foe'; }
+    save.sets = save.sets.map((q) => (q && Object.hasOwn(VEH_OK, q.side) && vehsOf(q.side, true).includes(q.veh) ? q : null));
+    const O = save.opt; for (const n of ['bgm', 'se', 'voice', 'sens']) { $('o-' + n).value = O[n]; $('v-' + n).textContent = O[n]; } for (const n of ['quality', 'level']) $('o-' + n).value = String(O[n]); for (const n of ['invertY', 'shake', 'rumble']) $('o-' + n).checked = O[n];
   },
   screen(n) { for (const s of document.querySelectorAll('.screen')) s.classList.toggle('on', s.id === 's-' + n); this.cur = n; document.body.dataset.screen = n || 'play'; document.body.dataset.side = game.vs ? game.side : save.side; const s = n && $('s-' + n); if (s) { const f = s.querySelector('.scroll'); if (f) f.scrollTop = 0; } },
   go(n) {
@@ -25,7 +31,9 @@ const ui = {
       case 'hangar-back': this.go(this.back === 'missions' || this.back === 'result' ? 'missions' : 'title'); break;
       case 'versus': this.fresh('versus'); if (save.vs.net && net.phase === 'off') this.vt = 'n'; this.versus(); this.screen('versus'); audio.play('hangar'); break;
       case 'vs-start': if (save.vs.net) { if (net.on) net.ready(!net.ok); break; } this.launch(versus.mission(), 9); break;
-      case 'help': case 'settings': this.over = this.cur; this.screen(n); break;
+      case 'help': case 'settings': this.over = this.cur; this.cloudLine(); this.screen(n); break;
+      case 'cloud': this.cloud(); this.screen('cloud'); break;
+      case 'cloud-back': this.screen('settings'); break;
       case 'over-back': this.screen(this.over || 'title'); break;
       case 'cmd-back': this.screen('title'); break;
       case 'admin-back': this.adminBack(); break;
