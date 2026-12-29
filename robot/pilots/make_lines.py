@@ -46,6 +46,15 @@ S = {
  'p2': ['ここから先へは行かせない。ヴァンガード、出ます。', 'この機体じゃ、まだ……。必ず、あなたを止める。', 'この街には、まだ人がいる。ここで終わらせる。', 'まだ動く……動いて、ヴァンガード！', 'ごめん、みんな……あとは、月で……。'],
 }
 D['olga'] = {'v': '50代の女性提督。低く落ち着いた、威厳のある声。艦橋から命令を出す、力強い話し方。', 'ref': '全艦、砲撃用意。よく持ちこたえた。ここからは、我々の番だ。必ず、この星を守りぬく。', 'l': {}}
+# 作戦6〜20のせりふは、ゲームの表（src/14a-story.js）から読む
+WHO = {'republic': {'op': 'p4', 'boss': 'olga', 'rival': 'p8', 'king': 'p15'}, 'empire': {'op': 'p9', 'boss': 'p13', 'rival': 'p2', 'king': 'p15'}}
+js = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', '14a-story.js')).read(); ST = json.loads(js[js.index('{', js.index('const STORY')):js.rindex('}') + 1])
+for side, M in ST.items():
+    for m in M:
+        for who, t, *r in m['lines']:
+            L = S.setdefault(WHO[side][who], [])
+            if t not in L: L.append(t)
+            if r: READ[t] = r[0]
 for c, L in S.items():
     for i, t in enumerate(L): D[c]['l'][f's{i}'] = [t, READ.get(t, t)]
 json.dump(D, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lines.json'), 'w'), ensure_ascii=False, indent=1)

@@ -48,7 +48,7 @@ const admin = {
   coin(n) { save.money = clamp(Math.round(save.money + n), 0, 9999999); save.store(); return save.money; },
   train() { for (const p in PILOT) if (PILOT[p]) save.train[p] = Array(6).fill(TR_MAX); save.store(); },
   upgrade() { for (const k in save.up) save.up[k] = 5; save.store(); },
-  open() { for (const k in save.cleared) save.cleared[k] = 5; save.store(); },
+  open() { for (const k in save.cleared) save.cleared[k] = CAMP; save.store(); },
   ride() { save.veh = 'u15'; save.crew[save.side + '-u15'] = KING; save.store(); },
 };
 admin.load();

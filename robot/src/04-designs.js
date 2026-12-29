@@ -248,6 +248,7 @@ function buildBoss(pal) {
 const models = {};
 function getModel(kind, key, fn) { const id = kind + ':' + key; return models[id] || (models[id] = fn()); }
 const FOE_BUILD = { grunt: buildGrunt, elite: (p, _, r) => buildGrunt(p, true, r), heavy: buildHeavy, flyer: buildFlyer, turret: buildTurret, boss: buildBoss };
-const foeModel = (kind, side) => getModel(kind, side, () => FOE_BUILD[kind](FOE_PAL[side][kind], false, side === 'republic'));
+// 王冠軍は、いままで戦っていない側の形を黒と金に塗って使う
+const foeModel = (kind, side) => { const cr = side === 'crown', rep = cr ? game.side !== 'empire' : side === 'republic', P = FOE_PAL[side]; return getModel(kind, side + (cr && rep ? 'R' : ''), () => FOE_BUILD[kind](P[kind] || { ...P.heavy, crown: null }, false, rep)); };
 const ACE_BUILD = { republic: buildArkaion, empire: buildNox };
 const aceModel = (side, paint = 0, v = 'ace') => getModel('ace', [side, paint, v].join(), () => (VEH[v].build || ACE_BUILD[side])(PAINTS[side][paint] || PAINTS[side][0], side));

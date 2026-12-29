@@ -1,4 +1,4 @@
-// ───────── 作戦（陣営ごとに5つ）と無限戦線 ─────────
+// ───────── 作戦1〜5と無限戦線（6〜20 は 14e-campaign.js） ─────────
 const CAST = {
   republic: { boss: 'オルガ提督', op: '管制官ミオ', rival: 'セヴラン', foe: '帝国軍', ally: 'セントリー隊' },
   empire: { boss: 'ドレイク司令', op: '管制官ヘルガ', rival: 'ユナ', foe: '共和国軍', ally: 'ガルム隊' },
@@ -33,7 +33,7 @@ const LINES = {
   end: { republic: ['要塞、沈黙。……終わったんですね。', '全艦に告ぐ。戦争は、今日で終わりだ。'], empire: ['要塞、沈黙。月は我々のものです。', 'よくやった。今日から、ここも帝国だ。'] },
 };
 // 話す人の顔と声を付けて出す。その人が自分のパイロットのときは、ほかの人が伝える（声なし）
-const say = (g, who, t) => { const q = WHO[g.side][who], id = q > 0 ? 'p' + q : q, S = SAYS[id] || {}; if (g.player && g.player.pl === q) return hud.say(who === 'op' ? '管制室' : '司令部', t); hud.say(CAST[g.side][who], t, { p: q > 0 ? q : 0, id, key: Object.keys(S).find((k) => S[k] === t) }); };
+const say = (g, who, t) => { const q = WHO[g.side][who], id = q > 0 ? 'p' + q : q, S = SAYS[id] || {}; if (g.player && g.player.pl === q) return hud.say(who === 'op' ? '管制室' : who === 'king' ? '敵の通信' : '司令部', t); hud.say(CAST[g.side][who], t, { p: q > 0 ? q : 0, id, key: Object.keys(S).find((k) => S[k] === t) }); };
 function* opening(g) {
   yield 1.6; say(g, 'op', LINES.opening[g.side][0]); const H = (...a) => input.how(...a); hud.tip(H('左を指でなぞって移動。右の空いた所をなぞると向きが変わる', 'WASDで移動、マウスで向きを変える', '左スティックで移動、右スティックで向きを変える。メインの武器はRT'), 8); yield g.wave([['grunt', 1]]);
   g.heal(0.2); say(g, 'boss', LINES.opening[g.side][1]);

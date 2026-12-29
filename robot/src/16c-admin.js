@@ -49,11 +49,11 @@ Object.assign(ui, {
     const on = save.veh === 'u15', C = el('div', 'a-king'), w = el('div', 'a-kt'); w.append(el('b', '', 'ソブリン'), el('p', '', `${PILOT[KING].name}が乗る、管理者だけの機体。武器、腕、肩、背中、頭のアタッチメントを5種ずつ付け替えられる。`)); C.append(this.pic('u15', 'f', 0, 92, 118, true), w); L.append(C);
     this.aRow(L, [on ? '乗っている' : 'ソブリンに乗る', () => this.aDo('ride'), { c: 'gold', off: on }], ['格納庫で部品を替える', () => { if (save.veh !== 'u15') { admin.ride(); } this.adOut(); game.view = ''; this.go('hangar'); }]);
     this.aHead(L, 'すぐに出撃する'); const seg = el('div', 'seg'); for (const sd of ['republic', 'empire']) { const b = el('button', '', SIDE[sd].name); b.type = 'button'; b.setAttribute('aria-pressed', save.side === sd); b.addEventListener('click', () => { if (save.side === sd) return; const k = save.veh === 'u15'; save.side = sd; if (k) admin.ride(); else save.store(); this.adNew = true; document.body.dataset.side = sd; audio.sfx('ui'); this.panel(); }); seg.append(b); } L.append(seg);
-    const G = el('div', 'a-grid'); MISSIONS[save.side].forEach((m, i) => this.aBtn(G, `${i + 1}　${m.name}`, () => this.adGo(m, i))); this.aBtn(G, SURVIVAL.name, () => this.adGo(SURVIVAL, 5)); this.aBtn(G, KINGM.name, () => this.adGo(KINGM, 9), { c: 'gold' }); this.aBtn(G, '試し撃ち', () => this.adGo(TRAIN, 0)); L.append(G);
+    const G = el('div', 'a-grid'); MISSIONS[save.side].forEach((m, i) => this.aBtn(G, `${i + 1}　${m.name}`, () => this.adGo(m, i))); this.aBtn(G, SURVIVAL.name, () => this.adGo(SURVIVAL, CAMP)); this.aBtn(G, KINGM.name, () => this.adGo(KINGM, 0), { c: 'gold' }); this.aBtn(G, '試し撃ち', () => this.adGo(TRAIN, 0)); L.append(G);
   },
   // いまの戦いや部屋を片づけてから、次へ進む
   adOut() { net.menu = false; net.leave(); this.adNew = false; if (game.state !== 'menu') input.free(); },
-  adGo(m, i) { audio.sfx('ok'); this.adOut(); if (i < 5) this.sel = i; this.launch(m, i); },
+  adGo(m, i) { audio.sfx('ok'); this.adOut(); if (m.survival || !m.extra && !m.train) this.pickM(i); this.launch(m, i); },
   // ── 戦闘：1人で遊ぶときだけの力 ──
   a_war(L) {
     const C = admin.ch, F = this.fighting(), no = game.duo ? '2人対戦では、ここの力は効かない。' : game.vs && game.vs.net && F ? 'オンラインの対戦では、ここの力は効かない。' : '', act = F && admin.live, sum = act && !game.vs;
@@ -69,7 +69,7 @@ Object.assign(ui, {
   // ── 記録 ──
   a_rec(L) {
     const p = el('p', 'a-coin'); p.append('コイン ', el('b', '', save.money.toLocaleString('ja-JP'))); L.append(p); this.aRow(L, ['+10,000', () => this.aDo('coin 10000')], ['+100,000', () => this.aDo('coin 100000')], ['+1,000,000', () => this.aDo('coin 1000000')]);
-    const tr = Object.keys(PILOT).filter((q) => PILOT[q]).every((q) => (save.train[q] || []).filter((v) => v >= 5).length === 6), up = Object.values(save.up).every((v) => v >= 5), op = Object.values(save.cleared).every((v) => v >= 5); this.aHead(L, 'まとめて進める'); L.append(el('p', 'a-note', 'ここで進めた分は、あとから戻せない。'));
+    const tr = Object.keys(PILOT).filter((q) => PILOT[q]).every((q) => (save.train[q] || []).filter((v) => v >= 5).length === 6), up = Object.values(save.up).every((v) => v >= 5), op = Object.values(save.cleared).every((v) => v >= CAMP); this.aHead(L, 'まとめて進める'); L.append(el('p', 'a-note', 'ここで進めた分は、あとから戻せない。'));
     const G = el('div', 'a-grid'); this.aBtn(G, tr ? '全員の養成は最大' : '全員の養成を最大にする', () => this.aDo('train'), { off: tr }); this.aBtn(G, up ? '機体の強化は最大' : '機体の強化を最大にする', () => this.aDo('upgrade'), { off: up }); this.aBtn(G, op ? '作戦は全部選べる' : '作戦を全部選べるようにする', () => this.aDo('open'), { off: op }); L.append(G);
     this.aHead(L, '管理者をやめる'); L.append(el('p', 'a-note', '右上の王冠とソブリンが消える。コインや養成はそのまま残る。同じコマンドを打てば、また戻れる。')); this.aRow(L, [this.sure ? 'もう一度押すと、やめる' : '管理者をやめる', () => { if (!this.sure) { this.sure = true; audio.sfx('ui'); this.panel(); return; } this.aDo('quit'); }, { c: this.sure ? 'sure' : '' }]);
   },
@@ -89,7 +89,7 @@ Object.assign(ui, {
       case 'win': if (!F || !admin.win()) return bad('作戦か、CPUとの対戦の間だけ使える'); this.adminBack(); return '';
       case 'enemy': case 'ally': { const n = plainWord(W.slice(1).join('')), v = !n ? 'u15' : '巨大要塞'.includes(n) || n === 'boss' ? 'boss' : (this.callList().find(([a, b]) => a === n || plainWord(b).includes(n) || plainWord(VEH[a].en || '').includes(n) || plainWord(VEH[a].type).startsWith(n)) || [])[0]; if (!v) return bad(`「${W.slice(1).join(' ').slice(0, 20)}」という機体はない`); if (!F) return bad('作戦か試し撃ちの戦闘中に使える'); this.callV = v; this.call(v, q[0] === 'enemy'); return ''; }
       case 'ride': admin.ride(); this.adNew = true; audio.sfx('reload'); voice.stop(); voice.play('p' + KING, 'sel', { pri: 9 }); return this.fighting() ? '次の出撃から、ソブリンに乗る' : 'ソブリンに乗った';
-      case 'duel': this.adGo(KINGM, 9); return '';
+      case 'duel': this.adGo(KINGM, 0); return '';
       case 'coin': { const n = num(-9999999, 9999999, null); if (n === null) return bad('増やす数を後ろに書く（例：/coin 50000）'); audio.sfx('ok'); return `コインが ${admin.coin(n).toLocaleString('ja-JP')} になった`; }
       case 'train': admin.train(); audio.sfx('ok'); return '全員の養成を最大にした'; case 'upgrade': admin.upgrade(); audio.sfx('ok'); return '機体の強化を最大にした'; case 'open': admin.open(); audio.sfx('ok'); return '作戦を全部選べるようにした';
       case 'reset': Object.assign(C, { god: false, ammo: false, ult: false, power: 1, speed: 1, time: 1 }); audio.sfx('ok'); return '戦闘の設定を元に戻した';

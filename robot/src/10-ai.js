@@ -12,7 +12,7 @@ class Brain {
   // 狙う相手を選ぶ。対戦では、もう狙われている機体を後まわしにして、1台に集まりすぎないようにする
   find() {
     const m = this.m; let best = null, bs = 1e9; for (const d of game.decoys) if (d.team !== m.team && d.alive) return d.parts[0];
-    for (const e of game.ents) { if (e.team === m.team || !e.alive || e.state === 'drop' || e.hidden && !(m.mod && m.mod.seek) && e.pos.distanceTo(m.pos) > 24) continue; let k = game.vs ? 1 : e.player ? 0.62 : 1; if (game.vs) for (const q of game.vs.m) if (q !== m && q.alive && q.tgt && q.tgt.owner === e) k *= 1.3; for (const p of e.parts) { if (!p.alive || p.lock === false) continue; const s = p.pos.distanceTo(m.pos) * k * (p.weak ? 0.8 : 1); if (s < bs) { bs = s; best = p; } } }
+    for (const e of game.ents) { if (e.team === m.team || !e.alive || e.state === 'drop' || e.hidden && !(m.mod && m.mod.seek) && e.pos.distanceTo(m.pos) > 24) continue; let k = game.vs ? 1 : e.player ? 0.62 : e.lure || 1; if (game.vs) for (const q of game.vs.m) if (q !== m && q.alive && q.tgt && q.tgt.owner === e) k *= 1.3; for (const p of e.parts) { if (!p.alive || p.lock === false) continue; const s = p.pos.distanceTo(m.pos) * k * (p.weak ? 0.8 : 1); if (s < bs) { bs = s; best = p; } } }
     return best;
   }
   token() { let n = 0; for (const e of game.ents) if (e !== this.m && e.brain && e.brain.q && e.tgt && e.tgt.owner === game.player) n++; return n < [2, 3, 5][game.lv]; }

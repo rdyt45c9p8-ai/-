@@ -19,7 +19,7 @@ class Mech {
     this.maxHp = Math.round((o.hp || K.hp) * (V ? V.hp : U ? 1 + U.armor * 0.12 : team === 1 ? L.hp : 1) * this.mod.hp); this.hp = this.maxHp; this.barMax = this.bar = this.maxHp * this.mod.barrier; this.maxEn = 100 * (U ? 1 + U.gen * 0.12 : 1) * this.mod.en; this.en = this.maxEn; this.fireMul = (U ? 1 + U.fire * 0.1 : 1) * (this.mod.fire || 1) * (this.ace && VEH[this.veh].fk || 1); this.bladeMul = (U ? 1 + U.blade * 0.12 : 1) * (this.mod.slash || 1);
     this.alive = true; this.state = 'move'; this.t = 0; this.st = 0; this.ground = true; this.inv = 0; this.poise = 0; this.flashV = 0; this.recoil = 0; this.landV = 0; this.jolt = 0; this.gauge = 0; this.awake = 0; this.enWait = 0; this.heat = false; this.fireCd = 0; this.ramCd = 0; this.burnT = 0; this.snare = 0; this.setupArms(); this.aimHold = 0; this.boosting = false; this.guard = false; this.gT = 9; this.combo = 0; this.hitSet = new Set(); this.drones = []; this.wantAlt = 27; this.climbT = 0; this.dashDir = V3();
     this.aim = V3(x, 10, z + 50); this.part = { owner: this, pos: V3(), r: K.r, main: true, alive: true }; this.parts = [this.part]; this.muz = V3(); this.syncPart(); this.ribbon = null; this.stun = 0;
-    if (this.kind === 'turret') game.stage.addOb({ x, z, y: this.pos.y, hw: 6, hd: 6, h: 10, hp: 1e9, round: true });
+    if (K.fixed) this.ob = game.stage.addOb({ x, z, y: this.pos.y, hw: K.prop ? K.r * 0.82 : 6, hd: K.prop ? K.r * 0.82 : 6, h: K.prop ? Math.min(26, K.h * 0.8) : 10, hp: 1e9, round: true });
   }
   resetCtrl() { const c = this.ctrl; c.mx = c.mz = 0; c.pod = c.podH = c.boost = c.dash = c.jump = c.fire = c.sub = c.melee = c.guard = c.awaken = false; }
   // 乗っている人の表示
@@ -38,6 +38,8 @@ class Mech {
     if (this.net) return this.netHit(d, o);
     if (!this.alive || this.state === 'drop' || this.state === 'ult') return 0;
     if (this.player && admin.god) return 0;
+    // 盾の塔に守られている間は、攻撃が通らない
+    if (this.ward && this.ward()) { this.barV = 1; if (o.src && o.src.player && !(this.wdT > game.time)) { this.wdT = game.time + 0.8; game.pop('盾', this.center, '#ffd98a'); audio.sfx('guard', this.center, 0.7); } return 0; }
     if (this.inv > 0) { if (this.mod.evade && this.state === 'dash' && !(this.evU > this.t)) { this.evU = this.t + 1; this.en = Math.min(this.maxEn, this.en + this.mod.evade); } if (this.player && this.state === 'dash' && !this.evT) { this.evT = 0.5; this.hud.pop('回避', this.center, '#bfe6ff'); this.gain(4); } return 0; }
     const src = o.src, sm = src && src.mod; if (sm && sm.crit && o.type !== 'melee' && Math.random() < sm.crit) { d *= 2; o.crit = true; } if (o.mark || sm && sm.smark && o.type === 'shot') this.markU = game.time + (o.mark || 6); if (game.time < this.markU) d *= 1.3; if (o.type === 'blast') d *= this.mod.blast; if (sm && sm.hunt && this.hp < this.maxHp * 0.5) d *= sm.hunt; if (sm && sm.fury && src.hp < src.maxHp * 0.3) d *= 1 + sm.fury; const px = o.from ? o.from.x - this.pos.x : 0, pz = o.from ? o.from.z - this.pos.z : 1, front = o.from ? Math.abs(angDiff(this.yaw, Math.atan2(px, pz))) < 1.35 : false;
     if (front) d *= this.mod.front; if (this.guard && front && !o.pierce) {
@@ -66,11 +68,11 @@ class Mech {
     if (!this.alive) return; this.tell('K', this.wire ? game.vs.round : 0, o.src && o.src.no >= 0 ? o.src.no : -1); this.alive = false; this.part.alive = false; this.set('dead'); this.boosting = false; this.deathT = o.quick ? 0.01 : this.player ? 1.3 : this.ace ? 2.2 : rand(0.15, 0.5); this.rig.setBlades(false, 1); game.onKill(this, o);
   }
   explode() {
-    this.gone = true; const k = this.kind === 'heavy' || this.kind === 'turret' ? 1.7 : this.ace ? 2.1 : 1.25, p = _v3.copy(this.center); fx.boom(p, k); audio.sfx(k > 1.5 ? 'bigboom' : 'boom', p, 1.2); game.quake(p, 1.4, 160, 0.1, 1); game.stage.blast(p, 16 * k, 160 * k);
+    this.gone = true; const k = this.K.boom ? this.K.boom : this.kind === 'heavy' || this.kind === 'turret' ? 1.7 : this.ace ? 2.1 : 1.25, p = _v3.copy(this.center); fx.boom(p, k); audio.sfx(k > 1.5 ? 'bigboom' : 'boom', p, 1.2); game.quake(p, 1.4, 160, 0.1, 1); game.stage.blast(p, 16 * k, 160 * k);
     const names = Object.keys(this.model.chunks).filter((n) => this.model.chunks[n].boundingSphere.radius > 0.9); for (const n of names.slice(0, 15)) { const b = this.rig.bone(n), m = new THREE.Mesh(this.model.chunks[n], burntMat()); b.matrixWorld.decompose(m.position, m.quaternion, m.scale); const s = m.scale.x; if (s < 0.05) continue; m.castShadow = true; scene.add(m); _v0.subVectors(m.position, p).normalize(); fx.parts.push({ m, s, r: this.model.chunks[n].boundingSphere.radius, life: rand(3, 5.5), v: V3(_v0.x * rand(12, 34) + this.vel.x * 0.4, rand(10, 40), _v0.z * rand(12, 34) + this.vel.z * 0.4), w: V3(randS(5), randS(5), randS(5)) }); }
     this.dispose();
   }
-  dispose() { this.rig.dispose(); if (this.ribbon) { this.ribbon.dispose(); this.ribbon = null; } this.gone = true; }
+  dispose() { if (this.ob) this.ob.alive = false; this.rig.dispose(); if (this.ribbon) { this.ribbon.dispose(); this.ribbon = null; } this.gone = true; }
 
   // ── 毎フレーム ──
   update(dt) {
@@ -179,7 +181,7 @@ class Mech {
   // ── 見た目 ──
   animate(dt, pose) {
     const R = this.rig, g = R.group; g.position.copy(this.pos); g.rotation.y = this.yaw; const u = R.mat.userData.u, aw = this.awake > 0; u.uFlash.value = this.flashV; u.uTint.value.copy(this.beamC).multiplyScalar(aw ? 0.5 + 0.18 * Math.sin(this.t * 22) : 0); u.uGlow.value = aw ? 3.4 : 2.2; u.uBurn.value = clamp01(0.55 - (this.hp / this.maxHp) * 0.9) * 1.1;
-    if (this.aimHold > 0) this.aimHold -= dt; if (this.kind === 'turret') { this.animTurret(dt); return; }
+    if (this.aimHold > 0) this.aimHold -= dt; if (this.K.prop) return this.animProp(dt); if (this.kind === 'turret') { this.animTurret(dt); return; }
     const v = hyp(this.vel.x, this.vel.z), s = Math.sin(this.yaw), c = Math.cos(this.yaw), f = v > 0.5 ? (this.vel.x * s + this.vel.z * c) / v : 1, l = v > 0.5 ? (this.vel.x * c - this.vel.z * s) / v : 0, ax = this.aim.x - this.pos.x, az = this.aim.z - this.pos.z, ay = this.aim.y - (this.pos.y + (this.K.eye || 11)), slash = this.state === 'slash' || this.state === 'lunge' || this.state === 'ult', [MA, SA] = this.arms, all = this.state === 'ult', two = this.man && this.arm.W.both, held = (A) => all || A.hold > 0 || two && this.arm.hold > 0;
     R.animate(dt, { st: this.state, sel: this.ace ? this.arm.id : '', both: this.K.both && this.ace && this.arm.id === 'quad', claw: this.ace && this.arms.some((A) => A.id === 'chain' && A.hold > 0), speed: v, dirX: l, dirZ: f, ground: this.ground || this.climbT > 0, boost: this.boosting && v > K_BOOST, dash: this.state === 'dash', vy: this.vel.y, aiming: (this.windup > 0 || (this.man ? held(MA) : this.aimHold > 0)) && !pose, aimL: this.man && !!SA && !pose && held(SA), recoilL: this.recoilL, aimYaw: angDiff(this.yaw, Math.atan2(ax, az)), aimPitch: Math.atan2(ay, hyp(ax, az)), recoil: this.recoil, land: this.landV, guard: this.guard, awaken: aw, jolt: this.jolt, pose });
     if (this.rig.blades.length) R.setBlades(slash, dt); if (this.man) { u.uCloak.value = damp(u.uCloak.value, this.hidden ? 1 : 0, 6, dt); if (u.uCloak.value < 0.02) u.uCloak.value = 0; const h = all && this.ultA0 ? this.ultA0.id : this.arm.id, fist = !this.mw && (this.state === 'slash' || this.state === 'lunge'); if (R.held !== h || R.fist !== fist) R.hold(h, fist); for (const A of this.arms) if (A.W.shell && /rotary/i.test(A.W.m[0])) { A.spinV = damp(A.spinV || 0, A.cd > 0 ? 26 : 0, 5, dt); R.spinGun(A.id, A.spinV * dt); } if (this.arms.length > 2) R.mounts(this.arms, clamp(Math.atan2(ay, hyp(ax, az)), -0.5, 0.7), dt); } g.updateMatrixWorld(true);

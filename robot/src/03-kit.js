@@ -120,6 +120,7 @@ class MechKit {
     return this;
   }
   build(pal) {
+    if (pal.crown) crownOn(this, pal.crown);
     const P = [], N = [], U = [], C = [], GL = [], SI = [], SW = [], per = {}, PT = [], /* 印を貼れるか：0 貼れない、1 骨組み、2 塗装した面 */ area = { a: 0, s: 0, b: 0, c: 0 };
     const v = V3(), n = V3(), a = V3(), b = V3(), c = V3(), nm = new THREE.Matrix4();
     for (const part of this.parts) {
