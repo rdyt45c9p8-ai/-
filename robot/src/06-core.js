@@ -29,7 +29,9 @@ const gfx = {
     if (L > 0) {
       const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: L === 3 ? 4 : 2 });
       composer = new THREE.EffectComposer(renderer, rt); renderPass = new THREE.RenderPass(scene, camera);
-      bloomPass = new THREE.UnrealBloomPass(new THREE.Vector2(256, 256), 0.5, 0.6, 1.1); composer.addPass(renderPass); composer.addPass(bloomPass); composer.addPass(new THREE.OutputPass());
+      bloomPass = new THREE.UnrealBloomPass(new THREE.Vector2(256, 256), 0.5, 0.6, 1.1); // 計算が壊れた画素（数ではない値）が1つでもあると、にじみが画面全体を黒くする。ビットを見て取りのぞく
+      { const m = bloomPass.materialHighPassFilter; m.fragmentShader = m.fragmentShader.replace('vec4 texel = texture2D( tDiffuse, vUv );', 'vec4 texel = texture2D( tDiffuse, vUv ); if (any(equal(floatBitsToUint(texel) & uvec4(0x7f800000u), uvec4(0x7f800000u)))) texel = vec4(0.); texel = clamp(texel, 0., 400.);'); m.needsUpdate = true; }
+      composer.addPass(renderPass); composer.addPass(bloomPass); composer.addPass(new THREE.OutputPass());
     }
     scene.traverse((o) => { if (o.material) for (const m of [].concat(o.material)) m.needsUpdate = true; });
     this.resize();
@@ -50,6 +52,11 @@ const gfx = {
   },
   // 2画面は描く量が倍になるので、「自動」のときは先に少し軽くしておく
   split(on) { if (on && save.opt.quality === 'auto' && this.level > 1) { this.keep = this.level; this.level = isTouch ? 1 : 2; this.apply(); } else if (!on && this.keep) { this.level = this.keep; this.keep = 0; this.apply(); } else this.resize(); },
+  pass: () => bloomPass,
+  // 描いた直後の画面が真っ暗かどうか。端末によって描けない処理があったときの備え
+  dark() { const g = renderer.getContext(), W = g.drawingBufferWidth, H = g.drawingBufferHeight, q = new Uint8Array(4), F = g.getParameter(g.READ_FRAMEBUFFER_BINDING); let m = 0; g.bindFramebuffer(g.READ_FRAMEBUFFER, null); for (const x of [0.15, 0.35, 0.5, 0.65, 0.85]) for (const y of [0.3, 0.5, 0.62, 0.75]) { g.readPixels(Math.floor(W * x), Math.floor(H * y), 1, 1, g.RGBA, g.UNSIGNED_BYTE, q); m = Math.max(m, q[0], q[1], q[2]); } g.bindFramebuffer(g.READ_FRAMEBUFFER, F); return m < 8; },
+  // 真っ暗なら、描き方を1段ずつ単純にする
+  plain(n) { if (n === 1) { this.level = 0; this.apply(); } else { const S = game.stage; for (const m of S.rays || []) m.visible = false; scene.environment = null; hemi.intensity = 1.6; } },
   draw() { if (composer) composer.render(); else renderer.render(scene, camera); },
   render() {
     if (!game.duo) return this.draw(); const { w, h, vw, vh } = this; renderer.setScissorTest(true);

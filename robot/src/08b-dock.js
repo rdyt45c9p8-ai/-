@@ -93,8 +93,8 @@ Object.assign(Stage.prototype, {
   },
   // 上から落ちる光の筒
   shafts() {
-    const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { c: { value: col('#ffe2bc') } }, vertexShader: 'varying vec2 u; varying vec3 n, v; void main(){ u = uv; vec4 p = modelViewMatrix*vec4(position,1.); n = normalMatrix*normal; v = -p.xyz; gl_Position = projectionMatrix*p; }', fragmentShader: 'uniform vec3 c; varying vec2 u; varying vec3 n, v; void main(){ float f = abs(dot(normalize(n), normalize(v))); gl_FragColor = vec4(c, pow(f, 2.2)*pow(u.y, 1.7)*.17); }' });
-    for (const [x, z, R, k] of [[0, 0, 13, 1], [-34, -30, 9, 0], [34, -30, 9, 0], [-34, 40, 9, 0], [34, 40, 9, 0]]) { const m = new THREE.Mesh(new THREE.CylinderGeometry(2.2, R, 52, 28, 1, true).translate(0, 26, 0), mat); m.position.set(x, 0.1, z); m.renderOrder = 3; void k; this.group.add(m); }
+    const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { c: { value: col('#ffe2bc') } }, vertexShader: 'varying vec2 u; varying vec3 n, v; void main(){ u = uv; vec4 p = modelViewMatrix*vec4(position,1.); n = normalMatrix*normal; v = -p.xyz; gl_Position = projectionMatrix*p; }', fragmentShader: 'uniform vec3 c; varying vec2 u; varying vec3 n, v; void main(){ float f = clamp(abs(dot(n, v))/max(length(n)*length(v), 1e-4), 0., 1.), y = clamp(u.y, 0., 1.); gl_FragColor = vec4(c, f*f*y*y*.17); }' });
+    for (const [x, z, R, k] of [[0, 0, 13, 1], [-34, -30, 9, 0], [34, -30, 9, 0], [-34, 40, 9, 0], [34, 40, 9, 0]]) { const m = new THREE.Mesh(new THREE.CylinderGeometry(2.2, R, 52, 28, 1, true).translate(0, 26, 0), mat); m.position.set(x, 0.1, z); m.renderOrder = 3; void k; this.group.add(m); (this.rays = this.rays || []).push(m); }
   },
   // 金属に映りこむ、明かりのある部屋
   studio() {

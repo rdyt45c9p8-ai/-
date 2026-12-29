@@ -227,7 +227,7 @@ function armorMaterial() {
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + gGrime * .22 - gWear * .28, .12, 1.);\n#ifdef STYLE\nroughnessFactor = clamp(roughnessFactor + uFin.y, .08, 1.);\n#endif')
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = clamp(metalnessFactor + gWear * .6 - gGrime * .15, 0., 1.);\n#ifdef STYLE\nmetalnessFactor = clamp(metalnessFactor + uFin.z, 0., 1.);\n#endif')
       .replace('#include <opaque_fragment>', `
-        float rim = pow(1.0 - max(dot(normalize(vViewPosition), normal), 0.0), 3.5);
+        float rim = pow(1.0 - clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0), 3.5);
         outgoingLight += uRim * rim * 0.22 + uTint * rim * rim * 1.5;
         #ifdef STYLE
         if (uFin.w > 0.) { float fr = 1. - max(dot(normalize(vViewPosition), normal), 0.); outgoingLight = mix(outgoingLight, outgoingLight.brg * 1.15 + vec3(.02, 0., .05), smoothstep(.12, .62, fr)) + uFin.w * vec3(.05, .16, .13) * pow(fr, 2.); }

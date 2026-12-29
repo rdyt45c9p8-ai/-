@@ -145,7 +145,9 @@ const game = {
   frame(now) {
     requestAnimationFrame((t) => game.frame(t)); const ms = now - this.last; this.last = now; if (document.hidden || this.manual) return; this.step(Math.min(0.05, Math.max(0.001, ms / 1000))); gfx.watch(ms, this.state === 'play');
   },
-  step(dt) { pad.poll(dt); if (this.state === 'play') for (let k = this.vs && this.vs.fast > 3 ? 3 : 1; k > 0 && this.state === 'play'; k--) this.tick(dt); else if (this.state === 'menu') this.menuTick(dt); else if (this.state === 'boot') return; if (this.state !== 'play') audio.thruster(0); fx.flush(); gfx.render(); },
+  step(dt) { pad.poll(dt); if (this.state === 'play') for (let k = this.vs && this.vs.fast > 3 ? 3 : 1; k > 0 && this.state === 'play'; k--) this.tick(dt); else if (this.state === 'menu') this.menuTick(dt); else if (this.state === 'boot') return; if (this.state !== 'play') audio.thruster(0); fx.flush(); gfx.render(); if (this.state === 'menu' && this.view === 'title' && !this.seen) this.look0(dt); },
+  // ロビーが映っているかを、開いてすぐに確かめる
+  look0(dt) { if ((this.eye = (this.eye || 0) + dt) < 0.6) return; this.eye = 0; if (!gfx.dark()) { this.seen = true; return; } this.eyeN = (this.eyeN || 0) + 1; gfx.plain(this.eyeN); if (this.eyeN > 1) this.seen = true; },
 };
 const _heal = col('#7af09a');
 game.seat = game.makeSeat(hud, input); game.seats.push(game.seat);

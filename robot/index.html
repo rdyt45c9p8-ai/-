@@ -5391,7 +5391,7 @@ function armorMaterial() {
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + gGrime * .22 - gWear * .28, .12, 1.);\n#ifdef STYLE\nroughnessFactor = clamp(roughnessFactor + uFin.y, .08, 1.);\n#endif')
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = clamp(metalnessFactor + gWear * .6 - gGrime * .15, 0., 1.);\n#ifdef STYLE\nmetalnessFactor = clamp(metalnessFactor + uFin.z, 0., 1.);\n#endif')
       .replace('#include <opaque_fragment>', `
-        float rim = pow(1.0 - max(dot(normalize(vViewPosition), normal), 0.0), 3.5);
+        float rim = pow(1.0 - clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0), 3.5);
         outgoingLight += uRim * rim * 0.22 + uTint * rim * rim * 1.5;
         #ifdef STYLE
         if (uFin.w > 0.) { float fr = 1. - max(dot(normalize(vViewPosition), normal), 0.); outgoingLight = mix(outgoingLight, outgoingLight.brg * 1.15 + vec3(.02, 0., .05), smoothstep(.12, .62, fr)) + uFin.w * vec3(.05, .16, .13) * pow(fr, 2.); }
@@ -7727,7 +7727,9 @@ const gfx = {
     if (L > 0) {
       const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: L === 3 ? 4 : 2 });
       composer = new THREE.EffectComposer(renderer, rt); renderPass = new THREE.RenderPass(scene, camera);
-      bloomPass = new THREE.UnrealBloomPass(new THREE.Vector2(256, 256), 0.5, 0.6, 1.1); composer.addPass(renderPass); composer.addPass(bloomPass); composer.addPass(new THREE.OutputPass());
+      bloomPass = new THREE.UnrealBloomPass(new THREE.Vector2(256, 256), 0.5, 0.6, 1.1); // 計算が壊れた画素（数ではない値）が1つでもあると、にじみが画面全体を黒くする。ビットを見て取りのぞく
+      { const m = bloomPass.materialHighPassFilter; m.fragmentShader = m.fragmentShader.replace('vec4 texel = texture2D( tDiffuse, vUv );', 'vec4 texel = texture2D( tDiffuse, vUv ); if (any(equal(floatBitsToUint(texel) & uvec4(0x7f800000u), uvec4(0x7f800000u)))) texel = vec4(0.); texel = clamp(texel, 0., 400.);'); m.needsUpdate = true; }
+      composer.addPass(renderPass); composer.addPass(bloomPass); composer.addPass(new THREE.OutputPass());
     }
     scene.traverse((o) => { if (o.material) for (const m of [].concat(o.material)) m.needsUpdate = true; });
     this.resize();
@@ -7748,6 +7750,11 @@ const gfx = {
   },
   // 2画面は描く量が倍になるので、「自動」のときは先に少し軽くしておく
   split(on) { if (on && save.opt.quality === 'auto' && this.level > 1) { this.keep = this.level; this.level = isTouch ? 1 : 2; this.apply(); } else if (!on && this.keep) { this.level = this.keep; this.keep = 0; this.apply(); } else this.resize(); },
+  pass: () => bloomPass,
+  // 描いた直後の画面が真っ暗かどうか。端末によって描けない処理があったときの備え
+  dark() { const g = renderer.getContext(), W = g.drawingBufferWidth, H = g.drawingBufferHeight, q = new Uint8Array(4), F = g.getParameter(g.READ_FRAMEBUFFER_BINDING); let m = 0; g.bindFramebuffer(g.READ_FRAMEBUFFER, null); for (const x of [0.15, 0.35, 0.5, 0.65, 0.85]) for (const y of [0.3, 0.5, 0.62, 0.75]) { g.readPixels(Math.floor(W * x), Math.floor(H * y), 1, 1, g.RGBA, g.UNSIGNED_BYTE, q); m = Math.max(m, q[0], q[1], q[2]); } g.bindFramebuffer(g.READ_FRAMEBUFFER, F); return m < 8; },
+  // 真っ暗なら、描き方を1段ずつ単純にする
+  plain(n) { if (n === 1) { this.level = 0; this.apply(); } else { const S = game.stage; for (const m of S.rays || []) m.visible = false; scene.environment = null; hemi.intensity = 1.6; } },
   draw() { if (composer) composer.render(); else renderer.render(scene, camera); },
   render() {
     if (!game.duo) return this.draw(); const { w, h, vw, vh } = this; renderer.setScissorTest(true);
@@ -8268,8 +8275,8 @@ Object.assign(Stage.prototype, {
   },
   // 上から落ちる光の筒
   shafts() {
-    const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { c: { value: col('#ffe2bc') } }, vertexShader: 'varying vec2 u; varying vec3 n, v; void main(){ u = uv; vec4 p = modelViewMatrix*vec4(position,1.); n = normalMatrix*normal; v = -p.xyz; gl_Position = projectionMatrix*p; }', fragmentShader: 'uniform vec3 c; varying vec2 u; varying vec3 n, v; void main(){ float f = abs(dot(normalize(n), normalize(v))); gl_FragColor = vec4(c, pow(f, 2.2)*pow(u.y, 1.7)*.17); }' });
-    for (const [x, z, R, k] of [[0, 0, 13, 1], [-34, -30, 9, 0], [34, -30, 9, 0], [-34, 40, 9, 0], [34, 40, 9, 0]]) { const m = new THREE.Mesh(new THREE.CylinderGeometry(2.2, R, 52, 28, 1, true).translate(0, 26, 0), mat); m.position.set(x, 0.1, z); m.renderOrder = 3; void k; this.group.add(m); }
+    const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { c: { value: col('#ffe2bc') } }, vertexShader: 'varying vec2 u; varying vec3 n, v; void main(){ u = uv; vec4 p = modelViewMatrix*vec4(position,1.); n = normalMatrix*normal; v = -p.xyz; gl_Position = projectionMatrix*p; }', fragmentShader: 'uniform vec3 c; varying vec2 u; varying vec3 n, v; void main(){ float f = clamp(abs(dot(n, v))/max(length(n)*length(v), 1e-4), 0., 1.), y = clamp(u.y, 0., 1.); gl_FragColor = vec4(c, f*f*y*y*.17); }' });
+    for (const [x, z, R, k] of [[0, 0, 13, 1], [-34, -30, 9, 0], [34, -30, 9, 0], [-34, 40, 9, 0], [34, 40, 9, 0]]) { const m = new THREE.Mesh(new THREE.CylinderGeometry(2.2, R, 52, 28, 1, true).translate(0, 26, 0), mat); m.position.set(x, 0.1, z); m.renderOrder = 3; void k; this.group.add(m); (this.rays = this.rays || []).push(m); }
   },
   // 金属に映りこむ、明かりのある部屋
   studio() {
@@ -10444,7 +10451,9 @@ const game = {
   frame(now) {
     requestAnimationFrame((t) => game.frame(t)); const ms = now - this.last; this.last = now; if (document.hidden || this.manual) return; this.step(Math.min(0.05, Math.max(0.001, ms / 1000))); gfx.watch(ms, this.state === 'play');
   },
-  step(dt) { pad.poll(dt); if (this.state === 'play') for (let k = this.vs && this.vs.fast > 3 ? 3 : 1; k > 0 && this.state === 'play'; k--) this.tick(dt); else if (this.state === 'menu') this.menuTick(dt); else if (this.state === 'boot') return; if (this.state !== 'play') audio.thruster(0); fx.flush(); gfx.render(); },
+  step(dt) { pad.poll(dt); if (this.state === 'play') for (let k = this.vs && this.vs.fast > 3 ? 3 : 1; k > 0 && this.state === 'play'; k--) this.tick(dt); else if (this.state === 'menu') this.menuTick(dt); else if (this.state === 'boot') return; if (this.state !== 'play') audio.thruster(0); fx.flush(); gfx.render(); if (this.state === 'menu' && this.view === 'title' && !this.seen) this.look0(dt); },
+  // ロビーが映っているかを、開いてすぐに確かめる
+  look0(dt) { if ((this.eye = (this.eye || 0) + dt) < 0.6) return; this.eye = 0; if (!gfx.dark()) { this.seen = true; return; } this.eyeN = (this.eyeN || 0) + 1; gfx.plain(this.eyeN); if (this.eyeN > 1) this.seen = true; },
 };
 const _heal = col('#7af09a');
 game.seat = game.makeSeat(hud, input); game.seats.push(game.seat);
