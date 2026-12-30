@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>銀河戦線 ALKALION</title>
+<link rel="icon" type="image/png" href="data:image/png;base64,__ICON64__">
+<link rel="apple-touch-icon" href="data:image/png;base64,__ICON180__">
+<meta name="claude:search" content="帝国軍と共和国軍に分かれて戦う、大型ロボットの3Dアクションゲーム。1号機から10号機までの設計図の機体と、戦車や戦闘機などの特殊車両に乗る。武器はメイン、サブ、肩に1つずつ付け、頭、腕、背中の部品も付け替える。色、模様、仕上げ、自分で描いた印で機体を飾り、組み合わせを8つまで保存できる。壊せる街、砂漠、氷原、月面を戦い抜く。陣営ごとに5つの作戦と、終わりのない無限戦線がある。1対1、1対1対1、2対1、2対2など6つの形式の対戦があり、CPUと、1台の画面を分けて2人で、部屋の番号でつないだオンラインで最大4人まで戦える。スマホのタッチ操作、キーボードとマウス、Xboxのコントローラーで遊べる。">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#17181a">
+<meta property="og:title" content="銀河戦線 ALKALION">
+<meta property="og:description" content="大型ロボットの3D対戦ゲーム。最大4人のオンライン対戦ができる。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil:wght@700;800;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>
+/*__CSS__*/
+</style>
+</head>
+<body data-side="republic" data-screen="load">
+<canvas id="gl"></canvas>
+
+<div id="play">
+  <canvas id="mark"></canvas>
+  <div id="hurt"></div>
+  <div id="pad"></div>
+  <div id="stick"><div id="knob"></div></div>
+
+  <div id="stat"><i id="face"></i>
+    <div class="hp-row"><span id="hpn">1000</span></div>
+    <div class="bar hp"><i id="hpl"></i><i id="hp"></i><i id="barH"></i></div>
+    <div class="bar en"><i id="en"></i></div>
+    <div class="bar ga"><i id="gauge"></i></div>
+    <div id="goal"></div>
+    <div id="tag"></div>
+  </div>
+  <div id="boss"><span id="bossN"></span><div class="bar"><i id="bossL"></i><i id="bossB"></i></div></div>
+  <div id="duel"><span></span><b></b><span></span></div>
+  <div id="crew"></div>
+  <div id="watch"></div>
+  <div id="comm"><i id="commP"></i><b id="commN"></b><p id="commT"></p></div>
+  <div id="tip"></div>
+  <div id="note"></div>
+  <div id="combo"></div>
+  <div id="cut"><div><i id="cutP"></i><span id="cutA"></span><small id="cutB"></small></div></div>
+  <button id="btnPause" aria-label="一時停止"><i></i><i></i></button>
+
+  <div id="btns">
+    <button data-act="fire" class="b-arm b-fire"><i></i><b>メイン</b><span></span><em></em></button>
+    <button data-act="sub" class="b-arm b-sub"><i></i><b>サブ</b><span></span><em></em></button>
+    <button data-act="melee" class="b-melee">格闘</button>
+    <button data-act="dash" class="b-dash">ダッシュ</button>
+    <button data-act="jump" class="b-jump">上昇</button>
+    <button data-act="guard" class="b-guard">シールド</button>
+    <button data-act="awaken" class="b-awk" id="awk">解除</button>
+    <button data-act="next" class="b-next">標的</button>
+    <button data-act="pod" class="b-arm b-pod"><i></i><b>肩</b><span></span><em></em></button>
+  </div>
+  <div id="arms"><div id="rack"><div><b>メイン</b><kbd></kbd><span></span><em></em><i></i></div><div><b>サブ</b><kbd></kbd><span></span><em></em><i></i></div><div><b>肩</b><kbd></kbd><span></span><em></em><i></i></div></div></div>
+  <div id="padk"><span><kbd class="pk pk-lt">LT</kbd>シールド</span><span><kbd class="pk pk-x">X</kbd>格闘</span><span id="padY"><kbd class="pk pk-y">Y</kbd>解除</span><span><kbd class="pk pk-a">A</kbd>上昇</span><span><kbd class="pk pk-lr"></kbd>標的</span><span><kbd class="pk pk-b">B</kbd>ダッシュ</span></div>
+  <div id="white"></div>
+</div>
+<div id="toast" role="status"></div>
+<div id="keys"></div>
+
+<section class="screen on" id="s-load"><div class="load"><img class="ld-mark" src="data:image/webp;base64,__MARK__" alt=""><img class="ld-word" src="data:image/webp;base64,__WORD__" alt="ALKALION"><h2 id="ldName">起動中</h2><p id="ldGoal">機体と戦場を組み立てています</p></div></section>
+
+<section class="screen" id="s-title">
+  <header class="logo"><img class="lg-mark" src="data:image/webp;base64,__MARK__" alt=""><div><h1><img src="data:image/webp;base64,__WORD__" alt="ALKALION"></h1><p>銀河戦線<span>アルカリオン</span></p></div></header>
+  <div class="lb-top"><div class="lb-side" role="group" aria-label="自分の軍"><button type="button" data-army="republic">共和国</button><button type="button" data-army="empire">帝国</button></div><p class="lb-coin"><b id="lbCoin">0</b>コイン</p></div>
+  <div class="lb-mech"><button type="button" class="lb-ar" data-turn="-1" aria-label="前の機体"></button><div class="lb-name" aria-live="polite"><h2 id="lbName"></h2><p id="lbType"></p></div><button type="button" class="lb-ar" data-turn="1" aria-label="次の機体"></button></div>
+  <div class="lb-dock">
+    <button type="button" class="lb-crew" id="lbCrew"><i id="lbFace"></i><span><b id="lbPilot"></b><small id="lbFit"></small></span></button>
+    <nav class="menu">
+      <button class="go" data-go="play"><b>出撃する</b><small id="lbNext"></small></button>
+      <button class="lb-tile" data-go="versus"><b>対戦する</b><small>CPUか友だちと</small></button>
+      <button class="lb-tile" data-go="hangar"><b>格納庫</b><small>武器、部品、塗装</small></button>
+      <div class="lb-row"><button class="lb-txt" data-go="staff">整備士</button><button class="lb-txt" data-go="help">操作のしかた</button><button class="lb-txt" data-go="settings">設定</button></div>
+    </nav>
+  </div>
+</section>
+
+<section class="screen" id="s-staff">
+  <button class="back" data-go="title">ロビーに戻る</button>
+  <div class="st-wrap"><div class="tabs" id="stTabs" role="tablist"></div><h2 id="stName"></h2><p id="stText" aria-live="polite"></p><div id="stGear" class="scroll"></div></div>
+</section>
+
+<section class="screen" id="s-side">
+  <button class="back" data-go="title">戻る</button>
+  <h2 class="ask">どちらにつく</h2>
+  <div class="sides">
+    <button class="pick" data-side-pick="republic"><b>共和国軍</b><span>守る側。1号機から5号機までの機体に乗る。</span></button>
+    <button class="pick" data-side-pick="empire"><b>帝国軍</b><span>攻める側。6号機から10号機までの機体に乗る。</span></button>
+  </div>
+  <button class="go" id="sideGo" data-go="missions">共和国軍で戦う</button>
+</section>
+
+<section class="screen" id="s-missions">
+  <button class="back" data-go="title">ロビーに戻る</button>
+  <div class="m-wrap">
+    <div class="m-left"><div class="m-army"><h2 id="mSide"></h2><button type="button" data-go="sortie">軍を替える</button></div><div class="tabs" id="mTabs" role="tablist"></div><div id="mList" class="scroll"></div></div>
+    <div class="m-right"><h3 id="mTitle"></h3><p id="mPlace"></p><p id="mBrief"></p><dl><div><dt>目標</dt><dd id="mGoal"></dd></div><div><dt>難しさ</dt><dd id="mLevel"></dd></div></dl><div class="m-btn"><button class="go" data-go="launch">出撃</button><button data-go="hangar">格納庫</button></div></div>
+  </div>
+</section>
+
+<section class="screen" id="s-hangar">
+  <button class="back" data-go="hangar-back">戻る</button>
+  <div class="h-wrap">
+    <div class="h-head"><h2 id="hName"></h2><p>コイン <span id="money">0</span></p></div>
+    <div class="tabs" role="tablist" id="hTabs"></div>
+    <div class="seg" id="hSub"></div>
+    <div id="hTop" hidden></div>
+    <div id="hList" class="scroll"></div>
+    <button id="hTry" data-go="try">試し撃ち</button>
+  </div>
+</section>
+
+<section class="screen" id="s-versus">
+  <button class="back" data-go="title">戻る</button>
+  <div class="v-name" id="vA"></div><div class="v-name" id="vB"></div>
+  <div class="v-wrap">
+    <div class="seg"><button data-two="">CPUと対戦</button><button data-two="1">2人で対戦</button><button data-two="net">オンライン</button></div>
+    <div class="tabs" role="tablist" id="vTabs"></div>
+    <div id="vList" class="scroll"></div>
+    <button class="go" id="vGo" data-go="vs-start">対戦を始める</button>
+  </div>
+</section>
+
+<section class="screen panel" id="s-help">
+  <div class="sheet scroll"><h2>操作のしかた</h2>
+    <table>
+      <thead><tr><th></th><th>タッチ</th><th>キーボード</th><th class="x">Xboxコントローラー</th></tr></thead>
+      <tbody>
+        <tr><th>移動</th><td>左側をなぞる</td><td>W A S D</td><td class="x">左スティック</td></tr>
+        <tr><th>視点</th><td>右側をなぞる</td><td>マウス</td><td class="x">右スティック</td></tr>
+        <tr><th>メインの武器</th><td>メイン</td><td>左クリック</td><td class="x"><kbd class="pk pk-rt">RT</kbd></td></tr>
+        <tr><th>サブの武器</th><td>サブ</td><td>右クリック・Q</td><td class="x"><kbd class="pk pk-rb">RB</kbd></td></tr>
+        <tr><th>肩の装備</th><td>肩</td><td>C</td><td class="x"><kbd class="pk pk-lb">LB</kbd></td></tr>
+        <tr><th>格闘</th><td>格闘</td><td>F</td><td class="x"><kbd class="pk pk-x">X</kbd></td></tr>
+        <tr><th>ダッシュ</th><td>ダッシュ（押し続けるとブースト）</td><td>Shift</td><td class="x"><kbd class="pk pk-b">B</kbd>・左スティックを押しこむ</td></tr>
+        <tr><th>上昇</th><td>上昇</td><td>スペース</td><td class="x"><kbd class="pk pk-a">A</kbd></td></tr>
+        <tr><th>シールド</th><td>シールド</td><td>E</td><td class="x"><kbd class="pk pk-lt">LT</kbd></td></tr>
+        <tr><th>リミッター解除</th><td>解除（もう一度で必殺技）</td><td>R</td><td class="x"><kbd class="pk pk-y">Y</kbd>（もう一度で必殺技）</td></tr>
+        <tr><th>標的を変える</th><td>標的</td><td>Tab・中クリック</td><td class="x">右スティックを押しこむ・十字キー</td></tr>
+        <tr><th>一時停止</th><td>右上の印</td><td>Esc・P</td><td class="x">メニューボタン</td></tr>
+      </tbody>
+    </table>
+    <ul>
+      <li>コントローラーは、本体とBluetoothかケーブルでつなぎ、画面を1回タップしてから、どれかのボタンを押すと使える。</li>
+      <li>装備は、メインの武器、サブの武器、肩、腕、頭、背中に1つずつ。どれも格納庫で付け替えられる。</li>
+      <li>1〜10号機と標準機は、右手にメイン、左手にサブを持つ。2つのボタンをいっしょに押すと、両手で撃てる。</li>
+      <li>両手で使う武器と、アルカリオンが右腕に持つ武器どうしは、同時には撃てない。両方押すとサブが先に出る。</li>
+      <li>弾は撃っていない間に戻る。撃ちつくすと装填に入り、半分まで戻ると撃てる。その間はもう一方で戦う。</li>
+      <li>特殊車両は、その車両の5種の武器から3つを選んで、メイン、サブ、肩に付ける。頭、腕、背中の部品はない。</li>
+      <li>格納庫の「調整」で、軽さと硬さ、格闘と射撃のつり合いを変えられる。上げた分だけ、もう一方が下がる。</li>
+      <li>格納庫の「塗装」と「印」で、色、模様、仕上げ、印、番号を決められる。印は12×12のます目で自分でも描ける。</li>
+      <li>気に入った組み合わせは、格納庫の「保存」に8つまで取っておける。対戦でも選べる。</li>
+      <li>剣や槍をメインかサブに付けると、そのボタンで斬る。「格闘」のボタンは、腕の装備で戦う。</li>
+      <li>特殊車両の格闘は、体当たりになる。</li>
+      <li>ダッシュの出だしは攻撃をすり抜ける。</li>
+      <li>当たる直前にシールドを張ると、弾をはね返し、格闘の相手をよろけさせる。</li>
+      <li>飛ぶ、走る、守るはエネルギーを使う。使い切るとしばらく動きが重くなる。</li>
+      <li>建物は壊せる。盾にも、足場にもなる。</li>
+    </ul>
+    <h3>ロビー</h3>
+    <ul>
+      <li>最初の画面。左右の矢印で機体を、上のボタンで軍を替える。コントローラーはLBとRB、キーボードは左右の矢印キー。</li>
+      <li>何もない所を横になぞると、機体が回る。パイロットの絵を押すと、乗る人を選べる。</li>
+    </ul>
+    <h3>対戦</h3>
+    <ul>
+      <li>ロビーの「対戦する」から始める。相手は、CPU、同じ端末の人、オンラインの人の3種類。</li>
+      <li>形式は6つ。1対1、1対1対1、1対1対1対1、2対1、1対2、2対2。「ルール」の上から選ぶ。</li>
+      <li>味方は緑、敵は組ごとに違う色で出る。倒れたあとは、残りの機体を観戦できる。「標的」で見る相手を替える。</li>
+      <li>2対1では、1機の側が互角になるように強くなる。ルールの「ハンデ」で止められる。</li>
+      <li>2人で対戦：1つの画面を2つに分ける。端末をたてに置くと、向かい合って遊べる。</li>
+      <li>コントローラーが2台あれば1人に1台ずつ、1台なら画面のタッチかキーボードと組み合わせる。</li>
+      <li>オンライン：1人が「部屋を作る」を押し、6けたの番号を相手に伝える。相手はその番号を入れて「入る」を押す。形式によって4人まで入れて、足りない席はCPUが入る。</li>
+      <li>時間が切れたときは、耐久の残りの割合がいちばん多い組の勝ち。同じなら引き分けで、同じだった組に1本ずつ入る。</li>
+      <li>対戦では格納庫の強化が効かない。武器、部品、塗装、調整はそのまま使える。</li>
+    </ul>
+    <table class="keys2">
+      <thead><tr><th>キーボード1つで2人のとき</th><th>1P</th><th>2P</th></tr></thead>
+      <tbody>
+        <tr><th>移動</th><td>W A S D</td><td>矢印</td></tr><tr><th>メインの武器</th><td>F</td><td>K</td></tr><tr><th>サブの武器</th><td>Q</td><td>J</td></tr><tr><th>肩の装備</th><td>C</td><td>U</td></tr><tr><th>格闘</th><td>G</td><td>L</td></tr>
+        <tr><th>ダッシュ</th><td>左のShift</td><td>右のShift</td></tr><tr><th>上昇</th><td>スペース</td><td>Enter</td></tr><tr><th>シールド</th><td>E</td><td>I</td></tr>
+        <tr><th>解除と必殺技</th><td>R</td><td>O</td></tr><tr><th>標的</th><td>Tab</td><td>/</td></tr>
+      </tbody>
+    </table>
+    <button class="go" data-go="over-back">閉じる</button></div>
+</section>
+
+<section class="screen panel" id="s-settings">
+  <div class="sheet scroll"><h2>設定</h2>
+    <label>音楽<input type="range" id="o-bgm" min="0" max="10"><output id="v-bgm"></output></label>
+    <label>効果音<input type="range" id="o-se" min="0" max="10"><output id="v-se"></output></label>
+    <label>声<input type="range" id="o-voice" min="0" max="10"><output id="v-voice"></output></label>
+    <label>視点の速さ<input type="range" id="o-sens" min="1" max="10"><output id="v-sens"></output></label>
+    <label>難しさ<select id="o-level"><option value="0">やさしい</option><option value="1">ふつう</option><option value="2">むずかしい</option></select></label>
+    <label>画質<select id="o-quality"><option value="auto">自動</option><option value="high">きれい</option><option value="mid">ふつう</option><option value="low">軽い</option></select></label>
+    <label>視点の上下を逆にする<input type="checkbox" id="o-invertY"></label>
+    <label>画面の揺れ<input type="checkbox" id="o-shake"></label>
+    <label id="rumbleRow" hidden>コントローラーの振動<input type="checkbox" id="o-rumble"></label>
+    <button type="button" class="c-row" data-go="cloud">クラウド保存<span id="ccMini"></span></button>
+    <button class="go" data-go="over-back">閉じる</button></div>
+</section>
+
+<section class="screen panel" id="s-cloud">
+  <div class="sheet scroll"><h2>クラウド保存</h2>
+    <p id="ccState" role="status"></p>
+    <a id="ccOut" class="go" target="_blank" rel="noopener" hidden>クラウド保存ができるページを開く</a>
+    <button type="button" class="go" id="ccOn" hidden>クラウドに保存を始める</button>
+    <div id="ccHave"><h3>引きつぎコード</h3>
+      <p class="c-code" id="ccCode"></p>
+      <div class="c-two"><button type="button" class="go" id="ccCopy">コードをコピー</button><button type="button" class="c-sub" id="ccLink">コード入りのリンクを送る</button></div>
+      <p class="a-note">ほかの端末でリンクを開くと、貼り付けなしで続きから遊べる。</p><p class="a-note warn" id="ccAdm"></p></div>
+    <form id="ccF" autocomplete="off"><h3>コードを使う</h3>
+      <input type="text" class="cmd" id="ccT" aria-label="引きつぎコード" placeholder="XXXX-XXXX-XXXX-XXXX" maxlength="200" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go">
+      <div class="c-two"><button type="button" class="go" id="ccPaste">貼り付けて使う</button><button type="submit" class="c-sub" id="ccUse">使う</button></div>
+      <p id="ccMsg" role="status"></p></form>
+    <div class="m-btn"><button type="button" data-go="cloud-back">戻る</button><span id="ccMore"><button type="button" id="ccNew"></button><button type="button" id="ccStop"></button></span></div></div>
+</section>
+
+<section class="screen panel" id="s-cmd">
+  <form class="sheet" id="cmdF" autocomplete="off"><h2>コマンド</h2>
+    <input type="text" class="cmd" id="cmdT" aria-label="コマンド" maxlength="60" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+    <p id="cmdR" role="status"></p>
+    <div class="m-btn"><button class="go" type="submit">実行</button><button type="button" data-go="cmd-back">閉じる</button></div></form>
+</section>
+
+<section class="screen panel" id="s-admin">
+  <div class="sheet a-sheet"><div class="a-top"><i id="aFace"></i><h2>管理者パネル</h2><button type="button" data-go="admin-back">閉じる</button></div>
+    <div class="tabs" role="tablist"><button role="tab" data-at="go">出撃</button><button role="tab" data-at="war">戦闘</button><button role="tab" data-at="rec">記録</button><button role="tab" data-at="cmd">コマンド</button></div>
+    <div id="aList" class="scroll"></div></div>
+</section>
+
+<section class="screen panel" id="s-pause">
+  <div class="sheet"><h2 id="pHead">一時停止</h2><p id="pNote" hidden>オンラインの対戦は止まらない。機体は無防備になる。</p><nav class="menu"><button class="go" data-go="resume">戦闘に戻る</button><button data-go="retry">最初からやり直す</button><button data-go="help">操作のしかた</button><button data-go="settings">設定</button><button data-go="quit">作戦をやめる</button></nav></div>
+</section>
+
+<section class="screen panel" id="s-result">
+  <div class="sheet res scroll"><div class="r-top"><h2 id="rHead"></h2><div class="rank"><span id="rRank"></span><small id="rRankL"></small></div></div><dl id="rTable"></dl><p id="rNote"></p><div class="m-btn"><button class="go" id="rNext" data-go="next">次の作戦へ</button><button id="rRetry" data-go="retry">もう一度</button><button data-go="hangar">格納庫</button><button data-go="missions">作戦の一覧</button></div></div>
+</section>
+
+<section class="screen panel" id="s-versus-end">
+  <div class="sheet res scroll"><h2 id="wHead"></h2><p id="wName"></p><table id="wTable"></table><p id="wNote"></p><div class="m-btn"><button class="go" data-go="retry">もう一度対戦</button><button data-go="versus">機体を選び直す</button><button data-go="title">タイトルへ</button></div></div>
+</section>
+
+<button id="btnAdmin" type="button" hidden aria-label="管理者パネル"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><path d="M5 12l8 7 7-12 7 12 8-7-3.4 17H8.4z"/><path d="M8.6 31h22.8v3.6H8.6z"/></svg></button>
+<script type="text/plain" id="peerlib">/*__PEER__*/</script>
+<script>/*__LIB__*/</script>
+<script>/*__GAME__*/</script>
+</body>
+</html>

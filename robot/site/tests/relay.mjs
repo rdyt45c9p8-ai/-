@@ -1,0 +1,22 @@
+// サーバーだけの試験：番号、満員、戻る、切れる、ほかのページからの接続
+import WebSocket from 'ws';
+const B = process.argv[2] || 'ws://localhost:8799', O = B.replace(/^ws/, 'http'), R = []; const ok = (n, v, x = '') => { R.push(!!v); console.log(v ? 'OK ' : 'NG ', n, v ? '' : x); }, wait = (t) => new Promise((r) => setTimeout(r, t));
+const later = async (f) => { for (let i = 0; i < 30 && !f(); i++) await wait(50); return f(); }, con = (code, r, k, o = {}) => new Promise((res) => { const w = new WebSocket(`${B}/ws/${code}?r=${r}&k=${k}&v=${o.v || 5}${o.re ? '&re=1' : ''}`, { origin: o.origin || O }); w.log = []; w.on('message', (d) => w.log.push(String(d))); w.on('open', () => setTimeout(() => res(w), 120)); w.on('error', (e) => { w.err = e.message; res(w); }); w.on('close', () => (w.end = true)); });
+const K = (c) => c.repeat(12), n = () => String(100000 + Math.floor(Math.random() * 899999)); let c = n();
+let g = await con(c, 'g', K('b')); ok('部屋がないと none', g.log[0] === '!{"e":"none"}' && (await later(() => g.readyState > 1)), g.log);
+let h = await con(c, 'h', K('a')); ok('部屋ができる', h.log[0] === '!{"h":1,"s":[]}', h.log);
+let h2 = await con(c, 'h', K('z')); ok('同じ番号は taken', h2.log[0] === '!{"e":"taken"}', h2.log);
+g = await con(c, 'g', K('b'), { v: 4 }); ok('版が違うと ver', g.log[0] === '!{"e":"ver"}');
+g = await con(c, 'g', K('b')); ok('作った人に知らせる', h.log.at(-1) === '!{"j":1}', h.log); g.send('{"early":1}'); await wait(80); ok('入る前の1通は回さない', h.log.at(-1) === '!{"j":1}');
+h.send('!a1'); await wait(80); ok('番号をもらう', g.log.at(-1) === '!{"u":1}', g.log);
+const g2 = await con(c, 'g', K('c')); h.send('!a2'); await wait(80); h.send('{"n":1}'); await wait(80); ok('全員に回る', g.log.at(-1) === '0{"n":1}' && g2.log.at(-1) === '0{"n":1}' && !h.log.includes('0{"n":1}'));
+g.send('{"n":2}'); await wait(80); ok('入った人の1通も全員に', h.log.at(-1) === '1{"n":2}' && g2.log.at(-1) === '1{"n":2}');
+const g3 = await con(c, 'g', K('d')); h.send('!n3'); await wait(100); ok('満員で断る', g3.log.at(-1) === '!{"e":"full"}' && (await later(() => g3.readyState > 1)), g3.log);
+g.terminate(); await wait(150); const hl = h.log.length; const gb = await con(c, 'g', K('b'), { re: 1 }); ok('切れても同じ番号に戻る', gb.log[0] === '!{"u":1}' && h.log.length === hl, gb.log); gb.send('{"n":3}'); await wait(80); ok('戻ったあとも送れる', h.log.at(-1) === '1{"n":3}');
+h.terminate(); await wait(150); const g4 = await con(c, 'g', K('e')); ok('作った人が離れている間は待つ', g4.log[0] === '!{"w":1}', g4.log); h2 = await con(c, 'h', K('z')); ok('ほかの人は部屋を取れない', h2.log[0] === '!{"e":"taken"}');
+h = await con(c, 'h', K('a'), { re: 1 }); ok('作った人が戻る', h.log[0] === '!{"h":1,"s":[1,2]}' && h.log[1] === '!{"j":3}', h.log); h.send('!a3'); await wait(80); ok('待っていた人が入る', g4.log.at(-1) === '!{"u":3}');
+gb.send('!k2'); await wait(80); ok('入った人は、ほかの人を外せない', g2.readyState === 1); h.send('!k2'); await wait(100); ok('作った人は外せる', await later(() => g2.readyState > 1)); g4.send('!x'); await wait(80); ok('出たと知らせる', h.log.at(-1) === '!{"g":3}', h.log);
+for (let i = 0; i < 400; i++) gb.send('{"f":1}'); await wait(300); const f = h.log.filter((x) => x.includes('"f"')).length; ok('送りすぎは捨てる', f < 200 && f > 100, f); h.send('{"x":"' + 'a'.repeat(9500) + '"}'); await wait(80); ok('大きすぎる1通は捨てる', !gb.log.some((x) => x.length > 9000));
+h.send('!x'); await wait(120); ok('部屋が閉じる', gb.log.at(-1) === '!{"x":"left"}' && gb.end, gb.log.slice(-1)); g = await con(c, 'g', K('b')); ok('閉じた部屋には入れない', g.log[0] === '!{"e":"none"}', g.log);
+const bad = await con(c, 'h', K('a'), { origin: 'https://example.com' }); ok('ほかのページからは使えない', /403/.test(bad.err || ''), bad.err); const b2 = await con('abc', 'h', K('a')); ok('変な番号', !!b2.err); const b3 = await con(n(), 'h', 'X!'); ok('変な合言葉', !!b3.err);
+console.log(R.filter(Boolean).length + '/' + R.length); process.exit(0);

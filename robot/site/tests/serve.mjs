@@ -1,0 +1,7 @@
+// 本物と同じサーバーの仕組み（workerd）を手元で動かす
+import { Miniflare } from 'miniflare'; import { build } from 'esbuild'; import { existsSync, readFileSync } from 'node:fs';
+const port = +process.argv[2] || 8799, entry = `import w, { Room } from './app/src/worker.ts'; export { Room }; export default { fetch: (q, e, c) => (new URL(q.url).pathname.startsWith('/voice/') ? e.ASSETS.fetch(q) : w.fetch(q, e, c)) };`; // 本物と同じく、置いたファイルが先
+const r = await build({ stdin: { contents: entry, resolveDir: process.cwd() }, bundle: true, format: 'esm', external: ['cloudflare:workers'], write: false, target: 'es2022' });
+const html = readFileSync('app/public/index.html', 'utf8');
+const mf = new Miniflare({ port, host: '127.0.0.1', modules: true, script: r.outputFiles[0].text, compatibilityDate: '2025-05-01', compatibilityFlags: ['nodejs_compat'], durableObjects: { ROOMS: { className: 'Room', useSQLite: true } }, serviceBindings: { ASSETS: (q) => { const f = /^\/voice\/(\w+\.mp3)$/.exec(new URL(q.url).pathname); if (f) return existsSync('app/public/voice/' + f[1]) ? new Response(readFileSync('app/public/voice/' + f[1]), { headers: { 'content-type': 'audio/mpeg' } }) : new Response('not found', { status: 404 }); return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8' } }); } } });
+await mf.ready; console.log('ready', port); process.on('SIGTERM', async () => { await mf.dispose(); process.exit(0); });
