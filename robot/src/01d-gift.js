@@ -33,7 +33,7 @@ const gift = {
   list(g) { return [g.c && `${g.c.toLocaleString('ja-JP')}コイン`, g.set ? `${vehName(g.set.side, g.set.veh)}（部品と色をそろえた機体）` : g.b & 1 && 'ソブリン（管理者の専用機）', !(g.set && g.set.veh === 'u27') && g.b & 64 && 'クロノス・パラディン（管理者の専用機）', g.b & 2 && `${PILOT[KING].name}（専用パイロット）`, g.b & 4 && 'パイロット全員の養成が最大', g.b & 8 && '機体の強化が最大', g.b & 16 && '作戦が全部選べる', g.b & 32 && '機体、部品、整備士を全部', ...g.own.map((k) => shop.name(k) + (shop.kind(k) === 'crew' ? '（整備士）' : ''))].filter(Boolean); },
   apply(g) {
     if (g.set && !save.sets.includes(null) && save.sets.length >= SETMAX) return '機体を入れる所がいっぱい。格納庫の「保存」で1つ消してから、もう一度受け取る。'; save.gifts = [...save.gifts, g.no].slice(-300); save.money = Math.min(9999999, save.money + g.c); const own = (k) => { if (!save.lord.includes(k)) save.lord.push(k); }; if (g.b & 1) own('u15'); if (g.b & 64) own('u27'); if (g.b & 2) own('p15'); if (g.b & 4) admin.train(); if (g.b & 8) admin.upgrade(); if (g.b & 16) admin.open(); if (g.b & 32) shop.give(shop.all()); shop.give(g.own); if (g.set) shop.give([g.set.veh, ...shop.lack(g.set.veh, g.set.kit)]);
-    if (g.set) { const { side, veh, paint, kit, look, tune } = g.set, q = { side, veh, paint, kit: fixKit(kit), look: fixLook(look), tune: fixTune(tune) }, i = save.sets.indexOf(null); if (i < 0) save.sets.push(q); else save.sets[i] = q; } save.store(); return '';
+    if (g.set) { const { side, veh, paint, kit, look, tune } = g.set, q = { side, veh, paint, kit: fixKit(kit, veh), look: fixLook(look), tune: fixTune(tune) }, i = save.sets.indexOf(null); if (i < 0) save.sets.push(q); else save.sets[i] = q; } save.store(); return '';
   },
 };
 if (!save.id) save.id = newId(8);

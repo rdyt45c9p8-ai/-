@@ -46,7 +46,7 @@ Object.assign(ui, {
   aDo(t, stay) { const r = this.runCmd(t); if (!r) return; pad.toast(r, 3.6); if (this.cur === 'admin' && !stay) this.panel(); },
   // ── 出撃：専用機と、好きな戦い ──
   a_go(L) {
-    for (const [v, t] of [['u15', `${PILOT[KING].name}が乗る、管理者だけの機体。武器、腕、肩、背中、頭のアタッチメントを5種ずつ付け替えられる。`], ['u27', '時計と歯車の騎士。肩の装備を2つ続けて使い、前からの傷を盾で受け止める。これも管理者だけの機体。']]) {
+    for (const [v, t] of [['u15', `${PILOT[KING].name}が乗る、管理者だけの機体。専用のアタッチメント50種を付け替えられる。`], ['u27', '時計と歯車の騎士。専用のアタッチメントは51種。肩の装備を2つ続けて使い、前からの傷を盾で受け止める。これも管理者だけの機体。']]) {
       const on = save.veh === v, n = vehName(save.side, v), C = el('div', 'a-king'), w = el('div', 'a-kt'); w.append(el('b', '', n), el('p', '', t)); C.append(this.pic(v, 'f', 0, 92, 118, true), w); L.append(C);
       this.aRow(L, [on ? '乗っている' : `${n}に乗る`, () => this.aDo(v === 'u15' ? 'ride' : 'ride ' + n), { c: 'gold', off: on }], ['格納庫で部品を替える', () => { if (save.veh !== v) admin.ride(v); this.adOut(); game.view = ''; this.go('hangar'); }]);
     }

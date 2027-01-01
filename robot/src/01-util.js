@@ -97,10 +97,10 @@ const save = {
       for (const k of ['side']) if (typeof d[k] === 'string') this[k] = d[k];
       // 担当の整備士、ミニゲーム、実績、贈り物などは、確かめてから丸ごと戻す
       { const q = this.clean(d); if (q) for (const k of ['mech', 'own', 'mini', 'prep', 'id', 'lord', 'gifts', 'tally', 'day', 'ach', 'giants', 'dv']) this[k] = q[k]; }
-      Object.assign(this.cleared, d.cleared); Object.assign(this.best, d.best); Object.assign(this.up, d.up); Object.assign(this.opt, d.opt); for (const k of ['vehs', 'kits', 'paints']) if (d[k] && typeof d[k] === 'object') Object.assign(this[k], d[k]); for (const v in this.kits) this.kits[v] = fixKit(this.kits[v]);
+      Object.assign(this.cleared, d.cleared); Object.assign(this.best, d.best); Object.assign(this.up, d.up); Object.assign(this.opt, d.opt); for (const k of ['vehs', 'kits', 'paints']) if (d[k] && typeof d[k] === 'object') Object.assign(this[k], d[k]); for (const v in this.kits) this.kits[v] = fixKit(this.kits[v], v);
       if (d.crew && typeof d.crew === 'object') for (const k in d.crew) if (/^(republic|empire)(-\w{2,6})?$/.test(k)) this.crew[k] = whole(d.crew[k], 1, 15); if (d.train && typeof d.train === 'object') for (let p = 1; p < 16; p++) if (Array.isArray(d.train[p])) this.train[p] = [0, 1, 2, 3, 4, 5].map((i) => whole(d.train[p][i], 0, 5));
       for (const k of ['looks', 'tunes']) if (d[k] && typeof d[k] === 'object') for (const v in d[k]) this[k][v] = (k === 'looks' ? fixLook : fixTune)(d[k][v]); this.mark = fixMark(d.mark);
-      if (Array.isArray(d.sets)) this.sets = Array.from({ length: clamp(d.sets.length, SLOTS, 16) }, (_, i) => { const q = d.sets[i]; return q && typeof q.veh === 'string' && typeof q.side === 'string' ? { side: q.side, veh: q.veh, paint: whole(q.paint, 0, 99), kit: fixKit(q.kit), look: fixLook(q.look), tune: fixTune(q.tune) } : null; });
+      if (Array.isArray(d.sets)) this.sets = Array.from({ length: clamp(d.sets.length, SLOTS, 16) }, (_, i) => { const q = d.sets[i]; return q && typeof q.veh === 'string' && typeof q.side === 'string' ? { side: q.side, veh: q.veh, paint: whole(q.paint, 0, 99), kit: fixKit(q.kit, q.veh), look: fixLook(q.look), tune: fixTune(q.tune) } : null; });
       if (d.vs && typeof d.vs === 'object') for (const k in this.vs) { const a = this.vs[k], b = d.vs[k]; if (Array.isArray(a)) { if (Array.isArray(b)) this.vs[k] = a.map((q, i) => (typeof b[i] === 'string' ? b[i] : q)); } else if (typeof b === typeof a) this.vs[k] = b; }
     } catch (e) { /* 保存が読めない環境では初期値のまま遊べる */ }
   },

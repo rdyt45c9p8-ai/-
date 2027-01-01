@@ -5,9 +5,9 @@ const POWER = { dr1: 18, dr2: 26, dr3: 16, dr4: 11, dr5: 12, dr6: 20, dr7: 20, d
 const START = ['u0', 'm0'], PGS = ['o', 'a', 's', 'b'], yen = (n) => n.toLocaleString('ja-JP');
 const shop = {
   // 部品の記号。ほかの機体と同じ部品は、同じ記号になる（1回買えばどちらでも使える）
-  key(v, g, i) { if (g === 'e') return 'dr' + i; if (i >= 5) return 'c' + g + (i - 5); let q = MODS[v][g][i]; if (g === 'o' && q === HEADS[i]) return 'h' + i; while (q && q.src) { [v, g, i] = q.src; q = MODS[v][g][i]; } return i >= 5 ? 'c' + g + (i - 5) : v + g + i; },
+  key(v, g, i) { if (g === 'e') return 'dr' + i; if (!ownAt(g, i)) return 'c' + g + (i - 5); if (i >= 5) return v + g + i; let q = MODS[v][g][i]; if (g === 'o' && q === HEADS[i]) return 'h' + i; while (q && q.src) { [v, g, i] = q.src; q = MODS[v][g][i]; } return i >= 5 ? 'c' + g + (i - 5) : v + g + i; },
   // 機体を買うと、はじめから付いてくる物
-  stock(v, g, i) { if (g === 'e') return !i || i < DR_ADM && i === droneDef(v); return !MODS[v] || (g === 'w' ? GUN0[v].includes(i) : i === 0) || LORDS.includes(v) && i < 5; },
+  stock(v, g, i) { if (g === 'e') return !i || i < DR_ADM && i === droneDef(v); return !MODS[v] || (g === 'w' ? GUN0[v].includes(i) : i === 0) || LORDS.includes(v) && ownAt(g, i); },
   has(k) { if (/^dr/.test(k) && +k.slice(2) >= DR_ADM) return admin.on; return LORDS.includes(k) ? lordV(k) : !!save.own && save.own.includes(k); },
   got(v, g, i) { return this.stock(v, g, i) || this.has(this.key(v, g, i)); },
   // 組み合わせのうち、持っていない物の記号

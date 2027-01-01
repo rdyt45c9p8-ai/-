@@ -55,7 +55,7 @@ Object.assign(SK, {
   for (const v in MODS) MODS[v].s.push(...L);
 }
 // 新しい基地が並んでいる最初の番号
-const DK0 = KITN.s - 16;
+const DK0 = CATN.s - 16;
 // 何も選んでいないときに飛ぶ機。はじめからドローンの基地を積んだ機体には、小型機が付いてくる
 const droneDef = (v) => (v === 'u15' ? 17 : v === 'u27' ? 19 : MODS[v] && podsOf(v) && MODS[v].s[0].k === 'drone' ? 5 : 0);
 const droneOf = (v, kit) => (kit && kit.e) || droneDef(v);

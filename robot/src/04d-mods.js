@@ -291,11 +291,11 @@ const GUN0 = { u0: [0, 3], u1: [0, 3], u2: [3], u3: [0, 3, 2], u4: [0, 3], u5: [
 // 背中と腰には、剣と、両手で使う武器は積めない
 const okAt = (v, at, i) => !MODS[v] || at < 2 || !(WPN[wId(v, i)].both || WPN[wId(v, i)].k === 'melee');
 // その機体で使える番号だけでできていれば、選んだ武器を返す
-const gunsOf = (v, kit) => { const D = GUN0[v], N = MODS[v] ? KITN.w : 5, w = kit && kit.w; return w && w.length === D.length && w.every((i, at) => i < N && okAt(v, at, i)) ? w : D; };
+const gunsOf = (v, kit) => { const D = GUN0[v], N = kitN(v, 'w'), w = kit && kit.w; return w && w.length === D.length && w.every((i, at) => i < N && okAt(v, at, i)) ? w : D; };
 // 敵と味方の部品はでたらめに選ぶ。武器は、もとの武器とカタログの武器をまぜる。近くでしか使えない武器だけにはしない
 const randKit = (v) => {
-  const r = (n) => (Math.random() * n) | 0, g = () => (Math.random() < 0.4 ? 5 + r(KITN.w - 5) : r(5)), far = (i) => { const W = WPN[wId(v, i)]; return W.k !== 'melee' && W.rng[1] >= 100; }, w = []; if (!MODS[v]) return KIT0;
+  const r = (n) => (Math.random() * n) | 0, g = () => (Math.random() < 0.4 ? 5 + r(kitN(v, 'w') - 5) : r(5)), far = (i) => { const W = WPN[wId(v, i)]; return W.k !== 'melee' && W.rng[1] >= 100; }, w = []; if (!MODS[v]) return KIT0;
   // 格闘だけの機体は、もとの剣のまま
   const n = GUN0[v].length, own = VEH[v].cut; for (let k = 0; k < 60 && !own; k++) { w.length = 0; for (let at = 0; at < n; at++) { let i = g(); for (let q = 0; q < 40 && (w.includes(i) || !okAt(v, at, i)); q++) i = g(); w.push(i); } if (w.some(far)) break; }
-  return { o: r(KITN.o), a: r(KITN.a), s: r(KITN.s), b: r(KITN.b), e: 1 + r(14), w: own ? null : w };
+  return { o: r(kitN(v, 'o')), a: r(kitN(v, 'a')), s: r(kitN(v, 's')), b: r(kitN(v, 'b')), e: 1 + r(14), w: own ? null : w };
 };

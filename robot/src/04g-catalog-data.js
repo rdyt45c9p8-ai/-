@@ -77,5 +77,5 @@ Object.assign(BK, {
   for (const v in MODS) { MODS[v].a.push(...A); MODS[v].s.push(...S); MODS[v].b.push(...B); }
 }
 // 武器の番号：0〜4 はその機体の武器、5 からはカタログの武器
-const wId = (v, i) => (i < 5 ? v + 'w' + (i + 1) : 'cw' + (i - 4));
+const wId = (v, i) => (i < 5 ? v + 'w' + (i + 1) : i >= CATN.w ? v + 'w' + (i - CATN.w + 6) : 'cw' + (i - 4));
 const kitW = (v, kit) => gunsOf(v, kit).map((i) => wId(v, i));

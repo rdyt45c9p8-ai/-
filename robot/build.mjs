@@ -16,6 +16,8 @@ for (const k in cells) cells[k].i = 'data:image/webp;base64,' + readFileSync(joi
 cells.sha = { W: 1800, H: 520, i: 'data:image/webp;base64,' + readFileSync(join(root, 'blueprints', 'shared.webp')).toString('base64') }; ['w', 's', 'b', 'a', 'o'].forEach((g, y) => { cells.sha[g] = Array.from({ length: 10 }, (_, x) => [x * 180, y * 104, 180, 104]); });
 // ドローンと基地の絵（blueprints/drones.cjs で作る）。横に12個。上の2段が基地16種、下の2段がドローン24種
 { const at = (n, y) => Array.from({ length: n }, (_, i) => [(i % 12) * 180, (y + ((i / 12) | 0)) * 104, 180, 104]); cells.dro = { W: 2160, H: 416, i: 'data:image/webp;base64,' + readFileSync(join(root, 'blueprints', 'drones.webp')).toString('base64'), s: at(16, 0), e: at(24, 2) }; }
+// 管理者の2機だけの部品の絵（blueprints/lords.cjs で作る）。横に22個（ソブリン、クロノス）、縦に 武器、肩、背中、腕、頭
+cells.lor = { W: 3960, H: 520, i: 'data:image/webp;base64,' + readFileSync(join(root, 'blueprints', 'lords.webp')).toString('base64') }; ['w', 's', 'b', 'a', 'o'].forEach((g, y) => { cells.lor[g] = Array.from({ length: 22 }, (_, x) => [x * 180, y * 104, 180, 104]); });
 // 設計図のない機体の小さな絵（blueprints/thumbs.cjs で、ゲームの形から作る）
 const th = JSON.parse(readFileSync(join(root, 'blueprints', 'thumbs.json'), 'utf8')), TH = { k: th, n: th.length, i: 'data:image/webp;base64,' + readFileSync(join(root, 'blueprints', 'thumbs.webp')).toString('base64') };
 // パイロットの顔、せりふの文、声（pilots/ の中。声は pilots/voices.py で作る）
