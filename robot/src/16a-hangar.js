@@ -82,7 +82,7 @@ Object.assign(ui, {
   },
   // ── 塗装 ──
   h_paint(L, V, S) {
-    const own = lookTag(save.look), G = el('div', 'p-grid'); paintsOf(S, V).forEach((p, i) => { const b = el('button', 'p-chip' + (save.paint === i && !own ? ' sel' : '')); b.append(this.sw(p), el('b', '', p.name)); b.addEventListener('click', () => { save.paint = i; save.look.c = {}; audio.sfx('reload'); this.refitH(); }); G.append(b); }); L.append(G);
+    const own = lookTag(save.look), G = el('div', 'p-grid'); paintsOf(S, V).forEach((p, i) => { const locked = p.lock && !save.ach.includes(p.lock), b = el('button', 'p-chip' + (save.paint === i && !own ? ' sel' : '') + (locked ? ' locked' : '')); b.append(this.sw(p), el('b', '', p.name), ...(locked ? [el('small', '', '実績で入手')] : [])); b.addEventListener('click', () => { if (locked) { audio.sfx('no'); pad.toast('任務の画面の実績を達成すると使える'); return; } save.paint = i; save.look.c = {}; audio.sfx('reload'); this.refitH(); }); G.append(b); }); L.append(G);
     const R = el('div', 'h-acts'); R.append(this.act('おまかせで塗る', () => { this.dice(); audio.sfx('reload'); this.refitH(); })); L.append(R, el('p', 'v-how', own ? '今は、自分で決めた色になっている。上の色を選ぶと、そちらに塗り直す。' : '選んだ色をもとに、「部分の色」で細かく変えられる。'));
   },
   // 装甲の4色は、その機体で広く塗られている順に名前を付ける

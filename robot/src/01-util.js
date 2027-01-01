@@ -68,7 +68,7 @@ const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in win
 // ───────── セーブ（この端末のブラウザに保存。使えないときも動く） ─────────
 const SAVE_KEY = 'arkaion-save-v1', VEH_OK = { republic: ['u1', 'u2', 'u3', 'u4', 'u5', 'u16'], empire: ['u6', 'u7', 'u8', 'u9', 'u10', 'u17'] }; for (const k in VEH_OK) VEH_OK[k].push('u0', 'u11', 'u12', 'u13', 'u14', 'u15', 'u18', 'ace', 'tank', 'jet', 'spider', 'wheel', 'titan');
 const save = {
-  side: 'republic', cleared: { republic: 0, empire: 0 }, money: 0, best: {}, survival: 0, mech: 0,
+  side: 'republic', cleared: { republic: 0, empire: 0 }, money: 0, best: {}, survival: 0, mech: 0, tally: {}, day: { d: '', c: {}, got: [] }, ach: [], giants: [],
   // 機体は陣営ごと、部品と塗装は機体ごとに覚える
   vehs: { republic: 'u1', empire: 'u10' }, kits: {}, paints: {},
   get veh() { return this.vehs[this.side]; }, set veh(v) { this.vehs[this.side] = v; },
@@ -106,10 +106,10 @@ const save = {
   // 外から届いた記録を確かめる
   clean(d) {
     try {
-      const str = (a, r) => (Array.isArray(a) ? [0, 1, 2, 3].map((i) => (r.test(a[i]) ? String(a[i]) : '')) : undefined), o = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {}), n = (v, a, b) => (Number.isFinite(v) ? Math.min(b, Math.max(a, Math.round(v))) : a), sides = ['republic', 'empire']; if (!d || typeof d !== 'object') return null;
+      const ids = (a) => (Array.isArray(a) ? a.filter((v) => /^[a-z0-9_]{1,16}$/.test(v)).slice(0, 60) : []), str1 = (v) => (/^[\d-]{0,10}$/.test(v) ? v : ''), str = (a, r) => (Array.isArray(a) ? [0, 1, 2, 3].map((i) => (r.test(a[i]) ? String(a[i]) : '')) : undefined), o = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {}), n = (v, a, b) => (Number.isFinite(v) ? Math.min(b, Math.max(a, Math.round(v))) : a), sides = ['republic', 'empire']; if (!d || typeof d !== 'object') return null;
       // アドレスはだれでも書けるので、使える形のものだけを通す
       const veh = (s, v) => VEH_OK[s].includes(v), pickN = (src, base, a, b) => Object.fromEntries(Object.keys(base).filter((k) => Number.isFinite(o(src)[k])).map((k) => [k, n(src[k], a, b)])), own = (m, f) => Object.fromEntries(Object.entries(o(m)).filter(([k]) => veh('republic', k) || veh('empire', k)).map(([k, v]) => [k, f(v)])), V = o(d.vs), set = (a, f) => (Array.isArray(a) ? a.map(f) : undefined);
-      return { side: sides.includes(d.side) ? d.side : 'republic', cleared: pickN(d.cleared, this.cleared, 0, 20), best: Object.fromEntries(Object.entries(o(d.best)).filter(([k, v]) => /^(republic|empire)(1?[0-9])$/.test(k) && ['S', 'A', 'B', 'C'].includes(v))), money: n(d.money, 0, 9999999), survival: n(d.survival, 0, 999), mech: n(d.mech, 0, 3), vehs: Object.fromEntries(sides.filter((s) => veh(s, o(d.vehs)[s])).map((s) => [s, d.vehs[s]])), kits: own(d.kits, (v) => o(v)), paints: own(d.paints, (v) => n(v, 0, 99)), looks: own(d.looks, (v) => o(v)), tunes: own(d.tunes, (v) => v), mark: o(d.mark), sets: set(d.sets, (q) => (q && sides.includes(q.side) && veh(q.side, q.veh) ? q : null)), up: pickN(d.up, this.up, 0, 5), crew: o(d.crew), train: o(d.train), opt: { ...pickN(d.opt, { bgm: 0, se: 0, voice: 0, sens: 0 }, 0, 10), ...pickN(d.opt, { level: 0 }, 0, 2), ...pickN(d.opt, { bsize: 0 }, 8, 14), ...pickN(d.opt, { bup: 0 }, 0, 10), ...Object.fromEntries(['invertY', 'shake', 'rumble', 'aim', 'auto', 'lefty'].filter((k) => typeof o(d.opt)[k] === 'boolean').map((k) => [k, d.opt[k]])) },
+      return { side: sides.includes(d.side) ? d.side : 'republic', cleared: pickN(d.cleared, this.cleared, 0, 20), best: Object.fromEntries(Object.entries(o(d.best)).filter(([k, v]) => /^(republic|empire)(1?[0-9])$/.test(k) && ['S', 'A', 'B', 'C'].includes(v))), money: n(d.money, 0, 9999999), survival: n(d.survival, 0, 999), mech: n(d.mech, 0, 3), tally: Object.fromEntries(Object.entries(o(d.tally)).filter(([k, v]) => /^[a-z]{1,8}$/.test(k) && Number.isFinite(v)).map(([k, v]) => [k, n(v, 0, 1e9)])), day: { d: str1(o(d.day).d), c: Object.fromEntries(Object.entries(o(o(d.day).c)).filter(([k, v]) => /^[a-z]{1,8}$/.test(k) && Number.isFinite(v)).map(([k, v]) => [k, n(v, 0, 1e9)])), got: ids(o(d.day).got) }, ach: ids(d.ach), giants: ids(d.giants), vehs: Object.fromEntries(sides.filter((s) => veh(s, o(d.vehs)[s])).map((s) => [s, d.vehs[s]])), kits: own(d.kits, (v) => o(v)), paints: own(d.paints, (v) => n(v, 0, 99)), looks: own(d.looks, (v) => o(v)), tunes: own(d.tunes, (v) => v), mark: o(d.mark), sets: set(d.sets, (q) => (q && sides.includes(q.side) && veh(q.side, q.veh) ? q : null)), up: pickN(d.up, this.up, 0, 5), crew: o(d.crew), train: o(d.train), opt: { ...pickN(d.opt, { bgm: 0, se: 0, voice: 0, sens: 0 }, 0, 10), ...pickN(d.opt, { level: 0 }, 0, 2), ...pickN(d.opt, { bsize: 0 }, 8, 14), ...pickN(d.opt, { bup: 0 }, 0, 10), ...Object.fromEntries(['invertY', 'shake', 'rumble', 'aim', 'auto', 'lefty'].filter((k) => typeof o(d.opt)[k] === 'boolean').map((k) => [k, d.opt[k]])) },
         vs: { stage: /^\w{0,12}$/.test(V.stage) ? V.stage : '', need: V.need, time: V.time, lv: V.lv, hc: V.hc, pair: V.pair, set: str(V.set, /^\d?$/), plt: str(V.plt, /^\d{0,2}$/), form: ['1v1', '1v1v1', '1v1v1v1', '2v1', '1v2', '2v2'].includes(V.form) ? V.form : '1v1', side: [0, 1, 2, 3].map((i) => (sides.includes(o(V.side)[i] ?? (V.side || [])[i]) ? V.side[i] : this.vs.side[i])), veh: [0, 1, 2, 3].map((i) => { const s = sides.includes((V.side || [])[i]) ? V.side[i] : this.vs.side[i], v = (V.veh || [])[i]; return veh(s, v) ? v : s === this.vs.side[i] ? this.vs.veh[i] : VEH_OK[s][0]; }) } };
     } catch (e) { return null; }
   },
@@ -117,10 +117,10 @@ const save = {
   reset() { Object.assign(this, JSON.parse(this.zero)); },
   store() {
     try {
-      const { side, cleared, money, best, survival, mech, vehs, kits, paints, looks, tunes, mark, sets, up, crew, train, opt, vs } = this;
-      localStorage.setItem(SAVE_KEY, JSON.stringify({ side, cleared, money, best, survival, mech, vehs, kits, paints, looks, tunes, mark, sets, up, crew, train, opt, vs })); if (this.hook) this.hook();
+      const { side, cleared, money, best, survival, mech, tally, day, ach, giants, vehs, kits, paints, looks, tunes, mark, sets, up, crew, train, opt, vs } = this;
+      localStorage.setItem(SAVE_KEY, JSON.stringify({ side, cleared, money, best, survival, mech, tally, day, ach, giants, vehs, kits, paints, looks, tunes, mark, sets, up, crew, train, opt, vs })); if (this.hook) this.hook();
     } catch (e) { /* 保存できない環境では何もしない */ }
   },
 };
-{ const { side, cleared, money, best, survival, mech, vehs, kits, paints, looks, tunes, mark, sets, up, crew, train, opt, vs } = save; save.zero = JSON.stringify({ side, cleared, money, best, survival, mech, vehs, kits, paints, looks, tunes, mark, sets, up, crew, train, opt, vs }); }
+{ const { side, cleared, money, best, survival, mech, tally, day, ach, giants, vehs, kits, paints, looks, tunes, mark, sets, up, crew, train, opt, vs } = save; save.zero = JSON.stringify({ side, cleared, money, best, survival, mech, tally, day, ach, giants, vehs, kits, paints, looks, tunes, mark, sets, up, crew, train, opt, vs }); }
 save.load(); if (save.moved) save.store();

@@ -22,5 +22,5 @@ function* tutorial(g) {
   again(40); yield* step('melee', H('的に向かって「格闘」を押す', '的に向かってFを押す', '的に向かってXを押す'), () => P.state === 'slash' || P.state === 'lunge', P.slashy || P.ace);
   yield* step('guard', H('「シールド」を押し続ける', 'Eを押し続ける', 'LTを押し続ける'), () => P.guard, P.ace);
   P.gauge = 100; yield* step('ult', H('光っている「解除」を押す', 'Rを押す', 'Yを押す'), () => P.awake > 0, P.ace);
-  chief('done'); g.goal = '練習は終わり'; hud.tip('このまま自由に試せる。やめるときは一時停止から', 12); yield 2; again(60); yield () => false;
+  chief('done'); for (const m of goals.add({ tut: 1 })) pad.toast(m); g.goal = '練習は終わり'; hud.tip('このまま自由に試せる。やめるときは一時停止から', 12); yield 2; again(60); yield () => false;
 }

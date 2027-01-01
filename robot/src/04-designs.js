@@ -7,6 +7,7 @@ const SIDE = {
     names: { grunt: 'ガルム', elite: '親衛ガルム', heavy: 'バスティオン', flyer: 'レイヴン', turret: '要塞砲台', boss: '機動要塞テュポーン' } },
 };
 const paint = (name, a, s, b, c, d, f, g, h) => ({ name, a, s, b, c, d, f, g, h, k: '#2a3a46', m: '#c9ccd0' });
+const lockPaint = (lock, ...a) => ({ ...paint(...a), lock });
 const PAINTS = {
   republic: [
     paint('ボーンホワイト', '#c9c7be', '#a5a49c', '#2f5272', '#b8622a', '#26292d', '#5c5f62', '#8fe6ff', '#9fdcff'),
@@ -14,6 +15,9 @@ const PAINTS = {
     paint('ディープシー', '#33506a', '#6c8496', '#c2c6c4', '#d08a2e', '#1b2229', '#525b63', '#9ff0ff', '#a8e6ff'),
     paint('フォレスト', '#59664a', '#7e8a6c', '#2e3628', '#c98a2c', '#22261f', '#5b5f55', '#c8ffb0', '#d8ffb8'),
     paint('レスキュー', '#c65a22', '#d8d4ca', '#34373b', '#e8e2d2', '#25272a', '#5f6164', '#a8f0ff', '#b8ecff'),
+    lockPaint('a_kill100', '勝利の金', '#c9a13c', '#e6c97a', '#2a2418', '#fff1c0', '#1d1a14', '#6a5c38', '#ffe89a', '#ffd76a'),
+    lockPaint('a_win30', '彗星の藍', '#1f2d63', '#4660b0', '#d8dcef', '#6fd6ff', '#111528', '#3d466e', '#9fe8ff', '#b6f0ff'),
+    lockPaint('a_giant', '巨星の紅', '#8f1420', '#c4404a', '#f0d08a', '#ffae3c', '#1a0a0c', '#5a3034', '#ffc060', '#ff9040'),
   ],
   empire: [
     paint('オブシディアン', '#2b2d31', '#4a4d52', '#6d1319', '#8c8f94', '#131417', '#55585d', '#ff3a24', '#ff6a3a'),
@@ -21,6 +25,9 @@ const PAINTS = {
     paint('アッシュグレー', '#70747a', '#9a9da2', '#2b2e33', '#a8301e', '#1d1f22', '#5c5f64', '#ff5a30', '#ff8a4a'),
     paint('ボーンガード', '#b9b3a4', '#8f8a7e', '#1f2023', '#7a1a1c', '#17181a', '#5a5a5c', '#ff3a24', '#ff7a4a'),
     paint('ヴォイドパープル', '#332a44', '#5a4f70', '#15121c', '#a08a4a', '#100e15', '#504c5a', '#d08aff', '#c79aff'),
+    lockPaint('a_kill100', '勝利の金', '#c9a13c', '#e6c97a', '#2a2418', '#fff1c0', '#1d1a14', '#6a5c38', '#ffe89a', '#ffd76a'),
+    lockPaint('a_win30', '彗星の藍', '#1f2d63', '#4660b0', '#d8dcef', '#6fd6ff', '#111528', '#3d466e', '#9fe8ff', '#b6f0ff'),
+    lockPaint('a_giant', '巨星の紅', '#8f1420', '#c4404a', '#f0d08a', '#ffae3c', '#1a0a0c', '#5a3034', '#ffc060', '#ff9040'),
   ],
 };
 const P5 = (a, s, b, c, d, f, g, h) => paint('', a, s, b, c, d, f, g, h);

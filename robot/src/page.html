@@ -79,9 +79,13 @@
       <button class="go" data-go="play"><b>出撃する</b><small id="lbNext"></small></button>
       <button class="lb-tile" data-go="versus"><b>対戦する</b><small>CPUか友だちと</small></button>
       <button class="lb-tile" data-go="hangar"><b>格納庫</b><small>武器、部品、塗装</small></button>
-      <div class="lb-row"><button class="lb-txt" data-go="tutor">練習</button><button class="lb-txt" data-go="staff">整備士</button><button class="lb-txt" data-go="help">操作のしかた</button><button class="lb-txt" data-go="settings">設定</button></div>
+      <div class="lb-row"><button class="lb-txt" data-go="tutor">練習</button><button class="lb-txt" data-go="goals">任務</button><button class="lb-txt" data-go="staff">整備士</button><button class="lb-txt" data-go="help">操作</button><button class="lb-txt" data-go="settings">設定</button></div>
     </nav>
   </div>
+</section>
+
+<section class="screen panel" id="s-goals">
+  <div class="sheet scroll"><h2>任務と実績</h2><div id="goalList"></div><button class="go" data-go="title">ロビーに戻る</button></div>
 </section>
 
 <section class="screen" id="s-staff">
@@ -244,7 +248,7 @@
 </section>
 
 <section class="screen panel" id="s-pause">
-  <div class="sheet"><h2 id="pHead">一時停止</h2><p id="pNote" hidden>オンラインの対戦は止まらない。機体は無防備になる。</p><nav class="menu"><button class="go" data-go="resume">戦闘に戻る</button><button data-go="retry">最初からやり直す</button><button data-go="help">操作のしかた</button><button data-go="settings">設定</button><button data-go="quit">作戦をやめる</button></nav></div>
+  <div class="sheet"><h2 id="pHead">一時停止</h2><p id="pNote" hidden>オンラインの対戦は止まらない。機体は無防備になる。</p><nav class="menu"><button class="go" data-go="resume">戦闘に戻る</button><button data-go="retry">最初からやり直す</button><button data-go="help">操作</button><button data-go="settings">設定</button><button data-go="quit">作戦をやめる</button></nav></div>
 </section>
 
 <section class="screen panel" id="s-result">

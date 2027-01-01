@@ -27,6 +27,7 @@ const ui = {
   go(n) {
     switch (n) {
       case 'title': net.leave(); this.fresh('title'); this.lobby(); this.screen('title'); audio.play('title'); break;
+      case 'goals': goals.render(); this.screen('goals'); break;
       case 'staff': this.stG = ''; this.st = this.st || 0; this.fresh('staff'); this.staff(); this.screen('staff'); break;
       case 'play': return this.go(save.cleared.republic || save.cleared.empire ? 'missions' : 'sortie');
       case 'sortie': this.fresh('side'); this.side(); this.screen('side'); audio.play('title'); break;
@@ -72,6 +73,6 @@ const ui = {
   togglePause() { if (this.cur === 'admin') this.adminBack(); else if (this.cur === 'cmd') this.screen('title'); else if (this.cur === 'pause') this.resume(); else if (game.state === 'play' && !net.menu) this.pause(); },
   result(r) {
     const S = MISSIONS[save.side], sv = game.mission.survival; $('rHead').textContent = sv ? '戦線、崩壊' : r.win ? '作戦成功' : '作戦失敗'; $('rRank').textContent = sv ? String(r.wave) : r.win ? r.rank : '—'; $('rRankL').textContent = sv ? '到達した波' : '評価'; const T = $('rTable'); T.replaceChildren(); for (const [a, b] of [['時間', `${Math.floor(r.t / 60)}分${String(Math.floor(r.t % 60)).padStart(2, '0')}秒`], ['撃破', r.kills + ' 機'], ['与えたダメージ', r.dealt.toLocaleString('ja-JP')], ['受けたダメージ', r.taken.toLocaleString('ja-JP')], ['獲得したコイン', r.pay.toLocaleString('ja-JP')]]) { const d = el('div'); d.append(el('dt', '', a), el('dd', '', b)); T.append(d); }
-    const real = !sv && !game.mission.extra && !game.mission.train, last = !real || game.idx >= CAMP - 1, n = $('rNext'); n.hidden = sv || !r.win || last; $('rNote').textContent = r.why ? `${r.why}。${r.pay ? 'コインは手に入った。' : ''}格納庫で機体を強化するか、設定で難しさを変えて再挑戦できる。` : r.win && r.first && last ? `長い戦いが終わった。${SIDE[save.side].name}の20の作戦を、すべてやりとげた。もう一方の陣営から見ると、戦争は違って見える。` : r.win && r.first && game.idx === 4 ? `戦争は終わったはずだった。次の作戦「${S[5].name}」から、新しい物語が始まる。` : r.win && r.first ? `次の作戦「${S[game.idx + 1].name}」に出撃できる。` : r.win ? '' : r.pay ? 'コインは手に入った。格納庫で機体を強化するか、パイロットを養成してから再挑戦できる。' : '難しければ、設定で難しさを変えられる。'; $('rRetry').classList.toggle('go', n.hidden); $('s-result').classList.toggle('lost', !r.win && !sv); this.screen('result'); audio.play(r.win ? 'win' : 'lose');
+    const real = !sv && !game.mission.extra && !game.mission.train, last = !real || game.idx >= CAMP - 1, n = $('rNext'); n.hidden = sv || !r.win || last; $('rNote').textContent = r.why ? `${r.why}。${r.pay ? 'コインは手に入った。' : ''}格納庫で機体を強化するか、設定で難しさを変えて再挑戦できる。` : r.win && r.first && last ? `長い戦いが終わった。${SIDE[save.side].name}の20の作戦を、すべてやりとげた。もう一方の陣営から見ると、戦争は違って見える。` : r.win && r.first && game.idx === 4 ? `戦争は終わったはずだった。次の作戦「${S[5].name}」から、新しい物語が始まる。` : r.win && r.first ? `次の作戦「${S[game.idx + 1].name}」に出撃できる。` : r.win ? '' : r.pay ? 'コインは手に入った。格納庫で機体を強化するか、パイロットを養成してから再挑戦できる。' : '難しければ、設定で難しさを変えられる。'; $('rRetry').classList.toggle('go', n.hidden); $('s-result').classList.toggle('lost', !r.win && !sv); if (r.got && r.got.length) $('rNote').textContent += (($('rNote').textContent ? ' ' : '') + r.got.join('。') + '。'); this.screen('result'); audio.play(r.win ? 'win' : 'lose');
   },
 };
