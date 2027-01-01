@@ -72,7 +72,7 @@
 <section class="screen" id="s-title">
   <header class="logo"><img class="lg-mark" src="data:image/webp;base64,__MARK__" alt=""><div><h1><img src="data:image/webp;base64,__WORD__" alt="ALKALION"></h1><p>銀河戦線<span>アルカリオン</span></p></div></header>
   <div class="lb-top"><div class="lb-side" role="group" aria-label="自分の軍"><button type="button" data-army="republic">共和国</button><button type="button" data-army="empire">帝国</button></div><p class="lb-coin"><b id="lbCoin">0</b>コイン</p></div>
-  <div class="lb-mech"><button type="button" class="lb-ar" data-turn="-1" aria-label="前の機体"></button><div class="lb-name" aria-live="polite"><h2 id="lbName"></h2><p id="lbType"></p></div><button type="button" class="lb-ar" data-turn="1" aria-label="次の機体"></button></div>
+  <div class="lb-mech"><button type="button" class="lb-ar" data-turn="-1" aria-label="前の機体"></button><div class="lb-name" aria-live="polite"><h2 id="lbName"></h2><p id="lbType"></p><button type="button" id="lbBuy" hidden></button></div><button type="button" class="lb-ar" data-turn="1" aria-label="次の機体"></button></div>
   <div class="lb-dock">
     <button type="button" class="lb-crew" id="lbCrew"><i id="lbFace"></i><span><b id="lbPilot"></b><small id="lbFit"></small></span></button>
     <nav class="menu">
@@ -102,8 +102,8 @@
   <button class="back" data-go="title">戻る</button>
   <h2 class="ask">どちらにつく</h2>
   <div class="sides">
-    <button class="pick" data-side-pick="republic"><b>共和国軍</b><span>守る側。1号機から5号機までの機体に乗る。</span></button>
-    <button class="pick" data-side-pick="empire"><b>帝国軍</b><span>攻める側。6号機から10号機までの機体に乗る。</span></button>
+    <button class="pick" data-side-pick="republic"><b>共和国軍</b><span>守る側。最初の機体はスタンダード。コインで、1号機から5号機などを買える。</span></button>
+    <button class="pick" data-side-pick="empire"><b>帝国軍</b><span>攻める側。最初の機体はスタンダード。コインで、6号機から10号機などを買える。</span></button>
   </div>
   <button class="go" id="sideGo" data-go="missions">共和国軍で戦う</button>
 </section>
@@ -124,7 +124,8 @@
     <div class="seg" id="hSub"></div>
     <div id="hTop" hidden></div>
     <div id="hList" class="scroll"></div>
-    <button id="hTry" data-go="try">試し撃ち</button>
+    <div class="h-foot"><div id="hBuy" hidden><button id="hBuyGo" type="button"></button><button id="hBuyNo" type="button">やめる</button></div>
+    <button id="hTry" data-go="try">試し撃ち</button></div>
   </div>
 </section>
 

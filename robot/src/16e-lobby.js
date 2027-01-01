@@ -6,6 +6,7 @@ Object.assign(ui, {
     const S = $('s-title'); for (const b of S.querySelectorAll('[data-turn]')) b.addEventListener('click', () => this.turn(+b.dataset.turn));
     for (const b of S.querySelectorAll('[data-army]')) b.addEventListener('click', () => { if (save.side === b.dataset.army) return; save.side = b.dataset.army; audio.sfx('ok'); this.swapIn(); });
     $('lbCrew').addEventListener('click', () => { audio.sfx('ui'); this.go('hangar'); this.openTab('pilot'); });
+    $('lbBuy').addEventListener('click', () => { if (!this.take()) return; this.lobby(); voice.stop(); voice.play('p' + riderOf(save.side, save.veh), 'sel', { pri: 9 }); });
     // 何もない所を横になぞると、機体が回る
     let x = 0, id = null; S.addEventListener('pointerdown', (e) => { if (e.target.closest('button, .logo')) return; id = e.pointerId; x = e.clientX; this.tp = [e.clientX, e.clientY]; game.held = true; game.spinV = 0; });
     addEventListener('pointermove', (e) => { if (e.pointerId !== id || !game.held) return; const d = (e.clientX - x) * 0.011; x = e.clientX; game.spin = (game.spin || 0) + d; game.spinV = clamp(d * 45, -5, 5); });
@@ -23,7 +24,7 @@ Object.assign(ui, {
   lobby() {
     const S = save.side, V = save.veh, Q = VEH[V], p = (this.lbP = riderOf(S, V)), P = PILOT[p], k = fit(p, Q.cls), c = Math.min(CAMP - 1, save.cleared[S]), done = save.cleared[S] >= CAMP; document.body.dataset.side = S;
     $('lbCoin').textContent = save.money.toLocaleString('ja-JP'); for (const b of document.querySelectorAll('[data-army]')) b.setAttribute('aria-pressed', b.dataset.army === S);
-    const N = $('lbName'); N.replaceChildren(vehName(S, V)); N.classList.toggle('long', vehName(S, V).length > 8); if (FRESH.includes(V)) N.append(newTag()); $('lbType').textContent = `${Q.type}、武器${armN(V)}つ`;
+    const N = $('lbName'); N.replaceChildren(vehName(S, V)); N.classList.toggle('long', vehName(S, V).length > 8); if (FRESH.includes(V)) N.append(newTag()); $('lbType').textContent = `${Q.type}、武器${armN(V)}つ、強さ${shop.power(V)}`; { const no = !shop.has(V), b = $('lbBuy'); b.hidden = !no; $('s-title').classList.toggle('see', no); if (no) { b.textContent = `${yen(shop.price(V))}コインで買う`; b.classList.toggle('poor', save.money < shop.price(V)); } }
     faceOn($('lbFace'), p, gfx.h < 480 ? 58 : gfx.portrait ? (gfx.h < 760 ? 54 : 82) : 104, 0.94); $('lbPilot').textContent = P.name; $('lbFit').textContent = k > 0 ? 'この機体は得意' : k < 0 ? 'この機体は苦手' : P.trait[0]; $('lbCrew').setAttribute('aria-label', `パイロット ${P.name}。格納庫で替える`);
     $('lbNext').textContent = done ? '20の作戦を全部クリア' : `作戦${c + 1}「${MISSIONS[S][c].name}」`;
   },
@@ -34,7 +35,7 @@ Object.assign(ui, {
     for (const b of T.children) b.setAttribute('aria-selected', +b.dataset.st === i); const g = this.stG && GEAR_N[this.stG]; $('stName').textContent = g ? g[0] : P.n; $('stText').textContent = g ? g[1] + '。' : P.d;
     if (!same) { L.dataset.who = i; L.replaceChildren(...P.gear.map((id) => { const b = el('button', 'st-g', GEAR_N[id][0]); b.type = 'button'; b.dataset.gear = id; b.addEventListener('click', () => { game.stage.trickEnd(); this.stW = false; this.stG = this.stG === id ? '' : id; audio.sfx('ui'); this.staff(); }); return b; })); L.scrollTop = 0; } else L.scrollTop = y;
     for (const b of L.children) b.setAttribute('aria-pressed', b.dataset.gear === this.stG);
-    const pk = $('stPick'), on = save.mech === i; $('stPerk').textContent = `担当の効果：${PERK[i]}`; pk.textContent = on ? 'いまの担当' : '担当にする'; pk.setAttribute('aria-pressed', on); pk.onclick = () => { save.mech = i; save.store(); audio.sfx('ui'); this.staff(); };
+    const pk = $('stPick'), on = save.mech === i, mk = 'm' + i, no = !shop.has(mk), c = shop.price(mk); $('stPerk').textContent = `担当の効果：${PERK[i]}${no ? `（いまのコイン ${yen(save.money)}）` : ''}`; pk.textContent = on ? 'いまの担当' : no ? `${yen(c)}コインで雇う` : '担当にする'; pk.classList.toggle('poor', no && save.money < c); pk.setAttribute('aria-pressed', on); pk.onclick = () => { if (no) { const q = shop.buy([mk]); if (q) { audio.sfx('no'); pad.toast(`あと${yen(q)}コイン。作戦、任務、整備のミニゲームでもらえる`); return; } save.mech = i; save.store(); audio.sfx('ready'); pad.toast(`${P.n}を雇った。次の出撃から担当になる`); this.staff(); return; } save.mech = i; save.store(); audio.sfx('ui'); this.staff(); };
     const M = MINI[i], pl = $('stPlay'), us = $('stUse'), pr = miniSum(); pl.textContent = `${M[1]}で遊ぶ`; pl.onclick = () => { game.stage.trickEnd(); audio.sfx('ui'); this.mini(i); }; us.hidden = !g; pk.parentNode.hidden = $('stPerk').hidden = !!g; us.textContent = game.stage.tk ? '使っている' : `${g ? g[0] : ''}を使ってみる`; us.disabled = !!game.stage.tk; us.onclick = () => { game.stage.trick(this.stG, i); this.staff(); game.cut = false; }; $('stPrep').textContent = pr.length ? `次の作戦で効く整備：${pr.join('、')}。` : '';
   },
 });

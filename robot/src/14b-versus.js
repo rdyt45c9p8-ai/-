@@ -32,7 +32,7 @@ const versus = {
   mission() { const C = this.cfg(); return { versus: true, stage: C.stage, name: FORMS[C.form].n + 'の対戦', goal: `${C.need}本先取`, song: 'battle', run: match }; },
   // 準備の画面で選んだ k 番目の機体（0 は自分）。部品と塗装は、保存した組み合わせか、格納庫で付けたもの。印は自分だけに付く
   own(k) {
-    const C = save.vs, side = C.side[k], veh = C.veh[k], s = C.set[k] === '' ? null : save.sets[C.set[k]], q = s && s.side === side && s.veh === veh ? s : { paint: save.paints[veh] || 0, kit: save.kits[veh], look: save.looks[veh], tune: save.tunes[veh] };
+    const C = save.vs, side = C.side[k], veh = (!k || C.two && k === 1) && !shop.has(C.veh[k]) ? 'u0' : C.veh[k], s = C.set[k] === '' ? null : save.sets[C.set[k]], q = s && s.side === side && s.veh === veh ? s : { paint: save.paints[veh] || 0, kit: save.kits[veh], look: save.looks[veh], tune: save.tunes[veh] };
     return { side, veh, paint: q.paint < paintsOf(side, veh).length ? q.paint : 0, kit: q.kit || KIT0, look: q.look || LOOK0, tune: q.tune || TUNE0, mark: k ? null : save.mark, pl: this.pilot(k) };
   },
   // k 番目の機体に乗る人。決めていないCPUには、機体が得意な人が乗る

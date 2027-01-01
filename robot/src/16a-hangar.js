@@ -7,6 +7,7 @@ Object.assign(ui, {
   part: 'a', mcol: 'c', sym: true, cur2: 0, leaf: {},
   initHangar() {
     const T = $('hTabs'); HTABS.forEach(([n, L], i) => { const b = el('button', '', n); b.dataset.tab = i; b.setAttribute('role', 'tab'); b.addEventListener('click', () => { audio.sfx('ui'); this.openTab(this.leaves(i).includes(this.leaf[i]) ? this.leaf[i] : this.leaves(i)[0]); }); T.append(b); void L; });
+    $('hBuyGo').addEventListener('click', () => { if (this.take()) this.refitH(); }); $('hBuyNo').addEventListener('click', () => { shop.drop(); this.look = ''; audio.sfx('ui'); this.refitH(); });
   },
   // いまの機体で開ける小さな項目（特殊車両には、頭、腕、背中の部品がない）
   leaves(i) { const v = save.veh; return HTABS[i][1].filter((k) => (k === 's' ? podsOf(v) > 0 : this.place(k) >= 0 ? this.place(k) < TRIG0[v].length : k.length > 1 || MODS[v])); },
@@ -18,7 +19,7 @@ Object.assign(ui, {
   // コントローラーの LB と RB：小さな項目も順に送る
   stepTab(d) { const A = HTABS.flatMap((_, i) => this.leaves(i)), i = A.indexOf(this.tab); audio.sfx('ui'); this.openTab(A[(i + d + A.length) % A.length]); },
   // 機体を作り直して、一覧も書き直す。light のときは、色えらびの窓が閉じないように一覧はそのままにする
-  refitH(light) { save.store(); game.menu('hangar'); if (light) this.head(); else this.hangar(); },
+  refitH(light) { shop.settle(); save.store(); game.menu('hangar'); if (light) this.head(); else this.hangar(); },
   head() { const N = $('hName'); N.textContent = vehName(save.side, save.veh); if (save.mark.i) N.prepend(markIcon(save.mark, 64)); },
   hangar() {
     const V = save.veh, S = save.side, g0 = HTABS.findIndex((q) => q[1].includes(this.tab)), g = this.leaves(g0).length ? g0 : 0; if (g !== g0) this.tab = 'veh'; this.leaf[g] = this.tab;
@@ -26,7 +27,16 @@ Object.assign(ui, {
     for (const b of $('hTabs').children) { b.setAttribute('aria-selected', +b.dataset.tab === g); b.hidden = !this.leaves(+b.dataset.tab).length; }
     const U = $('hSub'), K = this.leaves(g), arms = K[0] === 'm1', no = K.length < 2 || arms; U.hidden = no; U.replaceChildren(...(no ? [] : K.map((k) => { const b = el('button', '', HSUB[k]); b.dataset.leaf = k; b.setAttribute('aria-pressed', k === this.tab); b.addEventListener('click', () => { audio.sfx('ui'); this.openTab(k); }); return b; })));
     const L = $('hList'), top = L.scrollTop; L.replaceChildren(); $('hTop').hidden = !arms && this.tab !== 'pilot'; $('hTop').replaceChildren(); $('hTop').classList.toggle('crew', this.tab === 'pilot'); if (arms) this.places(V, S); if (this.place(this.tab) >= 0) this.guns(L, V, S, this.place(this.tab)); else if (this.tab.length < 2) this.hPart(L, V); else this['h_' + this.tab](L, V, S);
-    L.scrollTop = this.lt === this.tab ? top : 0; if (this.lt !== this.tab) { const q = L.querySelector('.h-row.sel'); if (q && q.offsetTop + q.offsetHeight > L.offsetTop + L.clientHeight) L.scrollTop = q.offsetTop - L.offsetTop - 6; } this.lt = this.tab;
+    this.cart(); L.scrollTop = this.lt === this.tab ? top : 0; if (this.lt !== this.tab) { const q = L.querySelector('.h-row.sel'); if (q && q.offsetTop + q.offsetHeight > L.offsetTop + L.clientHeight) L.scrollTop = q.offsetTop - L.offsetTop - 6; } this.lt = this.tab;
+  },
+  // ── 買う ── まだ持っていない物の値段の札と、いま仮に付けている物をまとめて買う帯
+  tagOf(v, g, i) { const k = shop.key(v, g, i), n = shop.power(k), x = el('span', 'h-tag'); if (!n) return null; x.append(el('small', '', `強さ${n}`)); if (!shop.got(v, g, i)) x.append(el('em', 'h-price', yen(shop.price(k)))); return x; },
+  cart() {
+    const L = shop.cart(), c = shop.sum(L), B = $('hBuy'), b = $('hBuyGo'), less = c - save.money; B.hidden = !L.length; $('s-hangar').classList.toggle('buying', !!L.length); if (!L.length) return; const w = el('span'); w.append(el('b', '', `${yen(c)}で買う`), el('small', '', `${shop.name(L[0])}${L.length > 1 ? `と、ほか${L.length - 1}つ` : ''}${less > 0 ? `。あと${yen(less)}足りない` : ''}`)); b.replaceChildren(w); b.classList.toggle('poor', less > 0);
+  },
+  // いま見ている物を買って、そのまま付ける
+  take() {
+    const L = shop.cart(), less = L.length ? shop.buy(L) : -1; if (less) { if (less > 0) { audio.sfx('no'); pad.toast(`あと${yen(less)}コイン。作戦、任務、整備のミニゲームでもらえる`); } return false; } if (save.see) { const v = save.see.v, F = save.fit; save.veh = v; save.fit = F; } shop.settle(); save.store(); audio.sfx('ready'); pad.toast(L.length > 1 ? `${L.length}つ買った` : `${shop.name(L[0])}を買った`); return true;
   },
   // ── 部品：1行の項目、色の見本、選ぶボタンの並び ──
   opt(L, on, name, note, f, extra, pre) { const b = el('button', 'h-row' + (on ? ' sel' : '') + (pre && pre.nodeType ? ' pic' : '')); if (pre) b.append(pre.nodeType ? pre : el('span', 'h-no', pre)); const w = el('span', 'h-t'); w.append(el('b', '', name), el('small', '', note)); b.append(w); if (extra) b.append(extra); b.addEventListener('click', f); L.append(b); return b; },
@@ -43,7 +53,7 @@ Object.assign(ui, {
   pal() { const L = paintsOf(save.side, save.veh), p = L[save.paint] || L[0]; return dyed({ w: UNIT[save.veh] ? UNIT[save.veh].pal.w : SIDE[save.side].beam, ...p }, save.look); },
   hueOf(k) { return k === 'mk' ? save.mark.c : k === 'mkc' ? save.mark.kc : this.pal()[k]; },
   // ── 機体・武器・部品・強化 ──
-  h_veh(L, V, S) { let cls = ''; vehsOf(S).forEach((k) => { const Q = VEH[k], c = Q.K.king ? 'X' : Q.cls; if (c !== cls) { cls = c; this.sep(L, CLS[cls].join('。')); } const x = el('span', 'h-bar'); ['装甲', '速さ', '火力'].forEach((n, j) => { const r = el('span', '', n), p = el('span', 'pips'); for (let q = 0; q < 5; q++) p.append(el('i', q < Q.bar[j] ? 'on' : '')); r.append(p); x.append(r); }); { const r = el('span', '', '武器'); r.append(el('b', 'h-num', String(armN(k)))); x.append(r); } this.opt(L, V === k, vehName(S, k), Q.note, () => { save.veh = k; this.look = ''; audio.sfx('reload'); this.refitH(); }, x, ((q) => { if (FRESH.includes(k)) q.append(newTag()); return q; })(this.pic(k, 'f', 0, 54, 72, true, S))).querySelector('b').append(el('i', 'h-type', Q.type)); }); },
+  h_veh(L, V, S) { let cls = ''; vehsOf(S).forEach((k) => { const Q = VEH[k], c = Q.K.king ? 'X' : Q.cls; if (c !== cls) { cls = c; this.sep(L, CLS[cls].join('。')); } const x = el('span', 'h-bar'); ['装甲', '速さ', '火力'].forEach((n, j) => { const r = el('span', '', n), p = el('span', 'pips'); for (let q = 0; q < 5; q++) p.append(el('i', q < Q.bar[j] ? 'on' : '')); r.append(p); x.append(r); }); { const r = el('span', '', '強さ'); r.append(el('b', 'h-num', String(shop.power(k)))); x.append(r); } if (!shop.has(k)) x.append(el('em', 'h-price', yen(shop.price(k)))); this.opt(L, V === k, vehName(S, k), Q.note, () => { save.veh = k; this.look = ''; audio.sfx('reload'); this.refitH(); }, x, ((q) => { if (FRESH.includes(k)) q.append(newTag()); return q; })(this.pic(k, 'f', 0, 54, 72, true, S))).querySelector('b').append(el('i', 'h-type', Q.type)); }); },
   // ── パイロット：上に7人の顔、下に選んだ人の能力と養成 ──
   faces(box, S, now, f) { for (const p of crewMine(S)) { const b = el('button', 'pl-f' + (p === now ? ' sel' : '')); b.setAttribute('aria-pressed', p === now); b.setAttribute('aria-label', PILOT[p].name); b.append(faceOn(el('i'), p, 48, 0.94), el('b', PILOT[p].s.length > 4 ? 'long' : '', PILOT[p].s)); b.addEventListener('click', () => f(p)); box.append(b); } },
   h_pilot(L, V, S) {
@@ -68,11 +78,11 @@ Object.assign(ui, {
   },
   // 1か所に付ける武器を選ぶ。ほかの場所に付いているものを選ぶと、2つが入れ替わる
   guns(L, V, S, at) {
-    const K = save.kit, w = gunsOf(V, K), M = MODS[V], put = (i) => { const n = [...w], j = n.indexOf(i); if (j >= 0) { if (!okAt(V, j, n[at])) { audio.sfx('no'); return; } n[j] = n[at]; } n[at] = i; K.w = n.every((q, x) => q === GUN0[V][x]) ? null : n; this.look = armsOf(S, V, K)[at]; audio.sfx('reload'); this.refitH(); };
-    for (let i = 0; i < (M ? KITN.w : 5); i++) { if (M && i === 5) this.sep(L, 'カタログの武器。どの機体にも付く'); if (!okAt(V, at, i)) continue; const W = WPN[M ? wId(V, i) : (ARMS[V] || ARMS[S])[i]], j = w.indexOf(i), b = this.opt(L, j === at, W.name, W.note, () => put(i), j >= 0 && j !== at ? el('em', 'w-in', this.spot(V, j)) : null, M ? this.art(V, i, 90, 50) : null); if (W.no) b.querySelector('b').append(el('i', 'h-type', W.no)); if (W.both) b.querySelector('b').append(el('i', 'h-type', '両手')); }
-    if (K.w) { const R = el('div', 'h-acts'); R.append(this.act('もとの武器に戻す', () => { K.w = null; this.look = armsOf(S, V, K)[at]; audio.sfx('reload'); this.refitH(); })); L.append(R); }
+    const K = save.kit, w = gunsOf(V, K), M = MODS[V], put = (i) => { const n = [...w], j = n.indexOf(i); if (j >= 0) { if (!okAt(V, j, n[at])) { audio.sfx('no'); return; } n[j] = n[at]; } n[at] = i; shop.edit((q) => { q.w = n.every((y, x) => y === GUN0[V][x]) ? null : n; }); this.look = armsOf(S, V, save.kit)[at]; audio.sfx('reload'); this.refitH(); };
+    for (let i = 0; i < (M ? KITN.w : 5); i++) { if (M && i === 5) this.sep(L, 'カタログの武器。どの機体にも付く'); if (!okAt(V, at, i)) continue; const W = WPN[M ? wId(V, i) : (ARMS[V] || ARMS[S])[i]], j = w.indexOf(i), b = this.opt(L, j === at, W.name, W.note, () => put(i), j >= 0 && j !== at ? el('em', 'w-in', this.spot(V, j)) : this.tagOf(V, 'w', i), M ? this.art(V, i, 90, 50) : null); if (W.no) b.querySelector('b').append(el('i', 'h-type', W.no)); if (W.both) b.querySelector('b').append(el('i', 'h-type', '両手')); }
+    if (K.w) { const R = el('div', 'h-acts'); R.append(this.act('もとの武器に戻す', () => { shop.edit((q) => { q.w = null; }); this.look = armsOf(S, V, save.kit)[at]; audio.sfx('reload'); this.refitH(); })); L.append(R); }
   },
-  hPart(L, V) { const g = this.tab; MODS[V][g].forEach((q, i) => { if (i === 5) this.sep(L, 'カタログの部品。どの機体にも付く'); const b = this.opt(L, (save.kit[g] || 0) === i, q.n, q.t, () => { save.kit[g] = i; audio.sfx('reload'); this.refitH(); }, null, i < 5 ? this.pic(V, g, i, 90, 50) : this.pic('cat', g, i - 5, 90, 50)); if (q.no) b.querySelector('b').append(el('i', 'h-type', q.no)); }); },
+  hPart(L, V) { const g = this.tab; MODS[V][g].forEach((q, i) => { if (i === 5) this.sep(L, 'カタログの部品。どの機体にも付く'); const b = this.opt(L, (save.kit[g] || 0) === i, q.n, q.t, () => { shop.edit((K) => { K[g] = i; }); audio.sfx('reload'); this.refitH(); }, this.tagOf(V, g, i), i < 5 ? this.pic(V, g, i, 90, 50) : this.pic('cat', g, i - 5, 90, 50)); if (q.no) b.querySelector('b').append(el('i', 'h-type', q.no)); }); },
   h_up(L) { for (const k in UPS) { const l = save.up[k], cost = upCost(l), x = el('span', 'h-up'), p = el('span', 'pips'); for (let i = 0; i < 5; i++) p.append(el('i', i < l ? 'on' : '')); x.append(p, el('em', '', l >= 5 ? '最大' : cost.toLocaleString('ja-JP'))); const b = this.opt(L, false, UPS[k][0], UPS[k][1], () => { if (l >= 5 || save.money < cost) { audio.sfx('no'); return; } save.money -= cost; save.up[k]++; audio.sfx('ok'); save.store(); this.hangar(); }, x); b.classList.toggle('poor', l < 5 && save.money < cost); } },
   // ── 調整：どちらかを上げると、もう一方が下がる ──
   h_tune(L) {
@@ -124,9 +134,9 @@ Object.assign(ui, {
   // ── 保存：機体、部品、塗装、調整をまとめて8つまで ──
   h_set(L) {
     save.sets.forEach((q, i) => {
-      const r = el('div', 's-row'), now = { side: save.side, veh: save.veh, paint: save.paint, kit: { ...save.kit }, look: fixLook(save.look), tune: [...save.tune] }, keep = () => { save.sets[i] = now; this.armed = -1; audio.sfx('ok'); save.store(); this.hangar(); pad.toast(`${i + 1}番に保存した`); };
+      const r = el('div', 's-row'), now = { side: save.side, veh: save.veh, paint: save.paint, kit: { ...save.kit }, look: fixLook(save.look), tune: [...save.tune] }, keep = () => { if (shop.cart().length) { audio.sfx('no'); pad.toast('まだ買っていない物が付いている。買ってから保存する'); return; } save.sets[i] = now; this.armed = -1; audio.sfx('ok'); save.store(); this.hangar(); pad.toast(`${i + 1}番に保存した`); };
       if (!q) { this.opt(r, false, '空き', '今の機体をここに保存する', keep, null, String(i + 1)).classList.add('empty'); L.append(r); return; }
-      const P = paintsOf(q.side, q.veh), p = P[q.paint] || P[0], t = q.tune.some(Boolean); this.opt(r, JSON.stringify(q) === JSON.stringify(now), vehName(q.side, q.veh), `${SIDE[q.side].short}　${lookTag(q.look) ? '自分の色' : p.name}${t ? '　調整あり' : ''}`, () => { if (!vehsOf(q.side).includes(q.veh)) { audio.sfx('no'); pad.toast('ソブリンは、管理者だけが乗れる'); return; } save.side = q.side; save.veh = q.veh; save.paint = q.paint; save.kits[q.veh] = { ...q.kit }; save.looks[q.veh] = fixLook(q.look); save.tunes[q.veh] = [...q.tune]; document.body.dataset.side = q.side; this.look = ''; this.armed = -1; audio.sfx('reload'); this.refitH(); }, this.sw(dyed(p, q.look)), String(i + 1));
+      const P = paintsOf(q.side, q.veh), p = P[q.paint] || P[0], t = q.tune.some(Boolean); this.opt(r, JSON.stringify(q) === JSON.stringify(now), vehName(q.side, q.veh), `${SIDE[q.side].short}　${lookTag(q.look) ? '自分の色' : p.name}${t ? '　調整あり' : ''}`, () => { if (!vehsOf(q.side).includes(q.veh)) { audio.sfx('no'); pad.toast('ソブリンは、管理者だけが乗れる'); return; } save.side = q.side; save.veh = q.veh; save.paint = q.paint; shop.edit((K) => { Object.assign(K, q.kit); }); save.looks[q.veh] = fixLook(q.look); save.tunes[q.veh] = [...q.tune]; document.body.dataset.side = q.side; this.look = ''; this.armed = -1; audio.sfx('reload'); this.refitH(); }, this.sw(dyed(p, q.look)), String(i + 1));
       const a = this.armed === i, b = el('button', 's-over' + (a ? ' sure' : ''), a ? 'もう一度で上書き' : '上書き'); b.addEventListener('click', () => { if (a) keep(); else { this.armed = i; audio.sfx('ui'); this.hangar(); } }); r.append(b); L.append(r);
     });
     L.append(el('p', 'v-how', '保存した組み合わせは、対戦の機体えらびにも出てくる。印は全部の機体で同じものを使う。'));

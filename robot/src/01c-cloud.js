@@ -57,7 +57,7 @@ const cloud = {
   fail(r) { if (r.s === 404 || r.s === 400) { this.code = ''; this.rev = 0; this.off = true; this.keep(); this.mark('gone'); return; } this.mark('net'); this.soon(r.s === 429 ? 60000 : 30000); },
   // サーバーの記録のほうが新しい。ここで変えていなければそのまま使い、両方で変えていれば、進んだほうを残して1つにする
   take(q) {
-    const d = save.clean(q.d); if (!d) return; const mine = this.dirty && !this.fresh, a = mine ? this.body() : null, adm = q.adm || (a && a.adm) || ''; this.put(a && a.d ? this.join(save.clean(a.d), d, this.t > (q.at || 0)) : d, adm); this.rev = q.rev; if (!a) { this.h = this.hash(); this.t = q.at || 0; if (this.fresh) this.news = 'クラウドから、記録を戻した'; } this.fresh = false; this.keep();
+    const d = save.clean(q.d); if (!d) return; if (!d.own && save.own) d.own = [...new Set([...shop.from(d), ...save.own])]; /* 古い版のページが送った記録には、買った物が入っていない */ const mine = this.dirty && !this.fresh, a = mine ? this.body() : null, adm = q.adm || (a && a.adm) || ''; this.put(a && a.d ? this.join(save.clean(a.d), d, this.t > (q.at || 0)) : d, adm); this.rev = q.rev; if (!a) { this.h = this.hash(); this.t = q.at || 0; if (this.fresh) this.news = 'クラウドから、記録を戻した'; } this.fresh = false; this.keep();
   },
   put(d, adm) { const q = save.opt.quality, me = save.id; save.reset(); save.load(d); save.id = save.id || me; save.opt.quality = q; admin.take(adm); const k = save.hook; save.hook = null; save.store(); save.hook = k; if (ui.ready) ui.reload(); },
   join(a, b, mineNew) {
@@ -65,7 +65,7 @@ const cloud = {
     for (const k of ['kits', 'paints', 'looks', 'tunes', 'vehs', 'crew']) o[k] = { ...O[k], ...N[k] }; o.cleared = top(a.cleared, b.cleared); o.up = top(a.up, b.up); o.mini = top(a.mini, b.mini); o.prep = { ...N.prep }; o.money = Math.max(a.money, b.money); o.survival = Math.max(a.survival, b.survival);
     o.best = { ...a.best }; for (const k in b.best) if (!o.best[k] || R.indexOf(b.best[k]) > R.indexOf(o.best[k])) o.best[k] = b.best[k];
     o.train = { ...a.train }; for (const p in b.train) o.train[p] = Array.isArray(o.train[p]) && Array.isArray(b.train[p]) ? b.train[p].map((v, i) => Math.max(v, o.train[p][i] || 0)) : b.train[p];
-    o.id = b.id || a.id; for (const k of ['lord', 'gifts', 'ach', 'giants']) o[k] = [...new Set([...(a[k] || []), ...(b[k] || [])])]; o.sets = Array.from({ length: Math.max(SLOTS, (a.sets || []).length, (b.sets || []).length) }, (_, i) => (N.sets || [])[i] || (O.sets || [])[i] || null); return o;
+    o.id = b.id || a.id; o.own = [...new Set([...(a.own || shop.from(a)), ...(b.own || shop.from(b))])]; for (const k of ['lord', 'gifts', 'ach', 'giants']) o[k] = [...new Set([...(a[k] || []), ...(b[k] || [])])]; o.sets = Array.from({ length: Math.max(SLOTS, (a.sets || []).length, (b.sets || []).length) }, (_, i) => (N.sets || [])[i] || (O.sets || [])[i] || null); return o;
   },
   // 引きつぎコードを使う。いまの記録は、コードの記録に置きかわる。できないときは理由を返す
   use(t) {
