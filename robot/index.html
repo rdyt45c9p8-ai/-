@@ -4826,12 +4826,14 @@ admin.load();
 // ───────── クラウド保存：記録と管理者の印を、サーバーにも置く。ログインはない ─────────
 // 記録を開く鍵は、16文字の「引きつぎコード」。サーバーの側は site/src/save.ts。
 // サーバー付きのページでは自動で始まる。index.html だけを開いたときは、本人が始めるか、コードを入れたときだけ通信する
+// 記録を預けるサーバー。遊ぶページ（WEB_PAGE）とは別の場所にある
+const CLOUD_HOST = 'https://arkaion.higgsfield.app/';
 const CLOUD_KEY = 'arkaion-cloud-v1', CODE_ABC = '0-9A-HJKMNP-TV-Z', PROG = (s) => !!(s.money || s.survival || Object.values(s.cleared || {}).some(Boolean) || Object.values(s.up || {}).some(Boolean));
 const cloud = {
   // st：'' 何もしていない、ok 保存した、go 通信中、net つながらない、gone コードが使えなくなった。rev：最後に合わせた記録の番号、h：そのときの中身、t：最後に変えた時刻
   code: '', rev: 0, h: '', t: 0, off: false, st: '', at: 0, offer: '', news: '', fresh: false, run: null, wait: 0, last: 0,
   get home() { return !!RELAY.el; },
-  get url() { return this.home ? location.origin + '/save' : net.kind() === 'room' ? '' : WEB_PAGE + 'save'; },
+  get url() { return this.home ? location.origin + '/save' : net.kind() === 'room' ? '' : CLOUD_HOST + 'save'; },
   get on() { return !!this.url && !this.off && (this.home || !!this.code); },
   get busy() { return ui.ready && (game.state !== 'menu' || net.phase !== 'off'); },
   get show() { return this.code.replace(/(.{4})(?=.)/g, '$1-'); },
