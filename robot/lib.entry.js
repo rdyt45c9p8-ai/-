@@ -3,7 +3,7 @@ export {
   ACESFilmicToneMapping, AdditiveBlending, AmbientLight, BackSide, Bone, Box3, BoxGeometry, BufferAttribute, BufferGeometry,
   CanvasTexture, CatmullRomCurve3, Color, ConeGeometry, CustomBlending, CylinderGeometry, CircleGeometry, OctahedronGeometry, PointsMaterial, DataTexture, DirectionalLight, DoubleSide,
   DynamicDrawUsage, EquirectangularReflectionMapping, Euler, ExtrudeGeometry, Fog, FrontSide, Group, HalfFloatType, HemisphereLight,
-  IcosahedronGeometry, InstancedBufferAttribute, InstancedBufferGeometry, InstancedMesh, LinearFilter,
+  IcosahedronGeometry, DodecahedronGeometry, InstancedBufferAttribute, InstancedBufferGeometry, InstancedMesh, LinearFilter,
   LinearMipmapLinearFilter, LineBasicMaterial, LineSegments, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, MeshStandardMaterial,
   NearestFilter, NoColorSpace, NormalBlending, Object3D, OneFactor, OneMinusSrcAlphaFactor,
   PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, PointLight, Points, Quaternion, RepeatWrapping, RingGeometry,

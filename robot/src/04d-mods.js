@@ -281,7 +281,7 @@ const vehModel = (side, v, paint = 0, kit = {}, look = null) => {
 };
 // 調整の効果を、部品の効果に重ねる（1つ上げるごとに、よくなる所と悪くなる所がある）
 const tuned = (M, t) => { if (!t || !t.some(Boolean)) return M; const [w, f, e] = t, m = { ...M }; m.hp *= 1 + w * 0.07; m.poise *= 1 + w * 0.08; m.walk *= 1 - w * 0.06; m.boost *= 1 - w * 0.06; m.dashV *= 1 - w * 0.03; m.fire = 1 + f * 0.06; m.slash = 1 - f * 0.1; m.en *= 1 + e * 0.12; m.regen *= 1 - e * 0.13; return m; };
-const KIT0 = { o: 0, a: 0, s: 0, b: 0, w: null };
+const KIT0 = { o: 0, a: 0, s: 0, b: 0, e: 0, w: null };
 // 武器の数と、それぞれを撃つ引き金（TRIG0：0=メイン、1=サブ、2=肩）は機体ごとに違う。設計図の機体は、1つめを右手、2つめを左手に持ち、3つめからは背中と腰に積む
 const TRIG0 = { u0: [0, 1], u1: [0, 1], u2: [0], u3: [0, 1, 0], u4: [0, 1], u5: [0, 1], u6: [0, 1, 0, 1], u7: [0, 1], u8: [0, 1], u9: [0, 1], u10: [0, 1], u11: [0, 1, 0, 1, 0, 1], u12: [0], u13: [0], u14: [0, 1], ace: [0, 1, 2], tank: [0, 0, 1, 2], jet: [0, 1], spider: [0, 1, 2], wheel: [0, 1], titan: [0, 1, 1, 2, 2] };
 // 設計図の機体が、続けて使える肩の装備の数
@@ -294,8 +294,8 @@ const okAt = (v, at, i) => !MODS[v] || at < 2 || !(WPN[wId(v, i)].both || WPN[wI
 const gunsOf = (v, kit) => { const D = GUN0[v], N = MODS[v] ? KITN.w : 5, w = kit && kit.w; return w && w.length === D.length && w.every((i, at) => i < N && okAt(v, at, i)) ? w : D; };
 // 敵と味方の部品はでたらめに選ぶ。武器は、もとの武器とカタログの武器をまぜる。近くでしか使えない武器だけにはしない
 const randKit = (v) => {
-  const r = (n) => (Math.random() * n) | 0, g = () => (Math.random() < 0.4 ? 5 + r(KITN.w - 5) : r(5)), far = (i) => { const W = WPN[wId(v, i)]; return W.k !== 'melee' && W.rng[1] >= 100; }, w = []; if (!MODS[v]) return { o: 0, a: 0, s: 0, b: 0, w: null };
+  const r = (n) => (Math.random() * n) | 0, g = () => (Math.random() < 0.4 ? 5 + r(KITN.w - 5) : r(5)), far = (i) => { const W = WPN[wId(v, i)]; return W.k !== 'melee' && W.rng[1] >= 100; }, w = []; if (!MODS[v]) return KIT0;
   // 格闘だけの機体は、もとの剣のまま
   const n = GUN0[v].length, own = VEH[v].cut; for (let k = 0; k < 60 && !own; k++) { w.length = 0; for (let at = 0; at < n; at++) { let i = g(); for (let q = 0; q < 40 && (w.includes(i) || !okAt(v, at, i)); q++) i = g(); w.push(i); } if (w.some(far)) break; }
-  return { o: r(KITN.o), a: r(KITN.a), s: r(KITN.s), b: r(KITN.b), w: own ? null : w };
+  return { o: r(KITN.o), a: r(KITN.a), s: r(KITN.s), b: r(KITN.b), e: 1 + r(14), w: own ? null : w };
 };

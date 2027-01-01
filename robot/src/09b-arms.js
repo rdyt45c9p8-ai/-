@@ -13,7 +13,7 @@ const WPN = {
   wave: { name: '衝撃波砲', s: '衝撃波', note: '敵を押し返し、飛んでくる弾も消す', k: 'wave', ammo: 3, rt: 2.8, cd: 0.7, dmg: 130, st: 150, free: 1, rng: [0, 60], ai: 1.6 },
   chain: { name: '連鎖電撃', s: '電撃', note: '左手から放つ。近くの敵へ次々に飛び移る', k: 'chain', ammo: 60, rt: 0.075, cd: 0.1, dmg: 18, st: 9, auto: 1, rng: [0, 78], ai: 1.6 },
   cannon: { name: '肩部ビームキャノン', s: 'キャノン', note: '足を止めて、2本の太いビームを撃つ', k: 'cannon', ammo: 1, rt: 7.5, cd: 0.5, wind: 0.5, spd: 470, dmg: 170, st: 100, w: 4.6, len: 46, splash: 9, free: 1, rng: [30, 190], ai: 1 },
-  drone: { name: '攻撃ドローン', s: 'ドローン', note: '4機が離れて敵を囲み、撃ち続ける', k: 'drone', ammo: 1, rt: 13, cd: 0.4, dmg: 25, free: 1, rng: [0, 170], ai: 1 },
+  drone: { name: '攻撃ドローン', s: 'ドローン', note: '4機が離れて敵を囲み、撃ち続ける', k: 'drone', dr: 3, ammo: 1, rt: 13, cd: 0.4, dmg: 25, free: 1, rng: [0, 170], ai: 1 },
   // サンドレイ（ホバー戦車）
   shell: { name: '主砲', s: '主砲', note: '重い一発。着弾のまわりも巻きこむ', k: 'gun', ammo: 5, rt: 1.5, cd: 0.85, spd: 330, dmg: 185, st: 95, w: 2.4, len: 12, splash: 9, turn: 0.4, sfx: 'bazooka', kick: 16, rng: [0, 200], ai: 2 },
   coax: { name: '同軸機関砲', s: '機関砲', note: '主砲のとなりから撃ち続ける', k: 'gun', ammo: 80, rt: 0.075, cd: 0.07, spd: 340, dmg: 16, st: 7, w: 0.62, len: 9, spread: 0.018, turn: 0.35, sfx: 'gat', shell: 1, auto: 1, rng: [0, 130], ai: 1.6 },
@@ -105,7 +105,6 @@ const FIRE = {
   },
   // 足を止めて撃つ大砲
   cannon(m, W, A) { m.shot = false; m.cw = W; m.ca = A.id; m.set('cannon'); audio.sfx('charge', m.center, W.wind > 0.8 ? 2 : 1); },
-  drone(m, W) { for (let i = 0; i < (W.N || 4); i++) m.drones.push({ p: m.center.clone().add(_v0.set(randS(3), 5, randS(3))), i, t: 0, cd: 0.7 + i * 0.16, n: W.sn || 6, T: W.dT || 9, sz: W.sz || 1, mk: W.mk, d: V3(0, 0, 1), dmg: W.dmg }); audio.sfx('dash', m.center); },
   // 前へ広がりながら進む衝撃波
   wave(m, W, A) {
     mount(m, A.id); const P = power(m), d = V3().subVectors(m.aim, m.muz).normalize(), hit = new Set(); audio.sfx('wave', m.muz); m.kick(A, 1.2); m.vel.x -= d.x * 14; m.vel.z -= d.z * 14; if (m.player) game.shake(0.4, m); fx.dust(m.pos, 1.2); let q = 0;

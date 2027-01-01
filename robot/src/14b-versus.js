@@ -19,7 +19,7 @@ const ODDS = { hp: 2.1, dmg: 1.75 };
 const strongKits = {}, strongKit = (v) => {
   if (!MODS[v]) return KIT0; if (strongKits[v]) return strongKits[v]; const P = (g, i) => (shop.stock(v, g, i) ? 0 : shop.power(shop.key(v, g, i))), top = (g) => { let b = 0; MODS[v][g].forEach((_, i) => { if (P(g, i) > P(g, b)) b = i; }); return b; }, w = [];
   if (!VEH[v].cut) GUN0[v].forEach((_, at) => { let b = -1; for (let i = 0; i < KITN.w; i++) { if (w.includes(i) || !okAt(v, at, i)) continue; const W = WPN[wId(v, i)]; if (!at && (W.k === 'melee' || W.rng[1] < 100)) continue; if (b < 0 || P('w', i) > P('w', b)) b = i; } w.push(b); });
-  return (strongKits[v] = { o: top('o'), a: top('a'), s: podsOf(v) ? top('s') : 0, b: top('b'), w: w.length ? w : null });
+  return (strongKits[v] = { o: top('o'), a: top('a'), s: podsOf(v) ? top('s') : 0, b: top('b'), e: Array.from({ length: 14 }, (_, i) => i + 1).reduce((a, i) => (shop.power('dr' + i) > shop.power('dr' + a) ? i : a), 1), w: w.length ? w : null });
 };
 const versus = {
   // いま効いている設定。部屋に入った側は、作った側が決めた値を使う

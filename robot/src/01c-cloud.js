@@ -65,7 +65,7 @@ const cloud = {
     for (const k of ['kits', 'paints', 'looks', 'tunes', 'vehs', 'crew']) o[k] = { ...O[k], ...N[k] }; o.cleared = top(a.cleared, b.cleared); o.up = top(a.up, b.up); o.mini = top(a.mini, b.mini); o.prep = { ...N.prep }; o.money = Math.max(a.money, b.money); o.survival = Math.max(a.survival, b.survival);
     o.best = { ...a.best }; for (const k in b.best) if (!o.best[k] || R.indexOf(b.best[k]) > R.indexOf(o.best[k])) o.best[k] = b.best[k];
     o.train = { ...a.train }; for (const p in b.train) o.train[p] = Array.isArray(o.train[p]) && Array.isArray(b.train[p]) ? b.train[p].map((v, i) => Math.max(v, o.train[p][i] || 0)) : b.train[p];
-    o.id = b.id || a.id; o.own = [...new Set([...(a.own || shop.from(a)), ...(b.own || shop.from(b))])]; for (const k of ['lord', 'gifts', 'ach', 'giants']) o[k] = [...new Set([...(a[k] || []), ...(b[k] || [])])]; o.sets = Array.from({ length: Math.max(SLOTS, (a.sets || []).length, (b.sets || []).length) }, (_, i) => (N.sets || [])[i] || (O.sets || [])[i] || null); return o;
+    o.id = b.id || a.id; o.dv = a.dv && b.dv ? 1 : 0; o.own = [...new Set([...(a.own || shop.from(a)), ...(b.own || shop.from(b))])]; for (const k of ['lord', 'gifts', 'ach', 'giants']) o[k] = [...new Set([...(a[k] || []), ...(b[k] || [])])]; o.sets = Array.from({ length: Math.max(SLOTS, (a.sets || []).length, (b.sets || []).length) }, (_, i) => (N.sets || [])[i] || (O.sets || [])[i] || null); return o;
   },
   // 引きつぎコードを使う。いまの記録は、コードの記録に置きかわる。できないときは理由を返す
   use(t) {

@@ -39,7 +39,7 @@ Object.assign(Mech.prototype, {
     if (c.pod && this.podOk && !['drop', 'ult', 'awaken', 'fly', 'down'].includes(this.state)) this.usePod();
   },
   usePod() {
-    const S = this.pod; this.podN = Math.max(0, this.podN - 1); this.podG = 0.7; if (!(this.podT > 0)) this.podT = S.cd * this.mod.pod; if (!this.net) this.sideD = pick([-1, 1]); this.tell('p', this.sideD); if (S.k !== 'camo' && S.k !== 'jam' && S.k !== 'mark') this.lastShot = this.t; if (this.player) this.gain(3); FIRE[S.k](this, { ...S, n: S.num, cd: 0 }, { id: 'pod', sub: S.burst ? 0 : 1 });
+    const S = this.pod; if (S.k === 'drone' && this.player && !droneOf(this.veh, this.kit)) { this.podG = 1; this.hud.note('飛ばすドローンがない。格納庫の「ドローン」で買う'); audio.sfx('no'); return; } this.podN = Math.max(0, this.podN - 1); this.podG = 0.7; if (!(this.podT > 0)) this.podT = S.cd * this.mod.pod; if (!this.net) this.sideD = pick([-1, 1]); this.tell('p', this.sideD); if (S.k !== 'camo' && S.k !== 'jam' && S.k !== 'mark') this.lastShot = this.t; if (this.player) this.gain(3); FIRE[S.k](this, { ...S, n: S.num, cd: 0 }, { id: 'pod', sub: S.burst ? 0 : 1 });
   },
 });
 const WINCH = { spd: 270, dmg: 70, st: 50 }, LEFT = ['foreL', [0, -2.4, 0.3], [0, -5.2, 0.3]];

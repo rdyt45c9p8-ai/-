@@ -86,14 +86,14 @@ class Mech {
   launch(p, px, pz) { if (this.net || this.K.fixed) return; if (this.kind === 'heavy' || this.K.heavy) return this.stagger(this.K.heavy ? 0.8 : 1.3, null); const l = hyp(px, pz) || 1; this.poise = 0; this.set('fly'); this.ground = false; this.pos.y += 1; this.vel.set((-px / l) * p, 22 + p * 0.12, (-pz / l) * p); }
   overheat() { this.en = 0; this.heat = true; this.boosting = false; this.guard = false; if (this.player) { audio.sfx('overheat'); this.hud.note('オーバーヒート'); } }
   die(o = {}) {
-    if (!this.alive) return; this.tell('K', this.wire ? game.vs.round : 0, o.src && o.src.no >= 0 ? o.src.no : -1); this.alive = false; this.part.alive = false; this.set('dead'); this.boosting = false; this.deathT = o.quick ? 0.01 : this.player ? 1.3 : this.ace ? 2.2 : rand(0.15, 0.5); this.rig.setBlades(false, 1); game.onKill(this, o);
+    if (!this.alive) return; this.tell('K', this.wire ? game.vs.round : 0, o.src && o.src.no >= 0 ? o.src.no : -1); this.alive = false; this.part.alive = false; this.cutDrones(true); this.set('dead'); this.boosting = false; this.deathT = o.quick ? 0.01 : this.player ? 1.3 : this.ace ? 2.2 : rand(0.15, 0.5); this.rig.setBlades(false, 1); game.onKill(this, o);
   }
   explode() {
     this.gone = true; const k = this.K.boom ? this.K.boom : this.kind === 'heavy' || this.kind === 'turret' ? 1.7 : this.ace ? 2.1 : 1.25, p = _v3.copy(this.center); fx.boom(p, k); audio.sfx(k > 1.5 ? 'bigboom' : 'boom', p, 1.2); game.quake(p, 1.4, 160, 0.1, 1); game.stage.blast(p, 16 * k, 160 * k);
     const names = Object.keys(this.model.chunks).filter((n) => this.model.chunks[n].boundingSphere.radius > 0.9); for (const n of names.slice(0, 15)) { const b = this.rig.bone(n), m = new THREE.Mesh(this.model.chunks[n], burntMat()); b.matrixWorld.decompose(m.position, m.quaternion, m.scale); const s = m.scale.x; if (s < 0.05) continue; m.castShadow = true; scene.add(m); _v0.subVectors(m.position, p).normalize(); fx.parts.push({ m, s, r: this.model.chunks[n].boundingSphere.radius, life: rand(3, 5.5), v: V3(_v0.x * rand(12, 34) + this.vel.x * 0.4, rand(10, 40), _v0.z * rand(12, 34) + this.vel.z * 0.4), w: V3(randS(5), randS(5), randS(5)) }); }
     this.dispose();
   }
-  dispose() { if (this.ob) this.ob.alive = false; this.rig.dispose(); if (this.ribbon) { this.ribbon.dispose(); this.ribbon = null; } this.gone = true; }
+  dispose() { this.cutDrones(); if (this.ob) this.ob.alive = false; this.rig.dispose(); if (this.ribbon) { this.ribbon.dispose(); this.ribbon = null; } this.gone = true; }
 
   // ── 毎フレーム ──
   update(dt) {
@@ -140,7 +140,7 @@ class Mech {
       if (this.pos.y <= f) { if (!this.ground && vy0 < -6) { this.landV = clamp(-vy0 / 50, 0.25, 1); audio.sfx('land', this.pos, clamp(-vy0 / 60, 0.3, 1)); fx.dust(this.pos, 0.7 + this.landV); if (this.player) game.shake(0.15 + this.landV * 0.35, this); if (ob && ob.hp < 120) S.damageOb(ob, 999); } this.pos.y = f; if (this.vel.y < 0) this.vel.y = 0; this.ground = !K.fly; } else if (this.pos.y > f + 0.6) this.ground = false; else if (this.ground) this.pos.y = f;
       if (this.pos.y > f + 130) { this.pos.y = f + 130; this.vel.y = Math.min(0, this.vel.y); }
     }
-    this.animate(dt, pose); this.syncPart(); if (this.drones.length) this.updateDrones(dt);
+    this.animate(dt, pose); this.syncPart(); if (this.man || this.drones.length) this.updateDrones(dt);
   }
   brake(dt, k, gv) { this.vel.x = damp(this.vel.x, 0, k, dt); this.vel.z = damp(this.vel.z, 0, k, dt); if (!this.ground) this.vel.y -= gv * dt; else this.vel.y = 0; }
   useEn(v) { if (this.awake > 0) v *= 0.25; if (!this.ace) return; this.en -= v; this.enWait = 0.3; if (this.en <= 0) this.overheat(); }
@@ -150,11 +150,6 @@ class Mech {
     fx.add({ x: this.center.x - x * 3, y: this.center.y, z: this.center.z - z * 3, life: 0.22, s0: 6, s1: 20, cell: 3, c: this.beamC, k: 1.8, a: 0.8, ease: 1 });
   }
   // ── 射撃（武器の中身は 09b-arms.js） ──
-  updateDrones(dt) {
-    for (let i = this.drones.length - 1; i >= 0; i--) { const d = this.drones[i]; d.t += dt; const T = this.tgt && this.tgt.alive ? this.tgt : null, a = d.i * (PI / 2) + d.t * 1.5, home = d.n <= 0 || d.t > (d.T || 9), z = d.sz || 1; if (home) { _v0.copy(this.center); _v0.y += 4; } else if (T) _v0.set(T.pos.x + Math.sin(a) * 19, T.pos.y + 7 + Math.sin(d.t * 3 + d.i) * 5, T.pos.z + Math.cos(a) * 19); else _v0.set(this.center.x + Math.sin(a) * 8, this.center.y + 6, this.center.z + Math.cos(a) * 8);
-      const l = d.p.distanceTo(_v0); d.p.lerp(_v0, 1 - Math.exp(-(home ? 7 : 5) * dt)); if (T && !home) d.d.subVectors(T.pos, d.p).normalize(); d.cd -= dt; fx.quad(d.p.x, d.p.y, d.p.z, 4.2 * z, 1.5 * z, 6, 0.3, 0.32, 0.35, 1, 0, 1, d.d.x, d.d.y, d.d.z); if (z > 1) for (const s of [-1, 1]) fx.quad(d.p.x + d.d.z * s * 3.4, d.p.y + 1.2, d.p.z - d.d.x * s * 3.4, 3.4, 3.4, 13, 0.5, 0.52, 0.55, 0.6, 0, 2, 0, 0, 0, d.t * 40); fx.streak(_v1.copy(d.p).addScaledVector(d.d, -2.4 * z), d.d, 3.4 * z, 1.1 * z, this.beamC, 2);
-      if (T && d.cd <= 0 && !home && l < 14) { d.cd = 0.62; d.n--; shots.add({ p: d.p.clone(), d: d.d.clone(), spd: 330, dmg: d.dmg * power(this), st: 9 * z, r: 1.2, src: this, c: this.beamC, w: 0.8 * z, len: 10 * z, life: 0.6, mark: d.mk }); audio.sfx('spark', d.p); } if (home && l < 3) this.drones.splice(i, 1); }
-  }
   // ── 格闘 ──
   startMelee(A) { this.guard = false; bark(this, 'mel'); if (this.man && this.pickMelee(A)) return; this.combo = 0; this.queued = false; this.mt = this.tgt && this.tgt.alive ? this.tgt : null; const d = this.mt ? this.gap(this.mt) : 99; audio.sfx('draw', this.center); if (!this.slashy) { if (this.mt && d < 100) { this.set('lunge'); this.tell('L'); } else { this.ramCd = 0.5; this.dash(); } return; } if (this.mt && d < 95 && d > 7) { this.set('lunge'); this.tell('L'); } else this.beginSlash(0); }
   gap(p) { return hyp(p.pos.x - this.pos.x, p.pos.z - this.pos.z) - p.r - this.K.r; }
