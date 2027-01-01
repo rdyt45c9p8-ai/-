@@ -47,6 +47,7 @@ const ui = {
       case 'next': { const n = Math.min(CAMP - 1, game.idx + 1); this.go('missions'); this.pickM(n); this.missions(); break; }
       case 'quit': input.free(); net.leave(); if (game.mission.versus) this.go('versus'); else if (game.mission.train) this.go('hangar'); else { this.go('missions'); audio.play('title'); } break;
       case 'try': this.launch(TRAIN, 0); break;
+      case 'tutor': this.launch(TUTOR, 0); break;
     }
   },
   fresh(v) { if (game.state !== 'menu') { game.menu(v); game.cut = true; } else if (game.view !== v) { game.menu(v); game.cut = true; } game.view = v; },
