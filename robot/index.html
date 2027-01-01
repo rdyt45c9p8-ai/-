@@ -205,6 +205,9 @@ body[data-screen="play"] #play { opacity: 1; pointer-events: auto; } body[data-s
 #stGear { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .st-g { text-align: left; font-weight: 700; font-size: 14px; line-height: 1.3; min-height: 46px; padding: 6px 10px; background: rgba(235, 230, 217, .08); border-left: 4px solid transparent; } .st-g[aria-pressed="true"] { border-color: var(--paint); background: rgba(235, 230, 217, .2); }
 @media (orientation: portrait) { .st-wrap { width: 100%; max-height: 47%; } .st-wrap p { min-height: 1.6em; } }
 @media (orientation: landscape) and (max-height: 480px) { .st-wrap { padding: 0 14px 12px; max-height: calc(100% - 46px); } .st-wrap h2 { font-size: 21px; } .st-wrap p { font-size: 14px; min-height: 0; } .st-g { min-height: 38px; font-size: 13px; } }
+#goalList h3 { margin: 14px 0 6px; font-size: 15px; color: #ffd98a; } .gl { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; padding: 9px 0; border-bottom: 1px solid rgba(235, 230, 217, .14); } .gl strong { font-size: 15px; } .gl span { font-size: 12px; opacity: .85; text-align: right; } .gl small { grid-column: 1 / -1; font-size: 12px; opacity: .7; } .gl i { grid-column: 1 / -1; height: 5px; background: rgba(235, 230, 217, .14); } .gl i b { display: block; height: 100%; background: #e8913a; } .gl.done strong { color: #ffd98a; } .gl.done i b { background: #7ec46a; }
+.p-chip.locked { opacity: .45; } .p-chip.locked small { display: block; font-size: 10px; } #s-title .menu .lb-row .lb-txt { white-space: nowrap; font-size: 13px; padding-left: 6px; padding-right: 6px; } .lb-row { justify-content: space-between; }
+@media (max-width: 360px) { .logo p span { display: none; } .logo h1 img { width: 33vw; } }
 #stPerk { font-size: 13px; color: #ffd98a; margin: 2px 0 6px; } #stPick { align-self: flex-start; min-height: 40px; padding: 6px 18px; margin: 0 0 10px; font-weight: 900; background: #e8913a; color: #17181a; } #stPick[aria-pressed=true] { background: rgba(235, 230, 217, .18); color: var(--bone); box-shadow: inset 0 0 0 2px #e8913a; }
 
 /* ── たて画面 ── */
@@ -405,9 +408,13 @@ body.split #play { background: none; } #play.duo { overflow: hidden; container-t
       <button class="go" data-go="play"><b>出撃する</b><small id="lbNext"></small></button>
       <button class="lb-tile" data-go="versus"><b>対戦する</b><small>CPUか友だちと</small></button>
       <button class="lb-tile" data-go="hangar"><b>格納庫</b><small>武器、部品、塗装</small></button>
-      <div class="lb-row"><button class="lb-txt" data-go="tutor">練習</button><button class="lb-txt" data-go="staff">整備士</button><button class="lb-txt" data-go="help">操作のしかた</button><button class="lb-txt" data-go="settings">設定</button></div>
+      <div class="lb-row"><button class="lb-txt" data-go="tutor">練習</button><button class="lb-txt" data-go="goals">任務</button><button class="lb-txt" data-go="staff">整備士</button><button class="lb-txt" data-go="help">操作</button><button class="lb-txt" data-go="settings">設定</button></div>
     </nav>
   </div>
+</section>
+
+<section class="screen panel" id="s-goals">
+  <div class="sheet scroll"><h2>任務と実績</h2><div id="goalList"></div><button class="go" data-go="title">ロビーに戻る</button></div>
 </section>
 
 <section class="screen" id="s-staff">
@@ -570,7 +577,7 @@ body.split #play { background: none; } #play.duo { overflow: hidden; container-t
 </section>
 
 <section class="screen panel" id="s-pause">
-  <div class="sheet"><h2 id="pHead">一時停止</h2><p id="pNote" hidden>オンラインの対戦は止まらない。機体は無防備になる。</p><nav class="menu"><button class="go" data-go="resume">戦闘に戻る</button><button data-go="retry">最初からやり直す</button><button data-go="help">操作のしかた</button><button data-go="settings">設定</button><button data-go="quit">作戦をやめる</button></nav></div>
+  <div class="sheet"><h2 id="pHead">一時停止</h2><p id="pNote" hidden>オンラインの対戦は止まらない。機体は無防備になる。</p><nav class="menu"><button class="go" data-go="resume">戦闘に戻る</button><button data-go="retry">最初からやり直す</button><button data-go="help">操作</button><button data-go="settings">設定</button><button data-go="quit">作戦をやめる</button></nav></div>
 </section>
 
 <section class="screen panel" id="s-result">
@@ -4692,7 +4699,7 @@ const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in win
 // ───────── セーブ（この端末のブラウザに保存。使えないときも動く） ─────────
 const SAVE_KEY = 'arkaion-save-v1', VEH_OK = { republic: ['u1', 'u2', 'u3', 'u4', 'u5', 'u16'], empire: ['u6', 'u7', 'u8', 'u9', 'u10', 'u17'] }; for (const k in VEH_OK) VEH_OK[k].push('u0', 'u11', 'u12', 'u13', 'u14', 'u15', 'u18', 'ace', 'tank', 'jet', 'spider', 'wheel', 'titan');
 const save = {
-  side: 'republic', cleared: { republic: 0, empire: 0 }, money: 0, best: {}, survival: 0, mech: 0,
+  side: 'republic', cleared: { republic: 0, empire: 0 }, money: 0, best: {}, survival: 0, mech: 0, tally: {}, day: { d: '', c: {}, got: [] }, ach: [], giants: [],
   // 機体は陣営ごと、部品と塗装は機体ごとに覚える
   vehs: { republic: 'u1', empire: 'u10' }, kits: {}, paints: {},
   get veh() { return this.vehs[this.side]; }, set veh(v) { this.vehs[this.side] = v; },
@@ -4730,10 +4737,10 @@ const save = {
   // 外から届いた記録を確かめる
   clean(d) {
     try {
-      const str = (a, r) => (Array.isArray(a) ? [0, 1, 2, 3].map((i) => (r.test(a[i]) ? String(a[i]) : '')) : undefined), o = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {}), n = (v, a, b) => (Number.isFinite(v) ? Math.min(b, Math.max(a, Math.round(v))) : a), sides = ['republic', 'empire']; if (!d || typeof d !== 'object') return null;
+      const ids = (a) => (Array.isArray(a) ? a.filter((v) => /^[a-z0-9_]{1,16}$/.test(v)).slice(0, 60) : []), str1 = (v) => (/^[\d-]{0,10}$/.test(v) ? v : ''), str = (a, r) => (Array.isArray(a) ? [0, 1, 2, 3].map((i) => (r.test(a[i]) ? String(a[i]) : '')) : undefined), o = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {}), n = (v, a, b) => (Number.isFinite(v) ? Math.min(b, Math.max(a, Math.round(v))) : a), sides = ['republic', 'empire']; if (!d || typeof d !== 'object') return null;
       // アドレスはだれでも書けるので、使える形のものだけを通す
       const veh = (s, v) => VEH_OK[s].includes(v), pickN = (src, base, a, b) => Object.fromEntries(Object.keys(base).filter((k) => Number.isFinite(o(src)[k])).map((k) => [k, n(src[k], a, b)])), own = (m, f) => Object.fromEntries(Object.entries(o(m)).filter(([k]) => veh('republic', k) || veh('empire', k)).map(([k, v]) => [k, f(v)])), V = o(d.vs), set = (a, f) => (Array.isArray(a) ? a.map(f) : undefined);
-      return { side: sides.includes(d.side) ? d.side : 'republic', cleared: pickN(d.cleared, this.cleared, 0, 20), best: Object.fromEntries(Object.entries(o(d.best)).filter(([k, v]) => /^(republic|empire)(1?[0-9])$/.test(k) && ['S', 'A', 'B', 'C'].includes(v))), money: n(d.money, 0, 9999999), survival: n(d.survival, 0, 999), mech: n(d.mech, 0, 3), vehs: Object.fromEntries(sides.filter((s) => veh(s, o(d.vehs)[s])).map((s) => [s, d.vehs[s]])), kits: own(d.kits, (v) => o(v)), paints: own(d.paints, (v) => n(v, 0, 99)), looks: own(d.looks, (v) => o(v)), tunes: own(d.tunes, (v) => v), mark: o(d.mark), sets: set(d.sets, (q) => (q && sides.includes(q.side) && veh(q.side, q.veh) ? q : null)), up: pickN(d.up, this.up, 0, 5), crew: o(d.crew), train: o(d.train), opt: { ...pickN(d.opt, { bgm: 0, se: 0, voice: 0, sens: 0 }, 0, 10), ...pickN(d.opt, { level: 0 }, 0, 2), ...pickN(d.opt, { bsize: 0 }, 8, 14), ...pickN(d.opt, { bup: 0 }, 0, 10), ...Object.fromEntries(['invertY', 'shake', 'rumble', 'aim', 'auto', 'lefty'].filter((k) => typeof o(d.opt)[k] === 'boolean').map((k) => [k, d.opt[k]])) },
+      return { side: sides.includes(d.side) ? d.side : 'republic', cleared: pickN(d.cleared, this.cleared, 0, 20), best: Object.fromEntries(Object.entries(o(d.best)).filter(([k, v]) => /^(republic|empire)(1?[0-9])$/.test(k) && ['S', 'A', 'B', 'C'].includes(v))), money: n(d.money, 0, 9999999), survival: n(d.survival, 0, 999), mech: n(d.mech, 0, 3), tally: Object.fromEntries(Object.entries(o(d.tally)).filter(([k, v]) => /^[a-z]{1,8}$/.test(k) && Number.isFinite(v)).map(([k, v]) => [k, n(v, 0, 1e9)])), day: { d: str1(o(d.day).d), c: Object.fromEntries(Object.entries(o(o(d.day).c)).filter(([k, v]) => /^[a-z]{1,8}$/.test(k) && Number.isFinite(v)).map(([k, v]) => [k, n(v, 0, 1e9)])), got: ids(o(d.day).got) }, ach: ids(d.ach), giants: ids(d.giants), vehs: Object.fromEntries(sides.filter((s) => veh(s, o(d.vehs)[s])).map((s) => [s, d.vehs[s]])), kits: own(d.kits, (v) => o(v)), paints: own(d.paints, (v) => n(v, 0, 99)), looks: own(d.looks, (v) => o(v)), tunes: own(d.tunes, (v) => v), mark: o(d.mark), sets: set(d.sets, (q) => (q && sides.includes(q.side) && veh(q.side, q.veh) ? q : null)), up: pickN(d.up, this.up, 0, 5), crew: o(d.crew), train: o(d.train), opt: { ...pickN(d.opt, { bgm: 0, se: 0, voice: 0, sens: 0 }, 0, 10), ...pickN(d.opt, { level: 0 }, 0, 2), ...pickN(d.opt, { bsize: 0 }, 8, 14), ...pickN(d.opt, { bup: 0 }, 0, 10), ...Object.fromEntries(['invertY', 'shake', 'rumble', 'aim', 'auto', 'lefty'].filter((k) => typeof o(d.opt)[k] === 'boolean').map((k) => [k, d.opt[k]])) },
         vs: { stage: /^\w{0,12}$/.test(V.stage) ? V.stage : '', need: V.need, time: V.time, lv: V.lv, hc: V.hc, pair: V.pair, set: str(V.set, /^\d?$/), plt: str(V.plt, /^\d{0,2}$/), form: ['1v1', '1v1v1', '1v1v1v1', '2v1', '1v2', '2v2'].includes(V.form) ? V.form : '1v1', side: [0, 1, 2, 3].map((i) => (sides.includes(o(V.side)[i] ?? (V.side || [])[i]) ? V.side[i] : this.vs.side[i])), veh: [0, 1, 2, 3].map((i) => { const s = sides.includes((V.side || [])[i]) ? V.side[i] : this.vs.side[i], v = (V.veh || [])[i]; return veh(s, v) ? v : s === this.vs.side[i] ? this.vs.veh[i] : VEH_OK[s][0]; }) } };
     } catch (e) { return null; }
   },
@@ -4741,12 +4748,12 @@ const save = {
   reset() { Object.assign(this, JSON.parse(this.zero)); },
   store() {
     try {
-      const { side, cleared, money, best, survival, mech, vehs, kits, paints, looks, tunes, mark, sets, up, crew, train, opt, vs } = this;
-      localStorage.setItem(SAVE_KEY, JSON.stringify({ side, cleared, money, best, survival, mech, vehs, kits, paints, looks, tunes, mark, sets, up, crew, train, opt, vs })); if (this.hook) this.hook();
+      const { side, cleared, money, best, survival, mech, tally, day, ach, giants, vehs, kits, paints, looks, tunes, mark, sets, up, crew, train, opt, vs } = this;
+      localStorage.setItem(SAVE_KEY, JSON.stringify({ side, cleared, money, best, survival, mech, tally, day, ach, giants, vehs, kits, paints, looks, tunes, mark, sets, up, crew, train, opt, vs })); if (this.hook) this.hook();
     } catch (e) { /* 保存できない環境では何もしない */ }
   },
 };
-{ const { side, cleared, money, best, survival, mech, vehs, kits, paints, looks, tunes, mark, sets, up, crew, train, opt, vs } = save; save.zero = JSON.stringify({ side, cleared, money, best, survival, mech, vehs, kits, paints, looks, tunes, mark, sets, up, crew, train, opt, vs }); }
+{ const { side, cleared, money, best, survival, mech, tally, day, ach, giants, vehs, kits, paints, looks, tunes, mark, sets, up, crew, train, opt, vs } = save; save.zero = JSON.stringify({ side, cleared, money, best, survival, mech, tally, day, ach, giants, vehs, kits, paints, looks, tunes, mark, sets, up, crew, train, opt, vs }); }
 save.load(); if (save.moved) save.store();
 
 // ════════ 01b-admin.js ════════
@@ -5543,6 +5550,7 @@ const SIDE = {
     names: { grunt: 'ガルム', elite: '親衛ガルム', heavy: 'バスティオン', flyer: 'レイヴン', turret: '要塞砲台', boss: '機動要塞テュポーン' } },
 };
 const paint = (name, a, s, b, c, d, f, g, h) => ({ name, a, s, b, c, d, f, g, h, k: '#2a3a46', m: '#c9ccd0' });
+const lockPaint = (lock, ...a) => ({ ...paint(...a), lock });
 const PAINTS = {
   republic: [
     paint('ボーンホワイト', '#c9c7be', '#a5a49c', '#2f5272', '#b8622a', '#26292d', '#5c5f62', '#8fe6ff', '#9fdcff'),
@@ -5550,6 +5558,9 @@ const PAINTS = {
     paint('ディープシー', '#33506a', '#6c8496', '#c2c6c4', '#d08a2e', '#1b2229', '#525b63', '#9ff0ff', '#a8e6ff'),
     paint('フォレスト', '#59664a', '#7e8a6c', '#2e3628', '#c98a2c', '#22261f', '#5b5f55', '#c8ffb0', '#d8ffb8'),
     paint('レスキュー', '#c65a22', '#d8d4ca', '#34373b', '#e8e2d2', '#25272a', '#5f6164', '#a8f0ff', '#b8ecff'),
+    lockPaint('a_kill100', '勝利の金', '#c9a13c', '#e6c97a', '#2a2418', '#fff1c0', '#1d1a14', '#6a5c38', '#ffe89a', '#ffd76a'),
+    lockPaint('a_win30', '彗星の藍', '#1f2d63', '#4660b0', '#d8dcef', '#6fd6ff', '#111528', '#3d466e', '#9fe8ff', '#b6f0ff'),
+    lockPaint('a_giant', '巨星の紅', '#8f1420', '#c4404a', '#f0d08a', '#ffae3c', '#1a0a0c', '#5a3034', '#ffc060', '#ff9040'),
   ],
   empire: [
     paint('オブシディアン', '#2b2d31', '#4a4d52', '#6d1319', '#8c8f94', '#131417', '#55585d', '#ff3a24', '#ff6a3a'),
@@ -5557,6 +5568,9 @@ const PAINTS = {
     paint('アッシュグレー', '#70747a', '#9a9da2', '#2b2e33', '#a8301e', '#1d1f22', '#5c5f64', '#ff5a30', '#ff8a4a'),
     paint('ボーンガード', '#b9b3a4', '#8f8a7e', '#1f2023', '#7a1a1c', '#17181a', '#5a5a5c', '#ff3a24', '#ff7a4a'),
     paint('ヴォイドパープル', '#332a44', '#5a4f70', '#15121c', '#a08a4a', '#100e15', '#504c5a', '#d08aff', '#c79aff'),
+    lockPaint('a_kill100', '勝利の金', '#c9a13c', '#e6c97a', '#2a2418', '#fff1c0', '#1d1a14', '#6a5c38', '#ffe89a', '#ffd76a'),
+    lockPaint('a_win30', '彗星の藍', '#1f2d63', '#4660b0', '#d8dcef', '#6fd6ff', '#111528', '#3d466e', '#9fe8ff', '#b6f0ff'),
+    lockPaint('a_giant', '巨星の紅', '#8f1420', '#c4404a', '#f0d08a', '#ffae3c', '#1a0a0c', '#5a3034', '#ffc060', '#ff9040'),
   ],
 };
 const P5 = (a, s, b, c, d, f, g, h) => paint('', a, s, b, c, d, f, g, h);
@@ -6122,50 +6136,9 @@ const BACK = {
   stab(k) { on(k, 'pack').t(1.0, 1.0, 1.6, 's', 0, 0.2, -0.5, 18, 8, 0, 0, PI / 2).x(1.5, 2.2, 1.0, 'd', 0, 0.1, 0.1, { t: 4 }); for (const [n, s] of SIDES) { on(k, 'binder' + n).x(1.4, 2.2, 1.7, 'a', 0.1 * s, -0.4, -0.4, { c: 0.4, t: 1 }); for (const u of [1, -1]) k.add('binder' + n, G.plate([[0, 0.5], [3.2, 1.7], [3.6, 1.4], [1.4, -0.4], [0, -0.5]], 0.26, { c: 0.06 }), 'a', 0.5 * s, -0.4 + u * 0.7, -0.6, 0, 0, 0.35 * u * s + (u < 0 ? -0.7 * s : 0), s < 0); k.nozzle('binder' + n, 0.4, 0.1 * s, -1.8, -0.5, 0.3); } },
 };
 
-// ── 体 ──
-function unitBody(k, D, w) {
-  const C = { ...col0, ...D.col }, o = { ...MAN, hx: MAN.hx * lerp(1, w, 0.6), shx: MAN.shx * w }; k.o = { drop: 0, foot: 0, ank: o.ank, clean: 0.42, man: 1 }; k.tips = {}; k.mz = {}; k.arms = {}; k.arms2 = {};
-  k.bone('hips', null, 0, o.hip, 0).bone('waist', 'hips', 0, o.wy, 0).bone('chest', 'waist', 0, o.cy, 0).bone('head', 'chest', 0, o.hy2, 0.15).bone('pack', 'chest', 0, 1.7, -2.0);
-  for (const [n, s] of SIDES) {
-    k.bone('thigh' + n, 'hips', o.hx * s, o.hy, 0).bone('shin' + n, 'thigh' + n, 0, -o.th, 0).bone('foot' + n, 'shin' + n, 0, -o.sh, 0).bone('shoulder' + n, 'chest', o.shx * s, o.shy, 0).bone('arm' + n, 'shoulder' + n, o.ux * s, -0.45, 0).bone('fore' + n, 'arm' + n, 0, -o.ua, 0).bone('hand' + n, 'fore' + n, 0, -o.fa, 0).bone('binder' + n, 'pack', 1.05 * s, 0.2, -0.3).bone('pod' + n, 'chest', 2.35 * w * s, 3.35, -1.0);
-  }
-  k.bone('rifle', 'foreR', 0, -o.fa - 0.5, 0.1).bone('rifleL', 'foreL', 0, -o.fa - 0.5, 0.1).bone('saber', 'foreR', 0, -o.fa - 0.3, 0.1).bone('saberL', 'foreL', 0, -o.fa - 0.3, 0.1).bone('shield', 'foreL', 0.95 * w, -1.5, 0);
-  // 腰
-  on(k, 'hips').x(2.3 * w, 1.3, 1.9, 'f', 0, 0, 0, { c: 0.2, t: 4 }).t(0.72, 0.72, 4.1 * w, 'd', 0, -0.3, 0, 16, 11, 0, 0, PI / 2).x(1.9 * w, 1.2, 1.3, C.skirt, 0, 0.12, 0.72, { bx: 0.8, c: 0.24, t: 1 }).x(1.25 * w, 1.5, 1.2, C.skirt, 0, -0.85, 0.75, { bx: 0.6, bz: 0.6, c: 0.24, t: 0 }).x(0.7 * w, 0.4, 0.3, 'd', 0, 0.1, 1.38, { t: 3 }).x(1.7 * w, 1.6, 0.7, 's', 0, -0.3, -1.05, { bx: 0.7, c: 0.2, t: 2 });
-  on(k, 'waist').t(1.2 * w, 1.3 * w, 1.4, 'f', 0, 0.1, 0, 18, 11).x(1.5 * w, 1.0, 0.8, 'd', 0, 0.15, 0.8, { t: 4, bx: 0.8 });
-  // 胸：中央の板を、左右の角ばった胸当てがはさむ
-  const c = on(k, 'chest'); c.x(4.1 * w, 3.0, 2.9, 'f', 0, 1.5, -0.1, { bx: 0.6, bz: 0.8, c: 0.3, t: 4 }).x(1.95 * w, 2.3, 1.7, C.plate, 0, 2.05, 1.05, { bx: 0.74, tx: 0.94, tz: 0.7, c: 0.24, t: 2 }).x(1.42 * w, 1.15, 1.6, C.belly, 0, 0.55, 1.0, { bx: 0.72, bz: 0.72, c: 0.2, t: 0 }).x(2.2 * w, 0.7, 1.7, C.plate, 0, 3.1, -0.2, { tx: 0.7, tz: 0.7, c: 0.2 }).t(0.62, 0.72, 0.9, 'd', 0, 3.5, 0.1, 14, 11).x(2.6 * w, 2.6, 1.0, 's', 0, 1.8, -1.35, { c: 0.24, t: 2 });
-  for (const [n, s] of SIDES) {
-    c.x(2.02 * w, 2.8, 2.7, C.col, 1.7 * w * s, 1.85, 0.5, { bx: 0.6, sx: 0.1 * s, bz: 0.7, tz: 0.86, c: 0.3, t: 1 }, 0, 0.2 * s, -0.1 * s).x(1.7 * w, 0.8, 2.4, C.col, 1.8 * w * s, 3.25, -0.15, { tx: 0.8, tz: 0.8, c: 0.22, t: 0 }, 0, 0, -0.2 * s).x(1.0 * w, 0.62, 0.3, C.vent, 1.86 * w * s, 1.25, 1.66, { t: 3, c: 0.06 }, 0.1, 0.24 * s, -0.12 * s).t(0.2, 0.2, 0.16, 'm', 1.0 * w * s, 3.1, 1.2, 12, 0, PI / 2 - 0.4).t(0.82, 0.82, 0.9, 'd', 2.5 * w * s, 2.2, 0, 16, 11, 0, 0, PI / 2);
-    // 肩
-    const h = on(k, 'shoulder' + n);
-    if (D.sh === 'dome' || D.sh === 'spike') {
-      const sp = D.sh === 'spike'; h.x(2.7 * w, 2.0, 3.1, C.box, 0.85 * w * s, 0.55, 0, { tx: 0.52, tz: 0.56, sx: -0.5 * s, c: 0.44, t: 1 }).x(2.85 * w, 0.5, 3.25, C.trim, 0.9 * w * s, -0.42, 0, { c: 0.16 }, 0, 0, 0.08 * s).x(0.5, 1.7, 3.0, C.trim, 2.0 * w * s, 0.3, 0, { tz: 0.5, c: 0.16 }, 0, 0, 0.42 * s).x(1.6 * w, 1.4, 1.9, 'f', 0.7 * w * s, -0.4, 0, { c: 0.2, t: 4 });
-      if (sp) for (const [x, y, z, a, L] of [[2.0, 1.2, 0.9, 1.0, 2.0], [2.2, 1.0, -0.7, 1.15, 1.9], [1.1, 1.7, 0.2, 0.35, 2.3], [2.5, 0.2, 0.2, 1.5, 1.7]]) h.t(0.02, 0.36, L, C.spike || 'c', (x + Math.sin(a) * L * 0.36) * w * s, y + Math.cos(a) * L * 0.36, z, 8, 0, 0, 0, -a * s); else h.t(0.18, 0.18, 0.2, 'c', 1.2 * w * s, 0.5, 1.5, 10, 0, PI / 2 - 0.3).t(0.18, 0.18, 0.2, 'c', 1.7 * w * s, 0.2, 1.4, 10, 0, PI / 2 - 0.3);
-    } else {
-      h.x(1.65 * w, 1.75, 2.1, C.box, 0.85 * w * s, 0.1, 0, { tx: 0.9, tz: 0.9, c: 0.28, t: 1 });
-      if (D.sh === 'slab') h.x(0.82, 2.35, 2.5, C.slab, 1.95 * w * s, 0.62, 0, { tz: 0.78, bz: 0.9, c: 0.26, t: 0 }, 0, 0, -0.2 * s).x(0.5, 0.9, 1.3, C.trim, 2.2 * w * s, 0.75, 0, { c: 0.1 }, 0, 0, -0.2 * s);
-      else if (D.sh === 'fin') { k.add('shoulder' + n, G.plate([[0, 0.2], [0.9, 1.3], [2.0, 2.5], [2.25, 2.3], [1.75, 0.4], [1.0, -0.9], [0, -0.9]], 0.7, { c: 0.16 }), C.slab, 1.1 * w * s, 0.1, 0.5, 0, -0.2 * s, 0, s < 0); k.add('shoulder' + n, G.plate([[0, 0.2], [0.8, 1.0], [1.5, 1.7], [1.5, 0.2], [0.9, -0.9], [0, -0.9]], 1.7, { c: 0.2, t: 1 }), 'a', 1.0 * w * s, 0.1, -0.5, 0, 0, 0, s < 0); }
-      else { k.add('shoulder' + n, G.plate([[-0.4, 1.0], [1.7, 1.5], [2.6, 1.1], [2.3, -0.1], [1.2, -0.7], [-0.4, -0.7]], 2.5, { c: 0.26, t: 1 }), C.slab, 0.5 * w * s, 0.45, 0, 0, 0, 0, s < 0); h.x(0.7, 0.24, 0.2, 'g', 1.5 * w * s, 0.6, 1.26, { c: 0.03 }).x(0.9, 0.7, 0.3, 's', 1.6 * w * s, 0.1, 1.2, { t: 3 }); }
-    }
-    // 腕と拳
-    on(k, 'arm' + n).t(0.62, 0.62, 1.3, 'd', 0, 0, 0, 14, 11, 0, 0, PI / 2).x(0.95 * w, 2.1, 1.0, 'f', 0, -1.1, 0, { c: 0.16, t: 4 }).x(1.1 * w, 0.95, 1.2, 's', 0.05 * s, -1.0, 0, { c: 0.18, t: 0 }); piston(k, 'arm' + n, 0, -0.3, -0.62, 0, -2.1, -0.6, 0.13);
-    const f = on(k, 'fore' + n); f.t(0.6, 0.6, 1.35 * w, 'd', 0, 0, 0, 14, 11, 0, 0, PI / 2).x(1.55 * w, 1.9, 1.7, C.fore, 0.05 * s, -1.2, 0.02, { tx: 0.78, tz: 0.8, c: 0.26, t: 2 }).x(0.4, 1.3, 1.1, C.fore, 0.86 * w * s, -1.25, 0, { tz: 0.7, c: 0.12, t: 0 }).x(1.62 * w, 0.62, 1.78, C.cuff, 0.05 * s, -2.36, 0.02, { c: 0.16 }).x(0.9, 0.5, 0.16, 'd', 0, -1.3, 0.92, { t: 3 }); if (D.sh === 'spike') for (const [y, L] of [[-0.6, 1.5], [-1.4, 1.2]]) f.t(0.02, 0.26, L, 'c', (0.95 + L * 0.3) * w * s, y + 0.45, -0.2, 7, 0, 0, 0, -0.95 * s);
-    const g = on(k, 'hand' + n); g.t(0.42, 0.42, 0.5, 'd', 0, -0.05, 0, 12, 11).x(1.02, 0.95, 1.05, 'f', 0, -0.6, 0.05, { c: 0.2, t: 0 }); for (let i = 0; i < 4; i++) g.x(0.22, 0.42, 0.34, 'd', -0.37 + i * 0.245, -0.98, 0.42, { c: 0.05 }); g.x(0.28, 0.6, 0.4, 'd', -0.52 * s, -0.6, 0.5, { c: 0.06 });
-    // 脚
-    const T = on(k, 'thigh' + n); T.x(1.0 * w, 3.1, 1.2, 'f', 0, -1.8, -0.1, { t: 4 }).x(1.62 * w, 2.5, 1.85, C.thigh, 0.1 * s, -1.85, 0.12, { bx: 0.84, bz: 0.82, c: 0.3, t: 1 }).x(1.6 * w, 1.0, 1.75, C.hip, 0.14 * s, -0.25, 0.1, { tx: 0.72, tz: 0.74, c: 0.28, t: 0 }).x(0.3, 1.6, 1.1, 's', 0.92 * w * s, -1.7, 0.1, { c: 0.1, t: 0 }); piston(k, 'thigh' + n, 0, -0.8, -0.85, 0, -3.1, -0.7, 0.15);
-    const S = on(k, 'shin' + n); S.t(0.66, 0.66, 1.75 * w, 'd', 0, 0, 0, 16, 11, 0, 0, PI / 2).t(0.42, 0.42, 2.0 * w, 'f', 0, 0, 0, 12, 0, 0, 0, PI / 2).p([[-0.62 * w, 1.0], [0.62 * w, 1.0], [0.84 * w, 0.1], [0.55 * w, -1.15], [-0.55 * w, -1.15], [-0.84 * w, 0.1]], 0.75, C.knee, 0, 0.0, 0.98, -0.1, 0, 0, { c: 0.18, t: 0 });
-    S.x(1.72 * w, 2.35, 1.95, C.shin, 0, -1.85, -0.05, { tx: 0.8, tz: 0.86, bx: 0.94, c: 0.32, t: 2 }).x(1.2 * w, 1.5, 0.8, C.shin, 0, -1.95, 0.75, { tx: 0.8, c: 0.2, t: 0 }).t(0.78, 0.78, 0.45, 's', 0.95 * w * s, -1.45, -0.45, 18, 11, 0, 0, PI / 2).x(1.9 * w, 0.72, 2.15, C.ank, 0, -3.0, 0.02, { bx: 0.92, c: 0.2, t: 0 }); k.nozzle('shin' + n, 0.4, 0, -1.7, -1.15, -0.7); if (D.no === 7) k.add('shin' + n, G.plate([[0, 0.6], [0, -0.8], [1.9, -1.9], [1.1, -0.2]], 0.3, { c: 0.08 }), 'b', 0, -1.4, -1.0, 0, PI / 2, 0);
-    const F = on(k, 'foot' + n); F.t(0.52, 0.52, 1.45 * w, 'd', 0, 0, 0, 14, 11, 0, 0, PI / 2).x(1.35 * w, 0.75, 1.5, C.foot, 0, -0.38, 0.55, { tx: 0.76, tz: 0.7, sz: -0.2, c: 0.18, t: 0 }).x(1.1 * w, 0.6, 1.2, 'f', 0, -0.62, -0.8, { fy: 1, c: 0.16, t: 0 }); for (const q of [-1, 1]) F.x(0.78 * w, 0.72, 1.7, C.foot, q * 0.44 * w, -0.58, 1.65, { fy: 0.62, fx: 0.82, sy: -0.13, c: 0.16, t: 0 }); F.x(1.5 * w, 0.24, 2.6, 'd', 0, -0.84, 0.5, { c: 0.06 });
-  }
-  // 頭
-  const h = on(k, 'head'); h.x(1.75, 1.6, 1.95, C.helm, 0, 1.0, -0.1, { tx: 0.66, tz: 0.66, c: 0.44, t: 0 }).x(1.62, 0.8, 1.7, C.helm, 0, 0.62, 0.0, { bx: 0.78, c: 0.2, t: 0 }).x(1.48, 0.52, 0.6, 'd', 0, 0.86, 0.76, { c: 0.1 }).x(1.3, 0.2, 0.22, 'g', 0, 0.86, 1.04, { c: 0.04 }).x(1.02, 0.62, 0.7, 's', 0, 0.34, 0.72, { bx: 0.7, c: 0.16, t: 3 }).x(0.4, 0.42, 1.8, C.crest, 0, 1.74, -0.15, { tz: 0.6, c: 0.12 }); for (const s of [-1, 1]) h.t(0.42, 0.42, 0.3, 's', 0.9 * s, 0.75, -0.2, 14, 11, 0, 0, PI / 2);
-  if (D.ant === 1) h.t(0.045, 0.075, 2.6, 'f', 0.98, 2.0, -0.3, 6, 0, D.no === 2 ? -0.1 : 0, 0, D.no === 2 ? -0.18 : 0); if (D.ant === 2) for (const s of [-1, 1]) k.add('head', G.plate([[-0.18, 0], [0.24, 0], [0.16, 1.7], [0.02, 2.5]], 0.2, { c: 0.05 }), D.no === 10 ? 's' : 'a', 0.72 * s, 1.15, -0.1, 0, 0.5 * s, -0.26 * s, s < 0);
-  on(k, 'saber').t(0.2, 0.24, 1.5, 'd', 0, 0, 0, 10, 11, PI / 2); on(k, 'saberL').x(0.1, 0.1, 0.1, 'd', 0, 0, 0);
-}
 // 設計図の機体を、選んだ部品で組み立てる
 function buildUnit(v, pal, kit) {
-  const D = UNIT[v], w = D.W / D.H / (15 / 24), k = new MechKit(), M = MODS[v]; (D.body || unitBody)(k, D, w);
+  const D = UNIT[v], w = D.W / D.H / (15 / 24), k = new MechKit(), M = MODS[v]; D.body(k, D, w);
   // メインは右手、サブは左手に持つ。両手で使う武器は両方に付く
   const guns = kitW(v, kit), put = (id, left) => { const b = (left ? 'gul_' : 'gun_') + id, [fn, o] = WPN[id].m, t = k.tips[id]; k.bone(b, left ? 'rifleL' : 'rifle', 0, 0, 0); (left ? k.arms2 : k.arms)[id] = b; const z = GUN[fn](k, b, o || {}); if (t) k.tips[id] = t; (k.mz[id] = k.mz[id] || []).push(...z); };
   // 3つめからは、背中の上と腰の横に積む
@@ -7496,6 +7469,298 @@ const piloted = (M, p, cls, T) => {
 };
 // この機体に乗せる人。決めていない機体には、最後に選んだ人が乗る
 const riderOf = (side, veh) => { const a = save.crew[side + '-' + veh], b = save.crew[side]; return crewOk(side, a, admin.on) ? a : crewOk(side, b, admin.on) ? b : side === 'empire' ? 8 : 1; };
+
+// ════════ 04i-bodies.js ════════
+// ───────── 0号機〜14号機の体：1機ずつ、胸、肩、腕、脚、足、頭をすべて別の形で作る ─────────
+// 共通なのは関節の位置（骨）だけ。d で肩幅や腕の長さを機体ごとに変える。脚の長さと足の裏の高さはそろえる
+function frame(k, D, w, d = {}) {
+  const o = { ...MAN, hx: MAN.hx * lerp(1, w, 0.6), shx: MAN.shx * w, ...d }; k.o = { drop: 0, foot: 0, ank: o.ank, clean: 0.42, man: 1 }; k.tips = {}; k.mz = {}; k.arms = {}; k.arms2 = {};
+  k.bone('hips', null, 0, o.hip, 0).bone('waist', 'hips', 0, o.wy, 0).bone('chest', 'waist', 0, o.cy, 0).bone('head', 'chest', 0, o.hy2, 0.15).bone('pack', 'chest', 0, 1.7, -2.0);
+  for (const [n, s] of SIDES) k.bone('thigh' + n, 'hips', o.hx * s, o.hy, 0).bone('shin' + n, 'thigh' + n, 0, -o.th, 0).bone('foot' + n, 'shin' + n, 0, -o.sh, 0).bone('shoulder' + n, 'chest', o.shx * s, o.shy, 0).bone('arm' + n, 'shoulder' + n, o.ux * s, -0.45, 0).bone('fore' + n, 'arm' + n, 0, -o.ua, 0).bone('hand' + n, 'fore' + n, 0, -o.fa, 0).bone('binder' + n, 'pack', 1.05 * s, 0.2, -0.3).bone('pod' + n, 'chest', 2.35 * w * s, 3.35, -1.0);
+  k.bone('rifle', 'foreR', 0, -o.fa - 0.5, 0.1).bone('rifleL', 'foreL', 0, -o.fa - 0.5, 0.1).bone('saber', 'foreR', 0, -o.fa - 0.3, 0.1).bone('saberL', 'foreL', 0, -o.fa - 0.3, 0.1).bone('shield', 'foreL', 0.95 * w, -1.5, 0);
+  on(k, 'saber').t(0.2, 0.24, 1.5, 'd', 0, 0, 0, 10, 11, PI / 2); on(k, 'saberL').x(0.1, 0.1, 0.1, 'd');
+  return o;
+}
+// 部品を置く短い書き方。L=段を重ねた角ばった形、H=丸い断面の形、R=ろくろ、C=反った板、B=球
+const shp3 = (k, b) => ({
+  ...on(k, b), q: on(k, b),
+  L(rows, c, x = 0, y = 0, z = 0, o = {}, rx = 0, ry = 0, rz = 0) { k.add(b, G.loft(rows, o), c, x, y, z, rx, ry, rz); },
+  H(rows, c, x = 0, y = 0, z = 0, o = {}, rx = 0, ry = 0, rz = 0) { k.add(b, G.hull(rows, o), c, x, y, z, rx, ry, rz); },
+  R(prof, c, x = 0, y = 0, z = 0, seg = 18, rx = 0, ry = 0, rz = 0) { k.add(b, G.lathe(prof, seg), c, x, y, z, rx, ry, rz); },
+  C(rows, c, x = 0, y = 0, z = 0, o = {}, rx = 0, ry = 0, rz = 0) { k.add(b, G.curve(rows, o), c, x, y, z, rx, ry, rz); },
+  B(r, c, x = 0, y = 0, z = 0) { k.add(b, G.ball(r), c, x, y, z); },
+});
+const AX = PI / 2; // 筒を横向きにする角度
+const BODIES = {
+  // 0号機スタンダード：骨組みが見える練習機。操縦席を丸い管の枠が守る
+  u0(k, D, w) {
+    frame(k, D, w); const h = shp3(k, 'hips'), ws = shp3(k, 'waist'), c = shp3(k, 'chest');
+    h.R([[0.5, -0.9], [1.3 * w, -0.3], [1.3 * w, 0.4], [0.8, 0.7]], 'f', 0, 0, 0, 10); h.t(0.5, 0.5, 4.2 * w, 'd', 0, -0.3, 0, 10, 11, 0, 0, AX); h.x(1.4, 1.1, 0.5, 's', 0, -0.4, 1.2, { bx: 0.7, c: 0.2 });
+    ws.t(0.6, 0.6, 1.6, 'd', 0, 0.1, 0, 8); for (const s of [-1, 1]) ws.l([0.9 * s, -0.5, 0.4], [1.2 * s, 0.9, 0.7], 0.14, 'm');
+    c.H([[0.4, 1.8, 1.6], [1.4, 3.0 * w, 2.4], [2.6, 3.4 * w, 2.4], [3.3, 2.0, 1.6]], 'a', 0, 0, -0.1); c.B(1.0, 'k', 0, 1.9, 0.85);
+    for (const s of [-1, 1]) { k.add('chest', G.tube([[1.0 * s, 0.4, 1.5], [1.9 * s * w, 1.4, 1.75], [1.8 * s * w, 2.9, 1.4], [0.6 * s, 3.5, 0.9], [0.5 * s, 3.5, -1.2], [1.4 * s, 1.0, -1.6]], 0.17, { n: 24, seg: 7 }), 's'); c.t(0.6, 0.6, 0.5, 's', 2.3 * w * s, 2.3, 0, 12, 11, 0, 0, AX); }
+    c.l([-1.6 * w, 2.9, 1.5], [1.6 * w, 2.9, 1.5], 0.13, 's'); c.x(2.0, 2.0, 0.8, 'd', 0, 1.9, -1.6, { c: 0.3, t: 2 });
+    const hd = shp3(k, 'head'); hd.R([[0.55, 0], [0.8, 0.35], [0.8, 1.2], [0.5, 1.6]], 'a', 0, 0.1, 0, 10); hd.t(0.34, 0.34, 0.6, 'd', -0.34, 0.95, 0.75, 12, 11, AX); hd.t(0.2, 0.2, 0.62, 'g', -0.34, 0.95, 0.8, 10, 0, AX); hd.t(0.2, 0.2, 0.5, 'd', 0.36, 0.95, 0.7, 10, 11, AX); hd.t(0.11, 0.11, 0.52, 'g', 0.36, 0.95, 0.75, 8, 0, AX); hd.t(0.04, 0.06, 2.0, 'f', 0.7, 2.1, -0.3, 6);
+    for (const [n, s] of SIDES) {
+      const sh = shp3(k, 'shoulder' + n); sh.B(0.85, 'f', 0.5 * s, 0, 0); sh.C([[-0.6, -1.0, 1.0, 0.3], [0.4, -1.2, 1.2, 0.5], [1.1, -0.8, 0.8, 0.3]], 'a', 0.9 * w * s, 0.1, 0.9, { th: 0.28 }); sh.x(1.9 * w, 0.35, 2.0, 's', 0.9 * w * s, 1.15, 0, { tz: 0.6, c: 0.12 });
+      const a = shp3(k, 'arm' + n); a.t(0.34, 0.34, 2.3, 'f', 0, -1.15, 0, 8); a.l([0.4 * s, -0.4, 0.3], [0.4 * s, -2.0, 0.3], 0.16, 'm'); a.B(0.55, 'd', 0, -2.35, 0);
+      const f = shp3(k, 'fore' + n); f.H([[-2.4, 0.9, 0.9], [-1.5, 1.4 * w, 1.4], [-0.5, 1.0, 1.0]], 'a'); f.t(0.62, 0.62, 0.35, 's', 0, -2.3, 0, 14);
+      const g = shp3(k, 'hand' + n); g.B(0.42, 'd', 0, -0.2, 0); for (const q of [-0.35, 0, 0.35]) g.t(0.1, 0.13, 0.75, 'f', q, -0.8, 0.25, 6, 0, -0.35); g.t(0.12, 0.14, 0.6, 'f', -0.5 * s, -0.55, 0.4, 6, 0, -0.6);
+      const T = shp3(k, 'thigh' + n); T.t(0.45, 0.45, 3.4, 'f', 0, -1.75, 0, 8); T.H([[-2.9, 1.0, 1.1], [-1.8, 1.5 * w, 1.7], [-0.5, 1.2, 1.3]], 'a', 0.1 * s); T.l([0, -0.5, -0.8], [0, -3.2, -0.8], 0.16, 'm');
+      const S = shp3(k, 'shin' + n); S.B(0.72, 's', 0, 0, 0.1); S.H([[-3.0, 1.2, 1.3], [-2.0, 1.7 * w, 1.9], [-0.7, 1.0, 1.1]], 'a'); S.t(0.18, 0.18, 2.6, 'm', 0.75 * w * s, -1.7, -0.6, 8);
+      const F = shp3(k, 'foot' + n); F.B(0.5, 'd', 0, -0.05, 0); F.H([[-0.9, 1.5 * w, 3.0], [-0.55, 1.4 * w, 2.7], [-0.2, 0.9, 1.4]], 'a', 0, 0, 0.6); F.t(0.35, 0.45, 0.5, 'f', 0, -0.65, -1.15, 10);
+    }
+  },
+  // 1号機アサルト：胸の中央が舟の底のようにとがる。六角の肩、箱の前腕
+  u1(k, D, w) {
+    frame(k, D, w); const h = shp3(k, 'hips'), c = shp3(k, 'chest');
+    h.L([[-0.7, 1.6, 1.5], [0.5, 2.6 * w, 1.9]], 'f'); h.p([[-0.9, 0.6], [0.9, 0.6], [0.4, -1.5], [-0.4, -1.5]], 0.5, 'b', 0, -0.1, 1.15, -0.1); for (const s of [-1, 1]) h.p([[0, 0.7], [1.2, 0.5], [1.5, -1.3], [0.4, -1.0]], 0.4, 'a', 0.9 * s, -0.1, 0.6, 0, 0.6 * s, 0);
+    shp3(k, 'waist').L([[-0.6, 1.8, 1.4, { f: 0.7 }], [0.8, 2.1, 1.7, { f: 0.7 }]], 'd');
+    c.L([[0.3, 2.2, 2.0, { f: 0.25 }], [1.6, 4.4 * w, 3.0, { f: 0.35 }], [2.8, 4.8 * w, 3.0, { f: 0.5 }], [3.5, 3.0, 2.2, { f: 0.7 }]], 'a'); c.p([[-0.35, 1.5], [0.35, 1.5], [0.16, -1.5], [-0.16, -1.5]], 0.4, 'b', 0, 1.9, 1.75);
+    for (const s of [-1, 1]) { for (let i = 0; i < 3; i++) c.x(1.1, 0.16, 0.3, 'd', 1.35 * w * s, 2.4 - i * 0.36, 1.32, { c: 0.04 }, 0, 0.42 * s, 0); c.t(0.5, 0.6, 1.6, 'b', 1.25 * s, 3.3, -1.5, 6, 0, -0.35); c.t(0.34, 0.34, 0.2, 'h', 1.25 * s, 4.07, -1.8, 6, 0, -0.35); }
+    const hd = shp3(k, 'head'); hd.L([[0.2, 1.1, 1.3], [0.9, 1.75, 2.0, { f: 0.6 }], [1.65, 1.3, 1.6, { f: 0.5 }]], 'a'); hd.x(1.5, 0.22, 0.25, 'g', 0, 0.95, 1.0, { c: 0.05 }); hd.p([[-0.12, 0], [0.5, 0], [0.9, 1.3], [0.6, 1.4]], 0.18, 'b', 0, 1.5, 0.2, 0, -AX, 0); for (const s of [-1, 1]) hd.x(0.3, 0.9, 0.9, 's', 0.95 * s, 0.9, -0.2, { c: 0.2, ty: 0.7 });
+    for (const [n, s] of SIDES) {
+      const sh = shp3(k, 'shoulder' + n); sh.t(1.5, 1.5, 2.1 * w, 'a', 1.0 * w * s, 0.35, 0, 6, 1, 0, 0, AX); sh.t(0.95, 0.95, 0.3, 'b', 2.1 * w * s, 0.35, 0, 6, 0, 0, 0, AX); sh.t(0.4, 0.4, 0.4, 'g', 2.15 * w * s, 0.35, 0, 6, 0, 0, 0, AX); sh.x(1.6 * w, 0.3, 2.4, 'b', 1.0 * w * s, 1.72, 0, { c: 0.1 });
+      const a = shp3(k, 'arm' + n); a.L([[-2.3, 0.9, 1.0], [-0.2, 1.2, 1.3]], 'f'); a.x(1.3, 0.8, 1.4, 's', 0, -1.1, 0, { c: 0.25 });
+      const f = shp3(k, 'fore' + n); f.t(0.55, 0.55, 1.6, 'd', 0, 0, 0, 10, 11, 0, 0, AX); f.L([[-2.6, 1.9 * w, 1.9], [-1.9, 1.7 * w, 1.8], [-0.4, 1.2, 1.3]], 'a'); f.x(0.25, 1.5, 1.2, 'b', 0.98 * w * s, -1.8, 0, { c: 0.08 }); for (let i = 0; i < 3; i++) f.x(1.0, 0.14, 0.12, 'd', 0, -1.4 - i * 0.3, 0.92, { c: 0.02 });
+      const g = shp3(k, 'hand' + n); g.L([[-1.05, 0.9, 0.8], [-0.2, 1.1, 1.0]], 'd'); g.x(1.15, 0.35, 0.3, 'b', 0, -0.5, 0.55, { c: 0.08 });
+      const T = shp3(k, 'thigh' + n); T.L([[-3.2, 1.2, 1.4], [-1.4, 1.9 * w, 2.0, { f: 0.7 }], [0.2, 1.3, 1.5]], 'a', 0.1 * s); T.p([[-0.35, 0.9], [0.35, 0.9], [0, -1.1]], 0.25, 'b', 0.1 * s, -1.4, 1.05);
+      const S = shp3(k, 'shin' + n); S.t(0.65, 0.65, 1.8 * w, 'd', 0, 0, 0, 12, 11, 0, 0, AX); S.p([[-0.7, 0.2], [0, 1.2], [0.7, 0.2], [0.4, -0.7], [-0.4, -0.7]], 0.6, 'b', 0, 0, 1.0); S.L([[-3.1, 1.8 * w, 2.1, { f: 0.6 }], [-2.2, 2.1 * w, 2.3, { f: 0.5 }], [-0.5, 1.2, 1.4]], 'a', 0, 0, -0.1); S.x(0.3, 1.6, 1.0, 'b', 1.0 * w * s, -2.0, -0.1, { c: 0.1 }); k.nozzle('shin' + n, 0.42, 0, -1.5, -1.25, -0.65);
+      const F = shp3(k, 'foot' + n); F.t(0.5, 0.5, 1.4, 'd', 0, 0, 0, 10, 11, 0, 0, AX); F.p([[-1.9, -0.9], [2.4, -0.9], [2.2, -0.5], [0.6, 0.05], [-1.2, -0.1]], 1.7 * w, 'a', 0, 0, 0, 0, -AX, 0); F.x(1.9 * w, 0.22, 1.0, 'b', 0, -0.78, 1.9, { c: 0.05 });
+    }
+  },
+  // 2号機リーコン：細い体に大きな1つ目の丸い頭。手足は管、すねは後ろへ反る
+  u2(k, D, w) {
+    frame(k, D, w, { ux: 0.8 }); const h = shp3(k, 'hips'), c = shp3(k, 'chest');
+    h.R([[0.3, -1.1], [0.9, -0.5], [1.15, 0.3], [0.6, 0.7]], 'a', 0, 0, 0, 14); h.t(0.34, 0.34, 3.8 * w, 'd', 0, -0.3, 0, 10, 11, 0, 0, AX);
+    const ws = shp3(k, 'waist'); for (let i = 0; i < 3; i++) ws.t(0.75, 0.75, 0.28, i % 2 ? 'f' : 'd', 0, -0.35 + i * 0.42, 0, 12);
+    c.H([[0.5, 1.3, 1.2], [1.6, 2.7 * w, 2.5, 0, 0.2], [2.8, 2.9 * w, 2.0], [3.4, 1.4, 1.1]], 'a', 0, 0, 0, { p: 2.1 }); c.C([[1.0, -0.8, 0.8, 0.35], [2.2, -1.2, 1.2, 0.5], [2.9, -0.9, 0.9, 0.3]], 'b', 0, 0, 1.25, { th: 0.2 });
+    c.R([[0.25, 0], [1.15, 0.2], [0.9, 0.55], [0.2, 0.7]], 'm', -0.9, 3.5, -1.5, 16, -0.5); c.t(0.05, 0.05, 2.8, 'f', 1.3, 4.3, -1.4, 6, 0, -0.15, 0, -0.15);
+    const hd = shp3(k, 'head'); hd.t(0.4, 0.4, 0.7, 'd', 0, 0.2, 0, 10); hd.B(1.15, 'a', 0, 1.35, 0); hd.t(0.72, 0.8, 0.6, 'd', 0, 1.35, 0.95, 16, 11, AX); hd.t(0.44, 0.44, 0.64, 'g', 0, 1.35, 1.0, 14, 0, AX); k.add('head', G.tube([[-1.2, 1.35, 0], [-0.9, 2.3, -0.2], [0, 2.65, -0.2], [0.9, 2.3, -0.2], [1.2, 1.35, 0]], 0.13, { n: 16, seg: 6 }), 'b');
+    for (const [n, s] of SIDES) {
+      const sh = shp3(k, 'shoulder' + n); sh.B(0.62, 'd', 0.5 * s, 0, 0); k.add('shoulder' + n, G.tube([[0.5 * s, 1.2, 0], [1.4 * s, 0.75, 0], [1.7 * s, -0.2, 0], [1.3 * s, -0.9, 0]], 0.38, { n: 12, seg: 7 }), 'a'); sh.t(0.34, 0.34, 0.5, 'b', 1.65 * s, 0.1, 0, 10, 0, 0, 0, AX);
+      const a = shp3(k, 'arm' + n); a.t(0.28, 0.28, 2.3, 'd', 0, -1.15, 0, 10); a.t(0.46, 0.38, 1.1, 'a', 0, -1.1, 0, 12);
+      const f = shp3(k, 'fore' + n); f.B(0.46, 'f', 0, 0, 0); f.R([[0.4, -2.5], [0.74, -2.1], [0.52, -1.0], [0.34, -0.2]], 'a', 0, 0, 0, 12); f.t(0.16, 0.16, 1.9, 'b', 0.62 * s, -1.4, 0, 8);
+      const g = shp3(k, 'hand' + n); g.t(0.34, 0.3, 0.5, 'd', 0, -0.2, 0, 10); for (const q of [-0.3, 0.3]) g.p([[-0.1, 0], [0.12, 0], [0.16, -0.75], [0, -0.9]], 0.18, 'f', q, -0.35, 0.15);
+      const T = shp3(k, 'thigh' + n); T.B(0.55, 'd', 0, 0, 0); T.R([[0.34, -3.4], [0.5, -2.4], [0.85, -1.2], [0.55, -0.3]], 'a', 0, 0, 0, 12);
+      const S = shp3(k, 'shin' + n); S.t(0.5, 0.5, 1.2, 'b', 0, 0, 0, 14, 0, 0, 0, AX); S.H([[-3.4, 0.6, 0.6], [-2.2, 0.8, 1.0, 0, -0.9], [-1.1, 1.0, 1.5, 0, -0.5], [-0.2, 0.7, 0.9]], 'a'); S.l([0, -0.6, 0.5], [0, -3.3, 0.1], 0.16, 'm'); S.p([[0, 0.4], [0, -0.4], [1.9, -1.7]], 0.14, 'b', 0, -0.9, -1.0, 0, AX, 0); k.nozzle('shin' + n, 0.32, 0, -2.0, -1.4, -0.4);
+      const F = shp3(k, 'foot' + n); F.B(0.4, 'd', 0, -0.1, 0); for (const [x, a] of [[-0.45, -0.22], [0.45, 0.22]]) F.L([[-0.9, 0.55, 2.4, { f: 0.5 }], [-0.4, 0.4, 1.4]], 'a', x, 0, 0.9, {}, 0, a, 0); F.p([[-0.2, 0], [0.2, 0], [0, -0.75]], 0.3, 'f', 0, -0.15, -0.9, 0.5);
+    }
+  },
+  // 3号機ファイアサポート：横に広い胸と丸太の肩。かかとに踏んばる板
+  u3(k, D, w) {
+    frame(k, D, w); const h = shp3(k, 'hips'), c = shp3(k, 'chest');
+    h.x(3.4 * w, 1.4, 2.2, 'f', 0, 0, 0, { c: 0.4 }); h.x(3.0 * w, 1.3, 0.5, 'b', 0, -0.5, 1.2, { bx: 0.85, c: 0.15 }); for (const s of [-1, 1]) h.x(0.5, 2.2, 1.8, 'a', 1.9 * w * s, -0.6, 0, { bz: 1.2, c: 0.15 }, 0, 0, 0.18 * s);
+    shp3(k, 'waist').x(2.4 * w, 1.2, 1.9, 'd', 0, 0.1, 0, { c: 0.4, t: 4 });
+    c.L([[0.5, 3.6 * w, 2.4], [1.5, 5.6 * w, 3.0], [2.9, 5.6 * w, 3.0], [3.3, 4.4 * w, 2.4]], 'a', 0, 0, -0.1, { c: 0.5 }); c.x(2.0, 1.9, 0.5, 'c', 0, 1.9, 1.45, { c: 0.15 }); for (let i = 0; i < 4; i++) c.x(1.7, 0.18, 0.2, 'd', 0, 1.3 + i * 0.38, 1.74, { c: 0.04 });
+    for (const s of [-1, 1]) { c.R([[1.05, 0], [1.05, 1.3], [0.8, 1.45]], 'b', 1.95 * w * s, 0.9, 1.0, 16); c.t(1.12, 1.12, 0.2, 'c', 1.95 * w * s, 1.5, 1.0, 16); k.add('chest', G.tube([[1.9 * w * s, 2.4, 1.0], [2.6 * w * s, 3.1, 0.2], [2.0 * w * s, 3.4, -1.2], [0.8 * s, 2.8, -1.8]], 0.22, { n: 14, seg: 8 }), 'd'); }
+    c.x(3.4, 2.0, 1.2, 's', 0, 2.0, -2.0, { c: 0.35 });
+    const hd = shp3(k, 'head'); hd.L([[0, 1.8, 1.6], [0.6, 2.5, 2.1], [1.15, 2.1, 1.8]], 'a', 0, 0, 0, { c: 0.35 }); for (const x of [-0.65, 0, 0.65]) { hd.t(0.24, 0.24, 0.3, 'd', x, 0.6, 1.08, 12, 11, AX); hd.t(0.14, 0.14, 0.34, 'g', x, 0.6, 1.11, 10, 0, AX); } hd.x(2.4, 0.2, 0.7, 'b', 0, 1.2, 0.85, { c: 0.05 });
+    for (const [n, s] of SIDES) {
+      const sh = shp3(k, 'shoulder' + n); sh.R([[1.25, -1.3], [1.5, -0.9], [1.5, 0.9], [1.25, 1.3]], 'a', 1.15 * w * s, 0.4, 0, 14, 0, 0, AX); sh.t(1.58, 1.58, 0.3, 'b', 1.15 * w * s, 0.4, 0, 14, 0, 0, 0, AX); sh.t(0.6, 0.6, 2.9, 'c', 1.15 * w * s, 0.4, 0, 12, 0, 0, 0, AX);
+      const a = shp3(k, 'arm' + n); a.t(0.62, 0.62, 2.3, 'f', 0, -1.15, 0, 12); a.t(0.8, 0.8, 0.5, 's', 0, -1.2, 0, 12);
+      const f = shp3(k, 'fore' + n); f.R([[0.75, -2.6], [1.05, -2.3], [1.05, -0.9], [0.6, -0.3]], 'a', 0, 0, 0, 14); for (const y of [-2.0, -1.35]) f.t(1.12, 1.12, 0.22, 'b', 0, y, 0, 14);
+      const g = shp3(k, 'hand' + n); g.x(1.25, 1.0, 1.2, 'd', 0, -0.6, 0, { c: 0.3 }); for (const q of [-0.35, 0.35]) g.x(0.4, 0.7, 0.4, 'f', q, -1.15, 0.35, { c: 0.1 });
+      const T = shp3(k, 'thigh' + n); T.L([[-3.2, 1.6, 1.8], [-1.6, 2.1 * w, 2.3], [0.1, 1.6, 1.8]], 'a', 0.1 * s, 0, 0, { c: 0.5 }); T.t(0.2, 0.2, 2.6, 'm', 1.2 * w * s, -1.7, 0, 8);
+      const S = shp3(k, 'shin' + n); S.t(0.75, 0.75, 2.2 * w, 'c', 0, 0, 0, 14, 0, 0, 0, AX); S.L([[-3.1, 2.4 * w, 2.5], [-1.4, 2.1 * w, 2.2], [-0.4, 1.4, 1.5]], 'a', 0, 0, 0, { c: 0.45 }); S.x(1.4, 1.7, 0.35, 'b', 0, -2.0, 1.28, { c: 0.1 }); for (let i = 0; i < 3; i++) S.t(0.22, 0.22, 0.3, 'd', -0.45 + i * 0.45, -2.5, 1.45, 8, 0, AX);
+      const F = shp3(k, 'foot' + n); F.x(2.1 * w, 0.75, 2.4, 'b', 0, -0.5, 0.5, { tz: 0.75, tx: 0.85, c: 0.2 }); F.x(1.8 * w, 0.3, 1.0, 'a', 0, -0.05, 0.9, { tz: 0.5, c: 0.1 }); F.p([[-0.5, 0.3], [0.5, 0.3], [0.85, -0.9], [-0.85, -0.9]], 0.4, 'c', 0, -0.05, -1.5, 0.55);
+    }
+  },
+  // 4号機スナイパー：縦に長い胸、片側だけの長い照準眼、左だけの大きな肩の盾
+  u4(k, D, w) {
+    frame(k, D, w, { ux: 0.85 }); const h = shp3(k, 'hips'), c = shp3(k, 'chest');
+    h.L([[-1.0, 1.0, 1.0], [0.5, 2.1 * w, 1.6]], 'f'); h.C([[-2.4, -0.5, 0.5, 0.15], [-0.6, -0.8, 0.8, 0.25], [0.4, -0.9, 0.9, 0.2]], 'b', 0, 0, -1.0, { th: 0.18 }, 0.12);
+    const ws = shp3(k, 'waist'); ws.t(0.55, 0.7, 1.5, 'd', 0, 0.1, 0, 8);
+    c.L([[0.4, 1.7, 1.6], [2.0, 2.9 * w, 2.5, { f: 0.6 }], [3.6, 3.0 * w, 2.0, { f: 0.8 }]], 'a', 0, 0, -0.1); c.p([[-0.9, 1.4], [0.2, 1.4], [0.9, -1.2], [-0.2, -1.2]], 0.35, 'b', 0, 1.8, 1.2); c.x(0.7, 2.8, 1.0, 's', -0.8, 2.6, -1.6, { c: 0.2 }); c.t(0.3, 0.3, 2.4, 'd', 0.8, 3.0, -1.6, 10); for (let i = 0; i < 5; i++) c.t(0.42, 0.42, 0.12, 'f', 0.8, 2.2 + i * 0.4, -1.6, 10);
+    const hd = shp3(k, 'head'); hd.H([[0.1, 0.8, 1.0], [0.9, 1.4, 1.9, 0, -0.1], [1.7, 1.1, 1.7, 0, -0.3], [2.0, 0.5, 0.9, 0, -0.5]], 'a'); hd.t(0.44, 0.5, 2.3, 'd', -0.72, 1.05, 0.7, 12, 11, AX); hd.t(0.56, 0.56, 0.4, 'b', -0.72, 1.05, 1.9, 12, 0, AX); hd.t(0.36, 0.36, 0.1, 'g', -0.72, 1.05, 2.12, 12, 0, AX); hd.x(0.5, 0.16, 0.2, 'g', 0.4, 0.95, 0.85, { c: 0.03 }); hd.t(0.03, 0.05, 2.2, 'f', 0.75, 2.5, -0.6, 6, 0, -0.35);
+    for (const [n, s] of SIDES) {
+      const sh = shp3(k, 'shoulder' + n);
+      if (s < 0 === false) { sh.C([[-2.9, -0.5, 0.5, 0.2], [-1.4, -1.2, 1.2, 0.45], [0.6, -1.5, 1.5, 0.55], [1.9, -0.9, 0.9, 0.3]], 'b', 1.9 * s, 0.1, 0, { th: 0.25 }, 0, AX * s, 0.12 * s); sh.x(0.25, 3.2, 0.25, 'c', 2.5 * s, -0.3, 0, { c: 0.05 }, 0, 0, 0.12 * s); } else { sh.L([[-0.7, 1.4, 1.6], [0.5, 1.8, 2.0], [1.0, 1.0, 1.4]], 'a', 0.75 * w * s); sh.t(0.28, 0.28, 0.3, 'd', 1.7 * w * s, 0.2, 0, 10, 0, 0, 0, AX); }
+      sh.B(0.55, 'd', 0.4 * s, 0, 0);
+      const a = shp3(k, 'arm' + n); a.x(0.5, 2.4, 0.9, 'f', 0, -1.2, 0, { c: 0.15 }); a.l([0, -0.4, -0.55], [0, -2.1, -0.55], 0.12, 'm');
+      const f = shp3(k, 'fore' + n); f.t(0.4, 0.4, 1.0, 'd', 0, 0, 0, 10, 11, 0, 0, AX); f.L([[-2.5, 0.95, 1.2], [-1.6, 1.25, 1.6, { z: 0.15 }], [-0.4, 0.75, 0.9]], 'a'); f.x(0.3, 1.5, 0.5, 'b', 0, -1.5, -0.9, { c: 0.08 });
+      const g = shp3(k, 'hand' + n); g.x(0.75, 0.9, 0.85, 'f', 0, -0.55, 0, { c: 0.15 }); for (let i = 0; i < 3; i++) g.t(0.07, 0.09, 0.85, 'd', -0.25 + i * 0.25, -1.2, 0.3, 6, 0, -0.2);
+      const T = shp3(k, 'thigh' + n); T.L([[-3.3, 0.8, 0.9], [-1.8, 1.25, 1.7, { z: 0.15 }], [0, 0.9, 1.2]], 'a'); T.x(0.2, 2.0, 0.5, 'b', 0.68 * s, -1.7, 0.2, { c: 0.05 });
+      const S = shp3(k, 'shin' + n); S.t(0.52, 0.52, 1.4, 'd', 0, 0, 0, 12, 11, 0, 0, AX); S.p([[-0.4, 0.2], [0, 1.6], [0.4, 0.2], [0, -0.6]], 0.4, 'b', 0, 0, 0.8); S.L([[-3.4, 0.75, 0.8], [-1.6, 1.3, 1.5], [-0.3, 0.85, 1.0]], 'a'); S.l([0, -1.2, -0.8], [0, -3.6, -1.6], 0.2, 'f'); S.x(0.7, 0.3, 0.9, 'c', 0, -3.65, -1.75, { c: 0.08 });
+      const F = shp3(k, 'foot' + n); F.B(0.38, 'd', 0, 0, 0); F.p([[-1.3, -0.9], [2.6, -0.9], [0.7, -0.35], [0.1, 0.1], [-0.8, -0.2]], 1.0, 'a', 0, 0, 0, 0, -AX, 0); for (const x of [-0.7, 0.7]) F.x(0.22, 0.25, 2.0, 'f', x, -0.82, 0.3, { c: 0.04 });
+    }
+  },
+  // 5号機ヴァンガード：騎士の体。山形を重ねた胸、3枚重ねの肩、とさかの兜
+  u5(k, D, w) {
+    frame(k, D, w); const h = shp3(k, 'hips'), c = shp3(k, 'chest');
+    h.R([[1.0, -0.5], [1.5 * w, 0], [1.3 * w, 0.6]], 'f', 0, 0, 0, 12); h.C([[-2.3, -0.35, 0.35, 0.2], [-0.8, -0.85, 0.85, 0.4], [0.4, -1.0, 1.0, 0.3]], 'b', 0, 0, 1.0, { th: 0.22 }, -0.1); h.C([[-1.9, -0.2, 0.2, 0.1], [-0.6, -0.4, 0.4, 0.2], [0.3, -0.5, 0.5, 0.15]], 'c', 0, 0, 1.5, { th: 0.12 }, -0.1); for (const s of [-1, 1]) for (let i = 0; i < 3; i++) h.C([[-0.35, -0.7, 0.7, 0.2], [0.35, -0.65, 0.65, 0.15]], 'a', 1.7 * w * s, 0.1 - i * 0.55, 0, { th: 0.18 }, 0, AX * s, 0);
+    shp3(k, 'waist').R([[1.0, -0.6], [0.8, 0], [1.15, 0.7]], 'd', 0, 0, 0, 10);
+    c.H([[0.4, 2.2, 1.9], [1.7, 4.2 * w, 3.1, 0, 0.15], [2.9, 4.4 * w, 2.8], [3.5, 2.4, 1.8]], 'a', 0, 0, -0.1, { p: 2.5 }); for (let i = 0; i < 3; i++) c.p([[-1.7 + i * 0.35, 0.55], [0, -0.15], [1.7 - i * 0.35, 0.55], [1.5 - i * 0.35, 0.1], [0, -0.65], [-1.5 + i * 0.35, 0.1]], 0.3, i === 1 ? 'c' : 'b', 0, 2.55 - i * 0.62, 1.62 - i * 0.02); c.B(0.34, 'g', 0, 2.75, 1.6);
+    k.add('chest', G.tube([[-1.9 * w, 3.3, 0.4], [0, 3.75, 1.3], [1.9 * w, 3.3, 0.4]], 0.34, { n: 14, seg: 8 }), 'c');
+    const hd = shp3(k, 'head'); hd.R([[0.85, 0.3], [1.02, 0.8], [0.95, 1.35], [0.62, 1.8], [0.12, 2.0]], 'a', 0, 0, 0, 16); hd.x(1.3, 0.16, 0.2, 'g', 0, 1.15, 0.96, { c: 0.03 }); hd.x(0.16, 0.75, 0.2, 'g', 0, 0.75, 0.96, { c: 0.03 }); hd.p([[-1.0, 0], [0.9, 0], [0.6, 0.9], [-0.3, 1.3], [-1.5, 0.9]], 0.24, 'c', 0, 1.8, -0.1, 0, -AX, 0); for (const s of [-1, 1]) hd.p([[0, -0.4], [0.5, 0.1], [1.1, 1.2], [0, 0.4]], 0.16, 'b', 0.95 * s, 1.1, -0.2, 0, AX + 0.4 * s, 0);
+    for (const [n, s] of SIDES) {
+      const sh = shp3(k, 'shoulder' + n); for (let i = 0; i < 3; i++) sh.R([[1.55 - i * 0.16, 0], [1.4 - i * 0.16, 0.5], [0.8 - i * 0.1, 0.9]], i === 2 ? 'c' : i ? 'b' : 'a', (0.75 + i * 0.28) * w * s, 0.35 - i * 0.55, 0, 14, 0, 0, -0.35 * s - i * 0.12 * s);
+      const a = shp3(k, 'arm' + n); a.R([[0.5, -2.3], [0.72, -1.4], [0.52, -0.2]], 'f', 0, 0, 0, 10); a.t(0.75, 0.68, 0.7, 'a', 0, -1.25, 0, 10);
+      const f = shp3(k, 'fore' + n); f.B(0.55, 'd', 0, 0, 0); f.p([[-0.5, 0.2], [0.5, 0.2], [0, 1.1]], 0.35, 'c', 0, 0, -0.65); f.R([[0.62, -2.5], [1.0, -2.25], [0.72, -1.2], [0.68, -0.35]], 'a', 0, 0, 0, 12); f.t(1.04, 1.04, 0.18, 'c', 0, -2.28, 0, 12);
+      const g = shp3(k, 'hand' + n); g.H([[-1.1, 0.7, 0.7], [-0.6, 1.1, 1.05], [-0.1, 0.8, 0.8]], 'd'); g.x(1.0, 0.28, 0.3, 'a', 0, -0.55, 0.55, { c: 0.08 });
+      const T = shp3(k, 'thigh' + n); T.H([[-3.3, 1.1, 1.2], [-1.7, 1.8 * w, 2.0], [0, 1.4, 1.6]], 'a', 0.1 * s); T.t(1.0 * w, 0.92 * w, 0.24, 'c', 0.1 * s, -1.0, 0, 14);
+      const S = shp3(k, 'shin' + n); S.p([[-0.75, -0.3], [-0.5, 0.6], [0, 1.5], [0.5, 0.6], [0.75, -0.3], [0, -0.7]], 0.55, 'c', 0, 0, 1.05, -0.08); S.R([[0.72, -3.2], [1.2 * w, -2.7], [0.95, -1.4], [0.72, -0.2]], 'a', 0, 0, 0, 12); S.p([[-0.16, 1.2], [0.16, 1.2], [0.1, -1.3], [-0.1, -1.3]], 0.3, 'b', 0, -1.8, 1.05, 0.05); k.nozzle('shin' + n, 0.4, 0, -1.6, -1.2, -0.6);
+      const F = shp3(k, 'foot' + n); for (let i = 0; i < 4; i++) F.H([[-0.9, 1.6 * w - i * 0.22, 0.85], [-0.45 - i * 0.07, 1.3 * w - i * 0.22, 0.75], [-0.2 - i * 0.1, 0.7, 0.4]], i % 2 ? 'b' : 'a', 0, 0, -0.35 + i * 0.75); F.p([[-0.35, 0], [0.35, 0], [0, -0.9]], 0.3, 'c', 0, 0.05, -1.05, 0.7);
+    }
+  },
+  // 6号機シージデストロイヤー：箱を積んだ移動する砦。沈んだ頭、しまの肩、履帯の足
+  u6(k, D, w) {
+    frame(k, D, w); const h = shp3(k, 'hips'), c = shp3(k, 'chest');
+    h.x(3.8 * w, 1.8, 2.6, 'f', 0, -0.1, 0, { c: 0.2, t: 4 }); h.x(1.6, 1.9, 0.6, 'a', 0, -0.4, 1.5, { c: 0.15, t: 1 }); for (const s of [-1, 1]) h.x(1.2, 1.5, 2.8, 's', 2.2 * w * s, -0.4, 0, { c: 0.2, t: 2 });
+    shp3(k, 'waist').x(2.8 * w, 1.3, 2.2, 'd', 0, 0.1, 0, { c: 0.15, t: 4 });
+    c.x(5.0 * w, 2.9, 3.4, 'a', 0, 1.85, -0.1, { bx: 0.85, c: 0.18, t: 1 }); c.x(3.6 * w, 1.0, 2.8, 'b', 0, 3.6, -0.5, { tz: 0.75, c: 0.18 }); c.x(2.4, 1.7, 0.6, 'd', 0, 1.6, 1.75, { c: 0.08, t: 3 }); for (let i = 0; i < 5; i++) c.x(2.2, 0.14, 0.3, 'f', 0, 0.95 + i * 0.32, 1.98, { c: 0.02 });
+    for (const s of [-1, 1]) { c.x(0.9, 2.4, 0.5, 'b', 1.95 * w * s, 1.9, 1.75, { c: 0.1 }); for (let i = 0; i < 4; i++) c.t(0.14, 0.14, 0.2, 'm', 1.95 * w * s, 1.0 + i * 0.6, 2.04, 6, 0, AX); c.t(0.62, 0.7, 2.2, 'f', 1.5 * w * s, 3.7, -1.9, 10); c.t(0.74, 0.74, 0.35, 'd', 1.5 * w * s, 4.9, -1.9, 10); c.t(0.45, 0.45, 0.1, 'h', 1.5 * w * s, 5.1, -1.9, 10); }
+    const hd = shp3(k, 'head'); hd.x(2.0, 1.1, 2.0, 'a', 0, 0.55, 0.1, { tx: 0.8, tz: 0.8, c: 0.18, t: 1 }); hd.x(1.5, 0.18, 0.2, 'g', 0, 0.62, 1.1, { c: 0.03 }); hd.x(2.3, 0.28, 1.2, 'b', 0, 1.0, 0.65, { c: 0.08 }); for (const s of [-1, 1]) hd.x(0.35, 0.9, 1.0, 'd', 1.25 * s, 0.4, 0.2, { c: 0.08 });
+    for (const [n, s] of SIDES) {
+      const sh = shp3(k, 'shoulder' + n); sh.x(2.7 * w, 2.7, 3.0, 'a', 1.2 * w * s, 0.45, 0, { c: 0.25, t: 1 }); for (let i = 0; i < 4; i++) sh.x(0.28, 0.9, 0.12, i % 2 ? 'd' : 'c', (0.5 + i * 0.44) * w * s, -0.55, 1.54, { c: 0.02, sx: 0.4 }); sh.x(2.2 * w, 0.5, 2.4, 'b', 1.25 * w * s, 2.0, 0, { tx: 0.8, c: 0.12 }); sh.x(0.4, 1.6, 2.0, 'f', 2.65 * w * s, 0.45, 0, { c: 0.1, t: 3 });
+      const a = shp3(k, 'arm' + n); a.x(1.1, 2.3, 1.2, 'f', 0, -1.15, 0, { c: 0.15, t: 4 }); a.t(0.22, 0.22, 2.2, 'm', 0.7 * s, -1.2, 0, 8);
+      const f = shp3(k, 'fore' + n); f.t(0.72, 0.72, 2.0, 'd', 0, 0, 0, 8, 11, 0, 0, AX); f.x(2.0 * w, 2.3, 2.2, 'a', 0, -1.45, 0, { c: 0.2, t: 2 }); f.x(2.15 * w, 0.4, 2.35, 'c', 0, -2.45, 0, { c: 0.08 }); f.x(1.2, 1.3, 0.3, 'b', 0, -1.3, 1.2, { c: 0.08 });
+      const g = shp3(k, 'hand' + n); g.x(1.4, 1.05, 1.3, 'd', 0, -0.6, 0, { c: 0.12 }); for (let i = 0; i < 3; i++) g.x(0.36, 0.55, 0.5, 'f', -0.45 + i * 0.45, -1.2, 0.3, { c: 0.06 });
+      const T = shp3(k, 'thigh' + n); T.x(1.9 * w, 2.9, 2.2, 'a', 0.15 * s, -1.75, 0, { c: 0.2, t: 2 }); for (const z of [-1.3, 1.3]) { T.t(0.24, 0.24, 2.8, 'm', 0.5 * s, -1.8, z, 8); T.t(0.34, 0.34, 1.2, 'f', 0.5 * s, -1.0, z, 10); }
+      const S = shp3(k, 'shin' + n); S.t(0.85, 0.85, 2.4 * w, 'd', 0, 0, 0, 8, 11, 0, 0, AX); S.x(2.5 * w, 2.9, 2.7, 'a', 0, -1.95, 0, { bx: 1.05, c: 0.25, t: 1 }); S.x(1.9, 1.2, 0.7, 'b', 0, -0.35, 1.25, { c: 0.15 }); S.x(1.6, 1.5, 0.3, 'd', 0, -2.1, 1.42, { c: 0.05, t: 3 });
+      const F = shp3(k, 'foot' + n); F.x(2.5 * w, 0.5, 3.6, 'b', 0, -0.2, 0.35, { c: 0.18, t: 1 }); F.x(2.7 * w, 0.5, 3.9, 'd', 0, -0.68, 0.35, { c: 0.25 }); for (let i = 0; i < 7; i++) F.x(2.8 * w, 0.14, 0.2, 'f', 0, -0.9, -1.35 + i * 0.58, { c: 0.02 }); for (const z of [-1.2, 0.35, 1.9]) F.t(0.34, 0.34, 2.9 * w, 'f', 0, -0.62, z, 10, 0, 0, 0, AX);
+    }
+  },
+  // 7号機インターセプター：戦闘機の機首の胸、吸気の筒、刃の形の肩、細い足首と爪
+  u7(k, D, w) {
+    frame(k, D, w); const h = shp3(k, 'hips'), c = shp3(k, 'chest');
+    h.p([[-1.4, 0.6], [1.4, 0.6], [0.5, -0.9], [-0.5, -0.9]], 2.0, 'f', 0, 0, 0); h.p([[-0.4, 0.5], [0.4, 0.5], [0, -1.9]], 0.4, 'b', 0, -0.1, 1.2, -0.12); for (const s of [-1, 1]) h.p([[0, 0.5], [0.9, 0.2], [2.0, -2.2], [0.2, -0.8]], 0.25, 'a', 1.2 * s, 0.1, -0.5, 0, 0, 0);
+    shp3(k, 'waist').H([[-0.7, 1.5, 1.4], [0, 1.0, 1.0], [0.8, 1.9, 1.6]], 'd');
+    c.H([[0.4, 1.6, 1.5], [1.6, 2.8 * w, 2.6, 0, 0.2], [2.9, 3.0 * w, 2.4], [3.4, 1.8, 1.6]], 'a', 0, 0, -0.2, { p: 2.2 }); c.R([[0.95, 0], [0.7, 0.9], [0.25, 1.9], [0.04, 2.3]], 'b', 0, 1.9, 0.6, 14, AX); c.x(0.14, 0.14, 1.3, 'g', 0, 2.75, 1.5, { c: 0.02 }, 0.4);
+    for (const s of [-1, 1]) { c.t(0.78, 0.68, 2.6, 'a', 2.0 * w * s, 2.35, -0.3, 14, 1, AX); c.t(0.6, 0.6, 0.15, 'd', 2.0 * w * s, 2.35, 1.05, 14, 0, AX); c.t(0.24, 0.02, 0.5, 'm', 2.0 * w * s, 2.35, 1.2, 10, 0, AX); k.nozzle('chest', 0.55, 2.0 * w * s, 2.35, -1.9, AX); c.p([[0, 0], [0.2, 0.9], [3.8, 0.2], [3.2, -0.5], [0.4, -0.8]], 0.16, 'a', 1.7 * s, 3.0, -2.0, 0, s < 0 ? PI + 0.5 : -0.5, 0.35); }
+    const hd = shp3(k, 'head'); hd.L([[0.2, 0.9, 1.4], [0.9, 1.3, 2.2, { z: 0.15, f: 0.4 }], [1.5, 0.8, 1.5, { f: 0.5 }]], 'a'); hd.p([[0, 0.25], [1.5, -0.1], [0, -0.35]], 0.5, 'c', 0, 0.75, 0.9, 0, -AX, 0); for (const s of [-1, 1]) { hd.x(0.16, 0.22, 0.8, 'g', 0.6 * s, 1.0, 0.75, { c: 0.03 }, 0, -0.3 * s, 0); hd.p([[0, 0], [0.35, 0.1], [-1.9, 1.5], [-1.5, 0.8]], 0.12, 'b', 0.7 * s, 1.2, -0.2, 0, -AX, 0); }
+    for (const [n, s] of SIDES) {
+      const sh = shp3(k, 'shoulder' + n); sh.B(0.6, 'd', 0.4 * s, 0, 0); sh.p([[-0.4, -0.7], [1.2, -0.9], [3.2, 1.9], [1.6, 1.3], [-0.4, 1.0]], 1.0, 'a', 0.4 * s, 0.1, 0, 0, s < 0 ? PI : 0, 0); sh.p([[0.2, 0.2], [1.2, 0.0], [2.8, 1.5]], 1.15, 'b', 0.4 * s, 0.15, 0, 0, s < 0 ? PI : 0, 0);
+      const a = shp3(k, 'arm' + n); a.H([[-2.35, 0.7, 0.8], [-1.2, 1.0, 1.2], [-0.2, 0.65, 0.7]], 'f');
+      const f = shp3(k, 'fore' + n); f.t(0.46, 0.46, 1.2, 'd', 0, 0, 0, 10, 11, 0, 0, AX); f.H([[-2.5, 0.8, 0.9], [-1.5, 1.3 * w, 1.6], [-0.3, 0.8, 0.9]], 'a', 0, 0, 0, { p: 2 }); f.p([[0, 0], [0.9, 0.2], [0.3, 2.3]], 0.18, 'b', 0.6 * s, -1.6, -0.3, 0, s < 0 ? PI : 0, 0);
+      const g = shp3(k, 'hand' + n); g.t(0.36, 0.42, 0.6, 'd', 0, -0.3, 0, 8); for (const q of [-0.3, 0, 0.3]) g.t(0.02, 0.13, 0.9, 'c', q, -1.0, 0.25, 6, 0, -0.3);
+      const T = shp3(k, 'thigh' + n); T.H([[-3.3, 0.8, 0.9], [-2.0, 1.4 * w, 1.9, 0, 0.1], [-0.2, 1.2, 1.5]], 'a', 0.1 * s, 0, 0, { p: 2 }); T.p([[0, 0.3], [0, -0.3], [1.3, 0.9]], 0.14, 'b', 0, -0.9, -0.9, 0, AX, 0);
+      const S = shp3(k, 'shin' + n); S.B(0.55, 'd', 0, 0, 0); S.p([[0.5, 0.5], [-0.3, 0.7], [-2.3, -2.4], [-0.6, -3.1], [0.6, -1.2]], 0.9, 'a', 0, -0.1, 0, 0, -AX, 0); S.l([0, -2.6, 0.9], [0, -3.6, 0], 0.22, 'm'); S.p([[-0.4, 0.8], [0.4, 0.8], [0, -1.6]], 0.3, 'b', 0, -0.7, 0.75); k.nozzle('shin' + n, 0.46, 0, -2.4, -1.9, -0.5);
+      const F = shp3(k, 'foot' + n); F.t(0.42, 0.42, 1.0, 'd', 0, -0.1, 0, 10, 11, 0, 0, AX); for (const [x, a] of [[-0.6, -0.35], [0, 0], [0.6, 0.35]]) F.p([[0, -0.15], [0.8, -0.3], [2.5, -0.92], [0.2, -0.75]], 0.42, 'a', x * 0.6, 0, 0.1, 0, -AX + a, 0); F.p([[0, -0.2], [-1.7, -0.92], [-0.4, -0.75]], 0.4, 'c', 0, 0, -0.1, 0, -AX, 0);
+    }
+  },
+  // 8号機ステルス：四角すいと平たいひし形だけで組む。目深な覆い
+  u8(k, D, w) {
+    frame(k, D, w); const h = shp3(k, 'hips'), c = shp3(k, 'chest');
+    h.t(1.5 * w, 0.4, 1.5, 'a', 0, -0.35, 0, 4); h.t(0.3, 0.3, 3.9 * w, 'd', 0, -0.3, 0, 6, 11, 0, 0, AX); for (const s of [-1, 1]) h.p([[0, 0.6], [1.4, 0.1], [0.5, -2.1], [-0.2, -0.6]], 0.18, 'b', 1.0 * s, 0, 0.7, -0.08, 0.4 * s, 0);
+    shp3(k, 'waist').t(1.1, 0.7, 1.5, 'd', 0, 0.1, 0, 4);
+    c.t(2.9 * w, 0.9, 2.1, 'a', 0, 1.4, -0.1, 4, 0, 0, PI / 4); c.t(0.9, 2.9 * w, 1.1, 'a', 0, 3.0, -0.1, 4, 0, 0, PI / 4); for (const s of [-1, 1]) { c.p([[0, 0], [1.9, 0.9], [1.6, -0.2], [0, -1.5]], 0.25, 'b', 0, 2.5, 1.55, -0.1, s < 0 ? PI + 0.35 : -0.35, 0); c.p([[0, 0], [0.4, 0.5], [2.9, 2.3], [1.2, 0]], 0.14, 'c', 0.9 * s, 2.6, -1.9, 0, s < 0 ? PI + 0.4 : -0.4, 0); } c.t(0.42, 0.42, 0.5, 'g', 0, 2.5, 1.45, 4, 0, AX);
+    const hd = shp3(k, 'head'); hd.t(0.15, 1.35, 1.7, 'a', 0, 1.35, -0.15, 4, 0, 0, PI / 4); hd.t(0.85, 0.55, 0.8, 'd', 0, 0.45, 0.1, 4, 0, 0, PI / 4); hd.p([[-0.75, 0.12], [0, -0.22], [0.75, 0.12], [0, -0.02]], 0.12, 'g', 0, 0.75, 0.9); hd.p([[-1.1, 0], [0, 0.55], [1.1, 0], [0, 0.2]], 0.7, 'b', 0, 1.05, 0.75, 0.15);
+    for (const [n, s] of SIDES) {
+      const sh = shp3(k, 'shoulder' + n); sh.t(0.05, 1.9, 1.0, 'a', 1.15 * w * s, 0.75, 0, 4, 0, 0, 0, -0.2 * s); sh.t(1.9, 0.05, 1.5, 'b', 1.35 * w * s, -0.45, 0, 4, 0, 0, 0, -0.2 * s); sh.p([[0, 0.3], [0, -0.3], [2.2, 1.7]], 0.14, 'c', 1.7 * w * s, 0.4, -0.6, 0, s < 0 ? PI : 0, 0);
+      const a = shp3(k, 'arm' + n); a.t(0.55, 0.38, 2.3, 'f', 0, -1.15, 0, 4);
+      const f = shp3(k, 'fore' + n); f.t(0.4, 0.4, 1.0, 'd', 0, 0, 0, 6, 11, 0, 0, AX); f.t(0.62, 1.15, 1.7, 'a', 0, -1.15, 0, 4, 0, 0, PI / 4); f.t(1.15, 0.5, 0.7, 'b', 0, -2.35, 0, 4, 0, 0, PI / 4); f.p([[0, -0.6], [0, 0.4], [1.0, 1.4]], 0.12, 'c', 0.7 * s, -1.4, -0.2, 0, s < 0 ? PI : 0, 0);
+      const g = shp3(k, 'hand' + n); g.t(0.5, 0.3, 0.8, 'd', 0, -0.45, 0, 4); g.t(0.25, 0.02, 0.9, 'f', 0, -1.25, 0.15, 4);
+      const T = shp3(k, 'thigh' + n); T.t(0.8, 1.15 * w, 1.6, 'a', 0.1 * s, -0.8, 0, 4, 0, 0, PI / 4); T.t(1.15 * w, 0.5, 1.9, 'a', 0.1 * s, -2.55, 0, 4, 0, 0, PI / 4);
+      const S = shp3(k, 'shin' + n); S.t(0.4, 0.4, 1.3, 'd', 0, 0, 0, 6, 11, 0, 0, AX); S.p([[-0.6, 0.2], [0, 1.4], [0.6, 0.2], [0, -0.9]], 0.4, 'b', 0, -0.1, 0.85, -0.1); S.t(0.75, 1.3 * w, 1.0, 'a', 0, -0.95, 0, 4, 0, 0, PI / 4); S.t(1.3 * w, 0.4, 2.2, 'a', 0, -2.55, 0, 4, 0, 0, PI / 4); S.p([[-0.1, 0], [0.1, 0], [0.04, -1.9]], 0.2, 'g', 0, -0.9, 1.0, 0.18);
+      const F = shp3(k, 'foot' + n); F.p([[-1.0, -0.92], [2.7, -0.92], [0.3, 0.1]], 1.3 * w, 'a', 0, 0, 0, 0, -AX, 0); F.p([[-1.7, -0.92], [-0.3, -0.1], [-0.2, -0.92]], 0.6, 'b', 0, 0, 0, 0, -AX, 0); F.p([[0.2, -0.92], [2.9, -0.92], [1.2, -0.5]], 0.16, 'c', 0.75 * w * s, 0, 0, 0, -AX, 0);
+    }
+  },
+  // 9号機ジャガーノート：たるの胴、半球の肩、首のない小さな頭、輪を重ねた太い脚
+  u9(k, D, w) {
+    frame(k, D, w); const h = shp3(k, 'hips'), c = shp3(k, 'chest');
+    h.R([[1.2, -1.0], [2.0 * w, -0.4], [2.0 * w, 0.5], [1.5, 0.8]], 'b', 0, 0, 0, 16); h.t(0.9, 0.9, 4.6 * w, 'd', 0, -0.3, 0, 14, 11, 0, 0, AX);
+    shp3(k, 'waist').R([[1.5, -0.6], [1.3, 0], [1.7, 0.7]], 'd', 0, 0, 0, 14);
+    c.R([[1.8, 0.3], [2.75 * w, 1.1], [2.95 * w, 2.4], [2.4 * w, 3.5], [1.3, 3.9]], 'a', 0, 0, -0.25, 20); for (const y of [1.15, 2.85]) c.t(2.88 * w, 2.88 * w, 0.28, 'c', 0, y, -0.25, 20); c.R([[1.2, 0], [1.2, 0.35], [0.8, 0.6]], 'b', 0, 2.0, 2.45, 16, AX); c.t(0.65, 0.65, 0.2, 'g', 0, 2.0, 3.05, 14, 0, AX); for (let i = 0; i < 10; i++) { const a = (i / 10) * TAU; c.B(0.17, 'm', Math.cos(a) * 1.55, 2.0 + Math.sin(a) * 1.55, 2.4); }
+    for (const s of [-1, 1]) { c.R([[0.7, 0], [0.7, 2.2], [0.35, 2.6]], 'f', 1.4 * s, 1.8, -2.75, 12); c.t(0.76, 0.76, 0.2, 'c', 1.4 * s, 2.6, -2.75, 12); }
+    const hd = shp3(k, 'head'); hd.R([[1.3, 0], [1.4, 0.3], [1.15, 0.5]], 'b', 0, 0.15, 0, 16); hd.R([[0.85, 0], [0.8, 0.55], [0.35, 0.95]], 'a', 0, 0.55, 0.15, 14); hd.t(0.86, 0.86, 0.16, 'g', 0, 0.86, 0.15, 14); hd.x(0.35, 0.5, 0.3, 'd', 0, 0.86, 0.98, { c: 0.08 });
+    for (const [n, s] of SIDES) {
+      const sh = shp3(k, 'shoulder' + n); sh.R([[2.0, 0], [1.9, 0.75], [1.35, 1.45], [0.5, 1.8]], 'a', 1.15 * w * s, -0.15, 0, 18, 0, 0, -0.25 * s); sh.t(2.1, 2.1, 0.4, 'c', 1.15 * w * s, -0.15, 0, 18, 0, 0, 0, -0.25 * s); sh.R([[0.55, 0], [0.4, 0.4], [0.05, 0.9]], 'b', 1.6 * w * s, 1.55, 0, 10, 0, 0, -0.25 * s);
+      const a = shp3(k, 'arm' + n); a.t(0.85, 0.75, 2.3, 'f', 0, -1.15, 0, 14); for (const y of [-0.8, -1.5]) a.t(0.98, 0.98, 0.25, 'd', 0, y, 0, 14);
+      const f = shp3(k, 'fore' + n); f.B(0.75, 'd', 0, 0, 0); f.R([[0.9, -2.7], [1.45 * w, -2.35], [1.35 * w, -1.5], [0.75, -0.35]], 'a', 0, 0, 0, 16); f.t(1.52 * w, 1.52 * w, 0.3, 'c', 0, -2.2, 0, 16);
+      const g = shp3(k, 'hand' + n); g.R([[0.55, -1.25], [0.85, -0.85], [0.8, -0.3], [0.5, 0]], 'd', 0, 0, 0, 12); for (const q of [-0.4, 0, 0.4]) g.B(0.22, 'f', q, -1.05, 0.65);
+      const T = shp3(k, 'thigh' + n); T.R([[0.95, -3.4], [1.35 * w, -2.4], [1.35 * w, -0.9], [0.9, 0]], 'a', 0.15 * s, 0, 0, 16); T.t(1.42 * w, 1.42 * w, 0.24, 'b', 0.15 * s, -1.6, 0, 16);
+      const S = shp3(k, 'shin' + n); S.B(1.05, 'c', 0, 0, 0.15); S.R([[1.25, -3.25], [1.6 * w, -2.6], [1.3 * w, -1.5], [0.9, -0.3]], 'a', 0, 0, 0, 16); for (const [y, r] of [[-2.85, 1.55], [-1.7, 1.45]]) S.t(r * w, r * w, 0.3, 'b', 0, y, 0, 16);
+      const F = shp3(k, 'foot' + n); F.R([[1.75 * w, -0.94], [1.75 * w, -0.55], [1.1, -0.05], [0.7, 0.1]], 'b', 0, 0, 0.35, 16); for (let i = 0; i < 4; i++) { const a = -0.9 + i * 0.6; F.x(0.6, 0.55, 0.9, 'c', Math.sin(a) * 1.75 * w, -0.66, 0.35 + Math.cos(a) * 1.75 * w, { c: 0.15 }, 0, a, 0); }
+    }
+  },
+  // 10号機エリートストライカー：逆三角の胸、立ち襟の肩、1本の高い角、すそ板
+  u10(k, D, w) {
+    frame(k, D, w); const h = shp3(k, 'hips'), c = shp3(k, 'chest');
+    h.L([[-0.6, 1.4, 1.4], [0.5, 2.4 * w, 1.8]], 'f'); for (const [x, z, ry, L] of [[-0.75, 1.1, -0.2, 2.6], [0.75, 1.1, 0.2, 2.6], [-2.0, 0, -AX, 2.9], [2.0, 0, AX, 2.9], [-0.9, -1.2, PI + 0.3, 3.4], [0.9, -1.2, PI - 0.3, 3.4]]) { h.C([[-L, -0.5, 0.5, 0.1], [-L * 0.45, -0.75, 0.75, 0.22], [0.35, -0.6, 0.6, 0.15]], 'a', x * w, 0.1, z, { th: 0.18 }, -0.16 * Math.cos(ry), ry, 0); h.x(0.9, 0.18, 0.2, 'c', x * w, 0.25, z * 1.12, { c: 0.03 }, 0, ry, 0); }
+    shp3(k, 'waist').L([[-0.7, 1.2, 1.1], [0.9, 2.2, 1.8]], 'd');
+    c.L([[0.3, 1.8, 1.7], [1.5, 3.0 * w, 2.6, { f: 0.6 }], [3.1, 5.0 * w, 2.8, { f: 0.75 }], [3.55, 3.4, 2.0]], 'a', 0, 0, -0.1); c.p([[-1.9, 0.9], [-1.5, 0.95], [0, -0.75], [1.5, 0.95], [1.9, 0.9], [0, -1.35]], 0.3, 'c', 0, 2.15, 1.45, -0.06); c.t(0.4, 0.4, 0.4, 'g', 0, 2.55, 1.35, 6, 0, AX); for (const s of [-1, 1]) { c.p([[0, 0], [0.3, 1.9], [1.5, 2.5], [1.3, 0.3]], 0.3, 'b', 1.5 * s, 3.0, -0.9, -0.15, s < 0 ? PI + 0.25 : -0.25, 0); c.x(0.5, 2.4, 0.6, 's', 0.9 * s, 2.2, -1.8, { c: 0.15 }); k.nozzle('chest', 0.48, 0.9 * s, 0.9, -2.0, -0.35); }
+    const hd = shp3(k, 'head'); hd.L([[0.2, 0.9, 1.1], [0.85, 1.55, 1.9, { f: 0.55 }], [1.6, 1.2, 1.5, { f: 0.6 }], [1.95, 0.5, 0.9]], 'a'); hd.p([[-0.62, 0.22], [-0.1, -0.12], [0.1, -0.12], [0.62, 0.22], [0, 0.02]], 0.14, 'g', 0, 0.95, 0.98); hd.p([[0, 0], [0.55, 0], [0.3, 1.6], [-0.35, 2.7], [0, 1.4]], 0.18, 'c', 0, 1.6, 0.35, 0, -AX, 0); for (const s of [-1, 1]) hd.p([[0, 0], [0, -0.7], [1.0, 0.5]], 0.2, 'b', 0.8 * s, 1.15, -0.1, 0, AX + 0.45 * s, 0);
+    for (const [n, s] of SIDES) {
+      const sh = shp3(k, 'shoulder' + n); sh.L([[-0.7, 1.6, 2.2], [0.4, 2.7 * w, 2.9], [1.1, 2.0 * w, 2.0]], 'a', 1.0 * w * s, 0, 0, {}, 0, 0, -0.18 * s); sh.p([[0, 0], [0.4, 2.2], [1.1, 2.4], [1.6, 0.4], [1.0, -0.4]], 0.3, 'b', 1.2 * w * s, 0.7, -0.5, 0, s < 0 ? PI : 0, 0); sh.x(2.4 * w, 0.22, 3.0, 'c', 1.05 * w * s, 0.38, 0, { c: 0.05 }, 0, 0, -0.18 * s);
+      const a = shp3(k, 'arm' + n); a.L([[-2.3, 0.75, 0.9], [-1.0, 1.15, 1.25], [-0.2, 0.8, 0.9]], 'f');
+      const f = shp3(k, 'fore' + n); f.t(0.5, 0.5, 1.3, 'd', 0, 0, 0, 12, 11, 0, 0, AX); f.L([[-2.65, 1.75 * w, 1.7], [-2.2, 1.25, 1.35], [-0.4, 1.35, 1.4]], 'a'); f.x(1.85 * w, 0.2, 1.8, 'c', 0, -2.65, 0, { c: 0.04 }); f.p([[-0.3, 0], [0.3, 0], [0, 1.6]], 0.2, 'b', 0, -0.6, -0.85, -0.3);
+      const g = shp3(k, 'hand' + n); g.x(0.95, 0.95, 1.0, 'd', 0, -0.55, 0, { bx: 0.8, c: 0.2 }); for (let i = 0; i < 4; i++) g.x(0.18, 0.65, 0.26, 'f', -0.33 + i * 0.22, -1.25, 0.28, { bz: 0.5, c: 0.03 });
+      const T = shp3(k, 'thigh' + n); T.L([[-3.3, 1.0, 1.15], [-2.0, 1.35 * w, 1.6], [-0.3, 1.8 * w, 2.0]], 'a', 0.1 * s); T.x(0.16, 2.2, 0.3, 'c', 0.9 * w * s, -1.6, 0.4, { c: 0.02 });
+      const S = shp3(k, 'shin' + n); S.p([[-0.6, -0.2], [-0.25, 1.0], [0, 1.9], [0.25, 1.0], [0.6, -0.2], [0, -0.7]], 0.5, 'c', 0, -0.1, 1.0, -0.1); S.L([[-3.2, 1.9 * w, 2.0, { f: 0.65 }], [-2.4, 1.25, 1.5], [-1.2, 1.6 * w, 1.9, { z: -0.2 }], [-0.3, 1.0, 1.2]], 'a'); S.p([[0, 0.3], [0, -0.3], [1.4, 0.4]], 0.16, 'b', 0, -1.2, -1.1, 0, AX, 0);
+      const F = shp3(k, 'foot' + n); F.p([[-1.1, -0.92], [2.5, -0.92], [2.7, -0.65], [1.0, -0.4], [0.5, 0.15], [-0.8, 0.1]], 1.45 * w, 'b', 0, 0, 0, 0, -AX, 0); F.p([[-0.9, -0.3], [-2.2, -0.45], [-2.4, -0.9], [-1.5, -0.6]], 0.22, 'c', 0, 0, 0, 0, -AX, 0); F.x(1.55 * w, 0.18, 1.2, 'c', 0, -0.4, 1.2, { c: 0.04 }, 0.18);
+    }
+  },
+  // 11号機アーセナル：弾倉を並べた胸、蜂の巣の肩、ももの弾箱、4本指の足
+  u11(k, D, w) {
+    frame(k, D, w); const h = shp3(k, 'hips'), c = shp3(k, 'chest');
+    h.x(3.2 * w, 1.5, 2.2, 'f', 0, 0, 0, { c: 0.35, t: 4 }); for (let i = 0; i < 5; i++) h.x(0.6, 1.1, 0.55, i % 2 ? 'b' : 'a', -1.5 + i * 0.75, -0.5, 1.25, { c: 0.1 });
+    shp3(k, 'waist').R([[1.4, -0.6], [1.4, 0.7]], 'd', 0, 0, 0, 8);
+    c.x(4.4 * w, 3.0, 2.8, 'a', 0, 1.85, -0.2, { c: 0.55, t: 1 }); for (let i = 0; i < 6; i++) { const x = (-1.75 + i * 0.7) * w; c.x(0.52, 1.5, 0.7, 'b', x, 1.25, 1.45, { c: 0.1 }, 0.08); c.x(0.4, 0.3, 0.6, 'c', x, 2.1, 1.45, { c: 0.05 }); } c.t(0.5, 0.5, 4.6 * w, 's', 0, 2.85, 1.1, 10, 0, 0, 0, AX);
+    const hd = shp3(k, 'head'); hd.R([[0.9, 0.2], [1.05, 0.8], [0.9, 1.25]], 'a', 0, 0, 0, 8); hd.x(1.2, 0.3, 0.25, 'g', 0, 0.8, 0.98, { c: 0.05 }); hd.x(0.9, 0.6, 1.0, 'b', -0.75, 1.55, 0, { c: 0.15 }); for (const s of [-1, 1]) hd.t(0.16, 0.16, 0.4, 'd', -0.75 + 0.2 * s, 1.55, 0.6, 8, 0, AX);
+    for (const [n, s] of SIDES) {
+      const sh = shp3(k, 'shoulder' + n); sh.x(2.9 * w, 2.9, 2.7, 'a', 1.25 * w * s, 0.6, -0.1, { c: 0.3, t: 1 }); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { const x = (1.25 + (i - 1) * 0.85) * w * s, y = 0.6 + (j - 1) * 0.85; sh.t(0.36, 0.36, 0.3, 'd', x, y, 1.32, 6, 0, AX); sh.t(0.18, 0.02, 0.4, 'c', x, y, 1.45, 6, 0, AX); }
+      const a = shp3(k, 'arm' + n); a.t(0.65, 0.65, 2.3, 'f', 0, -1.15, 0, 8); a.x(1.5, 0.9, 1.5, 's', 0, -1.2, 0, { c: 0.4 });
+      const f = shp3(k, 'fore' + n); f.x(1.7 * w, 2.2, 1.7, 'a', 0, -1.4, 0, { c: 0.5, t: 2 }); for (let i = 0; i < 3; i++) f.t(0.95 * w, 0.95 * w, 0.2, 'b', 0, -0.75 - i * 0.65, 0, 8);
+      const g = shp3(k, 'hand' + n); g.R([[0.45, -1.1], [0.72, -0.7], [0.6, -0.1]], 'd', 0, 0, 0, 8); g.x(0.9, 0.5, 0.3, 'f', 0, -0.9, 0.6, { c: 0.08 });
+      const T = shp3(k, 'thigh' + n); T.x(1.3 * w, 3.0, 1.6, 'f', 0, -1.75, 0, { c: 0.3, t: 4 }); T.x(1.5, 2.2, 2.3, 'a', 0.75 * w * s, -1.6, 0, { c: 0.35, t: 1 }); T.x(1.6, 0.3, 2.4, 'c', 0.75 * w * s, -0.7, 0, { c: 0.08 });
+      const S = shp3(k, 'shin' + n); S.t(0.75, 0.75, 2.1 * w, 'd', 0, 0, 0, 8, 11, 0, 0, AX); S.R([[1.15, -3.2], [1.4 * w, -2.6], [1.15 * w, -0.9], [0.8, -0.3]], 'a', 0, 0, 0, 8); for (const s2 of [-1, 1]) S.t(0.34, 0.34, 1.9, 'b', 0.55 * s2, -1.9, -1.35, 10);
+      const F = shp3(k, 'foot' + n); F.R([[1.0, -0.65], [0.9, -0.15], [0.55, 0.1]], 'b', 0, 0, 0, 8); for (const a2 of [-0.7, 0.7, PI - 0.7, PI + 0.7]) F.x(0.75 * w, 0.5, 2.0, 'a', Math.sin(a2) * 1.35, -0.68, Math.cos(a2) * 1.35, { c: 0.15, t: 1 }, 0, a2, 0);
+    }
+  },
+  // 12号機スプリンター：小さな胴、流線の頭、逆向きに曲がって見える脚と刃の足
+  u12(k, D, w) {
+    frame(k, D, w, { ux: 0.75 }); const h = shp3(k, 'hips'), c = shp3(k, 'chest');
+    h.H([[-0.7, 0.8, 1.1], [0, 1.9 * w, 1.6], [0.5, 1.2, 1.2]], 'a', 0, 0, 0, { p: 2 }); h.t(0.28, 0.28, 3.6 * w, 'd', 0, -0.3, 0, 8, 11, 0, 0, AX);
+    shp3(k, 'waist').t(0.45, 0.45, 1.6, 'f', 0, 0.1, 0, 8);
+    c.H([[0.6, 0.9, 1.1], [1.6, 2.2 * w, 2.6, 0, 0.3], [2.6, 2.6 * w, 2.4, 0, 0.1], [3.3, 1.2, 1.3, 0, -0.4]], 'a', 0, 0, 0, { p: 1.8 }); c.C([[1.2, -0.3, 0.3, 0.2], [2.2, -0.55, 0.55, 0.35], [3.0, -0.3, 0.3, 0.2]], 'b', 0, 0, 1.45, { th: 0.15 }); for (const s of [-1, 1]) c.p([[0, 0.3], [-2.8, 1.1], [-1.2, -0.1]], 0.16, 'c', 0.9 * s, 2.4, -0.9, 0, -AX - 0.25 * s, 0);
+    const hd = shp3(k, 'head'); hd.H([[0.2, 0.6, 0.9], [0.8, 1.2, 2.6, 0, 0.1], [1.4, 0.9, 2.2, 0, -0.2], [1.7, 0.3, 1.0, 0, -0.6]], 'a', 0, 0, 0, { p: 2 }); hd.x(1.1, 0.14, 0.5, 'g', 0, 0.95, 1.15, { tx: 0.6, c: 0.02 });
+    for (const [n, s] of SIDES) {
+      const sh = shp3(k, 'shoulder' + n); sh.H([[-0.5, 0.6, 1.0], [0.2, 1.4, 2.4, 0, -0.2], [0.8, 0.5, 1.2, 0, -0.6]], 'a', 0.7 * w * s, 0, 0, { p: 1.8 }); sh.B(0.4, 'd', 0.25 * s, 0, 0);
+      const a = shp3(k, 'arm' + n); a.t(0.22, 0.22, 2.3, 'f', 0, -1.15, 0, 8); a.l([0.3 * s, -0.3, 0.2], [0.15 * s, -2.2, 0.2], 0.09, 'm');
+      const f = shp3(k, 'fore' + n); f.H([[-2.5, 0.6, 0.6], [-1.6, 0.9, 1.5, 0, -0.2], [-0.2, 0.5, 0.6]], 'a', 0, 0, 0, { p: 1.8 }); f.p([[0, -0.4], [0, 0.4], [1.7, 0.9]], 0.1, 'c', 0, -0.9, -0.8, 0, AX, 0);
+      const g = shp3(k, 'hand' + n); g.t(0.28, 0.24, 0.45, 'd', 0, -0.2, 0, 8); for (const q of [-0.22, 0.22]) g.t(0.06, 0.1, 0.75, 'f', q, -0.75, 0.2, 6, 0, -0.35);
+      const T = shp3(k, 'thigh' + n); T.B(0.48, 'd', 0, 0, 0); T.H([[-3.4, 0.45, 0.6], [-2.2, 0.8, 1.3, 0, 0.5], [-0.6, 1.1, 1.8, 0, 0.3], [0.1, 0.7, 1.0]], 'a', 0, 0, 0, { p: 2 });
+      const S = shp3(k, 'shin' + n); S.t(0.42, 0.42, 1.0, 'c', 0, 0, 0, 10, 0, 0, 0, AX); k.add('shin' + n, G.tube([[0, -0.1, 0.1], [0, -1.1, -1.4], [0, -2.5, -1.2], [0, -3.6, 0]], 0.36, { n: 16, seg: 8 }), 'f'); S.p([[-0.1, -0.2], [1.6, -1.6], [0.9, -2.9], [-0.3, -1.6]], 0.5, 'a', 0, 0, -0.1, 0, AX, 0); S.l([0, -0.5, 0.35], [0, -3.4, 0.25], 0.1, 'm'); k.nozzle('shin' + n, 0.5, 0, -1.6, -2.0, -0.7); k.nozzle('shin' + n, 0.28, 0, -2.8, -1.4, -0.4);
+      const F = shp3(k, 'foot' + n); F.B(0.32, 'd', 0, 0, 0); k.add('foot' + n, G.tube([[0, -0.1, 0], [0, -0.55, 0.7], [0, -0.82, 1.9], [0, -0.7, 3.0]], 0.22, { n: 14, seg: 6 }), 'a'); F.x(0.9 * w, 0.14, 2.2, 'c', 0, -0.88, 1.5, { tx: 0.6, c: 0.02 }); F.p([[0, -0.2], [-1.4, -0.9], [-0.9, -0.92]], 0.26, 'b', 0, 0, 0, 0, -AX, 0);
+    }
+  },
+  // 13号機バスティオン：胸は城の塔、肩は門の扉、脚は柱
+  u13(k, D, w) {
+    frame(k, D, w); const h = shp3(k, 'hips'), c = shp3(k, 'chest');
+    h.x(3.6 * w, 1.7, 2.6, 'b', 0, 0, 0, { c: 0.2, t: 1 }); for (let i = 0; i < 3; i++) h.x(1.15, 1.9, 0.5, 'a', (i - 1) * 1.35 * w, -0.85, 1.4, { bx: 0.85, c: 0.12, t: 2 });
+    shp3(k, 'waist').x(2.9, 1.2, 2.3, 'd', 0, 0.1, 0, { c: 0.6, t: 4 });
+    c.L([[0.4, 3.6 * w, 2.8], [1.4, 4.4 * w, 3.2], [3.4, 4.4 * w, 3.2]], 'a', 0, 0, -0.2, { c: 0.7 }); for (let i = 0; i < 5; i++) c.x(0.62, 0.7, 0.7, 'b', (-1.7 + i * 0.85) * w, 3.72, 1.05, { c: 0.08 }); c.x(4.6 * w, 0.4, 3.4, 'c', 0, 3.25, -0.2, { c: 0.08 }); for (const s of [-1, 1]) { c.x(0.28, 0.9, 0.2, 'g', 0.9 * s, 2.5, 1.42, { c: 0.03 }); c.R([[0.85, 0], [0.85, 3.2], [1.05, 3.3], [1.05, 3.8], [0.3, 4.4]], 'b', 2.1 * w * s, 0.9, -1.9, 8); }
+    const hd = shp3(k, 'head'); hd.R([[1.15, 0], [1.05, 1.1], [1.35, 1.2], [1.35, 1.5]], 'a', 0, 0.1, 0, 8); for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU + PI / 6; hd.x(0.5, 0.45, 0.4, 'b', Math.sin(a) * 1.15, 1.8, Math.cos(a) * 1.15, { c: 0.05 }, 0, a, 0); } hd.x(1.2, 0.16, 0.3, 'g', 0, 0.75, 1.02, { c: 0.03 }); hd.x(0.16, 0.5, 0.32, 'g', 0, 0.6, 1.02, { c: 0.03 });
+    for (const [n, s] of SIDES) {
+      const sh = shp3(k, 'shoulder' + n); sh.x(1.8, 1.6, 2.0, 'f', 0.8 * w * s, 0, 0, { c: 0.4, t: 4 }); sh.C([[-2.0, -1.5, 1.5, 0.35], [0.4, -1.7, 1.7, 0.55], [2.4, -1.5, 1.5, 0.35]], 'a', 2.2 * w * s, 0.2, 0, { th: 0.5 }, 0, AX * s, 0); for (const y of [-1.2, 0.2, 1.6]) sh.x(0.3, 0.3, 3.5, 'c', 2.95 * w * s, y, 0, { c: 0.05 });
+      const a = shp3(k, 'arm' + n); a.x(1.25, 2.3, 1.4, 'f', 0, -1.15, 0, { c: 0.5, t: 4 });
+      const f = shp3(k, 'fore' + n); f.t(0.75, 0.75, 1.9, 'd', 0, 0, 0, 8, 11, 0, 0, AX); f.L([[-2.75, 2.1 * w, 2.2], [-2.2, 1.7 * w, 1.8], [-0.4, 1.9 * w, 2.0]], 'a', 0, 0, 0, { c: 0.6 }); f.x(2.25 * w, 0.25, 2.35, 'c', 0, -2.75, 0, { c: 0.05 });
+      const g = shp3(k, 'hand' + n); g.x(1.35, 1.1, 1.35, 'b', 0, -0.65, 0, { c: 0.45 }); g.x(1.2, 0.3, 0.3, 'c', 0, -0.6, 0.72, { c: 0.05 });
+      const T = shp3(k, 'thigh' + n); T.R([[1.0, -3.3], [1.15 * w, -3.0], [1.05 * w, -0.5], [1.25 * w, 0]], 'a', 0.15 * s, 0, 0, 8); T.x(0.4, 2.2, 1.4, 'b', 1.25 * w * s, -1.6, 0, { c: 0.1 });
+      const S = shp3(k, 'shin' + n); S.x(2.2 * w, 0.9, 2.2, 'c', 0, 0, 0.1, { c: 0.3 }); S.R([[1.3, -3.25], [1.55 * w, -2.9], [1.2 * w, -2.4], [1.2 * w, -0.9], [1.4 * w, -0.4]], 'a', 0, 0, 0, 8); for (let i = 0; i < 6; i++) { const a2 = (i / 6) * TAU; S.x(0.18, 1.5, 0.18, 'b', Math.sin(a2) * 1.22 * w, -1.65, Math.cos(a2) * 1.22 * w, { c: 0.03 }, 0, a2, 0); }
+      const F = shp3(k, 'foot' + n); F.x(2.7 * w, 0.45, 3.4, 'b', 0, -0.72, 0.45, { c: 0.15, t: 1 }); F.x(2.1 * w, 0.45, 2.6, 'a', 0, -0.3, 0.35, { c: 0.15 }); F.x(1.6 * w, 0.35, 1.7, 'c', 0, 0.05, 0.2, { c: 0.1 });
+    }
+  },
+  // 14号機ベルセルク：肋骨の胸、牙のある頭、とげの肩、大きな爪の手、獣の足
+  u14(k, D, w) {
+    frame(k, D, w, { fa: 3.0 }); const h = shp3(k, 'hips'), c = shp3(k, 'chest');
+    h.R([[0.4, -1.1], [1.4 * w, -0.2], [1.0, 0.7]], 'f', 0, 0, 0, 8); h.p([[-0.7, 0.4], [0.7, 0.4], [0.3, -0.9], [0, -1.9], [-0.3, -0.9]], 0.5, 'a', 0, -0.2, 1.1, -0.1); for (const s of [-1, 1]) h.p([[0, 0.6], [1.3, 0.3], [1.0, -1.9], [0.6, -0.7], [0.1, -1.2]], 0.35, 'b', 1.0 * s, -0.1, 0, 0, s < 0 ? PI : 0, 0);
+    const ws = shp3(k, 'waist'); ws.t(0.5, 0.5, 1.7, 'd', 0, 0.1, -0.2, 8); for (let i = 0; i < 3; i++) ws.x(1.5 - i * 0.16, 0.3, 1.2, 's', 0, 0.6 - i * 0.46, 0.2, { c: 0.08 });
+    c.H([[0.5, 1.6, 1.4], [1.9, 3.8 * w, 2.4, 0, -0.1], [3.1, 4.6 * w, 3.0, 0, -0.3], [3.8, 2.2, 2.0, 0, -0.6]], 'b', 0, 0, 0, { p: 2.2 }); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) k.add('chest', G.tube([[0.15 * s, 2.9 - i * 0.55, 1.55], [(1.5 - i * 0.12) * s * w, 2.75 - i * 0.55, 1.5], [(2.05 - i * 0.2) * s * w, 3.1 - i * 0.6, 0.4]], 0.16, { n: 10, seg: 6 }), 'a'); c.B(0.5, 'g', 0, 2.0, 1.15);
+    const hd = shp3(k, 'head'); hd.L([[0.55, 1.4, 1.9, { z: 0.25, f: 0.5 }], [1.15, 1.75, 2.1, { f: 0.55 }], [1.75, 1.1, 1.5]], 'a'); hd.L([[-0.1, 0.7, 0.9, { z: 0.5, f: 0.4 }], [0.35, 1.25, 1.7, { z: 0.35, f: 0.5 }]], 'd'); for (const s of [-1, 1]) { hd.p([[-0.3, 0.1], [0.3, -0.14], [0.26, 0.06]], 0.14, 'g', 0.42 * s, 1.15, 1.08, 0, 0, s < 0 ? PI : 0); for (const [x, L] of [[0.2, 0.34], [0.48, 0.55]]) { hd.t(0.02, 0.09, L, 'c', x * s, 0.5 - L / 2, 1.2, 5); hd.t(0.09, 0.02, L * 0.7, 'c', x * 0.75 * s, 0.25 + L * 0.35, 1.15, 5); } }
+    for (const [n, s] of SIDES) {
+      const sh = shp3(k, 'shoulder' + n); sh.H([[-0.8, 1.4, 1.8], [0.4, 2.6 * w, 3.0], [1.4, 1.6, 1.8]], 'a', 1.05 * w * s, 0.1, 0, { p: 2 }, 0, 0, -0.3 * s); for (const [x, y, z, rz, L] of [[1.2, 1.9, -0.6, -0.35, 2.2], [2.2, 1.2, 0.4, -0.9, 2.0], [2.5, 0.1, -0.3, -1.4, 1.5]]) sh.t(0.02, 0.3, L, 'c', x * w * s, y, z, 6, 0, -0.15, 0, rz * s);
+      const a = shp3(k, 'arm' + n); a.H([[-2.35, 0.8, 0.8], [-1.2, 1.35, 1.35], [-0.2, 0.9, 0.9]], 's');
+      const f = shp3(k, 'fore' + n); f.B(0.6, 'd', 0, 0, 0); f.H([[-3.0, 1.1, 1.1], [-2.1, 1.9 * w, 2.0], [-1.0, 1.3, 1.5], [-0.3, 0.8, 0.9]], 'a', 0, 0, 0, { p: 2.1 }); for (let i = 0; i < 3; i++) f.p([[-0.2, 0], [0.25, 0], [0.05, 1.1]], 0.16, 'c', 0, -2.2 + i * 0.7, -1.0 + i * 0.12, -0.7);
+      const g = shp3(k, 'hand' + n); g.x(1.25, 0.9, 1.1, 'd', 0, -0.4, 0, { c: 0.3 }); for (const q of [-0.48, 0, 0.48]) { k.add('hand' + n, G.tube([[q, -0.7, 0.2], [q * 1.3, -1.5, 0.55], [q * 1.4, -2.0, 1.15]], 0.15, { n: 8, seg: 5 }), 'c'); } g.t(0.04, 0.16, 1.0, 'c', -0.75 * s, -0.8, 0.5, 5, 0, -0.5);
+      const T = shp3(k, 'thigh' + n); T.H([[-3.35, 0.9, 1.0], [-2.2, 1.5 * w, 1.9, 0, 0.2], [-0.8, 2.0 * w, 2.4], [0.2, 1.2, 1.4]], 'a', 0.15 * s, 0, 0, { p: 2.1 });
+      const S = shp3(k, 'shin' + n); S.B(0.75, 'd', 0, 0, 0); S.t(0.02, 0.4, 1.4, 'c', 0, 0.35, 1.05, 6, 0, 0.75); S.H([[-3.4, 0.8, 0.9], [-2.3, 1.1, 1.3, 0, -0.5], [-1.1, 1.7 * w, 2.2, 0, -0.4], [-0.2, 1.1, 1.2]], 'a', 0, 0, 0, { p: 2.2 });
+      const F = shp3(k, 'foot' + n); F.H([[-0.9, 1.7 * w, 2.2], [-0.4, 1.4, 1.8], [0, 0.8, 0.9]], 'b', 0, 0, 0.3); for (const [x, a2] of [[-0.6, -0.4], [0, 0], [0.6, 0.4]]) F.t(0.02, 0.3, 1.5, 'c', x + Math.sin(a2) * 0.7, -0.68, 1.7, 6, 0, AX + 0.12, 0, -a2); F.t(0.02, 0.26, 1.1, 'c', 0, -0.5, -1.15, 6, 0, -AX - 0.4);
+    }
+  },
+};
+for (const [id, body] of Object.entries(BODIES)) UNIT[id].body = body;
 
 // ════════ 05-rig.js ════════
 // ───────── 骨組みと動き：歩行はIK、攻撃はキーポーズの補間 ─────────
@@ -9455,6 +9720,7 @@ class Boss {
   }
   ring(p, k = 1) { const c = V3(p.x, game.stage.h(p.x, p.z) + 1, p.z); audio.sfx('bigboom', c, 1.2); game.shake(1); fx.dust(c, 4); game.stage.blast(c, 26, 600); const o = { t: 0, hit: new Set() }; const go = (dt) => { o.t += dt; const r = o.t * 78 * k; fx.quad(c.x, c.y, c.z, r * 2.7, r * 2.7, 3, this.beamC.r * 2, this.beamC.g * 2, this.beamC.b * 2, 1 - o.t / 1.5, 1, 2); if (Math.random() < 0.7) { const a = rand(TAU); fx.dust(_v0.set(c.x + Math.cos(a) * r, c.y, c.z + Math.sin(a) * r), 0.8); } for (const e of game.ents) if (e.team !== this.team && e.alive && !o.hit.has(e) && e.pos.y - c.y < 5) { const d = hyp(e.pos.x - c.x, e.pos.z - c.z); if (Math.abs(d - r) < 6) { o.hit.add(e); e.damage(120 * this.dmgMul, { src: this, from: c, st: 200, launch: 38, type: 'blast' }); } } return o.t < 1.5; }; game.procs.push(go); }
   finale() { const p = this.ctr; for (let i = 0; i < 7; i++) game.later(i * 0.12, () => { _v2.copy(p).add(_v1.set(randS(20), randS(14), randS(20))); fx.boom(_v2, rand(2, 3.4)); audio.sfx('bigboom', _v2, 1.4); game.shake(1.6); }); fx.add({ x: p.x, y: p.y, z: p.z, life: 1.4, s0: 60, s1: 320, cell: 0, c: C_WHITE, k: 3 }); fx.add({ x: p.x, y: p.y, z: p.z, life: 1.7, s0: 20, s1: 420, cell: 3, c: C_FIRE, k: 2.4, ease: 1 }); hud.white(1); for (const n in this.model.chunks) { const g = this.model.chunks[n]; if (g.boundingSphere.radius < 1.5) continue; const b = this.rig.bone(n), m = new THREE.Mesh(g, burntMat()); b.matrixWorld.decompose(m.position, m.quaternion, m.scale); if (m.scale.x < 0.05) continue; m.castShadow = true; scene.add(m); fx.parts.push({ m, s: m.scale.x, r: Math.min(6, g.boundingSphere.radius), life: rand(5, 9), v: V3(randS(40), rand(20, 60), randS(40)), w: V3(randS(2), randS(2), randS(2)) }); } this.dispose(); }
+  finaleFx() { const p = this.ctr; for (let i = 0; i < 9; i++) game.later(i * 0.12, () => { _v2.copy(p).add(_v1.set(randS(36), randS(28), randS(36))); fx.boom(_v2, rand(2.6, 4.6)); audio.sfx('bigboom', _v2, 1.4); game.shake(1.6); }); fx.add({ x: p.x, y: p.y, z: p.z, life: 1.5, s0: 90, s1: 460, cell: 0, c: C_WHITE, k: 3 }); fx.add({ x: p.x, y: p.y, z: p.z, life: 1.8, s0: 30, s1: 600, cell: 3, c: C_FIRE, k: 2.4, ease: 1 }); hud.white(1); }
   // ── 脚の運び ──
   walk(dt) {
     const F = this.feet, busy = F.filter((f) => f.u < 1).length; for (const f of F) { this.home(f, _v0); _v0.addScaledVector(this.vel, 0.45); if (f.u >= 1 && busy < 2 && f.p.distanceTo(_v0) > 10 && !F.some((g) => g.u < 1 && g.sx * g.sz !== f.sx * f.sz)) { f.u = 0; f.a.copy(f.p); f.b.copy(_v0); f.b.y = game.stage.h(f.b.x, f.b.z); } if (f.u < 1) { f.u = Math.min(1, f.u + dt / 0.62); const u = smooth(f.u); f.p.lerpVectors(f.a, f.b, u); f.p.y += Math.sin(u * PI) * 7; if (f.u >= 1) { audio.sfx('land', f.p, 0.9); fx.dust(f.p, 1.8); game.shake(clamp(0.6 - camera.position.distanceTo(f.p) / 260, 0, 0.45)); } } }
@@ -9470,6 +9736,187 @@ class Boss {
   }
 }
 const BODY = [['chest', 0, 6, 8, 11], ['chest', 0, 6, -6, 12], ['chest', 7, 7, 0, 9], ['chest', -7, 7, 0, 9], ['head', 0, 3, 0, 5], ['hips', 0, 0, 0, 10]];
+
+// ════════ 11b-giants.js ════════
+// ───────── 巨大ボス3種：二脚の巨像、六脚の砲台蜘蛛、浮かぶ戦艦 ─────────
+// 足や砲台（弱らせる部品）を全部壊すと、しばらく体勢をくずして弱点が出る。弱点を撃てない間は、ほとんど効かない
+const GIANTS = {
+  goliath: { name: '巨像ゴリアテ', hp: 9000, part: '脚の駆動部', down: '脚が砕けた。胸の炉が出ている', paint: [0x6b6253, 0x2b2a27, 0xb5652a] },
+  arachne: { name: '砲台蜘蛛アラクネ', hp: 8500, part: '背中の砲台', down: '砲台がすべて沈黙。背中の殻が開いた', paint: [0x3d4a3a, 0x1f231f, 0x9a8a3c] },
+  leviathan: { name: '空中戦艦リヴァイアサン', hp: 10000, part: '推進機', down: '推進機が止まった。墜ちて炉がむき出しだ', paint: [0x566070, 0x222834, 0x9c2f28] },
+};
+// 形を作る道具。材質ごとに使い回し、壊れたら全部片づける
+function giantKit([main, dark, trim]) {
+  const M = { a: new THREE.MeshStandardMaterial({ color: main, metalness: 0.62, roughness: 0.48, flatShading: true }), b: new THREE.MeshStandardMaterial({ color: dark, metalness: 0.75, roughness: 0.4, flatShading: true }), c: new THREE.MeshStandardMaterial({ color: trim, metalness: 0.5, roughness: 0.55, flatShading: true }), g: new THREE.MeshStandardMaterial({ color: 0x111111, emissive: 0xff7a1e, emissiveIntensity: 2.6 }) };
+  const G = [];
+  const add = (p, geo, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const q = new THREE.Mesh(geo, M[m]); G.push(geo); q.position.set(x, y, z); q.rotation.set(rx, ry, rz); q.castShadow = m !== 'g'; q.receiveShadow = true; p.add(q); return q; };
+  const K = {
+    M, G, add,
+    node(p, x = 0, y = 0, z = 0) { const n = new THREE.Group(); n.position.set(x, y, z); p.add(n); return n; },
+    box: (p, m, w, h, d, x, y, z, rx, ry, rz) => add(p, new THREE.BoxGeometry(w, h, d), m, x, y, z, rx, ry, rz),
+    cyl: (p, m, r1, r2, h, x, y, z, rx, ry, rz, n = 10) => add(p, new THREE.CylinderGeometry(r1, r2, h, n), m, x, y, z, rx, ry, rz),
+    ball: (p, m, r, x, y, z) => add(p, new THREE.SphereGeometry(r, 14, 10), m, x, y, z),
+    ring: (p, m, r, t, x, y, z, rx, ry, rz) => add(p, new THREE.TorusGeometry(r, t, 8, 20), m, x, y, z, rx, ry, rz),
+    // 面の上に、小さな部品を並べて大きさを出す
+    studs(p, m, nx, nz, w, d, y, x0 = 0, z0 = 0) { for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) if ((i * 7 + j * 3) % 5 !== 2) K.box(p, m, (w / nx) * (0.4 + ((i + j) % 3) * 0.14), 0.7 + ((i * j) % 3) * 0.6, (d / nz) * (0.35 + ((i * 2 + j) % 4) * 0.1), x0 - w / 2 + (i + 0.5) * (w / nx), y, z0 - d / 2 + (j + 0.5) * (d / nz)); },
+  };
+  return K;
+}
+// 弱点：炉と、それを隠す2枚の殻
+function giantCore(K, p, x, y, z, r, axis) {
+  const n = K.node(p, x, y, z); K.ball(n, 'g', r, 0, 0, 0); const ring = K.ring(n, 'b', r * 1.35, r * 0.22, 0, 0, 0, axis === 'y' ? PI / 2 : 0);
+  const door = [1, -1].map((s) => { const h = K.node(n, s * r * 1.5, axis === 'y' ? r * 0.9 : 0, axis === 'y' ? 0 : r * 0.9); const d = K.node(h, -s * r * 0.75); if (axis === 'y') { K.box(d, 'a', r * 1.5, r * 0.45, r * 2.8); K.box(d, 'c', r * 0.3, r * 0.6, r * 2.4, -s * r * 0.4); } else { K.box(d, 'a', r * 1.5, r * 2.8, r * 0.45); K.box(d, 'c', r * 0.3, r * 2.4, r * 0.6, -s * r * 0.4); } return [h, s]; });
+  return { node: n, open(u) { for (const [h, s] of door) { if (axis === 'y') h.rotation.z = -s * u * 2.1; else h.rotation.y = s * u * 2.1; } ring.rotation.z = u * 3; } };
+}
+const GIANT_BUILD = {
+  // 二脚の巨像：高さ約125。太いひざの駆動部を両方壊すと、片ひざをつく
+  goliath(K, root) {
+    const body = K.node(root, 0, 62, 0), parts = [], hull = [], feet = [], legs = [];
+    for (const s of [1, -1]) {
+      const hip = K.node(body, s * 17, 0, 0), knee = K.node(hip, s * 3, -29, 2), foot = K.node(knee, 0, -29, -2);
+      K.ball(hip, 'b', 8, 0, 0, 0); K.box(hip, 'a', 13, 27, 15, s * 1.5, -14, 0, 0, 0, s * 0.1); K.box(hip, 'c', 14.5, 5, 16.5, s * 1.5, -9, 0, 0, 0, s * 0.1); K.cyl(hip, 'b', 1.6, 1.6, 24, s * 2, -15, -10, 0.12);
+      K.box(knee, 'a', 15, 26, 17, 0, -15, -1); K.box(knee, 'a', 10, 20, 4, 0, -16, 9, -0.08); K.cyl(knee, 'b', 1.8, 1.8, 22, -5, -13, -10, -0.15); K.cyl(knee, 'b', 1.8, 1.8, 22, 5, -13, -10, -0.15);
+      K.box(foot, 'b', 19, 6, 30, 0, 0, 5); K.box(foot, 'a', 17, 4, 12, 0, 4, 13, 0.3); for (const t of [-6, 0, 6]) K.box(foot, 'c', 4, 4, 8, t, -1, 23); K.box(foot, 'b', 10, 4, 10, 0, -1, -13);
+      const joint = K.node(knee, 0, 0, 0); K.cyl(joint, 'g', 6.2, 6.2, 19, 0, 0, 0, 0, 0, PI / 2, 14); for (const t of [-8.6, 8.6]) K.ring(joint, 'b', 7, 1.4, t, 0, 0, 0, PI / 2); K.box(joint, 'c', 13, 9, 5, 0, 1, 9);
+      parts.push({ node: joint, r: 11 }); feet.push(foot); legs.push({ hip, knee, foot, s }); hull.push([hip, 11], [knee, 11]);
+    }
+    K.box(body, 'b', 30, 10, 20, 0, 2, 0); K.cyl(body, 'b', 11, 13, 14, 0, 12, 0);
+    const chest = K.node(body, 0, 30, 0); K.box(chest, 'a', 52, 30, 30, 0, 6, -2); K.box(chest, 'a', 40, 12, 26, 0, -13, 0); for (const s of [1, -1]) { K.box(chest, 'c', 14, 26, 6, s * 17, 7, 14, 0, -s * 0.25); K.box(chest, 'b', 12, 10, 34, s * 20, 24, -2); K.studs(chest, 'b', 3, 4, 12, 28, 29.5, s * 20, -2); } for (let i = 0; i < 5; i++) K.box(chest, 'b', 34, 1.4, 2, 0, -4 - i * 2.6, 14);
+    for (const s of [1, -1]) K.cyl(chest, 'b', 3.6, 4.4, 22, s * 12, 26, -20, -0.5);
+    const head = K.node(chest, 0, 24, 6); K.box(head, 'b', 14, 9, 13); K.box(head, 'g', 11, 1.8, 1, 0, 0.6, 6.8); K.box(head, 'c', 2.5, 6, 14, 0, 7, -1); K.box(head, 'a', 16, 3, 10, 0, 5.4, 0);
+    const guns = [], arms = [];
+    for (const s of [1, -1]) {
+      const sh = K.node(chest, s * 33, 14, 0); K.ball(sh, 'b', 7.5, 0, 0, 0); K.box(sh, 'a', 17, 13, 21, s * 4, 5, 0, 0, 0, -s * 0.15); K.studs(sh, 'c', 3, 3, 14, 17, 12.5, s * 4); K.box(sh, 'a', 8, 24, 10, s * 5, -15, 0, 0, 0, s * 0.12);
+      const fore = K.node(sh, s * 7, -29, 2); K.box(fore, 'b', 12, 13, 24, 0, 0, 7); for (const [gx, gy] of [[-3, 3], [3, 3], [0, -3]]) K.cyl(fore, 'b', 1.7, 1.7, 22, gx, gy, 26, PI / 2); K.ring(fore, 'c', 6.2, 1.1, 0, 0, 33); guns.push(K.node(fore, 0, 0, 39)); arms.push(sh); hull.push([fore, 9]);
+    }
+    const pods = [1, -1].map((s) => { const n = K.node(chest, s * 21, 30, -8); for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) K.cyl(n, 'g', 1.4, 1.4, 0.6, -3.6 + i * 3.6, 0.4 + j * 0, -2 + j * 4); return n; });
+    const core = giantCore(K, chest, 0, 5, 16, 6.5, 'z');
+    hull.push([chest, 27], [head, 8], [body, 14]);
+    return { parts, core, guns, pods, hull, feet, mouth: head, h: 128, mid: chest, keep: 90, step: 1, speed: 9,
+      pose(B) { const d = B.down, w = B.walkT; for (const L of legs) { const a = Math.sin(w + (L.s > 0 ? 0 : PI)), lift = Math.max(0, Math.cos(w + (L.s > 0 ? 0 : PI))) * B.mv; L.hip.rotation.x = a * 0.22 * B.mv - d * (L.s > 0 ? 1.15 : 0.15); L.knee.rotation.x = lift * 0.35 + d * (L.s > 0 ? 1.25 : 1.6); L.foot.rotation.x = -L.hip.rotation.x - L.knee.rotation.x; } body.position.y = 62 - d * 26 + Math.sin(w * 2) * 0.9 * B.mv; chest.rotation.x = d * 0.38; chest.rotation.y = Math.sin(w) * 0.05 * B.mv; head.rotation.y = B.look; for (let i = 0; i < 2; i++) arms[i].rotation.x = d * 0.5 - B.aim * 0.9; } };
+  },
+  // 六脚の砲台蜘蛛：幅約150。背中の4基を壊すと、殻が開く
+  arachne(K, root) {
+    const body = K.node(root, 0, 30, 0), parts = [], hull = [], feet = [], legs = [];
+    K.cyl(body, 'a', 30, 38, 16, 0, 0, 0, 0, 0, 0, 12); K.cyl(body, 'b', 39, 30, 7, 0, -11, 0, 0, 0, 0, 12); K.cyl(body, 'c', 31, 31, 2.4, 0, 8, 0, 0, 0, 0, 12); K.ball(body, 'b', 14, 0, -10, 0);
+    for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; K.box(body, 'b', 8, 9, 3, Math.sin(a) * 36, 0, Math.cos(a) * 36, 0, a); K.box(body, 'g', 4, 1, 0.6, Math.sin(a) * 38, 1, Math.cos(a) * 38, 0, a); }
+    const head = K.node(body, 0, -2, 40); K.box(head, 'a', 20, 12, 16); K.box(head, 'c', 22, 3, 12, 0, 7.5, -1); for (const s of [1, -1]) { K.ball(head, 'g', 2.8, s * 5, 1, 8.4); K.ball(head, 'g', 1.5, s * 9, -2.5, 7.6); K.cyl(head, 'b', 0.6, 2.4, 14, s * 7, -9, 9, 0.7, 0, s * 0.2); }
+    const tail = K.node(body, 0, 4, -40); K.cyl(tail, 'a', 13, 17, 24, 0, 2, -6, PI / 2 - 0.25); for (let i = 0; i < 3; i++) K.ring(tail, 'b', 16 - i * 2, 1.3, 0, 2 + i * 2.2, -i * 8 - 1, -0.25);
+    for (const s of [1, -1]) for (const [i, z] of [[0, 24], [1, 0], [2, -24]]) {
+      const yaw = s * (PI / 2) - s * (i - 1) * 0.6, hip = K.node(body, s * 32, -2, z); hip.rotation.y = yaw; const up = K.node(hip); up.rotation.x = -0.55; K.box(up, 'a', 8, 8, 36, 0, 0, 18); K.box(up, 'c', 9, 3, 14, 0, 5, 20); K.cyl(up, 'b', 1.4, 1.4, 26, 0, -6, 16, PI / 2 - 0.1); K.ball(hip, 'b', 6.4, 0, 0, 0);
+      const knee = K.node(up, 0, 0, 36); K.ball(knee, 'b', 5.4, 0, 0, 0); const low = K.node(knee); low.rotation.x = 1.85; K.box(low, 'a', 6, 6, 50, 0, 0, 25); K.box(low, 'b', 7.5, 7.5, 12, 0, 0, 12); const toe = K.node(low, 0, 0, 50); K.cyl(toe, 'b', 4, 0.8, 11, 0, 0, 3, PI / 2); feet.push(toe); legs.push({ hip, up, low, yaw, k: i + (s > 0 ? 0 : 1) }); hull.push([knee, 8]);
+    }
+    const guns = [];
+    for (const [x, z] of [[20, 16], [-20, 16], [20, -18], [-20, -18]]) { const t = K.node(body, x, 15, z); K.cyl(t, 'b', 7, 9, 4, 0, -4, 0); K.box(t, 'a', 12, 8, 13, 0, 1, 0); K.box(t, 'c', 13, 2, 8, 0, 6, -1); for (const s of [1, -1]) K.cyl(t, 'b', 1.3, 1.3, 20, s * 3, 1.5, 15, PI / 2); K.box(t, 'g', 5, 1.4, 0.6, 0, 2, 6.8); guns.push(K.node(t, 0, 1.5, 26)); parts.push({ node: t, r: 10.5 }); }
+    const pods = [1, -1].map((s) => { const n = K.node(body, s * 11, 11, -30); K.box(n, 'b', 9, 6, 12); for (let j = 0; j < 3; j++) K.cyl(n, 'g', 1.3, 1.3, 0.6, 0, 3.2, -3.6 + j * 3.6); return n; });
+    const core = giantCore(K, body, 0, 12, 0, 6.8, 'y');
+    hull.push([body, 34], [head, 11], [tail, 16]);
+    return { parts, core, guns, pods, hull, feet, mouth: head, h: 70, mid: body, keep: 80, step: 2.4, speed: 13,
+      pose(B) { const d = B.down, w = B.walkT; for (const L of legs) { const p = w + (L.k % 2) * PI, lift = Math.max(0, Math.sin(p)) * B.mv; L.hip.rotation.y = L.yaw + Math.cos(p) * 0.16 * B.mv; L.up.rotation.x = -0.55 - lift * 0.3 + d * 0.45; L.low.rotation.x = 1.85 + lift * 0.18 - d * 0.62; } body.position.y = 36 - d * 17 + Math.sin(w * 2) * 0.7 * B.mv; head.rotation.y = B.look; tail.rotation.x = Math.sin(B.t * 1.4) * 0.05 + d * 0.3; } };
+  },
+  // 空中戦艦：長さ約190。4つの推進機を壊すと墜ちて、艦底の炉が横に出る
+  leviathan(K, root) {
+    const body = K.node(root, 0, 84, 0), parts = [], hull = [], feet = [];
+    K.box(body, 'a', 34, 20, 110, 0, 0, -6); K.box(body, 'b', 26, 10, 100, 0, -14, -8); K.box(body, 'c', 36, 3, 112, 0, 3, -6);
+    K.cyl(body, 'a', 2, 19, 56, 0, 0, 76, PI / 2, PI / 4, 0, 4); K.cyl(body, 'b', 1, 11, 42, 0, -12, 72, PI / 2, PI / 4, 0, 4);
+    K.box(body, 'a', 24, 16, 30, 0, 18, -30); const br = K.node(body, 0, 32, -30); K.box(br, 'b', 18, 11, 18); K.box(br, 'g', 16, 2, 0.8, 0, 1, 9.3); K.cyl(br, 'b', 0.5, 0.9, 22, 5, 16, -3); K.cyl(br, 'b', 0.4, 0.7, 15, -6, 12, -4); K.ring(br, 'c', 5, 0.6, -6, 20, -4, PI / 2);
+    K.studs(body, 'b', 5, 12, 30, 100, 11, 0, -6);
+    for (const s of [1, -1]) { for (let i = 0; i < 9; i++) K.box(body, 'g', 0.6, 1.6, 5, s * 17.4, -3, -52 + i * 11); K.box(body, 'b', 30, 4, 28, s * 30, -2, 14, 0, s * 0.35); K.box(body, 'b', 34, 5, 30, s * 32, 0, -46, 0, s * 0.2); K.box(body, 'c', 4, 14, 22, s * 16, 14, -60, 0, 0, -s * 0.3); }
+    for (const s of [1, -1]) for (const z of [24, -50]) { const e = K.node(body, s * 47, -2, z); K.cyl(e, 'a', 9, 11, 30, 0, 0, 0, PI / 2); K.ring(e, 'b', 10, 1.6, 0, 0, 14); K.ring(e, 'b', 11.4, 1.8, 0, 0, -14); K.cyl(e, 'g', 7.4, 7.4, 1.4, 0, 0, -15.6, PI / 2); K.cyl(e, 'b', 4, 0.6, 9, 0, 0, 18.5, PI / 2); K.box(e, 'c', 3, 5, 18, 0, 11, 0); parts.push({ node: e, r: 15 }); }
+    const guns = [];
+    for (const [x, y, z] of [[10, 13, 34], [-10, 13, 34], [9, -21, 12], [-9, -21, 12]]) { const t = K.node(body, x, y, z); K.ball(t, 'b', 5, 0, 0, 0); for (const s of [1, -1]) K.cyl(t, 'c', 0.9, 0.9, 16, s * 2, 0, 9, PI / 2); guns.push(K.node(t, 0, 0, 20)); }
+    const pods = [1, -1].map((s) => { const n = K.node(body, s * 12, 11, -2); K.box(n, 'b', 8, 4, 22); for (let j = 0; j < 5; j++) K.cyl(n, 'g', 1.2, 1.2, 0.6, 0, 2.2, -8 + j * 4); return n; });
+    const mouth = K.node(body, 0, -14, 52); K.cyl(mouth, 'b', 7, 10, 14, 0, 0, 0, PI / 2); K.cyl(mouth, 'g', 5, 5, 0.8, 0, 0, 7.4, PI / 2);
+    const core = giantCore(K, body, 0, -6, 102, 7.2, 'z');
+    for (let z = -55; z <= 75; z += 26) { const n = K.node(body, 0, -2, z); hull.push([n, z > 50 ? 11 : 20]); } hull.push([br, 11]);
+    return { parts, core, guns, pods, hull, feet, mouth, h: 130, mid: body, keep: 125, step: 0, speed: 12,
+      pose(B) { const d = B.down; body.position.y = lerp(84 + Math.sin(B.t * 0.7) * 3, 30, d); body.rotation.x = d * -0.06; body.rotation.z = Math.sin(B.t * 0.5) * 0.02 + d * 0.12; } };
+  },
+};
+class Giant {
+  constructor(id, side, team, x, z) {
+    const D = (this.D = GIANTS[id]), L = LEVEL[save.opt.level]; this.id = id; this.kind = 'boss'; this.giant = true; this.side = side; this.team = team; this.name = D.name; this.beamC = col(SIDE[side].beam);
+    this.kit = giantKit(D.paint); this.group = new THREE.Group(); scene.add(this.group); const F = (this.F = GIANT_BUILD[id](this.kit, this.group)); this.K = { r: 30, h: F.h, scale: 1 };
+    this.pos = V3(x, 0, z); this.vel = V3(); this.yaw = Math.atan2(-x, -z); this.alive = true; this.t = 0; this.st = 0; this.walkT = 0; this.mv = 0; this.look = 0; this.aim = 0; this.down = 0; this.open = 0; this.cd = 3; this.state = 'walk'; this.phase = 1; this.dmgMul = L.dmg; this.maxHp = this.hp = Math.round(D.hp * L.hp); this.ctr = V3(); this.q = {};
+    const hp = Math.round((F.parts.length > 2 ? 520 : 1000) * L.hp);
+    this.weakParts = F.parts.map((p) => ({ owner: this, name: D.part, pos: V3(), r: p.r, hp, max: hp, alive: true, node: p.node }));
+    this.core = { owner: this, name: '弱点', pos: V3(), r: 9, alive: true, weak: true, main: true, lock: false }; this.parts = [this.core, ...this.weakParts];
+    this.hullP = { owner: this, pos: this.ctr, r: 20, alive: true, hull: true }; this.feet = F.feet.map(() => ({ p: V3() })); this.stepN = 0; this.sync();
+  }
+  get center() { return this.ctr; }
+  get exposed() { return this.state === 'down'; }
+  gain() {} stagger() {}
+  set(s) { this.state = s; this.st = 0; this.i = 0; this.q = {}; }
+  hitTest(p, r) {
+    if (!this.alive || hyp(p.x - this.pos.x, p.z - this.pos.z) > 130) return null;
+    if (this.exposed && p.distanceTo(this.core.pos) < this.core.r + r) return this.core;
+    for (const q of this.weakParts) if (q.alive && p.distanceTo(q.pos) < q.r + r) return q;
+    for (const [n, s] of this.F.hull) { n.getWorldPosition(_v4); if (p.distanceTo(_v4) < s + r) return this.hullP; }
+    return null;
+  }
+  damage(d, o = {}) {
+    if (!this.alive || this.state === 'intro') return 0; let q = o.part || this.hullP; if (!q.alive) q = this.hullP; const admin = o.pierce && d >= 9000; let k = 0.07;
+    if (q === this.core) k = this.exposed ? 1.6 : 0.07; else if (q !== this.hullP) { k = 0.15; q.hp -= d; if (q.hp <= 0) this.breakPart(q); }
+    const w = admin ? this.hp : d * k; this.hp -= w; if (o.src && o.src.gain) o.src.gain(d * 0.035);
+    if (o.src === game.player) { game.dealt += w; hud.damage(q.pos === this.ctr ? _v4.copy(o.src.center).lerp(this.ctr, 0.6) : q.pos, w, q === this.core && this.exposed); }
+    if (this.hp <= 0) { this.hp = 0; this.die(); } else if (this.phase === 1 && this.hp < this.maxHp * 0.5) { this.phase = 2; audio.sfx('roar', this.ctr, 1.4); game.onPhase(this); }
+    return w;
+  }
+  breakPart(q) {
+    q.alive = false; q.node.visible = false; fx.boom(q.pos, 3); audio.sfx('bigboom', q.pos); game.shake(1); game.hitstop(0.1); const left = this.weakParts.filter((p) => p.alive).length;
+    if (left) hud.note(`${this.D.part}を破壊　残り${left}`); else { this.set('down'); hud.note(this.D.down); audio.sfx('crumble', this.ctr, 1.6); }
+  }
+  die() { this.alive = false; for (const p of this.parts) p.alive = false; this.set('dead'); game.onKill(this, {}); }
+  dispose() { this.group.removeFromParent(); for (const g of this.kit.G) g.dispose(); for (const m of Object.values(this.kit.M)) m.dispose(); this.gone = true; }
+  update(dt) {
+    this.t += dt; this.st += dt; const S = game.stage, P = game.player, F = this.F, R2 = this.phase === 2, T = P && P.alive ? P : null;
+    const dx = T ? T.pos.x - this.pos.x : 0, dz = T ? T.pos.z - this.pos.z : 1, d = hyp(dx, dz) || 1, ty = Math.atan2(dx, dz); let mv = 0, want = 0;
+    switch (this.state) {
+      case 'intro': mv = 1; if (this.st > 5.5) { this.set('walk'); this.cd = 1.5; } break;
+      case 'walk': mv = d > F.keep + 20 ? 1 : d < F.keep - 30 ? -0.6 : 0; this.cd -= dt * LEVEL[save.opt.level].atk * (R2 ? 1.35 : 1); if (this.cd <= 0 && T) { const L = ['guns', 'missile', 'beam']; if (d < 75 && F.feet.length) L.push('quake', 'quake'); const n = pick(L.filter((a) => a !== this.lastA)); this.lastA = n; this.set(n); } break;
+      case 'guns': {
+        if (this.st > 0.8 + this.i * 0.14) { const live = F.guns.filter((g, i) => F.parts.length !== F.guns.length || this.weakParts[i].alive); if (!live.length || this.i >= (R2 ? 28 : 18)) { this.rest(1.5); break; } live[this.i++ % live.length].getWorldPosition(_v2); _v1.copy(T ? T.center : this.ctr); if (T) _v1.addScaledVector(T.vel, clamp(d / 220, 0, 0.6) * (this.i % 3 ? 0.8 : 0)); _v1.sub(_v2).normalize(); _v1.x += randS(0.04); _v1.y += randS(0.025); _v1.normalize(); shots.add({ p: _v2.clone(), d: _v1.clone(), spd: 190, dmg: 28 * this.dmgMul, st: 16, r: 1.8, src: this, c: this.beamC, w: 2.8, len: 18, life: 3 }); fx.add({ x: _v2.x, y: _v2.y, z: _v2.z, life: 0.09, s0: 16, s1: 5, cell: 4, c: this.beamC, k: 2.4 }); audio.sfx('beam', _v2, 0.9); } break;
+      }
+      case 'missile': if (this.st > 0.9 + this.i * 0.1) { if (this.i >= (R2 ? 24 : 16)) { this.rest(2); break; } F.pods[this.i++ % F.pods.length].getWorldPosition(_v2); shots.missile(this, _v2, T ? T.part : null, 24 * this.dmgMul, { v1: 95, turn: 1.5, splash: 8, life: 5.5, delay: 0.7 }); const o = shots.list[shots.list.length - 1]; o.d = V3(randS(0.6), 1, randS(0.6)).normalize(); o.spd = 80; } break;
+      case 'beam': { // 口（または頭）から太い光線。足もとをなぞる
+        F.mouth.getWorldPosition(_v2); if (this.q.y === undefined) { this.q.y = ty; this.q.d = clamp(d, 35, 200); this.q.s = pick([-1, 1]); audio.sfx('charge', this.ctr, 2); hud.warn(this); hud.note('大型砲の反応'); }
+        const u = (this.st - 1.7) / (R2 ? 1.8 : 2.3), y = this.q.y + this.q.s * lerp(-0.6, 0.6, clamp01(u)); _v1.set(this.pos.x + Math.sin(y) * this.q.d, 0, this.pos.z + Math.cos(y) * this.q.d); _v1.y = S.h(_v1.x, _v1.z);
+        if (u < 0) { fx.quad(_v1.x, _v1.y + 0.6, _v1.z, 22, 22, 3, 3, 0.8, 0.4, 0.8, 1, 2); Boss.prototype.glow.call(this, _v2, 1 + u * 0.7, 20); } else if (u < 1) { Boss.prototype.beam.call(this, _v2, _v1.clone(), 7, 52 * this.dmgMul, dt); if (Math.random() < 0.5) { fx.boom(_v1, 0.8, { nochunk: true }); S.blast(_v1, 14, 120); } if (!this.q.f) { this.q.f = 1; audio.sfx('bigbeam', _v2); } } else this.rest(2.2); break;
+      }
+      case 'quake': if (this.st > 1 && !this.q.h) { this.q.h = 1; const f = this.feet.reduce((a, b) => (T && b.p.distanceTo(T.pos) < a.p.distanceTo(T.pos) ? b : a)); Boss.prototype.ring.call(this, f.p, 1.15); } else if (this.st < 1 && !this.q.w) { this.q.w = 1; audio.sfx('alert'); hud.warn(this); } else if (this.st > 2.4) this.rest(1.2); break;
+      case 'down': want = 1; if (Math.random() < 0.3) fx.arc(this.core.pos, _v0.copy(this.core.pos).add(_v1.set(randS(24), randS(16), randS(24))), this.beamC, 2.6, 4); if (this.st > 13) { for (const q of this.weakParts) { q.alive = true; q.node.visible = true; q.max = q.hp = Math.round(q.max * 0.8); } this.rest(1.5); hud.note(`${this.D.part}が直った`); audio.sfx('charge', this.ctr, 1.4); } break;
+      case 'dead': want = 1; if (Math.random() < dt * 14) { _v2.copy(this.ctr).add(_v1.set(randS(30), randS(24), randS(34))); fx.boom(_v2, rand(1, 2.6), { nochunk: true }); audio.sfx('boom', _v2, 1); game.shake(0.4); } if (this.st > 4.5) { Boss.prototype.finaleFx.call(this); this.dispose(); return; } break;
+    }
+    const busy = this.state === 'down' || this.state === 'dead';
+    if (!busy) { this.yaw = turnTo(this.yaw, ty, (this.state === 'beam' ? 0.07 : 0.24) * dt * (R2 ? 1.3 : 1)); const sp = F.speed * mv * (R2 ? 1.3 : 1); this.vel.x = damp(this.vel.x, Math.sin(this.yaw) * sp, 2, dt); this.vel.z = damp(this.vel.z, Math.cos(this.yaw) * sp, 2, dt); } else this.vel.set(0, 0, 0);
+    this.pos.addScaledVector(this.vel, dt); const R = hyp(this.pos.x, this.pos.z); if (R > S.R - 70) { this.pos.x *= (S.R - 70) / R; this.pos.z *= (S.R - 70) / R; }
+    this.mv = damp(this.mv, busy ? 0 : Math.abs(mv), 3, dt); this.walkT += dt * this.mv * (F.step || 1) * 1.5; this.down = damp(this.down, want, want ? 3 : 2, dt); this.open = damp(this.open, want, want ? 2.5 : 5, dt); this.aim = damp(this.aim, this.state === 'guns' ? 1 : 0, 4, dt); this.look = clamp(angDiff(this.yaw, ty), -0.8, 0.8);
+    this.sync();
+    // 歩くたびに地面が揺れ、足もとの建物は壊れる
+    const sn = Math.floor(this.walkT / (PI / (F.step > 2 ? 2 : 1))); if (sn !== this.stepN) { this.stepN = sn; if (this.feet.length && this.mv > 0.4) { const f = this.feet[sn % this.feet.length]; audio.sfx('land', f.p, 1.4); fx.dust(f.p, 2.4); game.shake(clamp(0.8 - camera.position.distanceTo(f.p) / 300, 0, 0.5)); } }
+    for (const f of this.feet) for (const o of S.near(f.p.x, f.p.z, 14, []).slice()) if (hyp(o.x - f.p.x, o.z - f.p.z) < 16) S.damageOb(o, 9999);
+    // 足の中にめり込まないように押し出す
+    if (T && T.state !== 'ult') for (const f of this.feet) { const l = hyp(T.pos.x - f.p.x, T.pos.z - f.p.z); if (l < 9 && T.pos.y - f.p.y < 14) { T.pos.x += ((T.pos.x - f.p.x) / (l || 1)) * (9 - l); T.pos.z += ((T.pos.z - f.p.z) / (l || 1)) * (9 - l); } }
+  }
+  rest(t) { this.set('walk'); this.cd = t * (this.phase === 2 ? 0.75 : 1); }
+  sync() {
+    const g = this.group, F = this.F; g.position.set(this.pos.x, game.stage.h(this.pos.x, this.pos.z), this.pos.z); g.rotation.y = this.yaw; F.pose(this); F.core.open(this.open); this.kit.M.g.emissiveIntensity = 2.4 + this.open * 1.5 + Math.sin(this.t * 5) * 0.3; g.updateMatrixWorld(true);
+    F.mid.getWorldPosition(this.ctr); F.core.node.getWorldPosition(this.core.pos); for (const q of this.weakParts) q.node.getWorldPosition(q.pos); F.feet.forEach((n, i) => n.getWorldPosition(this.feet[i].p));
+    this.core.lock = this.exposed;
+  }
+}
+// ── 戦い ──
+function* giantHunt(g) {
+  const id = g.mission.giant, D = GIANTS[id];
+  yield 1.4; say(g, 'op', '反応が大きすぎます。いままでの敵とは、まるで違います。'); g.ally(1); yield g.wave([['grunt', 2]]); g.heal(0.5); yield 0.8;
+  const B = g.giantIn(id); yield 5.8; hud.tip(`${D.part}をすべて壊すと、弱点が出る。弱点が出ている間に撃ちこめ`, 9); g.goalFn = () => (B.exposed ? `弱点を撃て　あと${Math.max(0, Math.ceil(13 - B.st))}秒` : `${D.part}を壊せ　残り${B.weakParts.filter((p) => p.alive).length}`);
+  g.bossHelp = () => { g.wave([['grunt', 2], ['flyer', 1]]); }; yield () => !B.alive; g.goalFn = null; for (const e of g.foes()) if (e !== B) e.damage(9999, { pierce: true }); yield 6; g.score += 3000; say(g, 'op', '目標、完全に停止。信じられない……やりました。');
+}
+const GIANT_M = [
+  { giant: 'goliath', stage: 'dusk', name: '歩く山', brief: '夕暮れの平原に、建物より高い人型の兵器が現れた。両ひざの駆動部を壊して、胸の炉を撃て。' },
+  { giant: 'arachne', stage: 'canyon', name: '谷の主', brief: '峡谷に巣を張った六脚の砲台。背中の砲台を4基すべて壊すと、殻が開く。' },
+  { giant: 'leviathan', stage: 'aurora', name: '空をふさぐ艦', brief: '極光の空に敵の大型戦艦が降りてきた。4つの推進機を落として、艦底の炉をたたけ。' },
+].map((m) => ({ ...m, goal: `${GIANTS[m.giant].name}を倒す`, song: 'battle', extra: true, par: 320, run: giantHunt }));
 
 // ════════ 12-input.js ════════
 // ───────── 操作：キーボードとマウス・タッチ（コントローラーは 12b-pad.js） ─────────
@@ -10130,7 +10577,7 @@ const versus = {
   // 全部の結果。w：いちばん多く取った組、-1 は引き分け
   finish(g) {
     const V = g.vs, top = Math.max(...V.win), L = V.win.map((v, t) => (v === top ? t : -1)).filter((t) => t >= 0), w = L.length === 1 ? L[0] : -1, my = V.T[V.me], foes = V.T.filter((t) => t !== my).length, one = V.net || !V.T.some((t, i) => V.hum[i] && t !== my), pay = one && w === my ? (V.net ? NET_PAY : Math.round(CPU_PAY[V.lv] * clamp(foes / (V.n - foes), 0.5, 2))) : 0;
-    if (pay) { save.money += pay; save.store(); } { const m = w === my || !one && w >= 0 ? V.m[V.T.findIndex((t, i) => t === w && (V.hum[i] || one && i === V.me))] : V.m[V.me]; voice.stop(); setTimeout(() => m && voice.play('p' + m.pl, w === -1 ? 'sel' : m.team === w ? 'win' : 'lose', { pri: 9 }), 500); } g.state = 'result'; net.menu = net.live = false; input.resetAll(); input.free(); input.mode(); ui.vsResult(V, w, pay);
+    if (pay) { save.money += pay; save.store(); } goals.add({ vs: 1, sortie: 1 }); { const m = w === my || !one && w >= 0 ? V.m[V.T.findIndex((t, i) => t === w && (V.hum[i] || one && i === V.me))] : V.m[V.me]; voice.stop(); setTimeout(() => m && voice.play('p' + m.pl, w === -1 ? 'sel' : m.team === w ? 'win' : 'lose', { pri: 9 }), 500); } g.state = 'result'; net.menu = net.live = false; input.resetAll(); input.free(); input.mode(); ui.vsResult(V, w, pay);
   },
   // オンラインの相手がいなくなった
   abort(g, msg) { const V = g.vs, D = document.pointerLockElement; net.menu = net.live = false; g.state = 'result'; g.over = 'vs'; audio.thruster(0); input.resetAll(); if (D) input.free(); input.mode(); ui.vsResult(V, -2, 0, msg); },
@@ -10624,8 +11071,38 @@ function* tutorial(g) {
   again(40); yield* step('melee', H('的に向かって「格闘」を押す', '的に向かってFを押す', '的に向かってXを押す'), () => P.state === 'slash' || P.state === 'lunge', P.slashy || P.ace);
   yield* step('guard', H('「シールド」を押し続ける', 'Eを押し続ける', 'LTを押し続ける'), () => P.guard, P.ace);
   P.gauge = 100; yield* step('ult', H('光っている「解除」を押す', 'Rを押す', 'Yを押す'), () => P.awake > 0, P.ace);
-  chief('done'); g.goal = '練習は終わり'; hud.tip('このまま自由に試せる。やめるときは一時停止から', 12); yield 2; again(60); yield () => false;
+  chief('done'); for (const m of goals.add({ tut: 1 })) pad.toast(m); g.goal = '練習は終わり'; hud.tip('このまま自由に試せる。やめるときは一時停止から', 12); yield 2; again(60); yield () => false;
 }
+
+// ════════ 14g-goals.js ════════
+// ───────── 毎日の任務と実績：出撃の結果を数えて、コインと塗装を渡す ─────────
+// [記号, 名前, 数える項目, 目標, コイン]。毎日の任務は、この中から日付で3つ選ぶ
+const DAILY = [
+  ['d_kill', '敵を10機倒す', 'kill', 10, 300], ['d_win', '作戦に2回成功する', 'win', 2, 400], ['d_dmg', '敵に合わせて4000のダメージを与える', 'dmg', 4000, 300],
+  ['d_sortie', '3回出撃する', 'sortie', 3, 200], ['d_srank', '評価Sで作戦に成功する', 's', 1, 500], ['d_vs', '対戦を1回する', 'vs', 1, 300],
+];
+const ACH = [
+  ['a_first', '初陣', 'win', 1, 500, '作戦に初めて成功する'], ['a_tut', '基本は身についた', 'tut', 1, 300, '練習を最後まで進める'], ['a_kill10', '腕ならし', 'kill', 10, 500, '敵を合わせて10機倒す'],
+  ['a_kill100', 'エース', 'kill', 100, 2000, '敵を合わせて100機倒す。塗装「勝利の金」がもらえる'], ['a_kill500', '生ける伝説', 'kill', 500, 8000, '敵を合わせて500機倒す'], ['a_win10', '歴戦', 'win', 10, 2000, '作戦に10回成功する'],
+  ['a_win30', '戦場の主', 'win', 30, 6000, '作戦に30回成功する。塗装「彗星の藍」がもらえる'], ['a_s5', '完璧主義', 's', 5, 2500, '評価Sを5回取る'], ['a_vs10', '好敵手', 'vs', 10, 1500, '対戦を10回する'],
+  ['a_wave', '最後の防衛線', 'wave', 10, 3000, '無限戦線で10波まで進む'], ['a_giant', '巨人殺し', 'giant', 3, 5000, '巨大ボスを3体とも倒す。塗装「巨星の紅」がもらえる'],
+];
+const goals = {
+  today() { const d = new Date(), key = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; if (save.day.d !== key) save.day = { d: key, c: {}, got: [] }; return key; },
+  list() { const k = this.today(); let h = 0; for (const ch of k) h = (h * 31 + ch.charCodeAt(0)) % 100003; const L = [...DAILY]; return [0, 1, 2].map(() => { h = (h * 131 + 7) % 100003; return L.splice(h % L.length, 1)[0]; }); },
+  // 数を足して、達成したものの知らせを返す。wave と giant は、足すのではなく大きいほうを残す
+  add(q) {
+    const D = this.list(), T = save.tally, C = save.day.c, out = [];
+    for (const [k, v] of Object.entries(q)) { if (!v) continue; if (k === 'wave') T[k] = Math.max(T[k] || 0, v); else T[k] = (T[k] || 0) + v; C[k] = (C[k] || 0) + v; }
+    for (const [id, name, k, need, coin] of D) if (!save.day.got.includes(id) && (C[k] || 0) >= need) { save.day.got.push(id); save.money += coin; out.push(`任務「${name}」を達成。${coin}コイン`); }
+    for (const [id, name, k, need, coin] of ACH) if (!save.ach.includes(id) && (k === 'giant' ? save.giants.length : T[k] || 0) >= need) { save.ach.push(id); save.money += coin; out.push(`実績「${name}」を達成。${coin}コイン`); }
+    save.store(); return out;
+  },
+  render() {
+    const row = (name, note, now, need, coin, done) => { const d = el('div', 'gl' + (done ? ' done' : '')), bar = el('i'), fill = el('b'); fill.style.width = Math.min(100, (now / need) * 100) + '%'; bar.append(fill); d.append(el('strong', '', name), el('span', '', done ? '達成' : `${Math.min(now, need).toLocaleString('ja-JP')} / ${need.toLocaleString('ja-JP')}　${coin}コイン`), ...(note ? [el('small', '', note)] : []), bar); return d; };
+    const D = this.list(), L = $('goalList'); L.replaceChildren(el('h3', '', '今日の任務'), ...D.map(([id, n, k, need, coin]) => row(n, '', save.day.c[k] || 0, need, coin, save.day.got.includes(id))), el('h3', '', `実績　${save.ach.length} / ${ACH.length}`), ...ACH.map(([id, n, k, need, coin, note]) => row(n, note, k === 'giant' ? save.giants.length : save.tally[k] || 0, need, coin, save.ach.includes(id))));
+  },
+};
 
 // ════════ 15-game.js ════════
 // ───────── ゲームの進行・カメラ・メインループ ─────────
@@ -10686,6 +11163,7 @@ const game = {
   // 専用機ソブリンを出す。敵のときは、登場の場面が付く
   king(team, q) { const m = this.spawn('ace', team ? this.foe : this.side, team, q.x, q.z, { hp: team ? 2300 : 1200, veh: 'u15', pl: KING, kit: { ...KIT0 }, dropT: 1.4 }); m.dmgMul *= team ? 0.4 : 1.2; if (team) this.enter(m, 1.45); else { m.sub = true; m.tag = PILOT[KING].s + '機'; this.later(1.5, () => bark(m, 'go')); } return m; },
   bossIn() { const P = this.player, a = Math.atan2(-P.pos.x, -P.pos.z), d = hyp(P.pos.x, P.pos.z) > 90 ? 40 : 150, x = clamp(P.pos.x + Math.sin(a) * d, -200, 200), z = clamp(P.pos.z + Math.cos(a) * d, -200, 200), b = new Boss(this.foe, 1, x, z); b.set('intro'); this.ents.push(b); audio.play('boss'); audio.sfx('roar', null, 1.2); const f = V3(Math.sin(b.yaw), 0, Math.cos(b.yaw)); this.cineOn(5.6, (t) => { const u = smooth(t / 5.2), A = b.yaw + lerp(0.75, 0.2, u), R = lerp(66, 112, u), h = this.stage.h(b.pos.x + Math.sin(A) * R, b.pos.z + Math.cos(A) * R); camera.position.set(b.pos.x + Math.sin(A) * R, h + lerp(5, 26, u), b.pos.z + Math.cos(A) * R); camera.lookAt(b.pos.x, lerp(24, 34, u), b.pos.z); void f; }); this.later(2.2, () => { hud.cut(b.name, '移動要塞'); }); this.later(5.6, () => hud.boss(b)); this.dist0 = 50; return b; },
+  giantIn(id) { const P = this.player, a = Math.atan2(-P.pos.x, -P.pos.z), d = 170, x = clamp(P.pos.x + Math.sin(a) * d, -180, 180), z = clamp(P.pos.z + Math.cos(a) * d, -180, 180), b = new Giant(id, this.foe, 1, x, z); b.set('intro'); this.ents.push(b); hud.boss(b); audio.play('boss'); audio.sfx('roar', null, 1.4); this.cineOn(5.4, (t) => { const h = this.stage.h(b.pos.x, b.pos.z), r = 175 - t * 7, ya = b.yaw + 0.75 - t * 0.09; camera.position.set(b.pos.x + Math.sin(ya) * r, h + 34 + t * 9, b.pos.z + Math.cos(ya) * r); camera.lookAt(b.pos.x, h + 62, b.pos.z); }); return b; },
   onPhase(b) { say(this, 'op', LINES.bossHalf[this.side]); void b; this.heal(0.3); if (this.bossHelp) this.bossHelp(); },
   heal(k) { const p = this.player; if (!p.alive) return; const v = (p.maxHp - p.hp) * k + p.maxHp * 0.06; const a = Math.min(p.maxHp, p.hp + v); if (a - p.hp > 5) { hud.pop('+' + Math.round(a - p.hp), p.center, '#a6e8a8', 1.1); for (let i = 0; i < 16; i++) fx.add({ x: p.pos.x + randS(6), y: p.pos.y + rand(14), z: p.pos.z + randS(6), vy: rand(6, 14), life: rand(0.5, 1), s0: 1.4, s1: 0.3, cell: 0, c: _heal, k: 1.6 }); } p.hp = a; },
   cineOn(t, f) { this.cine = { t: 0, len: t, f }; this.calm = true; this.curtain(true); for (const m of this.vs ? this.vs.m : [this.player]) if (m) { m.resetCtrl(); m.inv = t + 0.5; } },
@@ -10714,7 +11192,7 @@ const game = {
   run(dt) { if (!this.script || this.over || this.calm) return; if (this.wait > 0) { this.wait -= dt; return; } if (this.until) { if (!this.until()) return; this.until = null; } const r = this.script.next(); if (r.done && this.vs) { this.script = null; this.over = 'vs'; this.overT = 0.2; } else if (r.done) { this.script = null; this.over = 'win'; this.overT = 1.6; hud.note('作戦成功'); audio.play('win'); setTimeout(() => bark(this.player, 'win'), 700); } else if (typeof r.value === 'number') this.wait = r.value; else this.until = r.value; },
   finish() {
     if (this.vs) return versus.finish(this);
-    const M = this.mission, win = this.over === 'win', P = this.player; input.reset(); input.free(); const t = this.time, tk = this.taken / P.maxHp; let pt = 0, rank = 'C'; if (win) { pt = clamp(50 - (t - (M.par || 210)) * 0.14, 0, 50) + clamp(50 - tk * 32, 0, 50); rank = pt > 78 ? 'S' : pt > 58 ? 'A' : pt > 34 ? 'B' : 'C'; } const far = !M.survival && !M.extra && !M.train ? Math.max(0, this.idx - 4) * 0.05 : 0, pay = Math.round((this.score + (win ? (800 + pt * 12) * (1 + far * 2) : 0)) * [0.8, 1, 1.4][this.lvl]); save.money += pay; const first = win && !M.survival && !M.extra && save.cleared[this.side] < this.idx + 1; if (first) save.cleared[this.side] = this.idx + 1; if (win && !M.survival && !M.extra) { const k = this.side + this.idx, o = 'CBAS'; if (o.indexOf(rank) > o.indexOf(save.best[k] || ' ')) save.best[k] = rank; } save.store(); this.state = 'result'; ui.result({ win, rank, t, kills: this.kills, taken: Math.round(this.taken), dealt: Math.round(this.dealt), pay, first, wave: this.waveNo, why: win ? '' : this.why });
+    const M = this.mission, win = this.over === 'win', P = this.player; input.reset(); input.free(); const t = this.time, tk = this.taken / P.maxHp; let pt = 0, rank = 'C'; if (win) { pt = clamp(50 - (t - (M.par || 210)) * 0.14, 0, 50) + clamp(50 - tk * 32, 0, 50); rank = pt > 78 ? 'S' : pt > 58 ? 'A' : pt > 34 ? 'B' : 'C'; } const far = !M.survival && !M.extra && !M.train ? Math.max(0, this.idx - 4) * 0.05 : 0, pay = Math.round((this.score + (win ? (800 + pt * 12) * (1 + far * 2) : 0)) * [0.8, 1, 1.4][this.lvl]); save.money += pay; const first = win && !M.survival && !M.extra && save.cleared[this.side] < this.idx + 1; if (first) save.cleared[this.side] = this.idx + 1; if (win && !M.survival && !M.extra) { const k = this.side + this.idx, o = 'CBAS'; if (o.indexOf(rank) > o.indexOf(save.best[k] || ' ')) save.best[k] = rank; } if (win && M.giant && !save.giants.includes(M.giant)) save.giants.push(M.giant); save.store(); const got = goals.add({ sortie: 1, kill: this.kills, win: win ? 1 : 0, dmg: Math.round(this.dealt), s: win && rank === 'S' ? 1 : 0, wave: M.survival ? this.waveNo : 0 }); this.state = 'result'; ui.result({ got, win, rank, t, kills: this.kills, taken: Math.round(this.taken), dealt: Math.round(this.dealt), pay, first, wave: this.waveNo, why: win ? '' : this.why });
   },
   // ── メニューの背景。艦内デッキ（08b-dock.js）に機体を並べる ──
   trash: [], sweep() { for (const r of this.trash) r.dispose(); this.trash = []; },
@@ -10821,6 +11299,7 @@ const ui = {
   go(n) {
     switch (n) {
       case 'title': net.leave(); this.fresh('title'); this.lobby(); this.screen('title'); audio.play('title'); break;
+      case 'goals': goals.render(); this.screen('goals'); break;
       case 'staff': this.stG = ''; this.st = this.st || 0; this.fresh('staff'); this.staff(); this.screen('staff'); break;
       case 'play': return this.go(save.cleared.republic || save.cleared.empire ? 'missions' : 'sortie');
       case 'sortie': this.fresh('side'); this.side(); this.screen('side'); audio.play('title'); break;
@@ -10835,7 +11314,7 @@ const ui = {
       case 'over-back': if (this.over === 'title') this.lobby(); this.screen(this.over || 'title'); break;
       case 'cmd-back': this.screen('title'); break;
       case 'admin-back': this.adminBack(); break;
-      case 'launch': this.launch(this.sel < CAMP ? MISSIONS[save.side][this.sel] : SURVIVAL, this.sel); break;
+      case 'launch': this.launch(this.sel < CAMP ? MISSIONS[save.side][this.sel] : this.sel === CAMP ? SURVIVAL : GIANT_M[this.sel - CAMP - 1], this.sel); break;
       case 'resume': this.resume(); break;
       case 'retry': if (game.mission.versus && save.vs.net) { this.go('versus'); net.ready(true); break; } this.launch(game.mission, game.idx); break;
       case 'next': { const n = Math.min(CAMP - 1, game.idx + 1); this.go('missions'); this.pickM(n); this.missions(); break; }
@@ -10847,12 +11326,12 @@ const ui = {
   fresh(v) { if (game.state !== 'menu') { game.menu(v); game.cut = true; } else if (game.view !== v) { game.menu(v); game.cut = true; } game.view = v; },
   side() { document.body.dataset.side = save.side; for (const b of document.querySelectorAll('[data-side-pick]')) b.setAttribute('aria-pressed', b.dataset.sidePick === save.side); $('sideGo').textContent = SIDE[save.side].name + 'で戦う'; },
   // 作戦を選び、その章を開く
-  pickM(i) { this.sel = i; if (i < CAMP) this.chap = Math.floor(i / 5); },
+  pickM(i) { this.sel = i; if (i < CAMP) this.chap = Math.floor(i / 5); if (this.chap === undefined || i < CAMP && this.chap > 3) this.chap = Math.floor(Math.min(i, CAMP - 1) / 5); },
   missions() {
-    const T = $('mTabs'); T.replaceChildren(); CHAPTERS[save.side].forEach((n, k) => { const b = el('button', '', n); b.type = 'button'; b.setAttribute('role', 'tab'); b.dataset.ct = k; b.setAttribute('aria-selected', this.chap === k); b.addEventListener('click', () => { if (this.chap === k) return; const c = save.cleared[save.side]; this.chap = k; if (this.sel < CAMP) this.sel = clamp(c, k * 5, k * 5 + 4); audio.sfx('ui'); this.missions(); $('mList').scrollTop = 0; }); T.append(b); });
-    const L = $('mList'), c = save.cleared[save.side], M = MISSIONS[save.side]; L.replaceChildren(); $('mSide').textContent = SIDE[save.side].name; const row = (i, name, sub, lock, best) => { const b = el('button', 'm-row' + (this.sel === i ? ' sel' : '')); b.disabled = lock; b.append(el('span', 'm-no', i < CAMP ? String(i + 1) : '∞')); const w = el('span', 'm-name'); w.append(el('b', '', name), el('small', '', sub)); b.append(w); if (best) b.append(el('span', 'm-rank', best)); b.addEventListener('click', () => { this.sel = i; audio.sfx('ui'); this.missions(); }); L.append(b); };
-    for (let i = this.chap * 5; i < this.chap * 5 + 5; i++) row(i, M[i].name, i > c ? '前の作戦を終えると選べる' : ENV[M[i].stage].name, i > c, save.best[save.side + i]); row(CAMP, SURVIVAL.name, save.survival ? `最高 ${save.survival} 波` : '戦場は毎回変わる', false);
-    const m = this.sel < CAMP ? M[this.sel] : SURVIVAL, far = this.sel < CAMP && this.sel > c; document.querySelector('#s-missions [data-go="launch"]').disabled = far; $('mTitle').textContent = m.name; $('mPlace').textContent = this.sel < CAMP ? ENV[m.stage].name : 'どこかの戦場'; $('mBrief').textContent = far ? `次に選べるのは、作戦${c + 1}「${M[c].name}」。順に進めると、この章が開く。` : m.brief; $('mGoal').textContent = m.goal || 'できるだけ長く戦い続ける'; $('mLevel').textContent = LEVEL[save.opt.level].name;
+    const T = $('mTabs'); T.replaceChildren(); [...CHAPTERS[save.side], '巨大兵器'].forEach((n, k) => { const b = el('button', '', n); b.type = 'button'; b.setAttribute('role', 'tab'); b.dataset.ct = k; b.setAttribute('aria-selected', this.chap === k); b.addEventListener('click', () => { if (this.chap === k) return; const c = save.cleared[save.side]; this.chap = k; if (k === 4) this.sel = CAMP + 1; else if (this.sel !== CAMP) this.sel = clamp(c, k * 5, k * 5 + 4); audio.sfx('ui'); this.missions(); $('mList').scrollTop = 0; }); T.append(b); });
+    const L = $('mList'), c = save.cleared[save.side], M = MISSIONS[save.side]; L.replaceChildren(); $('mSide').textContent = SIDE[save.side].name; const row = (i, name, sub, lock, best) => { const b = el('button', 'm-row' + (this.sel === i ? ' sel' : '')); b.disabled = lock; b.append(el('span', 'm-no', i < CAMP ? String(i + 1) : i === CAMP ? '∞' : '大')); const w = el('span', 'm-name'); w.append(el('b', '', name), el('small', '', sub)); b.append(w); if (best) b.append(el('span', 'm-rank', best)); b.addEventListener('click', () => { this.sel = i; audio.sfx('ui'); this.missions(); }); L.append(b); };
+    if (this.chap === 4) GIANT_M.forEach((g, k) => row(CAMP + 1 + k, g.name, GIANTS[g.giant].name, false, save.giants.includes(g.giant) ? '撃破' : '')); else for (let i = this.chap * 5; i < this.chap * 5 + 5; i++) row(i, M[i].name, i > c ? '前の作戦を終えると選べる' : ENV[M[i].stage].name, i > c, save.best[save.side + i]); row(CAMP, SURVIVAL.name, save.survival ? `最高 ${save.survival} 波` : '戦場は毎回変わる', false);
+    const m = this.sel < CAMP ? M[this.sel] : this.sel === CAMP ? SURVIVAL : GIANT_M[this.sel - CAMP - 1], far = this.sel < CAMP && this.sel > c; document.querySelector('#s-missions [data-go="launch"]').disabled = far; $('mTitle').textContent = m.name; $('mPlace').textContent = this.sel !== CAMP ? ENV[m.stage].name : 'どこかの戦場'; $('mBrief').textContent = far ? `次に選べるのは、作戦${c + 1}「${M[c].name}」。順に進めると、この章が開く。` : m.brief; $('mGoal').textContent = m.goal || 'できるだけ長く戦い続ける'; $('mLevel').textContent = LEVEL[save.opt.level].name;
   },
   show(id) { this.look = id; const r = game.show && game.show[0]; if (r) { r.sel = id; r.hold(id || armsOf(save.side, save.veh, save.kit)[0]); } },
   // 設計図から切り出した絵
@@ -10866,7 +11345,7 @@ const ui = {
   togglePause() { if (this.cur === 'admin') this.adminBack(); else if (this.cur === 'cmd') this.screen('title'); else if (this.cur === 'pause') this.resume(); else if (game.state === 'play' && !net.menu) this.pause(); },
   result(r) {
     const S = MISSIONS[save.side], sv = game.mission.survival; $('rHead').textContent = sv ? '戦線、崩壊' : r.win ? '作戦成功' : '作戦失敗'; $('rRank').textContent = sv ? String(r.wave) : r.win ? r.rank : '—'; $('rRankL').textContent = sv ? '到達した波' : '評価'; const T = $('rTable'); T.replaceChildren(); for (const [a, b] of [['時間', `${Math.floor(r.t / 60)}分${String(Math.floor(r.t % 60)).padStart(2, '0')}秒`], ['撃破', r.kills + ' 機'], ['与えたダメージ', r.dealt.toLocaleString('ja-JP')], ['受けたダメージ', r.taken.toLocaleString('ja-JP')], ['獲得したコイン', r.pay.toLocaleString('ja-JP')]]) { const d = el('div'); d.append(el('dt', '', a), el('dd', '', b)); T.append(d); }
-    const real = !sv && !game.mission.extra && !game.mission.train, last = !real || game.idx >= CAMP - 1, n = $('rNext'); n.hidden = sv || !r.win || last; $('rNote').textContent = r.why ? `${r.why}。${r.pay ? 'コインは手に入った。' : ''}格納庫で機体を強化するか、設定で難しさを変えて再挑戦できる。` : r.win && r.first && last ? `長い戦いが終わった。${SIDE[save.side].name}の20の作戦を、すべてやりとげた。もう一方の陣営から見ると、戦争は違って見える。` : r.win && r.first && game.idx === 4 ? `戦争は終わったはずだった。次の作戦「${S[5].name}」から、新しい物語が始まる。` : r.win && r.first ? `次の作戦「${S[game.idx + 1].name}」に出撃できる。` : r.win ? '' : r.pay ? 'コインは手に入った。格納庫で機体を強化するか、パイロットを養成してから再挑戦できる。' : '難しければ、設定で難しさを変えられる。'; $('rRetry').classList.toggle('go', n.hidden); $('s-result').classList.toggle('lost', !r.win && !sv); this.screen('result'); audio.play(r.win ? 'win' : 'lose');
+    const real = !sv && !game.mission.extra && !game.mission.train, last = !real || game.idx >= CAMP - 1, n = $('rNext'); n.hidden = sv || !r.win || last; $('rNote').textContent = r.why ? `${r.why}。${r.pay ? 'コインは手に入った。' : ''}格納庫で機体を強化するか、設定で難しさを変えて再挑戦できる。` : r.win && r.first && last ? `長い戦いが終わった。${SIDE[save.side].name}の20の作戦を、すべてやりとげた。もう一方の陣営から見ると、戦争は違って見える。` : r.win && r.first && game.idx === 4 ? `戦争は終わったはずだった。次の作戦「${S[5].name}」から、新しい物語が始まる。` : r.win && r.first ? `次の作戦「${S[game.idx + 1].name}」に出撃できる。` : r.win ? '' : r.pay ? 'コインは手に入った。格納庫で機体を強化するか、パイロットを養成してから再挑戦できる。' : '難しければ、設定で難しさを変えられる。'; $('rRetry').classList.toggle('go', n.hidden); $('s-result').classList.toggle('lost', !r.win && !sv); if (r.got && r.got.length) $('rNote').textContent += (($('rNote').textContent ? ' ' : '') + r.got.join('。') + '。'); this.screen('result'); audio.play(r.win ? 'win' : 'lose');
   },
 };
 
@@ -10955,7 +11434,7 @@ Object.assign(ui, {
   },
   // ── 塗装 ──
   h_paint(L, V, S) {
-    const own = lookTag(save.look), G = el('div', 'p-grid'); paintsOf(S, V).forEach((p, i) => { const b = el('button', 'p-chip' + (save.paint === i && !own ? ' sel' : '')); b.append(this.sw(p), el('b', '', p.name)); b.addEventListener('click', () => { save.paint = i; save.look.c = {}; audio.sfx('reload'); this.refitH(); }); G.append(b); }); L.append(G);
+    const own = lookTag(save.look), G = el('div', 'p-grid'); paintsOf(S, V).forEach((p, i) => { const locked = p.lock && !save.ach.includes(p.lock), b = el('button', 'p-chip' + (save.paint === i && !own ? ' sel' : '') + (locked ? ' locked' : '')); b.append(this.sw(p), el('b', '', p.name), ...(locked ? [el('small', '', '実績で入手')] : [])); b.addEventListener('click', () => { if (locked) { audio.sfx('no'); pad.toast('任務の画面の実績を達成すると使える'); return; } save.paint = i; save.look.c = {}; audio.sfx('reload'); this.refitH(); }); G.append(b); }); L.append(G);
     const R = el('div', 'h-acts'); R.append(this.act('おまかせで塗る', () => { this.dice(); audio.sfx('reload'); this.refitH(); })); L.append(R, el('p', 'v-how', own ? '今は、自分で決めた色になっている。上の色を選ぶと、そちらに塗り直す。' : '選んだ色をもとに、「部分の色」で細かく変えられる。'));
   },
   // 装甲の4色は、その機体で広く塗られている順に名前を付ける
