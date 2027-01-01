@@ -19,7 +19,7 @@ interface Att { i: number; k: string; ok: boolean }
 const PING = "__ping", PONG = "__pong";
 /** 部屋を作った人が、招待を送りに別のアプリへ移っても、この間は部屋を残す */
 const HOLD = 10 * 60 * 1000;
-const MAX_LEN = 9000, MAX_SOCKETS = 8, RATE = 60, BURST = 150;
+const MAX_LEN = 9000, MAX_SOCKETS = 12, RATE = 60, BURST = 150;
 const KEY = /^[a-z0-9]{8,40}$/;
 
 export class Room extends DurableObject<Env> {
@@ -56,7 +56,7 @@ export class Room extends DurableObject<Env> {
       if (s && s.key !== k && (old || Date.now() - s.lost < HOLD)) return no("taken");
       if (s && s.key !== k) await this.end();
       if (old && s?.key === k) this.cut(old);
-      if (!this.s) this.s = { key: k, v, lost: 0, seats: [null, null, null, null] };
+      if (!this.s) this.s = { key: k, v, lost: 0, seats: [null, null, null, null, null, null] };
       this.s.lost = 0;
       ws.serializeAttachment({ i: 0, k, ok: true } satisfies Att);
       await this.ctx.storage.deleteAlarm(); await this.save();
@@ -72,7 +72,7 @@ export class Room extends DurableObject<Env> {
     if (i > 0) { const old = this.of(i); if (old) this.cut(old); }
     else {
       if (re) return no("lost");
-      i = [1, 2, 3].find((n) => !s.seats[n]) ?? 0;
+      i = [1, 2, 3, 4, 5].find((n) => !s.seats[n]) ?? 0;
       if (!i) return no("full");
       s.seats[i] = { k, ok: false }; await this.save();
     }
@@ -95,7 +95,7 @@ export class Room extends DurableObject<Env> {
       const d = a.i + raw; for (const w of this.all()) if (w !== ws && this.att(w)?.ok) try { w.send(d); } catch { /* 切れる途中 */ }
       return;
     }
-    const m = /^!([ankx])([1-3]?)$/.exec(raw); if (!m) return;
+    const m = /^!([ankx])([1-5]?)$/.exec(raw); if (!m) return;
     if (m[1] === "x") { if (a.i === 0) await this.end(); else { this.cut(ws); await this.free(a.i, true); } return; }
     const i = Number(m[2]), p = s.seats[i]; if (a.i !== 0 || !i || !p) return; const g = this.of(i);
     if (m[1] === "a") { p.ok = true; await this.save(); if (g) { g.serializeAttachment({ ...(this.att(g) as Att), ok: true }); this.tell(g, { u: i }); } }

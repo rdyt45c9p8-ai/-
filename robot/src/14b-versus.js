@@ -1,4 +1,4 @@
-// ───────── 対戦のルール：1対1から2対2、1対1対1対1まで ─────────
+// ───────── 対戦のルール：1対1から3対3、1対1対1対1まで ─────────
 // 機体ごとの強さの調整。AIどうしの総当たりの結果から決めた。硬い機体は硬いまま、もろい機体はもろいままにするため、耐久には少しだけ、攻撃力には多めにかける
 const BALANCE = { ace: 2.1, tank: 0.88, jet: 1.0, spider: 0.95, wheel: 1.35, titan: 0.62, u0: 1.6, u1: 0.97, u2: 1.2, u3: 0.6, u4: 2.35, u5: 1.02, u6: 0.57, u7: 1.62, u8: 0.82, u9: 0.58, u10: 1.1, u11: 0.42, u12: 2.85, u13: 0.145, u14: 1.0, u15: 0.18, u16: 1.18, u17: 0.72, u18: 0.92 };
 const evenHp = (v) => (BALANCE[v] || 1) ** 0.3, evenAtk = (v) => (BALANCE[v] || 1) ** 0.7;
@@ -6,12 +6,13 @@ const evenHp = (v) => (BALANCE[v] || 1) ** 0.3, evenAtk = (v) => (BALANCE[v] || 
 const CPU_DMG = [0.4, 0.62, 0.9], CPU_PAY = [300, 600, 1200], NET_PAY = 900, VS_HP = 2.8;
 const VS_STAGES = ['city', 'night', 'desert', 'ice', 'moon'];
 // 形式。t は、席ごとの組の番号
+const SEATS = 6; // 1つの対戦に出られる機体の数の上限
 const FORMS = {
   '1v1': { n: '1対1', t: [0, 1] }, '1v1v1': { n: '1対1対1', t: [0, 1, 2] }, '1v1v1v1': { n: '1対1対1対1', t: [0, 1, 2, 3] },
-  '2v1': { n: '2対1', t: [0, 0, 1] }, '1v2': { n: '1対2', t: [0, 1, 1] }, '2v2': { n: '2対2', t: [0, 0, 1, 1] },
+  '2v1': { n: '2対1', t: [0, 0, 1] }, '1v2': { n: '1対2', t: [0, 1, 1] }, '2v2': { n: '2対2', t: [0, 0, 1, 1] }, '3v3': { n: '3対3', t: [0, 0, 0, 1, 1, 1] },
 };
 // 1台で2人のとき、2Pを敵の組に入れる形
-const PAIRS = { '2v1': [0, 1, 0], '2v2': [0, 1, 0, 1] };
+const PAIRS = { '2v1': [0, 1, 0], '2v2': [0, 1, 0, 1], '3v3': [0, 1, 0, 0, 1, 1] };
 // 人数の少ない側に足す強さ（ハンデ）
 const ODDS = { hp: 2.1, dmg: 1.75 };
 const versus = {
@@ -70,7 +71,7 @@ const versus = {
   },
   // 組ごとに離して降ろし、次の1本を始める
   round(g) {
-    const V = g.vs, T = V.T, D = V.n > 2 ? 74 : 66; g.wipe(); V.round++; V.t = V.time; V.live = false; V.end = V.ko = null; V.fall = []; V.fast = 0; V.ready = false; if (V.net) V.go = V.goR >= V.round; g.slow = g.stop = 0; g.player = null;
+    const V = g.vs, T = V.T, D = V.n > 4 ? 84 : V.n > 2 ? 74 : 66; g.wipe(); V.round++; V.t = V.time; V.live = false; V.end = V.ko = null; V.fall = []; V.fast = 0; V.ready = false; if (V.net) V.go = V.goR >= V.round; g.slow = g.stop = 0; g.player = null;
     const at = () => { const a = rand(TAU); return T.map((t, i) => { const L = T.map((q, j) => (q === t ? j : -1)).filter((j) => j >= 0), k = (L.indexOf(i) - (L.length - 1) / 2) * 34, b = a + (t * TAU) / V.nt, x = Math.sin(b), z = Math.cos(b); return g.free(x * D + z * k, z * D - x * k, 0, V.n > 2 ? 9 : 24, 0, PI, 12); }); }, Q = V.net ? net.same(at) : at(), K = V.net ? V.kit : this.machines();
     V.m = T.map((t, i) => {
       const o = K[i], q = Q[i], hum = V.hum[i], far = V.net && V.own[i] !== net.me, E = V.edge[i] ? ODDS : { hp: 1, dmg: 1 }; const m = g.spawn('ace', o.side, t, q.x, q.z, { ...o, player: hum, dropT: 1.3, here: false, net: far, wire: V.net && !far, vs: { hp: VS_HP * evenHp(o.veh) * E.hp, dmg: (hum ? 1 : CPU_DMG[V.lv]) * evenAtk(o.veh) * E.dmg } }); if (hum || far) m.brain = null; m.no = i; m.stat = V.st[i]; m.tag = V.tag[i]; return m;
@@ -78,7 +79,7 @@ const versus = {
     trimUnits(new Set(V.m.map((m) => m.model))); if (V.round === 1) for (const m of V.m) if (m.pl) voice.warm('p' + m.pl); V.m.forEach((m) => { const e = V.m.filter((q) => q.team !== m.team).sort((a, b) => a.pos.distanceTo(m.pos) - b.pos.distanceTo(m.pos))[0]; m.yaw = Math.atan2(e.pos.x - m.pos.x, e.pos.z - m.pos.z); });
     g.seats.forEach((s, i) => { const m = V.m[V.sit[i]], o = s === g.seat ? g : s, L = V.m.filter((e) => e !== m); s.m = m; m.seat = s; Object.assign(o, { player: m, camYaw: m.yaw, camPitch: -0.12, look: 9, shk: 0, fovKick: 0, seenT: [], watch: null, deadT: 0 }); o.anchor.copy(m.pos); s.hud.reset(); s.hud.dk = ''; s.hud.hl = 1; s.hud.rack(m); if (V.n > 2) s.hud.crew(L.sort((a, b) => (b.team === m.team) - (a.team === m.team)), m); else if (!V.two) s.hud.boss(L[0]); s.hud.el.play.dataset.side = m.side; s.inp.reset(); });
     // 1人のときは、ほかの機体を順に映してから自分を映す。2人のときは自分の機体を映す
-    const show = !V.two && V.round === 1, O = V.m.filter((m) => m !== V.m[V.me]), each = V.n > 2 ? 1.25 : 1.77, len = show ? O.length * each + 1.65 : V.round > 1 ? 1.9 : 2.6;
+    const show = !V.two && V.round === 1, O = V.m.filter((m) => m !== V.m[V.me]), each = V.n > 4 ? 0.95 : V.n > 2 ? 1.25 : 1.77, len = show ? O.length * each + 1.65 : V.round > 1 ? 1.9 : 2.6;
     g.cineOn(len, (t) => { const j = show ? Math.floor(t / each) : 99, foe = j < O.length, m = foe ? O[j] : g.player, h = g.stage.h(m.pos.x, m.pos.z), y = m.yaw + (foe ? -0.5 : 0.55) + t * 0.08, R = 20 + m.K.h * 0.55; camera.position.set(m.pos.x + Math.sin(y) * R, h + 4.5, m.pos.z + Math.cos(y) * R); g.clearCam(_v1.set(m.pos.x, h + 10, m.pos.z)); camera.lookAt(m.pos.x, Math.min(m.pos.y + m.K.h * 0.6, h + 70), m.pos.z); });
     this.tell(g, () => (V.win.every((w) => w === V.need - 1) ? '最終戦' : `第 ${V.round} 戦`)); audio.sfx('lock');
   },

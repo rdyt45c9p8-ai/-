@@ -1,13 +1,13 @@
 // ───────── オンラインの通信の経路 ─────────
 // どちらの経路も「いちばん新しい1通」だけを、部屋の全員に送る。届かないことがある前提で、大事なことは 14d-net.js が届くまで送り直す。
-// 使い方：await L.open(番号, 部屋を作った側か) → L.send(内容)。L.me は自分の番号（0 が部屋を作った人、1〜3 が入った人）。
+// 使い方：await L.open(番号, 部屋を作った側か) → L.send(内容)。L.me は自分の番号（0 が部屋を作った人、1〜5 が入った人）。
 // 呼ばれるもの：L.get(番号, 内容) 届いたとき、L.join(番号) 人が入ったとき、L.gone(番号, 理由) 人がいなくなったとき（この2つは作った側だけ）、L.end(理由) 部屋が終わったとき、L.cap() 部屋に入れる人数
 const NET_ERR = {
   none: 'その番号の部屋が見つからない。番号と、相手が部屋を開いたままかを確かめて。', full: 'その部屋は、もう人数がそろっているか、対戦の途中。', taken: '番号が重なった。もう一度「部屋を作る」を押して。',
   server: '中継サービスにつながらない。通信の状態を確かめて、もう一度試して。', path: '相手の端末まで通信が届かなかった。どちらかが別のWi-Fiや回線に替えると、つながることがある。',
   ver: '相手とゲームのバージョンが違う。全員がページを読み直して。', left: '相手が部屋を出た。', lost: '相手との通信が切れた。', off: 'この画面では、オンラインにつなげられない。',
 };
-const netErr = (k) => Object.assign(new Error(k), { net: k }), freeNo = (used) => [1, 2, 3].find((i) => !used.includes(i));
+const netErr = (k) => Object.assign(new Error(k), { net: k }), GUESTS = Array.from({ length: SEATS - 1 }, (_, i) => i + 1), freeNo = (used) => GUESTS.find((i) => !used.includes(i));
 
 // Claude のページの中：ページに備わっている「部屋」を使う。全員の1通が、全員に届く
 class RoomLink {
@@ -36,10 +36,10 @@ class RoomLink {
     const H = this.hp ? other.find((p) => p.peer === this.hp) : other.filter((p) => p.presence.r === 'h').sort((a, b) => (a.peer < b.peer ? -1 : 1))[0]; if (!H) { if (this.hp && !this.miss) this.miss = setTimeout(() => this.fin('left'), 5000); return; } if (this.miss) { clearTimeout(this.miss); this.miss = 0; }
     const T = to(H), my = me && T.find((q) => q[0] === me.peer), read = (i, p) => { const d = p.presence.d; if (d && d !== this.last[i]) { this.last[i] = d; this.get(i, d); } };
     if (!this.hp) {
-      if (!me) return; if (!my || !(my[1] >= 1 && my[1] <= 3)) { const d = H.presence.d, why = d && d.v !== NET_V ? 'ver' : H.presence.x ? 'full' : ''; if (why && this.fail) { clearTimeout(this.tm); this.fail(netErr(why)); } return; }
+      if (!me) return; if (!my || !(my[1] >= 1 && my[1] < SEATS)) { const d = H.presence.d, why = d && d.v !== NET_V ? 'ver' : H.presence.x ? 'full' : ''; if (why && this.fail) { clearTimeout(this.tm); this.fail(netErr(why)); } return; }
       this.hp = H.peer; this.me = my[1] | 0; this.sid = String(my[2]); this.R.presence({ s: this.sid }).catch(() => {}); if (this.ok) this.ok();
     } else if (!my || String(my[2]) !== this.sid) { this.fin('lost'); return; }
-    read(0, H); for (const q of T) if (q !== my && [1, 2, 3].includes(q[1])) { const p = other.find((o) => o.peer === q[0] && o.presence.s === String(q[2])); if (p) read(q[1], p); }
+    read(0, H); for (const q of T) if (q !== my && GUESTS.includes(q[1])) { const p = other.find((o) => o.peer === q[0] && o.presence.s === String(q[2])); if (p) read(q[1], p); }
   }
   // 見えなくなった人がいるかは、知らせが来ないときも調べる
   look() { if (this.host && this.R && !this.dead) this.scan(this.R.peers()); }
@@ -72,7 +72,7 @@ class RtcLink {
     c.on('data', (d) => {
       if (!on() || typeof d !== 'string' || d.length > 9000) return; if (d === 'full') { if (!this.host) this.no(netErr('full')); return; } let o; try { o = JSON.parse(d); } catch (_) { return; } if (!o || typeof o !== 'object') return;
       if (this.host) { this.get(i, o); for (const r of this.C.values()) if (r !== q) this.tx(r, `{"u":${r.i},"i":${i},"o":${d}}`); return; }
-      if (!this.me) { if (o.v) { this.no(netErr('ver')); return; } if (![1, 2, 3].includes(o.u)) return; this.me = o.u; clearTimeout(this.tm); this.ok(); } if ([0, 1, 2, 3].includes(o.i) && o.i !== this.me) this.get(o.i, o.o);
+      if (!this.me) { if (o.v) { this.no(netErr('ver')); return; } if (!GUESTS.includes(o.u)) return; this.me = o.u; clearTimeout(this.tm); this.ok(); } if ((o.i === 0 || GUESTS.includes(o.i)) && o.i !== this.me) this.get(o.i, o.o);
     });
     c.on('close', () => { if (!on() || !q.up) return; if (this.host) { this.C.delete(i); this.gone(i, 'left'); } else this.fin('left'); }); c.on('error', () => { if (!on()) return; if (this.host) { cut(); if (q.up) this.gone(i, 'lost'); } else if (this.me) this.fin('lost'); else this.stop('path'); });
   }
@@ -98,7 +98,7 @@ class WsLink {
   arm(ms, why) { clearTimeout(this.tm); this.tm = setTimeout(() => this.stop(why), ms); }
   dial() {
     if (this.dead) return; clearTimeout(this.re); const old = this.ws; this.ws = null; if (old) old.close(); const W = (this.ws = new WebSocket(`${RELAY.url}${this.code}?r=${this.host ? 'h' : 'g'}&k=${this.key}&v=${NET_V}${this.up ? '&re=1' : ''}`)), on = () => this.ws === W && !this.dead; this.rx = performance.now(); this.asked = 0;
-    W.onmessage = (e) => { if (!on() || typeof e.data !== 'string') return; this.rx = performance.now(); this.asked = this.n = 0; const d = e.data; if (d[0] === '_' || d.length > 9100) return; let o; try { o = JSON.parse(d.slice(1)); } catch (_) { return; } if (!o || typeof o !== 'object') return; if (d[0] === '!') this.word(o); else { const i = +d[0]; if ([0, 1, 2, 3].includes(i) && i !== this.me && (!this.host || this.C.has(i))) this.get(i, o); } };
+    W.onmessage = (e) => { if (!on() || typeof e.data !== 'string') return; this.rx = performance.now(); this.asked = this.n = 0; const d = e.data; if (d[0] === '_' || d.length > 9100) return; let o; try { o = JSON.parse(d.slice(1)); } catch (_) { return; } if (!o || typeof o !== 'object') return; if (d[0] === '!') this.word(o); else { const i = +d[0]; if ((i === 0 || GUESTS.includes(i)) && i !== this.me && (!this.host || this.C.has(i))) this.get(i, o); } };
     W.onclose = () => { if (!on()) return; this.ws = null; if (!this.up && ++this.n > 4) { this.stop('server'); return; } this.re = setTimeout(() => this.dial(), Math.min(3000, 250 * 2 ** this.n++)); };
   }
   // サーバーからの知らせ
@@ -107,8 +107,8 @@ class WsLink {
     if (o.w && !this.up) { this.arm(240000, 'none'); if (this.held) this.held(); return; }
     if (this.host) {
       if (o.h) { this.done(); const S = Array.isArray(o.s) ? o.s : []; for (const i of [...this.C]) if (!S.includes(i)) { this.C.delete(i); this.gone(i, 'left'); } for (const i of S) if (!this.C.has(i)) this.seat(i); this.keep(); }
-      else if ([1, 2, 3].includes(o.j)) this.seat(o.j); else if (o.g && this.C.delete(o.g)) this.gone(o.g, 'left');
-    } else if ([1, 2, 3].includes(o.u)) { if (this.up && o.u !== this.me) { this.fin('lost'); return; } this.me = o.u; this.done(); }
+      else if (GUESTS.includes(o.j)) this.seat(o.j); else if (o.g && this.C.delete(o.g)) this.gone(o.g, 'left');
+    } else if (GUESTS.includes(o.u)) { if (this.up && o.u !== this.me) { this.fin('lost'); return; } this.me = o.u; this.done(); }
   }
   seat(i) { if (this.C.has(i)) { this.tx('!a' + i); return; } if (this.C.size >= this.cap() - 1) { this.tx('!n' + i); return; } this.C.add(i); this.tx('!a' + i); this.join(i); }
   done() { this.up = true; clearTimeout(this.tm); this.ok(); }

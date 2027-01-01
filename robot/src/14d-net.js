@@ -1,16 +1,16 @@
 // ───────── オンライン対戦：部屋、席、戦いのそろえ方 ─────────
 // 自分の機体は自分の端末で動かし、ほかの人の機体は届いた位置と「撃った」「斬った」などの合図で動かす。CPU の機体は、部屋を作った人の端末が動かす。
 // 当たったかどうかは、受ける機体を動かしている端末で決める（自分の画面でよけた弾には当たらない）。勝ち負けと時間は、部屋を作った人が決める。
-const NET_V = 9, NOHUD = new Proxy({}, { get: () => () => {} });
+const NET_V = 10, NOHUD = new Proxy({}, { get: () => () => {} });
 const NST = ['move', 'dash', 'lunge', 'slash', 'cannon', 'stagger', 'fly', 'down', 'rise', 'awaken', 'ult', 'drop', 'dead'];
 const NF = { boost: 1, ground: 2, guard: 4, tgt: 8, decoy: 16, rel: 32, hidden: 64, jump: 128 };
 const num = (v, a, b, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? clamp(v, a, b) : d), r1 = (v) => Math.round(v * 10) / 10, r2 = (v) => Math.round(v * 100) / 100;
 // 空いた席に入れる順番。2人なら、まず敵どうしになるようにする
-const SEAT_AT = { '2v1': [0, 2, 1], '2v2': [0, 2, 1, 3] };
+const SEAT_AT = { '2v1': [0, 2, 1], '2v2': [0, 2, 1, 3], '3v3': [0, 3, 1, 4, 2, 5] };
 const packOwn = (o) => [o.side, o.veh, o.paint, [o.kit.o, o.kit.a, o.kit.s, o.kit.b, ...gunsOf(o.veh, o.kit)], packLook(o.look, o.mark, o.tune), o.pl];
 const net = {
   // P：ほかの人（番号ごと）、seat：席ごとの人の番号（-1 は CPU）、gen：番号ごとの入った回数（同じ番号に別の人が入ったと分かるように）
-  phase: 'off', link: null, host: false, code: '', ok: false, msg: '', rule: null, live: false, menu: false, P: [null, null, null, null], seat: [0], gen: [1, 0, 0, 0], out: [], eid: 0, n: 0, sent: 0, f: 0,
+  phase: 'off', link: null, host: false, code: '', ok: false, msg: '', rule: null, live: false, menu: false, P: Array(SEATS).fill(null), seat: [0], gen: Array.from({ length: SEATS }, (_, i) => (i ? 0 : 1)), out: [], eid: 0, n: 0, sent: 0, f: 0,
   // 自分の番号は、つながった時に経路の側で決まる
   get me() { return this.link ? this.link.me : 0; },
   get on() { return this.phase === 'room'; },
@@ -28,8 +28,8 @@ const net = {
     } catch (e) { if (this.job !== my) return; if (!e.net) console.error(e); this.shut(); this.msg = NET_ERR[e.net || 'server']; ui.netUp(); }
   },
   person() { const t = performance.now(); return { n: 0, f: -1, seen: false, rxT: t, liveT: t, got: 0, ack: 0, pal: null, ok: false, round: 0, rdy: false }; },
-  fresh() { this.out = []; this.eid = this.n = this.sent = 0; this.P = [null, null, null, null]; this.gen = [1, 0, 0, 0]; this.seat = []; this.rule = null; this.live = false; this.ok = false; this.key = ''; if (this.host) this.reseat(); },
-  shut() { if (this.link) this.link.close(); this.link = null; this.phase = 'off'; this.P = [null, null, null, null]; this.ok = this.live = false; clearInterval(this.iv); this.menu = false; },
+  fresh() { this.out = []; this.eid = this.n = this.sent = 0; this.P = Array(SEATS).fill(null); this.gen = Array.from({ length: SEATS }, (_, i) => (i ? 0 : 1)); this.seat = []; this.rule = null; this.live = false; this.ok = false; this.key = ''; if (this.host) this.reseat(); },
+  shut() { if (this.link) this.link.close(); this.link = null; this.phase = 'off'; this.P = Array(SEATS).fill(null); this.ok = this.live = false; clearInterval(this.iv); this.menu = false; },
   // 「出た」が相手に届くように、少し待ってから切る
   leave() { const L = this.link; if (L && this.on) { this.emit('x'); this.pump(true); this.link = null; L.get = L.end = L.join = L.gone = () => {}; this.gone = new Promise((r) => setTimeout(() => { L.close(); r(); }, 300)); } this.job = null; this.shut(); this.msg = ''; },
   // 部屋が終わった（入った側から見て、作った人がいなくなったとき）
@@ -48,7 +48,7 @@ const net = {
     m.net = false; m.wire = true; m.brain = new Brain(m); m.stun = 0.3; if (['lunge', 'slash', 'cannon'].includes(m.state)) m.set('move');
   },
   // 席を決め直す。もう座っている人はそのまま、いない人の席は CPU にする
-  reseat() { const f = save.vs.form, n = FORMS[f].t.length, S = Array(n).fill(-1), L = [0, ...this.others()]; for (const p of L) { const k = this.seat.indexOf(p); if (k >= 0 && k < n) S[k] = p; } for (const p of L) if (!S.includes(p)) { const k = (SEAT_AT[f] || [0, 1, 2, 3]).find((q) => S[q] === -1); if (k !== undefined) S[k] = p; } this.seat = S; },
+  reseat() { const f = save.vs.form, n = FORMS[f].t.length, S = Array(n).fill(-1), L = [0, ...this.others()]; for (const p of L) { const k = this.seat.indexOf(p); if (k >= 0 && k < n) S[k] = p; } for (const p of L) if (!S.includes(p)) { const k = (SEAT_AT[f] || [0, 1, 2, 3, 4, 5]).find((q) => S[q] === -1); if (k !== undefined) S[k] = p; } this.seat = S; },
   // 席を移る。空いた席（CPU）へはだれでも、人のいる席へは部屋を作った人だけが移れる（入れ替わる）
   move(k) { if (this.host) this.sit(0, k); else this.emit('s', k); this.pump(true); },
   sit(p, k) { const a = this.seat.indexOf(p), b = this.seat[k]; if (a < 0 || b === undefined || a === k || b !== -1 && p) return; this.seat[k] = p; this.seat[a] = b; ui.netUp(true); },
@@ -67,7 +67,7 @@ const net = {
   rules() { const C = save.vs, n = this.seat.length > 2 ? this.seat.filter((p) => p < 0).length : 0; return [C.stage, C.need, C.time, C.form, C.lv, C.hc ? 1 : 0, this.seat, Array.from({ length: n }, (_, k) => packOwn(versus.own(k + 1)))]; },
   pump(now) {
     const t = performance.now(); if (!this.link || this.phase === 'opening' || !now && t - this.sent < this.link.rate) return; this.sent = t; const V = game.vs, o = { v: NET_V, n: ++this.n, a: this.P.map((q) => (q ? q.got : 0)), f: this.f, k: this.ok ? 1 : 0 }; if (this.host) o.g = this.gen.map((g, i) => (!i || this.P[i] ? g : 0));
-    if (!this.playing) { o.l = packOwn(versus.own(0)); if (this.host) o.r = this.rules(); } this.out = this.out.filter((e) => !('fcu'.includes(e.a[0]) ? t - e.t > 800 : e.a[0] === 'h' && t - e.t > 4000)); let len = 0; o.e = []; for (const e of this.out) { len += e.z; if (len > 1900) break; o.e.push([e.id, ...e.a]); }
+    if (!this.playing) { o.l = packOwn(versus.own(0)); if (this.host) o.r = this.rules(); } this.out = this.out.filter((e) => !('fcu'.includes(e.a[0]) ? t - e.t > 800 : e.a[0] === 'h' && t - e.t > 4000)); let len = 0; o.e = []; for (const e of this.out) { len += e.z; if (o.e.length && len > 1900) break; o.e.push([e.id, ...e.a]); }
     if (this.playing && V.m.length) { o.w = [V.round, V.ready ? 1 : 0, r2(V.t)]; o.m = V.m.filter((m) => m.wire && !m.gone).map((m) => [m.no, ...this.pack(m)]); } this.link.send(o);
   },
   // 自分が動かす機体の今。最後の2つは、狙っている席と、斬りかかっている席
@@ -79,21 +79,21 @@ const net = {
   take(i, o) {
     const q = this.P[i], t = performance.now(); if (!this.link || !o || typeof o !== 'object' || !Number.isFinite(o.n)) return; if (o.v !== NET_V) { if (this.host) { this.drop(i, 'ver'); this.msg = NET_ERR.ver; ui.netUp(true); } else if (!i) this.lost('ver'); return; }
     if (!q || q.seen && o.n <= q.n) return; if (!q.seen || o.f !== q.f) q.liveT = t; q.seen = true; q.n = o.n; q.f = o.f; q.rxT = t; q.ack = Array.isArray(o.a) ? num(o.a[this.me], 0, 1e9) : 0; this.out = this.out.filter((e) => this.unread(e)); const L = this.look(o.l); if (L) q.pal = L; q.ok = o.k === 1; const boss = !i && !this.host;
-    if (boss) { if (Array.isArray(o.g)) for (let j = 1; j < 4; j++) if (j !== this.me) { const g = num(o.g[j], 0, 1e6) | 0; if (g !== this.gen[j]) { this.gen[j] = g; this.P[j] = g ? this.person() : null; } } if (!this.live) this.openRule(o.r); }
+    if (boss) { if (Array.isArray(o.g)) for (let j = 1; j < SEATS; j++) if (j !== this.me) { const g = num(o.g[j], 0, 1e6) | 0; if (g !== this.gen[j]) { this.gen[j] = g; this.P[j] = g ? this.person() : null; } } if (!this.live) this.openRule(o.r); }
     if (!this.on && (this.host ? q.pal : this.P[0].pal && this.rule)) { this.phase = 'room'; this.msg = ''; audio.sfx('ready'); }
     if (!this.playing && !this.live) { const key = JSON.stringify([this.P.map((p) => p && [p.pal, p.ok]), this.rule]); if (key !== this.key) { this.key = key; if (this.on) { ui.netUp(true); this.check(); } } }
-    const V = game.vs; if (this.playing && Array.isArray(o.w) && V.m.length) { q.round = num(o.w[0], 0, 99) | 0; q.rdy = o.w[1] === 1; if (q.round === V.round) { if (boss && V.live && V.end === null) V.t = num(o.w[2], 0, 999); if (Array.isArray(o.m)) for (const a of o.m.slice(0, 4)) { const m = Array.isArray(a) && V.m[num(a[0], 0, 3, -1) | 0]; if (m && m.net && V.own[m.no] === i) this.sync(m, a.slice(1)); } } }
+    const V = game.vs; if (this.playing && Array.isArray(o.w) && V.m.length) { q.round = num(o.w[0], 0, 99) | 0; q.rdy = o.w[1] === 1; if (q.round === V.round) { if (boss && V.live && V.end === null) V.t = num(o.w[2], 0, 999); if (Array.isArray(o.m)) for (const a of o.m.slice(0, SEATS)) { const m = Array.isArray(a) && V.m[num(a[0], 0, SEATS - 1, -1) | 0]; if (m && m.net && V.own[m.no] === i) this.sync(m, a.slice(1)); } } }
     if (Array.isArray(o.e)) for (const e of o.e.slice(0, 80)) { if (!Array.isArray(e) || !Number.isFinite(e[0]) || e[0] <= q.got || !this.link || this.P[i] !== q) continue; q.got = e[0]; if (typeof e[1] === 'string' && Object.hasOwn(NEV, e[1])) NEV[e[1]](i, e.slice(2)); }
   },
   // 部屋を作った人が決めた、形式、ルール、席
   openRule(r) {
-    if (!Array.isArray(r) || typeof r[3] !== 'string' || !Object.hasOwn(FORMS, r[3])) return; const n = FORMS[r[3]].t.length, S = Array.isArray(r[6]) ? r[6].slice(0, n).map((p) => num(p, -1, 3, -1) | 0) : []; while (S.length < n) S.push(-1);
-    this.rule = { stage: VS_STAGES.includes(r[0]) ? r[0] : '', need: num(r[1], 1, 3, 2) | 0, time: [0, 60, 90].includes(r[2]) ? r[2] : 90, form: r[3], lv: num(r[4], 0, 2, 1) | 0, hc: r[5] === 1, seat: S, cpu: Array.isArray(r[7]) ? r[7].slice(0, 4).map((l) => this.look(l)) : [] };
+    if (!Array.isArray(r) || typeof r[3] !== 'string' || !Object.hasOwn(FORMS, r[3])) return; const n = FORMS[r[3]].t.length, S = Array.isArray(r[6]) ? r[6].slice(0, n).map((p) => num(p, -1, SEATS - 1, -1) | 0) : []; while (S.length < n) S.push(-1);
+    this.rule = { stage: VS_STAGES.includes(r[0]) ? r[0] : '', need: num(r[1], 1, 3, 2) | 0, time: [0, 60, 90].includes(r[2]) ? r[2] : 90, form: r[3], lv: num(r[4], 0, 2, 1) | 0, hc: r[5] === 1, seat: S, cpu: Array.isArray(r[7]) ? r[7].slice(0, SEATS).map((l) => this.look(l)) : [] };
   },
   look(l) { if (!Array.isArray(l)) return null; const [side, veh, paint, k, x, pl] = l; if (side !== 'republic' && side !== 'empire' || !vehsOf(side, true).includes(veh) || !Array.isArray(k)) return null; return { side, veh, paint: num(paint, 0, paintsOf(side, veh).length - 1) | 0, kit: fixKit({ o: k[0], a: k[1], s: k[2], b: k[3], w: k.slice(4, 4 + GUNMAX) }), ...openLook(x), pl: crewOk(side, pl) ? pl : crewOf(side)[0] }; },
   // 届いた位置などを相手の機体に入れる
   sync(m, a) {
-    const v = (i, k, d) => num(a[i], -k, k, d), N = m.N, F = num(a[10], 0, 1023) | 0; N.t = performance.now(); N.rel = !!(F & NF.rel); N.p.set(v(0, 900), v(1, 900), v(2, 900)); N.v.set(v(3, 400), v(4, 400), v(5, 400)); N.yaw = v(6, 7); N.a.set(v(7, 900), v(8, 900), v(9, 900)); N.F = F; N.on = true; N.k = num(a[18], -1, 3, -1) | 0; N.b = num(a[19], -1, 3, -1) | 0; const s = NST[num(a[11], 0, 12) | 0], sel = num(a[12], 0, m.arms.length - 1) | 0;
+    const v = (i, k, d) => num(a[i], -k, k, d), N = m.N, F = num(a[10], 0, 1023) | 0; N.t = performance.now(); N.rel = !!(F & NF.rel); N.p.set(v(0, 900), v(1, 900), v(2, 900)); N.v.set(v(3, 400), v(4, 400), v(5, 400)); N.yaw = v(6, 7); N.a.set(v(7, 900), v(8, 900), v(9, 900)); N.F = F; N.on = true; N.k = num(a[18], -1, SEATS - 1, -1) | 0; N.b = num(a[19], -1, SEATS - 1, -1) | 0; const s = NST[num(a[11], 0, 12) | 0], sel = num(a[12], 0, m.arms.length - 1) | 0;
     if (!['cannon', 'ult'].includes(m.state)) m.wield(sel); if (m.alive) { m.hp = num(a[13], 0, m.maxHp, m.hp); m.bar = num(a[14], 0, Math.max(m.barMax, m.maxHp * 0.3)); } if (!['awaken', 'ult'].includes(m.state)) m.awake = num(a[15], 0, 14); m.gauge = num(a[16], 0, 100); N.chg = num(a[17], 0, 1);
     // 斬る、撃つなどは合図で始まるので、ここでは動けない状態と、それが終わったことだけを合わせる
     if (m.state !== s && m.state !== 'drop' && m.alive && (['stagger', 'fly', 'down', 'rise'].includes(s) || s === 'move' && ['stagger', 'fly', 'down', 'rise', 'lunge'].includes(m.state))) { m.set(s); if (s === 'stagger') m.poise = 0; }
@@ -102,8 +102,8 @@ const net = {
   tick(g) { this.f++; const V = g.vs, c = g.cine; V.ready = !c || c.t >= c.len; if (!V.go && this.host && V.ready && this.others().every((i) => this.P[i].round === V.round && this.P[i].rdy)) { this.emit('G', V.round); V.go = true; } this.pump(); },
 };
 // ── 合図 ── i は送った人。戦う合図は、その人が動かしている機体のものだけを受け付ける（降りている間は受け付けない）
-const mech = (i, k) => { const V = game.vs, m = net.playing && V.m[num(k, 0, 3, -1) | 0]; return m && m.net && V.own[m.no] === i ? m : null; }, act = (f) => (i, [k, ...a]) => { const m = mech(i, k); if (m && m.alive && m.state !== 'drop') { net.steer(m); f(m, a); } };
-const mineAt = (k) => { const m = net.playing && game.vs.m[num(k, -1, 3, -1) | 0]; return m && m.wire ? m : null; };
+const mech = (i, k) => { const V = game.vs, m = net.playing && V.m[num(k, 0, SEATS - 1, -1) | 0]; return m && m.net && V.own[m.no] === i ? m : null; }, act = (f) => (i, [k, ...a]) => { const m = mech(i, k); if (m && m.alive && m.state !== 'drop') { net.steer(m); f(m, a); } };
+const mineAt = (k) => { const m = net.playing && game.vs.m[num(k, -1, SEATS - 1, -1) | 0]; return m && m.wire ? m : null; };
 const NEV = {
   f: act((m, [i]) => { i = num(i, 0, m.arms.length - 1) | 0; const A = m.arms[i], W = A.W; if (W.k === 'melee' || W.k === 'charge' || !FIRE[W.k]) return; m.wield(i); A.cd = W.cd; m.aimHold = A.hold = 0.9; if (!W.quiet) m.lastShot = m.t; FIRE[W.k](m, W, A); }),
   c: act((m, [i, u]) => { i = num(i, 0, m.arms.length - 1) | 0; const A = m.arms[i]; if (A.W.k !== 'charge') return; A.chg = num(u, 0, 1); m.wield(i); m.aimHold = A.hold = 0.9; m.chargeShot(i); }),
@@ -117,9 +117,9 @@ const NEV = {
   A: act((m) => { bark(m, 'awk'); m.set('awaken'); m.shot = false; m.guard = false; audio.sfx('awaken', m.center); }),
   U: act((m) => m.startUlt()),
   // 倒れた。by は倒した席
-  K(i, [k, r, by]) { const m = mech(i, k); if (m && m.alive && game.vs.round === r) { m.hp = 0; m.die({ src: game.vs.m[num(by, -1, 3, -1) | 0] }); } },
+  K(i, [k, r, by]) { const m = mech(i, k); if (m && m.alive && game.vs.round === r) { m.hp = 0; m.die({ src: game.vs.m[num(by, -1, SEATS - 1, -1) | 0] }); } },
   // k の機体に、by の機体の攻撃が当たった
-  h(i, [k, d, c, by]) { const e = mech(i, k), s = e && game.vs.st[num(by, -1, 3, -1) | 0]; if (!s) return; d = num(d, 0, 9999); s.dmg += d; s.hit++; const m = mineAt(by); if (!m) return; m.gain(d * 0.045); if (m.mod.leech && m.alive) m.hp = Math.min(m.maxHp, m.hp + d * m.mod.leech); if (m.player) m.hud.damage(e.center, d, c === 1); },
+  h(i, [k, d, c, by]) { const e = mech(i, k), s = e && game.vs.st[num(by, -1, SEATS - 1, -1) | 0]; if (!s) return; d = num(d, 0, 9999); s.dmg += d; s.hit++; const m = mineAt(by); if (!m) return; m.gain(d * 0.045); if (m.mod.leech && m.alive) m.hp = Math.min(m.maxHp, m.hp + d * m.mod.leech); if (m.player) m.hud.damage(e.center, d, c === 1); },
   // k の機体が、by の機体の攻撃をジャストガードした
   J(i, [k, melee, by]) { const e = mech(i, k); if (!e) return; game.vs.st[e.no].jg++; game.pop('ジャストガード', e.center, '#ffffff', 1.2); const m = mineAt(by); if (m && melee === 1 && m.alive) m.stagger(1.5, e.pos, 30); },
   // 建物がこわれた
@@ -131,7 +131,7 @@ const NEV = {
   O(i, [k]) { const V = game.vs; if (i || !net.playing || !V.own[k = num(k, 0, V.n - 1) | 0] || V.own[k] === net.me) return; hud.note(V.tag[k] + 'が抜けた。CPUが引き継ぐ'); net.adopt(k); },
   go(i, [seed, r, L]) { if (i || net.host || !net.on || net.live || net.playing || !Array.isArray(L)) return; net.openRule(r); const R = net.rule; if (!R || !R.seat.includes(net.me)) return; R.seed = num(seed, 0, 1e9); R.stage = R.stage || 'city'; R.looks = R.seat.map((_, k) => net.look(L[k])); if (R.looks.some((l) => !l)) { net.lost('ver'); return; } net.begin(); },
   // 席を移りたい（作った人だけが受け付ける）
-  s(i, [k]) { if (net.host && !net.live) net.sit(i, num(k, 0, 3) | 0); },
+  s(i, [k]) { if (net.host && !net.live) net.sit(i, num(k, 0, SEATS - 1) | 0); },
   x(i) { if (net.host) net.drop(i, 'left'); else if (!i) net.lost('left'); },
 };
 Object.assign(net, {

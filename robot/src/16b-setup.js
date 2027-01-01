@@ -1,6 +1,6 @@
 // ───────── 対戦の準備と結果の画面 ─────────
 // このゲームをWebに置いたページ。書いておくと、Claudeのページの「オンライン」から、ログインなしで遊べるページへ案内する
-const WEB_PAGE = 'https://arkaion.higgsfield.app/';
+const WEB_PAGE = 'https://rdyt45c9p8-ai.github.io/-/robot/';
 const VS_RULES = [
   ['pair', '2Pの組', () => [['foe', '1Pの敵'], ['ally', '1Pの味方']], (C) => C.two && !!PAIRS[C.form]],
   ['lv', 'CPUの強さ', () => LEVEL.map((l, i) => [i, l.name]), (C) => versus.teams(C).some((_, i) => versus.seat(i, C) < 0) && (!C.net || C.form !== '1v1')],
@@ -10,7 +10,7 @@ const VS_RULES = [
   ['time', '1本の時間', () => [[60, '60秒'], [90, '90秒'], [0, '決着がつくまで']]],
 ];
 Object.assign(ui, {
-  // 開いている項目：r ルール、n 部屋、0〜3 機体
+  // 開いている項目：r ルール、n 部屋、0〜5 機体
   vt: 'r',
   initVs() {
     addEventListener('keydown', (e) => { if (this.cur !== 'versus' || !save.vs.net || this.vt !== 'n' || net.phase !== 'off' || e.ctrlKey || e.metaKey || e.altKey) return; if (/^[0-9]$/.test(e.key)) this.digit(e.key); else if (e.key === 'Backspace') { e.preventDefault(); this.digit(''); } else if (e.key === 'Enter' && this.num.length === 6 && e.target === document.body) net.open(this.num); });
@@ -25,7 +25,7 @@ Object.assign(ui, {
   },
   versus() {
     const C = save.vs, E = versus.cfg(), N = C.net, L = $('vList'), top = L.scrollTop, D = versus.devs(), B = this.vtabs(E), md = N ? 'net' : C.two ? '1' : ''; if (!B.some(([k]) => k === this.vt)) this.vt = N ? 'n' : 'r'; for (const b of document.querySelectorAll('[data-two]')) b.setAttribute('aria-pressed', b.dataset.two === md);
-    $('vTabs').replaceChildren(...B.map(([k, t]) => { const b = el('button', '', t); b.dataset.vt = k; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', k === this.vt); b.addEventListener('click', () => { this.vt = k; audio.sfx('ui'); this.versus(); }); return b; })); $('vTabs').classList.toggle('many', B.length > 4);
+    $('vTabs').replaceChildren(...B.map(([k, t]) => { const b = el('button', '', t); b.dataset.vt = k; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', k === this.vt); b.addEventListener('click', () => { this.vt = k; audio.sfx('ui'); this.versus(); }); return b; })); $('vTabs').classList.toggle('many', B.length > 4); $('vTabs').classList.toggle('six', B.length > 5);
     const go = $('vGo'); go.hidden = N && !net.on; go.textContent = !N ? '対戦を始める' : net.ok ? '準備を取り消す' : '準備できた'; this.vnames(E, D); L.replaceChildren(); L.className = 'scroll' + (this.vt === 'r' ? ' rule' : '');
     if (this.vt === 'r') this.rules(C, E, L, D); else if (this.vt === 'n') this.room(E, L); else this.pickVs(C, L, +this.vt); L.scrollTop = this.lv === this.vt ? top : 0; this.lv = this.vt;
   },
@@ -34,7 +34,7 @@ Object.assign(ui, {
   // 左右に出す、機体の名前
   vnames(E, D) {
     const T = versus.teams(E), M = versus.machines(), G = versus.tags(E); versus.cols(E).forEach((L, c) => {
-      const box = $(c ? 'vB' : 'vA'); box.classList.toggle('more', T.length > 2); box.replaceChildren(...L.map((i) => {
+      const box = $(c ? 'vB' : 'vA'); box.classList.toggle('more', T.length > 2); box.classList.toggle('three', T.length > 4); box.replaceChildren(...L.map((i) => {
         const o = M[i], p = versus.seat(i, E), e = el('p', 'v-one'); if (!o) return e; let k = String(i); if (E.net) k = p === net.me ? '0' : p < 0 ? String(T.slice(0, i + 1).filter((_, j) => versus.seat(j, E) < 0).length) : ''; const b = el('b', '', G[i]), m = o.mark, q = p === net.me ? net : net.P[p]; if (this.teamC(E, T[i])) b.style.color = this.teamC(E, T[i]); if (m && m.i) b.append(markIcon(m, 96)); e.dataset.side = o.side; e.classList.toggle('sel', k === this.vt);
         if (o.pl) e.append(faceOn(el('i', 'v-face'), o.pl, T.length > 2 ? 34 : 56)); e.append(b, el('span', '', vehName(o.side, o.veh)), el('small', '', p < 0 ? LEVEL[E.lv].name : E.net ? (net.on ? (q && q.ok ? '準備できた' : '準備中') : VEH[o.veh].type) : E.two ? versus.devName(D[i]) : VEH[o.veh].type)); if (k) e.addEventListener('click', () => { if (!this.vtabs(E).some(([t]) => t === k)) return; this.vt = k; audio.sfx('ui'); this.versus(); }); return e;
       }));
@@ -42,8 +42,8 @@ Object.assign(ui, {
   },
   // 機体の一覧
   pickVs(C, L, i) {
-    const seg = el('div', 'seg'); for (const sd of ['republic', 'empire']) { const b = el('button', '', SIDE[sd].name); b.setAttribute('aria-pressed', C.side[i] === sd); b.addEventListener('click', () => { if (C.side[i] === sd) return; C.side[i] = sd; C.set[i] = ''; if (!vehsOf(sd).includes(C.veh[i])) C.veh[i] = (sd === 'republic' ? ['u1', 'u1', 'u2', 'u3'] : ['u10', 'u10', 'u6', 'u7'])[i]; audio.sfx('ui'); this.refit(); }); seg.append(b); } L.append(seg);
-    const own = i === 0 || C.two && i === 1, pn = versus.pilot(i), Q = el('div', 'pl-row'); this.sep(L, own ? `パイロット：${PILOT[pn].name}` : `パイロット：${PILOT[pn].name}${crewOk(C.side[i], +C.plt[i]) ? '' : '（おまかせ）'}`); this.faces(Q, C.side[i], pn, (q) => { if (i === 0) { save.crew[C.side[0] + '-' + C.veh[0]] = save.crew[C.side[0]] = q; } else C.plt[i] = +C.plt[i] === q ? '' : String(q); voice.stop(); audio.sfx('reload'); voice.play('p' + q, 'sel', { pri: 9 }); this.refit(); }); L.append(Q, el('p', 'v-how', `得意 ${CLS[PILOT[pn].like][0]}　苦手 ${CLS[PILOT[pn].hate][0]}　${PILOT[pn].trait[0]}：${PILOT[pn].trait[1]}`)); this.sep(L, '機体');
+    const seg = el('div', 'seg'); for (const sd of ['republic', 'empire']) { const b = el('button', '', SIDE[sd].name); b.setAttribute('aria-pressed', C.side[i] === sd); b.addEventListener('click', () => { if (C.side[i] === sd) return; C.side[i] = sd; C.set[i] = ''; if (!vehsOf(sd).includes(C.veh[i])) C.veh[i] = (sd === 'republic' ? ['u1', 'u1', 'u2', 'u3', 'u5', 'u4'] : ['u10', 'u10', 'u6', 'u7', 'u9', 'u8'])[i]; audio.sfx('ui'); this.refit(); }); seg.append(b); } L.append(seg);
+    const own = i === 0 || C.two && i === 1, pn = versus.pilot(i), Q = el('div', 'pl-row'); this.sep(L, own ? `パイロット：${PILOT[pn].name}` : `パイロット：${PILOT[pn].name}${crewOk(C.side[i], +C.plt[i]) ? '' : '（おまかせ）'}`); this.faces(Q, C.side[i], pn, (q) => { if (i === 0) { save.crew[C.side[0] + '-' + C.veh[0]] = save.crew[C.side[0]] = q; } else C.plt[i] = +C.plt[i] === q ? '' : String(q); voice.stop(); audio.sfx('reload'); voice.play('p' + q, 'sel', { pri: 9 }); this.refit(); }); L.append(Q, el('p', 'v-how', `${['like', 'hate'].map((k) => [k, CLS[PILOT[pn][k]]]).filter(([, c]) => c).map(([k, c]) => (k === 'like' ? '得意 ' : '苦手 ') + c[0] + '　').join('')}${PILOT[pn].trait[0]}：${PILOT[pn].trait[1]}`)); this.sep(L, '機体');
     const mine = save.sets.map((q, k) => [q, String(k)]).filter(([q]) => q && q.side === C.side[i]), on = mine.find(([q, k]) => k === C.set[i] && q.veh === C.veh[i]); if (!on) C.set[i] = '';
     if (mine.length) { const M = el('div', 'v-grid'); this.sep(L, '保存した組み合わせ'); for (const [q, k] of mine) { const b = el('button', 'v-chip' + (C.set[i] === k ? ' sel' : '')), w = el('span', 'h-t'), P = paintsOf(q.side, q.veh); w.append(el('b', '', `${+k + 1}番`), el('small', '', VEH[q.veh].type.split('・')[MODS[q.veh] ? 1 : 0] || '標準機'), this.sw(dyed(P[q.paint] || P[0], q.look))); b.append(this.pic(q.veh, 'f', 0, 40, 52, true, q.side)); b.append(w); b.addEventListener('click', () => { C.veh[i] = q.veh; C.set[i] = k; audio.sfx('reload'); this.refit(); }); M.append(b); } L.append(M); this.sep(L, 'すべての機体'); }
     const G = el('div', 'v-grid'); for (const v of vehsOf(C.side[i])) { const [a, t] = VEH[v].type.split('・'), b = el('button', 'v-chip' + (C.veh[i] === v && !on ? ' sel' : '')), w = el('span', 'h-t'); b.append(this.pic(v, 'f', 0, 40, 52, true, C.side[i])); w.append(el('b', '', t || MODS[v] ? a : vehName(C.side[i], v)), el('small', '', t || (MODS[v] ? '万能型' : a))); b.append(w); b.addEventListener('click', () => { C.veh[i] = v; C.set[i] = ''; audio.sfx('reload'); this.refit(); }); G.append(b); } L.append(G);
@@ -68,7 +68,7 @@ Object.assign(ui, {
   vsResult(V, w, pay, msg) {
     const C = save.vs, M = V.m, my = V.T[V.me], split = V.two && V.T[1] !== my, tag = (i) => (V.net || V.tag[i] !== '1P' || V.two ? V.tag[i] : '自分'), W = V.T.map((t, i) => (t === w ? i : -1)).filter((i) => i >= 0); $('wHead').textContent = w === -2 ? '対戦は中断' : w === -1 ? '引き分け' : split ? W.map(tag).join('と') + 'の勝ち' : w === my ? '勝利' : '敗北';
     $('wName').textContent = V.n > 2 && w >= 0 ? (w === my && !split ? W.map((i) => vehName(M[i].side, M[i].veh)).join('、') : W.map((i) => tag(i) + ' ' + vehName(M[i].side, M[i].veh)).join('、')) : w >= 0 ? vehName(M[W[0]].side, M[W[0]].veh) : ''; const re = document.querySelector('#s-versus-end [data-go="retry"]'); re.hidden = V.net && !net.on; re.nextElementSibling.textContent = V.net ? '部屋に戻る' : '機体を選び直す';
-    const T = $('wTable'), O = [V.me, ...V.T.map((_, i) => i).filter((i) => i !== V.me).sort((a, b) => (V.T[b] === my) - (V.T[a] === my))], two = V.n === 2; T.replaceChildren(); T.className = two ? '' : 'wide';
+    const T = $('wTable'), O = [V.me, ...V.T.map((_, i) => i).filter((i) => i !== V.me).sort((a, b) => (V.T[b] === my) - (V.T[a] === my))], two = V.n === 2; T.replaceChildren(); T.className = two ? '' : V.n > 4 ? 'wide six' : 'wide';
     const row = (n, f, s) => { const r = el('tr', s || ''), v = O.map(f), top = Math.max(...v), c = v.map((q) => el('td', q === top && v.some((z) => z < q) ? 'hi' : '', q.toLocaleString('ja-JP'))); r.append(...(two ? [c[0], el('th', '', n), c[1]] : [el('th', '', n), ...c])); T.append(r); };
     const h = el('tr', 'w-who'), c = O.map((i) => { const e = el('td', '', tag(i)); if (!two) e.style.color = game.tint(V.T[i], M[V.me]); return e; }); h.append(...(two ? [c[0], el('th'), c[1]] : [el('th'), ...c])); T.append(h);
     row('取った数', (i) => V.win[V.T[i]], 'big'); if (!two) row('撃破', (i) => V.st[i].ko); row('与えたダメージ', (i) => Math.round(V.st[i].dmg)); row('当てた回数', (i) => V.st[i].hit); row('必殺技', (i) => V.st[i].ult); row('ジャストガード', (i) => V.st[i].jg);
@@ -87,7 +87,7 @@ Object.assign(ui, {
       if (k !== 'ws' && WEB_PAGE && !location.hostname.endsWith('.github.io')) { const w = el('a', 'r-web', 'ログインなしで遊べるページを開く'); w.href = WEB_PAGE + '#save=' + save.pack(); w.target = '_blank'; w.rel = 'noopener'; L.append(w, p('機体の見た目やコインも、いまのまま持っていける。遊ぶ人は全員、開いた先のページで部屋を作るか、番号を入れる。'), p('ここで遊ぶ', 'r-or')); }
       L.append(btn(FORMS[E.form].n + 'の部屋を作る', 'go r-make', () => net.open()), p('入るときは、部屋を作った人の番号を入れる。', 'r-or')); const D = el('div', 'r-num'); for (let i = 0; i < 6; i++) D.append(el('span', this.num.length === i ? 'now' : '', this.num[i] || '')); L.append(D);
       const G = el('div', 'r-keys'), go = btn('入る', 'r-in', () => net.open(this.num)), key = (c) => btn(c, 'key', () => this.digit(c)); go.disabled = this.num.length < 6; G.append(...[...'12345'].map(key), btn('消す', 'r-del', () => this.digit('')), ...[...'67890'].map(key), go); L.append(G);
-      L.append(p(n > 2 ? `${n}人まで入れる。足りない席は、CPUが入る。形式は「ルール」で変えられる。` : '3人や4人で遊ぶときは、先に「ルール」で形式を変える。'), p(k === 'ws' ? 'ログインはいらない。入る人も、同じページを開くだけでいい。' : k === 'room' ? 'このページで部屋を作る場合は、全員がClaudeにログインしていて、入る人がこのページの「共有」で招待されていると、つながる。リンクを開いただけの人とは、つながらない。' : k === 'rtc' ? 'ログインはいらない。入る人も同じページを開く。つなぐときに、中継サービスのPeerJSとGoogle、それに部屋を作った人の端末へ、接続先の情報（IPアドレスなど）が伝わる。' : NET_ERR.off)); return;
+      L.append(p(n > 2 ? `${n}人まで入れる。足りない席は、CPUが入る。形式は「ルール」で変えられる。` : '3人から6人で遊ぶときは、先に「ルール」で形式を変える。'), p(k === 'ws' ? 'ログインはいらない。入る人も、同じページを開くだけでいい。' : k === 'room' ? 'このページで部屋を作る場合は、全員がClaudeにログインしていて、入る人がこのページの「共有」で招待されていると、つながる。リンクを開いただけの人とは、つながらない。' : k === 'rtc' ? 'ログインはいらない。入る人も同じページを開く。つなぐときに、中継サービスのPeerJSとGoogle、それに部屋を作った人の端末へ、接続先の情報（IPアドレスなど）が伝わる。' : NET_ERR.off)); return;
     }
     if (net.phase === 'opening') { L.append(p('つないでいます', 'r-big'), ...(net.held ? [p('部屋を作った人が、別のアプリを開いているようだ。ゲームの画面に戻ると、つながる。')] : []), btn('やめる', 'r-in', () => { net.leave(); this.versus(); })); return; }
     const free = versus.teams(E).some((_, i) => versus.seat(i, E) < 0); L.append(p('部屋の番号', 'r-or'), p(sp(net.code), 'r-code'));

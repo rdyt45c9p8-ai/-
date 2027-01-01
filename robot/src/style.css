@@ -327,3 +327,9 @@ body.split #play { background: none; } #play.duo { overflow: hidden; container-t
 #s-cloud .sheet p { line-height: 1.65; } #s-cloud .sheet > .go { display: inline-block; } #s-cloud h3 { margin: 20px 0 8px; } .c-code { font: 800 clamp(20px, 6.5vw, 38px)/1.25 var(--st); letter-spacing: .02em; padding: 10px 14px; background: #0d0e0f; white-space: nowrap; user-select: all; -webkit-user-select: all; }
 .c-two { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; } .c-two > button { flex: 1 1 200px; min-height: 48px; padding: 8px 14px; font-size: 17px; margin: 0; } .c-sub { background: rgba(235, 230, 217, .14); font-weight: 700; } .c-sub:hover { background: rgba(235, 230, 217, .24); } #ccMsg { min-height: 1.6em; color: #ffb08f; font-weight: 700; } #ccMore { display: contents; } #ccMore[hidden] { display: none; } #ccMore button { color: var(--dim); }
 .pad .c-row.at, .pad .c-sub.at { background: var(--bone); color: var(--soot); outline: 0; } .pad .c-row.at span { color: var(--soot); } .pad .c-row.at::after { border-color: var(--soot); }
+
+/* 3対3：左右に3台ずつ */
+.v-name.three .v-face { display: none; } .v-name.three b { font-size: 19px; } .v-name.three span { font-size: clamp(12px, 1.3vw, 17px); } .v-name.three { gap: 6px; }
+#vTabs.six { display: flex; overflow-x: auto; scrollbar-width: none; } #vTabs.six::-webkit-scrollbar { display: none; } #vTabs.six button { flex: 1 0 auto; min-width: 52px; }
+.f-grid .f-chip:nth-child(7) { grid-column: 1 / -1; flex-direction: row; gap: 14px; min-height: 48px; }
+@media (orientation: portrait) { #wTable.six, #wTable.six tbody { display: block; } #wTable.six tr { display: grid; grid-template-columns: repeat(6, 1fr); padding: 5px 0; } #wTable.six th { grid-column: 1 / -1; text-align: left; border: 0; padding: 0; } #wTable.six td { text-align: right; border: 0; padding: 2px 0; } #wTable.six .w-who th { display: none; } }
