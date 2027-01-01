@@ -7,6 +7,8 @@ const mir = (k, b, s = 1) => {
     p(P, d, c, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, o = {}) { put(G.plate(P, d, { c: Math.min(0.09, d * 0.3), ...o }), c, x, y, z, rx, ry, rz); return q; },
     s(R, c, x = 0, y = 0, z = 0, o = {}, rx = 0, ry = 0, rz = 0) { put(G.loft(R, o), c, x, y, z, rx, ry, rz); return q; },
     h(R, c, x = 0, y = 0, z = 0, o = {}, rx = 0, ry = 0, rz = 0) { put(G.hull(R, o), c, x, y, z, rx, ry, rz); return q; },
+    // o=h と同じ書き方で、角を落とした平らな面にする
+    o(R, c, x = 0, y = 0, z = 0, o = {}, rx = 0, ry = 0, rz = 0) { return q.s(R.map(([h, w, d, a = 0, b = 0]) => [h, w, d, { x: a, z: b }]), c, x, y, z, { c: o.c ?? 0.42, t: o.t, ts: o.ts, f: o.f }, rx, ry, rz); },
     v(R, c, x = 0, y = 0, z = 0, o = {}, rx = 0, ry = 0, rz = 0) { put(G.curve(R, o), c, x, y, z, rx, ry, rz); return q; },
     r(P, c, x = 0, y = 0, z = 0, g = 18, t = 0, rx = 0, ry = 0, rz = 0) { put(G.lathe(P, g, { t }), c, x, y, z, rx, ry, rz); return q; },
     c(P, r, c, o = {}) { put(G.tube(P, r, o), c, 0, 0, 0, 0, 0, 0); return q; },
