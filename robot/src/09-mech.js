@@ -56,9 +56,26 @@ class Mech {
     if (o.push) { const l = hyp(px, pz) || 1; this.vel.x -= (px / l) * o.push; this.vel.z -= (pz / l) * o.push; }
     if (this.minHp && this.hp < this.minHp) this.hp = this.minHp;
     if (this.hp <= 0 && this.mod.guts && !this.gutU) { this.gutU = true; this.hp = Math.max(1, this.maxHp * 0.06); this.inv = 1.3; if (this.player) this.hud.note('悪運'); }
+    // 大きく当たったら、破片が飛び、画面が揺れる
+    if (d > 35 && this.hp > 0) fx.chunk(this.center, Math.min(8, 2 + (d / 60 | 0)), 0.55, 30, ['#6a6a70', '#3a3a40', '#8a6a48']);
+    if (src && src.player && src !== this) { game.shake(Math.min(0.42, 0.06 + d / 520), src); if (d > 70) { fx.sparks(this.center, 18, 62, C_FIRE, 3); game.hitstop(0.035); } }
     if (this.hp <= 0) { this.hp = 0; this.die(o); return d; } if (this.pl) { const k = this.hp / this.maxHp; if (k < 0.3 && !this.lowU) { this.lowU = true; bark(this, 'low'); } else if (k > 0.5) this.lowU = false; else if (d > this.maxHp * 0.06) bark(this, 'hurt'); }
     if (!this.guard || !front) { if (!(this.firm > 0)) this.poise += (o.st || d * 0.35) * (this.awake > 0 ? 0.4 : 1); if (o.launch) this.launch(o.launch, px, pz); else if (this.poise >= this.K.poise * this.mod.poise && !['stagger', 'fly', 'down', 'rise'].includes(this.state)) this.stagger(this.player ? 0.55 : 0.95); }
     return d;
+  }
+  // 傷が深くなるにつれて、外側の部品がはがれ落ちる。直せば元に戻る
+  wreck(dt) {
+    const k = this.hp / this.maxHp, want = k < 0.22 ? 3 : k < 0.45 ? 2 : k < 0.68 ? 1 : 0, L = this.shed || (this.shed = []);
+    while (L.length > want) { const n = L.pop(); this.rig.bone(n).scale.setScalar(1); }
+    if (L.length < want) {
+      if (!this.loose) this.loose = Object.keys(this.model.chunks).filter((n) => /skirt|shoulder|pauld|wing|fin|ant|pod|gux|back|vane|plate/i.test(n) && this.model.chunks[n].boundingSphere.radius > 0.6);
+      const n = this.loose.find((q) => !L.includes(q)); if (n) {
+        L.push(n); const b = this.rig.bone(n); b.updateWorldMatrix(true, false); const q = new THREE.Mesh(this.model.chunks[n], burntMat()); b.matrixWorld.decompose(q.position, q.quaternion, q.scale); const s = q.scale.x; b.scale.setScalar(0.0001);
+        if (s > 0.05) { q.castShadow = true; scene.add(q); fx.parts.push({ m: q, s, r: this.model.chunks[n].boundingSphere.radius, life: rand(2.5, 4), v: V3(randS(18) + this.vel.x * 0.4, rand(14, 30), randS(18) + this.vel.z * 0.4), w: V3(randS(6), randS(6), randS(6)) }); fx.sparks(q.position, 20, 40, C_FIRE, 3); audio.sfx('hit', q.position); }
+      }
+    }
+    // 壊れかけは、火花と煙を出し続ける
+    if (k < 0.35 && !(this.smokeU > this.t)) { this.smokeU = this.t + 0.16 + k * 0.5; fx.sparks(this.center, 4, 24, C_FIRE, 2.4); fx.dust(this.center, 0.35, '#2a2626'); }
   }
   gain(v) { if (this.ace && !this.sub && this.awake <= 0) this.gauge = Math.min(100, this.gauge + v * this.mod.gauge); }
   stagger(t, from, push = 0) { if (this.net || this.K.fixed || !this.alive || this.state === 'ult') return; this.poise = 0; this.stun = t; if (this.vs) this.firm = t + 1.5; this.set('stagger'); this.boosting = false; if (from && push) { const a = Math.atan2(this.pos.x - from.x, this.pos.z - from.z); this.vel.x += Math.sin(a) * push; this.vel.z += Math.cos(a) * push; } }
@@ -82,7 +99,7 @@ class Mech {
     if (this.state === 'dead') return this.updateDead(dt); if (this.state === 'leave') return this.updateLeave(dt); if (this.net) this.netPre();
     if (this.awake > 0) { this.awake -= dt; if (this.awake <= 0) { this.awake = 0; this.gauge = 0; if (this.player) this.hud.note('リミッター再起動'); } }
     const sp = this.awake > 0 ? 1.25 : 1, M = this.mod; if (this.man) this.tickParts(dt);
-    this.tickArms(dt); if (!this.alive) return;
+    this.wreck(dt); this.tickArms(dt); if (!this.alive) return;
     let bst = false, pose = null; const gv = (this.K.fly ? 0 : 62) * S.grav, mv = hyp(c.mx, c.mz);
     switch (this.state) {
       case 'move': {

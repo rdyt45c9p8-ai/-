@@ -61,11 +61,13 @@ const game = {
   cineOn(t, f) { this.cine = { t: 0, len: t, f }; this.calm = true; this.curtain(true); for (const m of this.vs ? this.vs.m : [this.player]) if (m) { m.resetCtrl(); m.inv = t + 0.5; } },
   clearCam(at) { const c = camera.position; _v0.subVectors(c, at); const L = _v0.length(); _v0.divideScalar(L); for (let l = 7; l < L; l += 2.5) { _v1.copy(at).addScaledVector(_v0, l); const o = this.stage.hitPoint(_v1.x, _v1.y, _v1.z, 4); if (o && (o.round || this.stage.inside(o, _v1.x, _v1.y, _v1.z, 1))) { c.copy(at).addScaledVector(_v0, Math.max(17, l - 3)); break; } } const h = this.stage.h(c.x, c.z) + 1.6; if (c.y < h) c.y = h; },
   // 目標を守れなかったとき
+  // とどめ：ゆっくりになって、白く光る
+  coup(m, t) { this.slow = t; this.shake(0.9); hud.pop('とどめ', m.center, '#ffffff', 1.7); const w = $('white'); if (w.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) w.animate([{ opacity: 0.8 }, { opacity: 0 }], { duration: 420, easing: 'ease-out' }); },
   fail(t) { if (this.over) return; this.over = 'lose'; this.overT = 3.4; this.why = t; this.slow = 0.8; audio.stop(); hud.note(t); },
   onKill(m, o) {
     if (this.vs) return versus.kill(this, m, o);
     if (m === this.player) { this.slow = 1.6; if (this.over) return; this.over = 'lose'; this.overT = 3; audio.stop(); hud.note('機体大破'); setTimeout(() => bark(m, 'lose'), 900); return; } if (m.team !== 1) { if (m.vital) this.fail(m.lost || `${m.tag}を守れなかった`); else hud.note((m.tag || '味方機') + 'が落ちた'); return; } bark(o.src && o.src.owner || o.src, 'k');
-    this.kills++; const v = m.kind === 'boss' ? 2500 : m.sub ? 450 : m.ace ? 1500 : m.K.score; this.score += v; if (m.kind === 'boss') { this.slow = 1.4; this.shake(1.2); audio.stop(1.5); return; } hud.pop('撃破', m.center, '#ffd23c', 1.25); if (m.ace && !m.sub) this.slow = 1.3; else if (!this.foes().length) this.slow = 0.55; if (this.player.tgt && !this.player.tgt.alive) this.player.tgt = null; this.player.gain(9);
+    this.kills++; const v = m.kind === 'boss' ? 2500 : m.sub ? 450 : m.ace ? 1500 : m.K.score; this.score += v; if (m.kind === 'boss') { this.slow = 1.4; this.shake(1.2); audio.stop(1.5); return; } hud.pop('撃破', m.center, '#ffd23c', 1.25); if (!this.foes().length) this.coup(m, 1.6); else if (m.ace && !m.sub) this.coup(m, 1.3);  if (this.player.tgt && !this.player.tgt.alive) this.player.tgt = null; this.player.gain(9);
   },
   // ── 作戦の開始と終了 ──
   load(id) { this.clear(); if (this.stage && (this.stage.id !== id || this.stage.broken || this.stage.sunDir.z > 0.6)) { this.stage.dispose(); this.stage = null; } if (!this.stage) this.stage = new Stage(id); this.stage.broken = 0; },
