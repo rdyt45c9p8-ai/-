@@ -18,7 +18,7 @@ const plainWord = (t) => String(t).normalize('NFKC').toLowerCase().replace(/[^\p
 // 総当たりに時間がかかるように、何度も重ねる
 const stretch = (t) => { let h = sha256('arkaion:' + plainWord(t)); for (let i = 0; i < 6000; i++) h = sha256(h + i); return h; };
 // 覚えやすいほうのコマンド。これを正しく打つと、ADMIN_KEY2 がほどけて、もとの合言葉と同じ印が出てくる（作り方は admin-hash.mjs）
-const ADMIN_KEY2 = 'ac8f5c64257678e435b5ae3d771add12003fb8cb71ccae1a9f1aea9897ba7c2a', kana = (t) => plainWord(t).replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 96));
+const ADMIN_KEY2 = '8b9c555a680eed0045ddee65597f9cbb1ecc80f6704d72dc9288c5a1feca7eff', kana = (t) => plainWord(t).replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 96));
 const mask = (t) => { let h = sha256('alkalion:' + kana(t)); for (let i = 0; i < 60000; i++) h = sha256(h + i); return h; };
 const xorHex = (a, b) => a.match(/../g).map((v, i) => (parseInt(v, 16) ^ parseInt(b.slice(i * 2, i * 2 + 2), 16)).toString(16).padStart(2, '0')).join('');
 const admin = {
