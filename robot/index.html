@@ -4827,12 +4827,16 @@ const sha256 = (() => {
 const plainWord = (t) => String(t).normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 // 総当たりに時間がかかるように、何度も重ねる
 const stretch = (t) => { let h = sha256('arkaion:' + plainWord(t)); for (let i = 0; i < 6000; i++) h = sha256(h + i); return h; };
+// 覚えやすいほうのコマンド。これを正しく打つと、ADMIN_KEY2 がほどけて、もとの合言葉と同じ印が出てくる（作り方は admin-hash.mjs）
+const ADMIN_KEY2 = 'ac8f5c64257678e435b5ae3d771add12003fb8cb71ccae1a9f1aea9897ba7c2a', kana = (t) => plainWord(t).replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 96));
+const mask = (t) => { let h = sha256('alkalion:' + kana(t)); for (let i = 0; i < 60000; i++) h = sha256(h + i); return h; };
+const xorHex = (a, b) => a.match(/../g).map((v, i) => (parseInt(v, 16) ^ parseInt(b.slice(i * 2, i * 2 + 2), 16)).toString(16).padStart(2, '0')).join('');
 const admin = {
   on: false, mem: '',
   // 戦闘中の効き目。ページを開き直すと元に戻る
   ch: { god: false, ammo: false, ult: false, power: 1, speed: 1, time: 1 },
   load() { try { const t = localStorage.getItem(ADMIN_KEY); this.on = !!t && sha256('ok:' + t) === ADMIN_OK; this.mem = this.on ? t : ''; } catch (e) { /* 保存が使えない環境では、開くたびに合言葉を入れる */ } },
-  unlock(t) { if (!plainWord(t)) return false; const h = stretch(t); if (sha256('ok:' + h) !== ADMIN_OK) return false; this.take(h); save.store(); return true; },
+  unlock(t) { if (!plainWord(t)) return false; const good = (h) => sha256('ok:' + h) === ADMIN_OK; let h = stretch(t); if (!good(h)) { h = xorHex(ADMIN_KEY2, mask(t)); if (!good(h)) return false; } this.take(h); save.store(); return true; },
   // クラウド保存に入れる印。合言葉そのものではない
   get token() { return this.on ? this.mem : ''; },
   // クラウドから届いた印を確かめて、この端末でも覚える
