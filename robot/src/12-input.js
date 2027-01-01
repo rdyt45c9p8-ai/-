@@ -34,7 +34,7 @@ const input = {
   // 画面の表示1つに、指の操作をつなぐ。who() は、いまその画面を使っている人の入力を返す。左半分は移動、右半分は視点
   bind(root, who) {
     const P = root.querySelector('#pad'); this.mouse(P);
-    P.addEventListener('pointerdown', (e) => { const I = who(); if (e.pointerType === 'mouse' || I.dev && I.dev !== 'touch') return; audio.start(); I.setTouch(true); if (game.state !== 'play') return; e.preventDefault(); const q = I.at(e); if (q.x < root.clientWidth * 0.46 && !I.stick) { const s = I.get('#stick'); I.stick = { id: e.pointerId, x: q.x, y: q.y }; s.style.left = q.x + 'px'; s.style.top = q.y + 'px'; s.classList.add('on'); I.knob(0, 0); } else if (!I.look) I.look = { id: e.pointerId, x: q.x, y: q.y }; });
+    P.addEventListener('pointerdown', (e) => { const I = who(); if (e.pointerType === 'mouse' || I.dev && I.dev !== 'touch') return; audio.start(); I.setTouch(true); if (game.state !== 'play') return; e.preventDefault(); const q = I.at(e); if ((save.opt.lefty && !I.dev ? q.x > root.clientWidth * 0.54 : q.x < root.clientWidth * 0.46) && !I.stick) { const s = I.get('#stick'); I.stick = { id: e.pointerId, x: q.x, y: q.y }; s.style.left = q.x + 'px'; s.style.top = q.y + 'px'; s.classList.add('on'); I.knob(0, 0); } else if (!I.look) I.look = { id: e.pointerId, x: q.x, y: q.y }; });
     for (const b of root.querySelectorAll('[data-act]')) this.button(b, who); for (const t of ['touchstart', 'touchmove']) root.addEventListener(t, (e) => { if (e.cancelable && !e.target.closest('#btnPause')) e.preventDefault(); }, { passive: false });
   },
   // 画面の中での位置。逆さの画面では上下左右を入れ替える
@@ -62,6 +62,6 @@ const input = {
   // カメラの向きを基準にした入力を機体へ渡す
   apply(m, dt) {
     const k = this.keys, c = m.ctrl, H = this.hold, t = this.tap; let x = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0), y = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0); if (this.stick) { x = this.sx || 0; y = this.sy || 0; } const G = this.dev === 'pad' ? this : this.padOn ? pad : null; if (G) { const g = G.mv, q = G.lk; if (g.x || g.y) { x = g.x; y = g.y; } this.lx += q.x * 2.9 * dt; this.ly += q.y * 1.9 * dt; }
-    const l = hyp(x, y); if (l > 1) { x /= l; y /= l; } const s = Math.sin(game.camYaw), q = Math.cos(game.camYaw); m.resetCtrl(); c.mx = s * y - q * x; c.mz = q * y + s * x; c.fire = !!(H.fire || t.fire); c.melee = !!t.melee; c.dash = !!t.dash; c.boost = !!H.dash; c.jump = !!(H.jump || t.jump); c.guard = !!H.guard; c.awaken = !!t.awaken; c.sub = !!(H.sub || t.sub); c.pod = !!t.pod; c.podH = !!(H.pod || t.pod); if (t.next) game.nextTarget(); this.tap = {};
+    const l = hyp(x, y); if (l > 1) { x /= l; y /= l; } const s = Math.sin(game.camYaw), q = Math.cos(game.camYaw); m.resetCtrl(); c.mx = s * y - q * x; c.mz = q * y + s * x; c.fire = !!(H.fire || t.fire); c.melee = !!t.melee; c.dash = !!t.dash; c.boost = !!H.dash; c.jump = !!(H.jump || t.jump); c.guard = !!H.guard; c.awaken = !!t.awaken; if (save.opt.auto && this.touch && !this.padOn && !this.dev && m.tgt && m.tgt.alive) { const dx = m.tgt.pos.x - m.pos.x, dz = m.tgt.pos.z - m.pos.z; if (hyp(dx, dz) < 240 && Math.abs(angDiff(game.camYaw, Math.atan2(dx, dz))) < 0.4 && game.time % 1.4 < 1.15) c.fire = true; } c.sub = !!(H.sub || t.sub); c.pod = !!t.pod; c.podH = !!(H.pod || t.pod); if (t.next) game.nextTarget(); this.tap = {};
   },
 };

@@ -52,12 +52,12 @@
   <div id="btns">
     <button data-act="fire" class="b-arm b-fire"><i></i><b>メイン</b><span></span><em></em></button>
     <button data-act="sub" class="b-arm b-sub"><i></i><b>サブ</b><span></span><em></em></button>
-    <button data-act="melee" class="b-melee">格闘</button>
-    <button data-act="dash" class="b-dash">ダッシュ</button>
-    <button data-act="jump" class="b-jump">上昇</button>
-    <button data-act="guard" class="b-guard">シールド</button>
-    <button data-act="awaken" class="b-awk" id="awk">解除</button>
-    <button data-act="next" class="b-next">標的</button>
+    <button data-act="melee" data-l="格闘" class="b-melee">格闘</button>
+    <button data-act="dash" data-l="ダッシュ" class="b-dash">ダッシュ</button>
+    <button data-act="jump" data-l="上昇" class="b-jump">上昇</button>
+    <button data-act="guard" data-l="シールド" class="b-guard">シールド</button>
+    <button data-act="awaken" data-l="解除" class="b-awk" id="awk">解除</button>
+    <button data-act="next" data-l="標的" class="b-next">標的</button>
     <button data-act="pod" class="b-arm b-pod"><i></i><b>肩</b><span></span><em></em></button>
   </div>
   <div id="arms"><div id="rack"><div><b>メイン</b><kbd></kbd><span></span><em></em><i></i></div><div><b>サブ</b><kbd></kbd><span></span><em></em><i></i></div><div><b>肩</b><kbd></kbd><span></span><em></em><i></i></div></div></div>
@@ -204,6 +204,11 @@
     <label>画質<select id="o-quality"><option value="auto">自動</option><option value="high">きれい</option><option value="mid">ふつう</option><option value="low">軽い</option></select></label>
     <label>視点の上下を逆にする<input type="checkbox" id="o-invertY"></label>
     <label>画面の揺れ<input type="checkbox" id="o-shake"></label>
+    <label>自動で敵を追う<input type="checkbox" id="o-aim"></label>
+    <label>メイン武器を自動で撃つ（指の操作）<input type="checkbox" id="o-auto"></label>
+    <label>ボタンの大きさ<input type="range" id="o-bsize" min="8" max="14"><output id="v-bsize"></output></label>
+    <label>ボタンの高さ<input type="range" id="o-bup" min="0" max="10"><output id="v-bup"></output></label>
+    <label>左右を入れ替える（左手で撃つ）<input type="checkbox" id="o-lefty"></label>
     <label id="rumbleRow" hidden>コントローラーの振動<input type="checkbox" id="o-rumble"></label>
     <button type="button" class="c-row" data-go="cloud">クラウド保存<span id="ccMini"></span></button>
     <button class="go" data-go="over-back">閉じる</button></div>
