@@ -7,7 +7,7 @@ const CMDS = [
   ['enemy', '敵', '/enemy ソブリン', '名前の機体を敵として呼ぶ'], ['ally', '味方', '/ally 5号機', '名前の機体を味方として呼ぶ'],
   ['ride', '乗る', '/ride', 'ソブリンに乗りかえる'], ['duel', '決闘', '/duel', 'ソブリンと戦う'],
   ['coin', 'コイン', '/coin 50000', 'コインを増やす（-で減らす）'], ['train', '養成', '/train', '全員の養成を最大にする'], ['upgrade', '強化', '/upgrade', '機体の強化を最大にする'], ['open', '解放', '/open', '作戦を全部選べるようにする'],
-  ['reset', '普通', '/reset', '戦闘の設定を全部元に戻す'], ['quit', '終了', '/quit', '管理者をやめる'],
+  ['give', '配る', '/give ABCD-2345 50000', 'IDの人に渡すコインのリンクを作る'], ['reset', '普通', '/reset', '戦闘の設定を全部元に戻す'], ['quit', '終了', '/quit', '管理者をやめる'],
 ];
 Object.assign(ui, {
   atab: 'go', adFrom: 'title', callV: 'u15', sure: false,
@@ -15,7 +15,7 @@ Object.assign(ui, {
     let n = 0, last = 0; document.querySelector('#s-title .logo').addEventListener('click', () => { const t = performance.now(); n = t - last < 700 ? n + 1 : 1; last = t; if (n >= 7) { n = 0; this.secret(); } });
     $('btnAdmin').addEventListener('click', () => { audio.start(); this.admin(); });
     $('cmdF').addEventListener('submit', (e) => { e.preventDefault(); this.tryCmd(); }); $('cmdT').addEventListener('input', () => { $('cmdR').textContent = ''; });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && e.target.tagName === 'INPUT' && (this.cur === 'cmd' || this.cur === 'admin')) { e.preventDefault(); e.target.blur(); if (this.cur === 'cmd') this.go('title'); else this.adminBack(); } else if (e.code === 'KeyM' && !e.repeat && admin.on && !game.duo && !/^(INPUT|SELECT)$/.test(e.target.tagName)) this.admin(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && e.target.tagName === 'INPUT' && (this.cur === 'cmd' || this.cur === 'admin')) { e.preventDefault(); e.target.blur(); if (this.cur === 'cmd') this.go('title'); else this.adminBack(); } else if (e.code === 'KeyM' && !e.repeat && admin.on && !/^(INPUT|SELECT)$/.test(e.target.tagName)) this.admin(); });
     for (const b of document.querySelectorAll('[data-at]')) b.addEventListener('click', () => { this.atab = b.dataset.at; this.sure = false; audio.sfx('ui'); this.panel(true); }); this.crown();
   },
   crown() { $('btnAdmin').hidden = !admin.on; $('btnAdmin').classList.toggle('busy', admin.busy); document.body.classList.toggle('adm', admin.on); },
@@ -56,13 +56,14 @@ Object.assign(ui, {
   adGo(m, i) { audio.sfx('ok'); this.adOut(); if (m.survival || !m.extra && !m.train) this.pickM(i); this.launch(m, i); },
   // ── 戦闘：1人で遊ぶときだけの力 ──
   a_war(L) {
-    const C = admin.ch, F = this.fighting(), no = game.duo ? '2人対戦では、ここの力は効かない。' : game.vs && game.vs.net && F ? 'オンラインの対戦では、ここの力は効かない。' : '', act = F && admin.live, sum = act && !game.vs;
-    L.append(el('p', 'a-note' + (no ? ' warn' : ''), no || (F ? 'パネルを閉じると、戦闘の続きから始まる。' : '先に決めておくと、次の戦闘から効く。対戦では、CPUとの対戦だけで効く。')));
+    const C = admin.ch, F = this.fighting(), far = F && admin.far, act = F && admin.live, sum = act && !far;
+    L.append(el('p', 'a-note' + (far ? ' warn' : ''), far ? 'オンラインでは、能力を使うと相手の画面にも知らせが出る。パネルを開いている間も、戦いは続く。' : F ? 'パネルを閉じると、戦闘の続きから始まる。' : '先に決めておくと、次の戦闘から効く。CPUとの対戦、2人対戦、オンラインでも効く。'));
+    if (F && game.duo) { const r = el('div', 'a-seg'), s = el('div', 'seg'); r.append(el('b', '', '効く人'), s); for (const [v, n] of [[1, '1P'], [2, '2P'], [0, '両方']]) { const b = el('button', '', n); b.type = 'button'; b.setAttribute('aria-pressed', admin.who === v); b.addEventListener('click', () => { admin.who = v; audio.sfx('ui'); this.panel(); }); s.append(b); } L.append(r); }
     for (const [k, t] of [['god', '無敵'], ['ammo', '弾とエネルギーが減らない'], ['ult', '必殺技をいつでも使える']]) { const l = el('label', '', t), i = el('input'); i.type = 'checkbox'; i.checked = C[k]; i.addEventListener('change', () => { C[k] = i.checked; this.crown(); }); l.append(i); L.append(l); }
-    for (const [k, t, V] of [['power', '攻撃力', [[1, '普通'], [2, '2倍'], [5, '5倍'], [20, '20倍']]], ['speed', '速さ', [[1, '普通'], [1.5, '1.5倍'], [2, '2倍'], [3, '3倍']]], ['time', '時間', [[0.3, 'ゆっくり'], [1, '普通'], [1.5, '速い']]]]) { const r = el('div', 'a-seg'), s = el('div', 'seg'); r.append(el('b', '', t), s); for (const [v, n] of V) { const b = el('button', '', n); b.type = 'button'; b.setAttribute('aria-pressed', C[k] === v); b.addEventListener('click', () => { C[k] = v; audio.sfx('ui'); this.panel(); }); s.append(b); } L.append(r); }
+    for (const [k, t, V] of [['power', '攻撃力', [[1, '普通'], [2, '2倍'], [5, '5倍'], [20, '20倍']]], ['speed', '速さ', [[1, '普通'], [1.5, '1.5倍'], [2, '2倍'], [3, '3倍']]], ...(far ? [] : [['time', '時間', [[0.3, 'ゆっくり'], [1, '普通'], [1.5, '速い']]]])]) { const r = el('div', 'a-seg'), s = el('div', 'seg'); r.append(el('b', '', t), s); for (const [v, n] of V) { const b = el('button', '', n); b.type = 'button'; b.setAttribute('aria-pressed', C[k] === v); b.addEventListener('click', () => { C[k] = v; audio.sfx('ui'); this.panel(); }); s.append(b); } L.append(r); }
     this.aHead(L, 'いまの戦闘'); this.aRow(L, ['全回復', () => this.aDo('heal'), { off: !act }], ['敵を全部倒す', () => this.aDo('kill'), { off: !act }], [game.vs ? '1本取る' : '作戦を成功にする', () => this.aDo('win'), { off: !act || !game.vs && (game.mission.train || game.mission.survival) }]);
     this.aHead(L, '機体を呼び出す'); const s = el('select', 'a-sel'); s.setAttribute('aria-label', '呼び出す機体'); for (const [v, n] of [...this.callList(), ['boss', '巨大要塞（敵だけ）']]) { const o = el('option', '', n); o.value = v; s.append(o); } s.value = this.callV; s.addEventListener('change', () => { this.callV = s.value; }); s.disabled = !sum; L.append(s);
-    this.aRow(L, ['敵として呼ぶ', () => this.call(this.callV, true), { off: !sum }], ['味方として呼ぶ', () => this.call(this.callV, false), { off: !sum }]); if (!sum) L.append(el('p', 'a-note', F ? '機体を呼べるのは、作戦、無限戦線、試し撃ちのとき。' : '作戦、無限戦線、試し撃ちの途中でパネルを開くと使える。'));
+    this.aRow(L, ['敵として呼ぶ', () => this.call(this.callV, true), { off: !sum }], ['味方として呼ぶ', () => this.call(this.callV, false), { off: !sum }]); if (!sum) L.append(el('p', 'a-note', F ? 'オンラインの対戦では、機体を呼べない。' : '戦闘の途中でパネルを開くと使える。'));
   },
   callList() { return [...new Set([...vehsOf(save.side, true), ...vehsOf(save.side === 'empire' ? 'republic' : 'empire', true)])].map((v) => [v, vehName(vehsOf(save.side, true).includes(v) ? save.side : save.side === 'empire' ? 'republic' : 'empire', v)]); },
   call(v, foe) { const r = admin.summon(v, foe); audio.sfx(r ? 'no' : 'ok'); pad.toast(r || `${v === 'boss' ? '巨大要塞' : this.callList().find((q) => q[0] === v)[1]}を${foe ? '敵' : '味方'}として呼んだ`); if (!r && v === 'boss' && this.cur === 'admin') this.adminBack(); return r; },
@@ -72,6 +73,24 @@ Object.assign(ui, {
     const tr = Object.keys(PILOT).filter((q) => PILOT[q]).every((q) => (save.train[q] || []).filter((v) => v >= 5).length === 6), up = Object.values(save.up).every((v) => v >= 5), op = Object.values(save.cleared).every((v) => v >= CAMP); this.aHead(L, 'まとめて進める'); L.append(el('p', 'a-note', 'ここで進めた分は、あとから戻せない。'));
     const G = el('div', 'a-grid'); this.aBtn(G, tr ? '全員の養成は最大' : '全員の養成を最大にする', () => this.aDo('train'), { off: tr }); this.aBtn(G, up ? '機体の強化は最大' : '機体の強化を最大にする', () => this.aDo('upgrade'), { off: up }); this.aBtn(G, op ? '作戦は全部選べる' : '作戦を全部選べるようにする', () => this.aDo('open'), { off: op }); L.append(G);
     this.aHead(L, '管理者をやめる'); L.append(el('p', 'a-note', '右上の王冠とソブリンが消える。コインや養成はそのまま残る。同じコマンドを打てば、また戻れる。')); this.aRow(L, [this.sure ? 'もう一度押すと、やめる' : '管理者をやめる', () => { if (!this.sure) { this.sure = true; audio.sfx('ui'); this.panel(); return; } this.aDo('quit'); }, { c: this.sure ? 'sure' : '' }]);
+  },
+  // ── 配る：相手を1人選んで、コインや機体を渡す ──
+  gv: { c: 10000, m: '', b: 0, id: '' }, gl: '',
+  giveSet() { const o = versus.own(0); return packOwn(o); },
+  async giveMake(id) { const G = this.gv, g = { c: G.c, b: G.b | (G.m === 'u15' ? 1 : 0), set: G.m === 'now' ? this.giveSet() : null }; if (!g.c && !g.b && !g.set) { audio.sfx('no'); pad.toast('渡す物を選ぶ'); return ''; } const c = await gift.make(id, g); if (!c) { audio.sfx('no'); pad.toast('このページでは作れない。アドレスが https で始まるページで開く'); } return c; },
+  async giveLink() { const id = idOf(this.gv.id); if (!id) { audio.sfx('no'); pad.toast('相手のIDを入れる（8文字）'); return; } const c = await this.giveMake(id); if (!c) return; this.gl = { id, t: gift.link(c) }; audio.sfx('ok'); this.recent(id); if (this.cur === 'admin') { this.panel(); const e = $('gvOut'); if (e) e.scrollIntoView({ block: 'end' }); } },
+  // 最近渡した人。この端末だけに残す
+  recent(id) { let L = []; try { L = JSON.parse(localStorage.getItem('arkaion-gave-v1') || '[]').map(idOf).filter(Boolean); if (id) { L = [id, ...L.filter((q) => q !== id)].slice(0, 6); localStorage.setItem('arkaion-gave-v1', JSON.stringify(L)); } } catch (e) { /* 覚えられない環境 */ } return L; },
+  a_give(L) {
+    const G = this.gv, redo = () => { this.gl = ''; this.panel(); }; this.aHead(L, '渡す物'); { const r = el('div', 'a-seg'), s = el('div', 'seg'); r.append(el('b', '', 'コイン'), s); for (const [v, n] of [[0, 'なし'], [10000, '1万'], [50000, '5万'], [100000, '10万'], [1000000, '100万']]) { const b = el('button', '', n); b.type = 'button'; b.setAttribute('aria-pressed', G.c === v); b.addEventListener('click', () => { G.c = v; audio.sfx('ui'); redo(); }); s.append(b); } L.append(r); }
+    { const i = el('input', 'cmd a-num'); Object.assign(i, { type: 'text', inputMode: 'numeric', maxLength: 9, value: G.c ? G.c.toLocaleString('ja-JP') : '', placeholder: '好きな数を入れる' }); i.setAttribute('aria-label', '渡すコインの数'); i.addEventListener('change', () => { G.c = clamp(Math.round(+i.value.normalize('NFKC').replace(/[^\d]/g, '')) || 0, 0, 9999999); redo(); }); L.append(i); }
+    { const r = el('label', '', '機体'), s = el('select'); for (const [v, n] of [['', 'なし'], ['now', `いまの自分の${vehName(save.side, save.veh)}（部品と色ごと）`], ['u15', 'ソブリンを使えるようにする']]) { const o = el('option', '', n); o.value = v; s.append(o); } s.value = G.m; s.addEventListener('change', () => { G.m = s.value; redo(); }); r.append(s); L.append(r); }
+    for (const [k, t] of [[2, `${PILOT[KING].name}を使えるようにする`], [4, 'パイロット全員の養成を最大にする'], [8, '機体の強化を最大にする'], [16, '作戦を全部選べるようにする']]) { const l = el('label', '', t), i = el('input'); i.type = 'checkbox'; i.checked = !!(G.b & k); i.addEventListener('change', () => { G.b = i.checked ? G.b | k : G.b & ~k; redo(); }); l.append(i); L.append(l); }
+    if (net.on) { this.aHead(L, 'いまの部屋の人に渡す'); const B = el('div', 'a-grid'); for (const p of net.others()) { const q = net.P[p]; this.aBtn(B, `${p + 1}Pに渡す`, async () => { const c = await this.giveMake(q.id); if (!c) return; net.emit('T', p, c); net.pump(true); pad.toast(`${p + 1}Pに送った`); }, { off: !q.id, c: 'gold' }); } L.append(B); }
+    this.aHead(L, 'IDで渡す'); L.append(el('p', 'a-note', '相手のIDは、相手の「設定」の「贈り物とあなたのID」で見られる。できたリンクは、その人だけが1回使える。'));
+    const f = el('form', 'a-cmd'), i = el('input', 'cmd'), b = el('button', 'go', 'リンクを作る'); f.autocomplete = 'off'; Object.assign(i, { type: 'text', maxLength: 20, spellcheck: false, placeholder: 'ABCD-2345', value: G.id }); i.setAttribute('aria-label', '相手のID'); i.setAttribute('autocapitalize', 'characters'); i.addEventListener('input', () => { G.id = i.value; }); f.append(i, b); f.addEventListener('submit', (e) => { e.preventDefault(); this.giveLink(); }); L.append(f);
+    const R = this.recent(); if (R.length) { const B = el('div', 'a-ids'); B.append(el('span', '', '最近渡した人')); for (const id of R) this.aBtn(B, idShow(id), () => { G.id = idShow(id); audio.sfx('ui'); redo(); }); L.append(B); }
+    if (this.gl) { const o = el('div', 'a-out'); o.id = 'gvOut'; o.append(el('b', '', `${idShow(this.gl.id)} への贈り物`), el('p', 'a-link', this.gl.t)); L.append(o); const r = this.aRow(o, ['リンクをコピー', async () => { this.said(r.firstChild, (await this.copyText(this.gl.t)) ? 'コピーした' : '', 'コピーできなかった。上のリンクを長押しして選ぶ。'); }, { c: 'gold' }], ...(navigator.share ? [['送る', async () => { try { await navigator.share({ title: '銀河戦線 ALKALION', text: '管理者からの贈り物', url: this.gl.t }); } catch (e) { /* やめた */ } }]] : [])); }
   },
   // ── コマンド ──
   a_cmd(L) {
@@ -84,16 +103,17 @@ Object.assign(ui, {
     switch (q[0]) {
       case 'god': return flip('god', '無敵'); case 'ammo': return flip('ammo', '弾とエネルギーが減らない設定'); case 'ult': return flip('ult', '必殺技をいつでも使える設定');
       case 'power': return set('power', 1, 50, '攻撃力'); case 'speed': return set('speed', 0.5, 3, '速さ'); case 'time': return set('time', 0.1, 1.5, '時間の流れ');
-      case 'heal': if (!F || !admin.heal()) return bad('1人で戦っている間だけ使える'); audio.sfx('ready'); return '耐久力を全部戻した';
-      case 'kill': { const n = F ? admin.kill() : -1; if (n < 0) return bad('1人で戦っている間だけ使える'); if (!n) return bad('倒す敵がいない'); this.adminBack(); return `${n}機を倒した`; }
-      case 'win': if (!F || !admin.win()) return bad('作戦か、CPUとの対戦の間だけ使える'); this.adminBack(); return '';
-      case 'enemy': case 'ally': { const n = plainWord(W.slice(1).join('')), v = !n ? 'u15' : '巨大要塞'.includes(n) || n === 'boss' ? 'boss' : (this.callList().find(([a, b]) => a === n || plainWord(b).includes(n) || plainWord(VEH[a].en || '').includes(n) || plainWord(VEH[a].type).startsWith(n)) || [])[0]; if (!v) return bad(`「${W.slice(1).join(' ').slice(0, 20)}」という機体はない`); if (!F) return bad('作戦か試し撃ちの戦闘中に使える'); this.callV = v; this.call(v, q[0] === 'enemy'); return ''; }
+      case 'heal': if (!F || !admin.heal()) return bad('戦っている間だけ使える'); audio.sfx('ready'); return '耐久力を全部戻した';
+      case 'kill': { const n = F ? admin.kill() : -1; if (n < 0) return bad('戦いが始まってから使える'); if (!n) return bad('倒す敵がいない'); this.adminBack(); return `${n}機を倒した`; }
+      case 'win': if (!F || !admin.win()) return bad('作戦か対戦の間だけ使える'); this.adminBack(); return '';
+      case 'enemy': case 'ally': { const n = plainWord(W.slice(1).join('')), v = !n ? 'u15' : '巨大要塞'.includes(n) || n === 'boss' ? 'boss' : (this.callList().find(([a, b]) => a === n || plainWord(b).includes(n) || plainWord(VEH[a].en || '').includes(n) || plainWord(VEH[a].type).startsWith(n)) || [])[0]; if (!v) return bad(`「${W.slice(1).join(' ').slice(0, 20)}」という機体はない`); if (!F) return bad('戦闘中に使える'); this.callV = v; this.call(v, q[0] === 'enemy'); return ''; }
       case 'ride': admin.ride(); this.adNew = true; audio.sfx('reload'); voice.stop(); voice.play('p' + KING, 'sel', { pri: 9 }); return this.fighting() ? '次の出撃から、ソブリンに乗る' : 'ソブリンに乗った';
       case 'duel': this.adGo(KINGM, 0); return '';
       case 'coin': { const n = num(-9999999, 9999999, null); if (n === null) return bad('増やす数を後ろに書く（例：/coin 50000）'); audio.sfx('ok'); return `コインが ${admin.coin(n).toLocaleString('ja-JP')} になった`; }
       case 'train': admin.train(); audio.sfx('ok'); return '全員の養成を最大にした'; case 'upgrade': admin.upgrade(); audio.sfx('ok'); return '機体の強化を最大にした'; case 'open': admin.open(); audio.sfx('ok'); return '作戦を全部選べるようにした';
+      case 'give': { const id = idOf(W[1]), n = clamp(Math.round(+String(W[2] || '').replace(/,/g, '')) || 0, 0, 9999999); if (!id) return bad('IDは8文字。相手の「設定」の「贈り物とあなたのID」で見られる'); if (!n) return bad('渡すコインの数を後ろに書く（例：/give ABCD-2345 50000）'); this.gv = { c: n, m: '', b: 0, id }; this.atab = 'give'; this.giveLink(); return ''; }
       case 'reset': Object.assign(C, { god: false, ammo: false, ult: false, power: 1, speed: 1, time: 1 }); audio.sfx('ok'); return '戦闘の設定を元に戻した';
-      case 'quit': { admin.quit(); for (const s of ['republic', 'empire']) if (save.vehs[s] === 'u15') save.vehs[s] = s === 'republic' ? 'u1' : 'u10'; save.vs.veh = save.vs.veh.map((v, i) => (v === 'u15' ? (save.vs.side[i] === 'republic' ? 'u1' : 'u10') : v)); save.store(); this.sure = false; this.adNew = true; audio.sfx('ui'); this.adminBack(); return '管理者をやめた'; }
+      case 'quit': { admin.quit(); for (const s of ['republic', 'empire']) if (!lordV() && save.vehs[s] === 'u15') save.vehs[s] = s === 'republic' ? 'u1' : 'u10'; save.vs.veh = save.vs.veh.map((v, i) => (v === 'u15' && !lordV() ? (save.vs.side[i] === 'republic' ? 'u1' : 'u10') : v)); save.store(); this.sure = false; this.adNew = true; audio.sfx('ui'); this.adminBack(); return '管理者をやめた'; }
     }
     return '';
   },

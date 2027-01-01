@@ -90,7 +90,12 @@
 
 <section class="screen" id="s-staff">
   <button class="back" data-go="title">ロビーに戻る</button>
-  <div class="st-wrap"><div class="tabs" id="stTabs" role="tablist"></div><h2 id="stName"></h2><p id="stText" aria-live="polite"></p><p id="stPerk"></p><button type="button" id="stPick"></button><div id="stGear" class="scroll"></div></div>
+  <div class="st-wrap"><div class="tabs" id="stTabs" role="tablist"></div><h2 id="stName"></h2><p id="stText" aria-live="polite"></p><p id="stPerk"></p><div class="st-b"><button type="button" id="stPick"></button><button type="button" id="stPlay"></button></div><div id="stGear" class="scroll"></div><button type="button" id="stUse" hidden></button><p id="stPrep"></p></div>
+</section>
+
+<section class="screen" id="s-mini">
+  <canvas id="mgC"></canvas><button type="button" id="mgQuit" hidden>やめる</button>
+  <div class="sheet" id="mgCard"><p id="mgW"></p><h2 id="mgT"></h2><div id="mgR" hidden><b id="mgRk"></b><span id="mgRs"></span><span id="mgRc"></span></div><p id="mgH"></p><p id="mgE"></p><p id="mgB"></p><div class="m-btn"><button class="go" id="mgGo" type="button">はじめる</button><button type="button" data-go="mini-back">整備士の画面へ</button></div></div>
 </section>
 
 <section class="screen" id="s-side">
@@ -214,6 +219,7 @@
     <label>ボタンの高さ<input type="range" id="o-bup" min="0" max="10"><output id="v-bup"></output></label>
     <label>左右を入れ替える（左手で撃つ）<input type="checkbox" id="o-lefty"></label>
     <label id="rumbleRow" hidden>コントローラーの振動<input type="checkbox" id="o-rumble"></label>
+    <button type="button" class="c-row" data-go="gift">贈り物とあなたのID<span id="gfMini"></span></button>
     <button type="button" class="c-row" data-go="cloud">クラウド保存<span id="ccMini"></span></button>
     <button class="go" data-go="over-back">閉じる</button></div>
 </section>
@@ -234,6 +240,17 @@
     <div class="m-btn"><button type="button" data-go="cloud-back">戻る</button><span id="ccMore"><button type="button" id="ccNew"></button><button type="button" id="ccStop"></button></span></div></div>
 </section>
 
+<section class="screen panel" id="s-gift">
+  <div class="sheet scroll"><h2>贈り物</h2>
+    <div id="gfBox" hidden><p id="gfFrom">管理者からの贈り物が届いた。</p><ul id="gfList"></ul><button type="button" class="go" id="gfTake">受け取る</button></div>
+    <h3>あなたのID</h3><p class="c-code" id="gfId"></p><p class="a-note">管理者から贈り物をもらうときに、このIDを伝える。</p>
+    <div class="c-two"><button type="button" class="c-sub" id="gfCopy">IDをコピー</button></div>
+    <form id="gfF" autocomplete="off"><h3>贈り物のコードを使う</h3><input type="text" class="cmd" id="gfT" aria-label="贈り物のコード" placeholder="リンクかコードを貼り付ける" maxlength="2400" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+      <div class="c-two"><button type="button" class="go" id="gfPaste">貼り付けて開く</button><button type="submit" class="c-sub">開く</button></div></form>
+    <p id="gfMsg" role="status"></p>
+    <div class="m-btn"><button type="button" data-go="cloud-back">戻る</button></div></div>
+</section>
+
 <section class="screen panel" id="s-cmd">
   <form class="sheet" id="cmdF" autocomplete="off"><h2>コマンド</h2>
     <input type="text" class="cmd" id="cmdT" aria-label="コマンド" maxlength="60" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
@@ -243,7 +260,7 @@
 
 <section class="screen panel" id="s-admin">
   <div class="sheet a-sheet"><div class="a-top"><i id="aFace"></i><h2>管理者パネル</h2><button type="button" data-go="admin-back">閉じる</button></div>
-    <div class="tabs" role="tablist"><button role="tab" data-at="go">出撃</button><button role="tab" data-at="war">戦闘</button><button role="tab" data-at="rec">記録</button><button role="tab" data-at="cmd">コマンド</button></div>
+    <div class="tabs" role="tablist"><button role="tab" data-at="go">出撃</button><button role="tab" data-at="war">戦闘</button><button role="tab" data-at="give">配る</button><button role="tab" data-at="rec">記録</button><button role="tab" data-at="cmd">コマンド</button></div>
     <div id="aList" class="scroll"></div></div>
 </section>
 

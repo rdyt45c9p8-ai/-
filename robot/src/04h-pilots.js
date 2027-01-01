@@ -22,7 +22,7 @@ const PILOT = [null,
 ];
 // gauge ゲージのたまり方、fury 追いこまれたときの攻撃、guts 耐える回数、evade よけたときに戻るエネルギー、leech 吸収
 Object.assign(MOD0, { gauge: 1, fury: 0, guts: 0, evade: 0, leech: 0 });
-const crewOf = (side) => (side === 'empire' ? [8, 9, 10, 11, 12, 13, 14] : [1, 2, 3, 4, 5, 6, 7]), crewOk = (side, p, all = true) => crewOf(side).includes(p) || p === KING && all, crewMine = (side) => (admin.on ? [KING] : []).concat(crewOf(side)), crewAny = (side) => pick(crewOf(side));
+const crewOf = (side) => (side === 'empire' ? [8, 9, 10, 11, 12, 13, 14] : [1, 2, 3, 4, 5, 6, 7]), crewOk = (side, p, all = true) => crewOf(side).includes(p) || p === KING && all, crewMine = (side) => (lordP() ? [KING] : []).concat(crewOf(side)), crewAny = (side) => pick(crewOf(side));
 const TR0 = [0, 0, 0, 0, 0, 0], TR_KING = [-3, -3, -3, -3, -3, -3], /* 専用パイロットは能力が全部最高なので、対戦ではほかの人と同じくらいまで下げる */ TR_MAX = 5, trCost = (n) => [300, 600, 1000, 1500, 2200][n], growth = (p, i) => { const a = PILOT[p].ab[i]; return a > 3 ? 5 : a > 2 ? 4 : 3; };
 // 能力の数字（10〜75）と、文字の評価
 const abil = (p, i, T = TR0) => PILOT[p].ab[i] * 10 + (T[i] || 0) * growth(p, i), grade = (v) => 'EDCBAS'[clamp(Math.floor((v - 5) / 10), 0, 5)];
@@ -34,4 +34,4 @@ const piloted = (M, p, cls, T) => {
   if (!PILOT[p]) return M; const m = { ...M }, k = fit(p, cls), K = ABIL.map((_, i) => abk(p, i, T)); m.fire = (m.fire || 1) * K[0] * (1 + k * 0.08); m.slash = (m.slash || 1) * K[1] * (1 + k * 0.08); m.walk *= K[2] * (1 + k * 0.04); m.boost *= K[2] * (1 + k * 0.04); m.hp *= K[3]; m.poise *= K[3]; m.en *= 1 + (K[4] - 1) * 0.5; m.regen *= K[4]; m.reload *= K[5]; m.pod /= K[5]; return addMod(m, PILOT[p].e);
 };
 // この機体に乗せる人。決めていない機体には、最後に選んだ人が乗る
-const riderOf = (side, veh) => { const a = save.crew[side + '-' + veh], b = save.crew[side]; return crewOk(side, a, admin.on) ? a : crewOk(side, b, admin.on) ? b : side === 'empire' ? 8 : 1; };
+const riderOf = (side, veh) => { const a = save.crew[side + '-' + veh], b = save.crew[side]; return crewOk(side, a, lordP()) ? a : crewOk(side, b, lordP()) ? b : side === 'empire' ? 8 : 1; };

@@ -1,7 +1,7 @@
 // ───────── オンライン対戦：部屋、席、戦いのそろえ方 ─────────
 // 自分の機体は自分の端末で動かし、ほかの人の機体は届いた位置と「撃った」「斬った」などの合図で動かす。CPU の機体は、部屋を作った人の端末が動かす。
 // 当たったかどうかは、受ける機体を動かしている端末で決める（自分の画面でよけた弾には当たらない）。勝ち負けと時間は、部屋を作った人が決める。
-const NET_V = 10, NOHUD = new Proxy({}, { get: () => () => {} });
+const NET_V = 11, NOHUD = new Proxy({}, { get: () => () => {} });
 const NST = ['move', 'dash', 'lunge', 'slash', 'cannon', 'stagger', 'fly', 'down', 'rise', 'awaken', 'ult', 'drop', 'dead'];
 const NF = { boost: 1, ground: 2, guard: 4, tgt: 8, decoy: 16, rel: 32, hidden: 64, jump: 128 };
 const num = (v, a, b, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? clamp(v, a, b) : d), r1 = (v) => Math.round(v * 10) / 10, r2 = (v) => Math.round(v * 100) / 100;
@@ -44,7 +44,7 @@ const net = {
   },
   // 抜けた人の機体を、作った人の端末が CPU として動かす
   adopt(s) {
-    const V = game.vs, m = V.m[s]; V.own[s] = 0; V.hum[s] = false; if (this.rule) this.rule.seat[s] = -1; versus.tags().forEach((t, i) => { V.tag[i] = t; if (V.m[i]) V.m[i].tag = t; }); const seat = game.seats[0]; if (seat.m) seat.hud.crew((seat.hud.cw || []).map((q) => q.m), seat.m); if (!m || m.gone) return; m.player = false; if (!this.host || !m.net) return;
+    const V = game.vs, m = V.m[s]; V.own[s] = 0; V.hum[s] = false; if (this.rule) this.rule.seat[s] = -1; versus.tags().forEach((t, i) => { V.tag[i] = t; if (V.m[i]) V.m[i].tag = t; }); const seat = game.seats[0]; if (seat.m) seat.hud.crew((seat.hud.cw || []).map((q) => q.m), seat.m); if (!m || m.gone) return; m.player = false; if (m.dm0 !== undefined) m.dmgMul = m.dm0; if (!this.host || !m.net) return;
     m.net = false; m.wire = true; m.brain = new Brain(m); m.stun = 0.3; if (['lunge', 'slash', 'cannon'].includes(m.state)) m.set('move');
   },
   // 席を決め直す。もう座っている人はそのまま、いない人の席は CPU にする
@@ -67,7 +67,7 @@ const net = {
   rules() { const C = save.vs, n = this.seat.length > 2 ? this.seat.filter((p) => p < 0).length : 0; return [C.stage, C.need, C.time, C.form, C.lv, C.hc ? 1 : 0, this.seat, Array.from({ length: n }, (_, k) => packOwn(versus.own(k + 1)))]; },
   pump(now) {
     const t = performance.now(); if (!this.link || this.phase === 'opening' || !now && t - this.sent < this.link.rate) return; this.sent = t; const V = game.vs, o = { v: NET_V, n: ++this.n, a: this.P.map((q) => (q ? q.got : 0)), f: this.f, k: this.ok ? 1 : 0 }; if (this.host) o.g = this.gen.map((g, i) => (!i || this.P[i] ? g : 0));
-    if (!this.playing) { o.l = packOwn(versus.own(0)); if (this.host) o.r = this.rules(); } this.out = this.out.filter((e) => !('fcu'.includes(e.a[0]) ? t - e.t > 800 : e.a[0] === 'h' && t - e.t > 4000)); let len = 0; o.e = []; for (const e of this.out) { len += e.z; if (o.e.length && len > 1900) break; o.e.push([e.id, ...e.a]); }
+    if (!this.playing) { o.i = save.id; o.l = packOwn(versus.own(0)); if (this.host) o.r = this.rules(); } this.out = this.out.filter((e) => !('fcu'.includes(e.a[0]) ? t - e.t > 800 : e.a[0] === 'h' && t - e.t > 4000)); let len = 0; o.e = []; for (const e of this.out) { len += e.z; if (o.e.length && len > 1900) break; o.e.push([e.id, ...e.a]); }
     if (this.playing && V.m.length) { o.w = [V.round, V.ready ? 1 : 0, r2(V.t)]; o.m = V.m.filter((m) => m.wire && !m.gone).map((m) => [m.no, ...this.pack(m)]); } this.link.send(o);
   },
   // 自分が動かす機体の今。最後の2つは、狙っている席と、斬りかかっている席
@@ -78,7 +78,7 @@ const net = {
   // ── 受け取る。i は送った人。届く値は信用せず、形と範囲を確かめてから使う ──
   take(i, o) {
     const q = this.P[i], t = performance.now(); if (!this.link || !o || typeof o !== 'object' || !Number.isFinite(o.n)) return; if (o.v !== NET_V) { if (this.host) { this.drop(i, 'ver'); this.msg = NET_ERR.ver; ui.netUp(true); } else if (!i) this.lost('ver'); return; }
-    if (!q || q.seen && o.n <= q.n) return; if (!q.seen || o.f !== q.f) q.liveT = t; q.seen = true; q.n = o.n; q.f = o.f; q.rxT = t; q.ack = Array.isArray(o.a) ? num(o.a[this.me], 0, 1e9) : 0; this.out = this.out.filter((e) => this.unread(e)); const L = this.look(o.l); if (L) q.pal = L; q.ok = o.k === 1; const boss = !i && !this.host;
+    if (!q || q.seen && o.n <= q.n) return; if (!q.seen || o.f !== q.f) q.liveT = t; q.seen = true; q.n = o.n; q.f = o.f; q.rxT = t; q.ack = Array.isArray(o.a) ? num(o.a[this.me], 0, 1e9) : 0; this.out = this.out.filter((e) => this.unread(e)); const L = this.look(o.l); if (L) q.pal = L; if (idOf(o.i)) q.id = idOf(o.i); q.ok = o.k === 1; const boss = !i && !this.host;
     if (boss) { if (Array.isArray(o.g)) for (let j = 1; j < SEATS; j++) if (j !== this.me) { const g = num(o.g[j], 0, 1e6) | 0; if (g !== this.gen[j]) { this.gen[j] = g; this.P[j] = g ? this.person() : null; } } if (!this.live) this.openRule(o.r); }
     if (!this.on && (this.host ? q.pal : this.P[0].pal && this.rule)) { this.phase = 'room'; this.msg = ''; audio.sfx('ready'); }
     if (!this.playing && !this.live) { const key = JSON.stringify([this.P.map((p) => p && [p.pal, p.ok]), this.rule]); if (key !== this.key) { this.key = key; if (this.on) { ui.netUp(true); this.check(); } } }
@@ -132,16 +132,30 @@ const NEV = {
   go(i, [seed, r, L]) { if (i || net.host || !net.on || net.live || net.playing || !Array.isArray(L)) return; net.openRule(r); const R = net.rule; if (!R || !R.seat.includes(net.me)) return; R.seed = num(seed, 0, 1e9); R.stage = R.stage || 'city'; R.looks = R.seat.map((_, k) => net.look(L[k])); if (R.looks.some((l) => !l)) { net.lost('ver'); return; } net.begin(); },
   // 席を移りたい（作った人だけが受け付ける）
   s(i, [k]) { if (net.host && !net.live) net.sit(i, num(k, 0, SEATS - 1) | 0); },
+  // 管理者の能力。署名を確かめるまでは、何も起こさない
+  V(i, [seed, sig, pow, on]) { const q = net.P[i]; if (q) q.lord = { seed: num(seed, 0, 1e9), sig, pow: num(pow, 1, 50, 1), on: on === 1, ok: q.lord && q.lord.seed === seed && q.lord.sig === sig && q.lord.ok }; },
+  X(i, [r]) { const q = net.P[i]; if (q) q.smite = num(r, 0, 99); },
+  // 贈り物が届いた、相手が受け取った
+  T(i, [to, c]) { if (to !== net.me || typeof c !== 'string') return; gift.read(c).then(({ g, err }) => { const e = err || gift.apply(g); net.emit('t', i, e ? 0 : 1); net.pump(true); pad.toast(e || `管理者からの贈り物：${gift.list(g).join('、')}`, 6); if (!e) audio.sfx('ready'); }); },
+  t(i, [to, ok]) { if (to === net.me && admin.on) { pad.toast(ok === 1 ? `${i + 1}Pが受け取った` : `${i + 1}Pは受け取れなかった`, 4); audio.sfx(ok === 1 ? 'ok' : 'no'); } },
   x(i) { if (net.host) net.drop(i, 'left'); else if (!i) net.lost('left'); },
 };
 Object.assign(net, {
+  // 自分の能力を、署名を付けてみんなに知らせる（変わったときだけ）
+  async herald(f) { if (!this.playing || !admin.on) return; const R = this.rule, C = admin.ch, on = admin.busy || f, k = [R.seed, C.power, on].join(); if (k === this.told) return this.saidP; if (!on && !this.told) return; this.told = k; return (this.saidP = (async () => { if (this.sigS !== R.seed) { this.sig = await seal.sign(`adm:${this.code}:${this.me}:${R.seed}`); this.sigS = R.seed; } if (this.sig) this.emit('V', R.seed, this.sig, C.power, on ? 1 : 0); })()); },
+  // 毎コマ：ほかの人の能力を、署名を確かめてから効かせる
+  lords() {
+    const V = game.vs; this.herald(); for (const i of this.others()) { const q = this.P[i], L = q.lord, ok = !!L && L.seed === this.rule.seed && L.ok; if (L && !L.go && !L.ok && L.seed === this.rule.seed) { L.go = true; seal.ok(`adm:${this.code}:${i}:${L.seed}`, L.sig).then((v) => { if (q.lord && q.lord.sig === L.sig) q.lord.ok = v; }); } const k = V.own.findIndex((p, j) => p === i && V.hum[j]), m = V.m[k]; if (ok && L.on && !q.seen2) { q.seen2 = true; pad.toast(`${V.tag[k] || '相手'}が管理者の能力を使っている`, 5); } if (!m) continue; if (ok || m.dm0 !== undefined) { if (m.dm0 === undefined) m.dm0 = m.dmgMul; m.dmgMul = m.dm0 * (ok ? L.pow : 1); } if (q.smite && ok) { if (q.smite === V.round && V.live) this.smite(m, V.round); q.smite = 0; } }
+  },
+  // この端末が動かしている、src の敵を倒す
+  smite(src, r) { const V = game.vs; if (!V || V.round !== r || !V.live || V.end !== null) return; for (const m of V.m) if (m.wire && m.alive && m.team !== src.team && !(admin.god && admin.holds(m))) { m.minHp = 0; m.hp = 0; m.die({ src }); } },
   // 全員が準備できたら、部屋を作った人が始める
   ready(v) { this.ok = v; this.pump(true); ui.netUp(); this.check(); },
   check() {
     const L = this.others(); if (!this.host || !this.on || !this.ok || this.live || this.playing || !L.length || !L.every((i) => this.P[i].pal && this.P[i].ok)) return; const seed = Math.floor(Math.random() * 1e9), r = this.rules(); r[0] = r[0] || pick(VS_STAGES); r[7] = []; const K = versus.machines().map(packOwn);
     this.openRule(r); this.rule.seed = seed; this.rule.looks = K.map((l) => this.look(l)); this.emit('go', seed, r, K); this.pump(true); this.begin();
   },
-  begin() { this.ok = false; this.live = true; this.menu = false; for (const q of this.P) if (q) { q.ok = false; q.liveT = performance.now() + 15000; } if (this.host) this.link.list(); ui.launch(versus.mission(), 9); },
+  begin() { this.told = ''; for (const q of this.P) if (q) { q.smite = 0; q.seen2 = false; } this.ok = false; this.live = true; this.menu = false; for (const q of this.P) if (q) { q.ok = false; q.liveT = performance.now() + 15000; } if (this.host) this.link.list(); ui.launch(versus.mission(), 9); },
   // 同じ種なら、どの端末でも同じ場所に降りる
   same(f) { const R = Math.random, r = seeded(this.rule.seed + game.vs.round * 977); Math.random = () => r(); try { return f(); } finally { Math.random = R; } },
   // 狙いと標的を、届いた値に合わせる

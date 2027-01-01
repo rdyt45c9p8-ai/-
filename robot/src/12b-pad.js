@@ -5,6 +5,7 @@ const PB = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, VIEW: 8, MENU: 
 const PAD_PLAY = { [PB.RT]: 'fire', [PB.LT]: 'guard', [PB.A]: 'jump', [PB.B]: 'dash', [PB.L3]: 'dash', [PB.X]: 'melee', [PB.Y]: 'awaken', [PB.LB]: 'pod', [PB.RB]: 'sub', [PB.R3]: 'next', [PB.RIGHT]: 'next', [PB.LEFT]: 'next', [PB.UP]: 'next', [PB.DOWN]: 'next' };
 // 画面の下に出す案内
 const PAD_KEYS = {
+  mini: [['A', '決定'], ['B', '戻る']],
   staff: [['LB', ''], ['RB', '人を替える'], ['A', '近くで見る'], ['B', '戻る']],
   title: [['LB', ''], ['RB', '機体を替える'], ['A', '決定']],
   side: [['A', 'この軍で戦う'], ['B', '戻る']],
@@ -68,7 +69,7 @@ const pad = {
     if (game.state === 'play' && !net.menu) { this.play(hit, was, input); return; } if (game.state !== 'boot') this.menu(hit, R, dt);
   },
   play(hit, was, I) {
-    if (hit(PB.VIEW) && admin.on && !game.duo) { ui.admin(); return; } if (hit(PB.MENU) || hit(PB.VIEW)) { ui.togglePause(); return; }
+    if (hit(PB.VIEW) && admin.on) { ui.admin(); return; } if (hit(PB.MENU) || hit(PB.VIEW)) { ui.togglePause(); return; }
     for (const i in PAD_PLAY) { const n = PAD_PLAY[i]; if (hit(i)) I.press(n); else if (was[i] && !(I === input ? this : I).on[i]) I.release(n); } if (game.cine) I.tap = {};
   },
   // ── メニュー ──
@@ -105,7 +106,7 @@ const pad = {
     if (a.matches('input[type="checkbox"]')) { a.click(); audio.sfx('ui'); if (a.id === 'o-rumble' && a.checked) this.rumble(0.9); return true; } return false;
   },
   menu(hit, R, dt) {
-    if (!ui.cur || ui.cur === 'load') return; this.fix(); const s = $('s-' + ui.cur), n = ui.cur, go = (q) => { const b = s.querySelector(q); if (b) b.click(); }, sc = (this.at && this.at.closest('.scroll')) || s.querySelector('.scroll');
+    if (!ui.cur || ui.cur === 'load') return; if (ui.mg) { ui.mgPad(this.on, hit, this.mv); return; } this.fix(); const s = $('s-' + ui.cur), n = ui.cur, go = (q) => { const b = s.querySelector(q); if (b) b.click(); }, sc = (this.at && this.at.closest('.scroll')) || s.querySelector('.scroll');
     // 右スティックで読み進める。操作の説明は、左スティックと十字キーでも動く
     const x = R.a[0], y = R.a[1], o = this.on, up = o[PB.UP] || (y < -0.55 && -y > Math.abs(x)), dn = o[PB.DOWN] || (y > 0.55 && y > Math.abs(x)), lf = o[PB.LEFT] || (x < -0.55 && -x >= Math.abs(y)), rt = o[PB.RIGHT] || (x > 0.55 && x >= Math.abs(y)); if (sc) { const v = this.lk.y + (n === 'help' ? dn - up : 0); if (v) sc.scrollTop += v * 900 * dt; }
     const d = n === 'help' ? '' : up ? 'up' : dn ? 'down' : lf ? 'left' : rt ? 'right' : ''; if (d !== this.dir) { this.dir = d; this.rep = 0.36; if (d) this.move(d); } else if (d && (this.rep -= dt) <= 0) { this.rep = 0.1; this.move(d); }

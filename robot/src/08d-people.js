@@ -1,13 +1,19 @@
-// ───────── 整備士4人：体を組み立て、機体のまわりを歩いて点検させる ─────────
-// 並びは設計図の M01〜M04。gear は受け持ちの道具
+// ───────── 整備士：体を組み立て、機体のまわりを歩いて点検させる ─────────
+// 並びは設計図の M01〜M10（5人目からの体は 08f-crew6.js）。gear は受け持ちの道具
 const STAFF = [
-  { n: '整備長', d: '4人をまとめ、機体の全体を見て回る。', gear: ['D04', 'T02', 'E05', 'G01', 'D01', 'R05'] },
-  { n: '装甲担当', d: '重い装甲を、外骨格の力で付け外しする。', gear: ['T01', 'E02', 'E01', 'R04', 'R01', 'G03', 'T05'] },
-  { n: '電子担当', d: '動力と電子の調子を、機械で測って直す。', gear: ['D03', 'D02', 'T03', 'D05', 'G02', 'R02', 'G04'] },
-  { n: '武装担当', d: '武器を取り付け、弾と冷却液を補給する。', gear: ['T04', 'R03', 'G05', 'E03', 'E04'] },
+  { n: '整備長', t: '整備長', d: '10人をまとめ、機体の全体を見て回る。', gear: ['D04', 'T02', 'E05', 'G01', 'D01', 'R05'] },
+  { n: '装甲担当', t: '装甲', d: '重い装甲を、外骨格の力で付け外しする。', gear: ['T01', 'E02', 'E01', 'R04', 'R01', 'G03', 'T05'] },
+  { n: '電子担当', t: '電子', d: '動力と電子の調子を、機械で測って直す。', gear: ['D03', 'D02', 'T03', 'D05', 'G02', 'R02', 'G04'] },
+  { n: '武装担当', t: '武装', d: '武器を取り付け、弾と冷却液を補給する。', gear: ['T04', 'R03', 'G05', 'E03', 'E04'] },
+  { n: '推進担当', t: '推進', d: '推進器に燃料を入れ、噴射の強さをそろえる。', gear: ['X18', 'X20', 'X16'] },
+  { n: 'サイバー担当', t: 'サイバー', d: '機体の頭脳とつながり、反応の遅れをなくす。', gear: ['X03', 'X11', 'X12', 'X17'] },
+  { n: '油圧担当', t: '油圧', d: '関節の油圧を調整し、ボルトを締め直す。', gear: ['X09', 'X08', 'X07'] },
+  { n: '冷却担当', t: '冷却', d: '防護服で、危ない冷却材を扱う。', gear: ['X19', 'X10'] },
+  { n: '外骨格担当', t: '外骨格', d: '力の出る外骨格で、重い部品を運ぶ。', gear: ['X06', 'X13', 'X15'] },
+  { n: '検査担当', t: '検査', d: '仕上がりを調べ、合格の印を押す。', gear: ['X01', 'X05', 'X02', 'X04', 'X14'] },
 ];
 // 出撃の担当にしたときの効果（STAFF と同じ順）
-const PERK = ['リミッター解除のゲージが25%早くたまる', '機体の耐久が15%増える', 'エネルギーが10%増え、回復が25%早くなる', '与えるダメージが12%増える'];
+const PERK = ['リミッター解除のゲージが25%早くたまる', '機体の耐久が15%増える', 'エネルギーが10%増え、回復が25%早くなる', '与えるダメージが12%増える', '走りとブーストが10%速くなる', '必殺技と覚醒が3秒長く続く', '格闘のダメージが25%増える', '武器の弾込めと冷却が18%早くなる', '攻撃を受けても、35%よろけにくくなる', '出撃でもらえるコインが20%増える'];
 const GEAR_N = {
   T01: ['プラズマ溶接トーチ', '装甲の継ぎ目を焼いてつなぐ'], T02: ['油圧レンチ', '太いボルトを締める'], T03: ['レーザー診断棒', '光を当てて、中の傷を探す'], T04: ['大型リベット銃', '装甲板を鋲で打ち付ける'], T05: ['切断のこ', 'ゆがんだ装甲を切り取る'],
   E01: ['外骨格フレーム', '着ると、重い物を持ち上げられる'], E02: ['溶接パック', 'トーチの燃料と電源が入っている'], E03: ['生命維持装置', '空気のない所で息ができる'], E04: ['荷上げハーネス', '体をつって、高い所で働く'], E05: ['修理用バックパック', 'こまかい部品と工具を運ぶ'],
@@ -17,29 +23,29 @@ const GEAR_N = {
 };
 const TORSO = [[2.3, 0.98, 0.6, 0, 0, 3], [2.6, 0.96, 0.6, 0, 0, 3], [3.0, 1.06, 0.64, 0, 0, 3], [3.42, 1.28, 0.7, 0, 0, 3], [3.72, 1.26, 0.62, 0, -0.01, 2.8], [3.92, 0.78, 0.48, 0, -0.02, 2.4], [4.03, 0.46, 0.44, 0, 0, 2.2]];
 function person(i) {
-  const k = new CrewKit(), F = Object.assign, hv = i === 1, C = [{ top: '#25262a', leg: '#25262a', boot: 'bk', glove: 'bk' }, { top: '#34373b', leg: '#34373b', boot: '#2b2e31', glove: 'bk' }, { top: '#383b41', leg: '#d1932a', boot: 'bk', glove: '#2c2e31' }, { top: '#43505f', leg: '#3d4957', boot: '#5a3f2c', glove: '#b07f3a' }][i], W = hv ? 1.16 : 1, on = (b) => (k.on = b);
+  const k = new CrewKit(), F = Object.assign, hv = i === 1, C = [{ top: '#25262a', leg: '#25262a', boot: 'bk', glove: 'bk' }, { top: '#34373b', leg: '#34373b', boot: '#2b2e31', glove: 'bk' }, { top: '#383b41', leg: '#d1932a', boot: 'bk', glove: '#2c2e31' }, { top: '#43505f', leg: '#3d4957', boot: '#5a3f2c', glove: '#b07f3a' }, ...CREW_C][i], SK = i === 6 ? '#7a4f36' : 'skin', W = hv ? 1.16 : 1, on = (b) => (k.on = b);
   k.bone('root', null, 0, 0, 0).bone('hips', 'root', 0, 2.25, 0).bone('spine', 'hips', 0, 2.62, 0).bone('head', 'spine', 0, 3.98, 0); for (const [s, q] of [[-1, 'R'], [1, 'L']]) k.bone('arm' + q, 'spine', s * 0.66 * W, 3.7, 0).bone('fore' + q, 'arm' + q, s * 0.94 * W, 3.03, 0).bone('hand' + q, 'fore' + q, s * 1.08 * W, 2.4, 0).bone('leg' + q, 'hips', s * 0.28, 2.2, 0).bone('shin' + q, 'leg' + q, s * 0.42, 1.26, 0).bone('foot' + q, 'shin' + q, s * 0.5, 0.32, 0);
   const T = TORSO.map((r) => [r[0], r[1] * (hv ? 1.12 : 1), r[2] * (hv ? 1.16 : 1), r[3], r[4], r[5]]);
   // 胴と腰
   on(['hips', 'spine', 2.62, 0.2]); k.h(T, C.top, 'c'); on('hips'); k.h([[1.94, 0.46, 0.5, 0, 0, 3], [2.08, 0.9, 0.6, 0, 0, 3], [2.4, 1.0, 0.63, 0, 0, 3]], C.leg, 'c');
-  k.h([[2.4, T[0][1] + 0.1, T[0][2] + 0.1, 0, 0, 3], [2.56, T[0][1] + 0.1, T[0][2] + 0.1, 0, 0, 3]], i === 0 ? 'tan' : 'bk', 'l', 0, 0, 0, 0, 0, 0, { line: 1, m: 1 }).b(0.22, 0.17, 0.05, i ? 'st' : 'gold', 'm', 0, 2.48, T[0][2] / 2 + 0.06);
-  const pouch = (x, z, w, h, d, c, ry, y = 2.44) => k.b(w, h, d, c, 'l', x, y, z, 0, ry).b(w * 1.06, h * 0.34, d * 1.08, c, 'l', x, y + h * 0.36, z, 0, ry).b(0.05, 0.05, d * 1.18, 'gold', 'm', x, y + h * 0.2, z, 0, ry); { const c = ['tan', 'gold', '#2a2c2f', 'brown'][i], X = T[0][1] / 2 + 0.04; for (const s of [-1, 1]) pouch(s * (X - 0.12), 0.27, 0.22, 0.36, 0.17, c, s * 0.5), pouch(s * (X + 0.05), -0.02, 0.18, 0.34, 0.26, c, 0); pouch(-0.24, -0.36, 0.3, 0.28, 0.16, c, 0); pouch(0.24, -0.36, 0.3, 0.28, 0.16, c, 0); }
+  k.h([[2.4, T[0][1] + 0.1, T[0][2] + 0.1, 0, 0, 3], [2.56, T[0][1] + 0.1, T[0][2] + 0.1, 0, 0, 3]], ['tan', 'bk', 'bk', 'bk', 'bk', '#1b1c1f', 'bk', 'bk', '#2a2b2e', 'bk'][i], 'l', 0, 0, 0, 0, 0, 0, { line: 1, m: 1 }).b(0.22, 0.17, 0.05, i ? 'st' : 'gold', 'm', 0, 2.48, T[0][2] / 2 + 0.06);
+  const pouch = (x, z, w, h, d, c, ry, y = 2.44) => k.b(w, h, d, c, 'l', x, y, z, 0, ry).b(w * 1.06, h * 0.34, d * 1.08, c, 'l', x, y + h * 0.36, z, 0, ry).b(0.05, 0.05, d * 1.18, 'gold', 'm', x, y + h * 0.2, z, 0, ry); { const c = ['tan', 'gold', '#2a2c2f', 'brown', '#2a2c2f', '#232529', 'brown', '#232529', '#2f3135', '#2a2c2f'][i], X = T[0][1] / 2 + 0.04; for (const s of [-1, 1]) pouch(s * (X - 0.12), 0.27, 0.22, 0.36, 0.17, c, s * 0.5), pouch(s * (X + 0.05), -0.02, 0.18, 0.34, 0.26, c, 0); pouch(-0.24, -0.36, 0.3, 0.28, 0.16, c, 0); pouch(0.24, -0.36, 0.3, 0.28, 0.16, c, 0); }
   for (const [s, q] of [[-1, 'R'], [1, 'L']]) {
     // 腕：ひじで曲がる1枚の袖
     const g = hv ? 1.2 : 1, ax = (y) => (y > 3.03 ? lerp(0.94, 0.66, (y - 3.03) / 0.67) : lerp(1.08, 0.94, (y - 2.4) / 0.63)) * W * s; on(['fore' + q, 'arm' + q, 3.03, 0.13]); k.h([[2.4, 0.24], [2.52, 0.29], [2.8, 0.33], [3.03, 0.34], [3.3, 0.39], [3.58, 0.43], [3.76, 0.4], [3.87, 0.24]].map(([y, d]) => [y, d * g, d * 1.06 * g, ax(y), 0, 2.3]), C.top, 'c'); on(q === 'R' || 1 ? 'spine' : 0); k.o(0.215 * g, C.top, 'c', s * 0.6 * W, 3.7, 0);
     on('fore' + q); k.h([[2.36, 0.27, 0.28], [2.46, 0.3, 0.31]].map((r) => [r[0], r[1] * g, r[2] * g, ax(2.42), 0, 2.4]), i === 3 ? 'gold' : 'bk', 'l', 0, 0, 0, 0, 0, 0, { line: 1, m: 1 }); if (i === 3) k.h([[2.4, 0.3, 0.32, ax(2.4)], [2.55, 0.36, 0.38, ax(2.55)], [2.76, 0.42, 0.44, ax(2.76)]], C.glove, 'l', 0, 0, 0, 0, 0, 0, { line: 1, m: 1 });
     // 手袋。指は軽く握る
-    on('hand' + q); const hx = 1.09 * W * s, hc = C.glove; k.h([[2.13, 0.13, 0.25], [2.24, 0.16, 0.29], [2.36, 0.17, 0.25], [2.44, 0.18, 0.2]].map((r) => [r[0], r[1] * g, r[2] * g, hx, 0, 2.6]), hc, 'l'); for (let f = 0; f < 4; f++) { const z = -0.1 + f * 0.068; k.t([[hx + s * 0.02, 2.17, z], [hx + s * 0.045, 2.02 + (f === 0 ? 0.03 : 0), z], [hx - s * 0.04, 1.93 + (f === 0 ? 0.03 : 0), z], [hx - s * 0.13, 1.99, z]], 0.038 * g, hc, 'l', { n: 6 }); } k.t([[hx - s * 0.02, 2.34, 0.1], [hx - s * 0.08, 2.22, 0.18], [hx - s * 0.12, 2.09, 0.14]], 0.043 * g, hc, 'l', { n: 5 }).b(0.04, 0.12, 0.2, i === 0 ? 'gy' : i === 1 ? 'gold' : i === 2 ? 'gold' : 'brown', 'l', hx + s * 0.09 * g, 2.29, 0);
+    on('hand' + q); const hx = 1.09 * W * s, hc = C.glove; k.h([[2.13, 0.13, 0.25], [2.24, 0.16, 0.29], [2.36, 0.17, 0.25], [2.44, 0.18, 0.2]].map((r) => [r[0], r[1] * g, r[2] * g, hx, 0, 2.6]), hc, 'l'); for (let f = 0; f < 4; f++) { const z = -0.1 + f * 0.068; k.t([[hx + s * 0.02, 2.17, z], [hx + s * 0.045, 2.02 + (f === 0 ? 0.03 : 0), z], [hx - s * 0.04, 1.93 + (f === 0 ? 0.03 : 0), z], [hx - s * 0.13, 1.99, z]], 0.038 * g, hc, 'l', { n: 6 }); } k.t([[hx - s * 0.02, 2.34, 0.1], [hx - s * 0.08, 2.22, 0.18], [hx - s * 0.12, 2.09, 0.14]], 0.043 * g, hc, 'l', { n: 5 }).b(0.04, 0.12, 0.2, ['gy', 'gold', 'gold', 'brown', 'brown', '#3b3f45', 'brown', '#2b2d30', 'gy', 'gy'][i], 'l', hx + s * 0.09 * g, 2.29, 0);
     // 足：ひざで曲がるズボンと靴
     const lx = (y) => (y > 1.26 ? lerp(0.42, 0.28, (y - 1.26) / 0.94) : lerp(0.5, 0.42, (y - 0.3) / 0.96)) * s, lg = hv ? 1.08 : 1; on(['shin' + q, 'leg' + q, 1.26, 0.16]); k.h([[0.6, 0.4, 0.44], [0.7, 0.5, 0.52], [0.9, 0.47, 0.5], [1.26, 0.44, 0.48], [1.6, 0.49, 0.54], [2.0, 0.54, 0.6], [2.26, 0.5, 0.58]].map(([y, w, d]) => [y, w * lg, d * lg, lx(y), y < 1 ? -0.02 : 0, 2.5]), C.leg, 'c');
     on('shin' + q); k.h([[0.2, 0.36, 0.42], [0.45, 0.35, 0.4], [0.72, 0.4, 0.45]].map(([y, w, d]) => [y, w, d, s * 0.49, -0.04, 2.6]), C.boot, 'l'); on('foot' + q); k.h([[-0.3, 0.3, 0.3, s * 0.5, -0.2], [-0.12, 0.38, 0.4, s * 0.5, -0.22], [0.16, 0.4, 0.38, s * 0.505, -0.21], [0.4, 0.43, 0.29, s * 0.515, -0.17], [0.56, 0.36, 0.22, s * 0.52, -0.15], [0.63, 0.18, 0.12, s * 0.52, -0.13]], C.boot, 'l', 0, 0, 0, PI / 2, 0, 0).h([[-0.34, 0.32, 0.09, s * 0.5, -0.045, 4], [0, 0.4, 0.09, s * 0.505, -0.045, 4], [0.42, 0.46, 0.09, s * 0.515, -0.045, 4], [0.66, 0.26, 0.09, s * 0.52, -0.05, 4]], 'bk', 'p', 0, 0, 0, PI / 2, 0, 0); for (let j = 0; j < 4; j++) k.b(0.2, 0.025, 0.03, i === 3 ? '#2d2119' : 'gy', 'l', s * 0.505, 0.38 + j * 0.075, 0.17 - (j > 1 ? 0.0 : -0.03 + j * 0.02), 0, 0, j % 2 ? 0.25 : -0.25);
     // ひざ当て
-    on('shin' + q); const kp = ['tan', 'gold', '#2f3135', '#6b7178'][i]; k.h([[1.04, 0.2, 0.08], [1.12, 0.33, 0.14], [1.3, 0.37, 0.16], [1.46, 0.32, 0.12], [1.52, 0.2, 0.07]].map(([y, w, d]) => [y, w * lg, d, lx(1.26), 0.24 * lg, 4]), kp, hv ? 'y' : 'l'); k.b(0.24, 0.03, 0.04, 'dk', 'l', lx(1.26), 1.2, 0.315 * lg).b(0.24, 0.03, 0.04, 'dk', 'l', lx(1.26), 1.36, 0.315 * lg);
+    on('shin' + q); const kp = ['tan', 'gold', '#2f3135', '#6b7178', '#2b2d30', '#3b3f45', '#4a4238', '#1f2124', '#2b2d30', '#5a5f66'][i]; k.h([[1.04, 0.2, 0.08], [1.12, 0.33, 0.14], [1.3, 0.37, 0.16], [1.46, 0.32, 0.12], [1.52, 0.2, 0.07]].map(([y, w, d]) => [y, w * lg, d, lx(1.26), 0.24 * lg, 4]), kp, hv ? 'y' : 'l'); k.b(0.24, 0.03, 0.04, 'dk', 'l', lx(1.26), 1.2, 0.315 * lg).b(0.24, 0.03, 0.04, 'dk', 'l', lx(1.26), 1.36, 0.315 * lg);
     on(['shin' + q, 'leg' + q, 1.26, 0.16]);
   }
   // 頭。目もとは4人とも覆われている
-  on('head'); k.h([[3.8, 0.34, 0.34, 0, -0.03], [4.02, 0.34, 0.36, 0, -0.02]], 'skin', 's').h([[3.89, 0.26, 0.3, 0, 0.1], [3.96, 0.44, 0.5, 0, 0.05], [4.12, 0.58, 0.66, 0, 0.01], [4.36, 0.66, 0.74], [4.6, 0.68, 0.76], [4.8, 0.56, 0.62], [4.9, 0.3, 0.34]], 'skin', 's', 0, 0, 0, 0, 0, 0, { n: 20 });
-  if (!hv) { k.h([[4.16, 0.09, 0.05, 0, 0.37], [4.2, 0.12, 0.13, 0, 0.375], [4.32, 0.07, 0.08, 0, 0.375]], 'skin', 's', 0, 0, 0, 0, 0, 0, { n: 8 }).b(0.17, 0.018, 0.03, '#8a4a40', 's', 0, 4.07, 0.325).b(0.13, 0.03, 0.03, '#c98a76', 's', 0, 4.045, 0.322); for (const s of [-1, 1]) k.o(0.08, 'skin', 's', s * 0.33, 4.32, -0.02); }
+  on('head'); k.h([[3.8, 0.34, 0.34, 0, -0.03], [4.02, 0.34, 0.36, 0, -0.02]], SK, 's').h([[3.89, 0.26, 0.3, 0, 0.1], [3.96, 0.44, 0.5, 0, 0.05], [4.12, 0.58, 0.66, 0, 0.01], [4.36, 0.66, 0.74], [4.6, 0.68, 0.76], [4.8, 0.56, 0.62], [4.9, 0.3, 0.34]], SK, 's', 0, 0, 0, 0, 0, 0, { n: 20 });
+  if (!hv) { k.h([[4.16, 0.09, 0.05, 0, 0.37], [4.2, 0.12, 0.13, 0, 0.375], [4.32, 0.07, 0.08, 0, 0.375]], SK, 's', 0, 0, 0, 0, 0, 0, { n: 8 }).b(0.17, 0.018, 0.03, '#8a4a40', 's', 0, 4.07, 0.325).b(0.13, 0.03, 0.03, '#c98a76', 's', 0, 4.045, 0.322); for (const s of [-1, 1]) k.o(0.08, SK, 's', s * 0.33, 4.32, -0.02); }
   const hair = (c, R) => k.h(R, c, 'c', 0, 0, 0, 0, 0, 0, { n: 20 }), muff = (c, c2, x = 0.38) => { for (const s of [-1, 1]) k.c(0.17, 0.17, 0.1, c, 'p', s * x, 4.36, -0.02, 0, 0, PI / 2, 18).c(0.12, 0.13, 0.07, c2, 'p', s * (x + 0.07), 4.36, -0.02, 0, 0, PI / 2, 18); };
   const lens = (c, y0, y1, w, z, f = 'dk') => { const R = (a, b, e) => [[a, -w + e * 1.4, w - e * 1.4, 0.16, z], [lerp(a, b, 0.3), -w + e, w - e, 0.17, z + 0.01], [b, -w + e, w - e, 0.17, z + 0.01]]; k.add(G.curve(R(y0, y1, 0), { th: 0.09, n: 12 }), f, 'p').add(G.curve(R(y0 + 0.045, y1 - 0.04, 0.05), { th: 0.05, n: 12 }), c, 'v', 0, 0, 0.022); };
   if (i === 0) {
@@ -72,33 +78,41 @@ function person(i) {
     k.wrap(T, 1, [[3.5, -0.37, 0.37], [3.535, -0.36, 0.36]], 0.06, 0.022, 'gold', 'l').b(0.52, 0.34, 0.05, '#2b2c30', 'l', 0, 3.17, 0.4).b(0.54, 0.05, 0.07, 'gold', 'l', 0, 3.33, 0.4).b(0.1, 0.12, 0.04, 'gold', 'm', 0.17, 3.29, 0.43).c(0.018, 0.018, 0.3, 'st', 'm', 0.18, 3.33, 0.42); on('hips'); { const w = (y) => [[y, 0]]; void w; k.add(G.curve([[1.5, -0.6, 0.6, 0.1, 0.33], [1.9, -0.56, 0.56, 0.14, 0.29], [2.42, -0.5, 0.5, 0.16, 0.2]], { th: 0.05, n: 10 }), A, 'l').add(G.curve([[1.53, -0.56, 0.56, 0.1, 0.345], [1.565, -0.56, 0.56, 0.1, 0.342]], { th: 0.03, n: 10 }), 'gold', 'l'); for (const s of [-1, 1]) k.add(G.curve([[1.53, s * 0.555 - 0.02, s * 0.555 + 0.02, 0, 0.365], [2.35, s * 0.47 - 0.02, s * 0.47 + 0.02, 0, 0.26]], { th: 0.03, n: 2 }), 'gold', 'l'); for (let j = 0; j < 7; j++) if (j !== 3) k.c(0.035, 0.035, 0.2, '#b98a48', 'm', -0.27 + j * 0.09, 2.5, 0.41, 0, 0, 0, 8); }
     for (const s of [-1, 1]) { on('arm' + (s < 0 ? 'R' : 'L')); k.b(0.08, 0.26, 0.22, '#35404c', 'c', s * 1.0, 3.46, 0, 0, 0, s * 0.39); }
   }
+  if (i > 3) CREW_MORE[i - 4](k, { T, C, on, W, hair, muff, lens, SK });
   // 手に持つ物。腕を前に出したとき、先が前を向く
   const hold = (q, id, y, z, f) => { const s = q === 'R' ? -1 : 1; on('hand' + q); k.item(id, () => k.at(s * 1.06 * W, 2.06 + y, z, PI / 2, 0, 0, 1, () => (f || GEAR[id])(k))); };
   if (i === 0) { hold('R', 'T02', -0.36, 0); on('handL'); k.item('D04', () => k.at(1.0, 1.84, 0.12, 0, 0, PI / 2, 0.8, () => GEAR.D04(k))); }
-  if (i === 1) hold('R', 'T01', 0, 0); if (i === 2) hold('R', 'D03', 0, -0.06); if (i === 3) hold('R', 'T04', 0, 0);
+  if (i === 1) hold('R', 'T01', 0, 0); if (i === 2) hold('R', 'D03', 0, -0.06); if (i === 3) hold('R', 'T04', 0, 0); if (i > 3) { const H = CREW_HOLD[i - 4]; if (H.r) { on('handR'); k.item(H.r[0], () => k.at(-1.06, 2.06 + H.r[1], H.r[2], PI / 2 + (H.r[4] || 0), 0, 0, H.r[3], () => GEAR[H.r[0]](k))); } if (H.l) { on('handL'); k.item(H.l[0], () => k.at(1.0 + (H.l[5] || 0), 1.84 + H.l[1], H.l[2], H.l[4] || 0, 0, PI / 2, H.l[3], () => GEAR[H.l[0]](k))); } }
   const m = { geo: k.build(), B: k.B, ix: k.ix, spots: k.spots }; return m;
 }
-// 4人の持ち場。機械と、台に並べた道具 [id, x, z, 向き, 高さ]
+// 10人の持ち場。機械と、台に並べた道具 [id, x, z, 向き, 高さ]
 const BAY = [
   [['G01', -2.9, -0.7, 0.35, 0], ['D01', -2.9, -0.7, 0.35, 2.87], ['R05', 3.7, -1.5, -0.35, 0], ['E05', 3.4, -1.4, -0.5, 1.07]],
   [['R04', -3.6, -1.6, 0.4, 0], ['R01', 5, -3, -0.5, 0], ['G03', 3.7, 0.7, -0.9, 0], ['E01', -1.5, -3.4, 0.2, 0], ['E02', 1.7, -2.4, -0.3, 0], ['T05', -3.1, 1.4, 1.1, 1.02]],
   [['R02', -3.5, -1.8, 0.4, 0], ['G02', 2.8, -0.9, -0.4, 0], ['D05', 2.75, -0.95, -0.4, 2.1], ['G04', 5.2, -2.2, -0.6, 0], ['T03', -3.0, 1.55, 1.0, 1.14], ['D02', -1.95, 1.1, 0.4, 0.98]],
   [['R03', -3.9, -1.7, 0.6, 0], ['G05', 3.1, -0.8, -0.45, 0], ['E03', -1.5, -2.9, 0.3, 0], ['E04', 1.5, -3.3, -0.2, 0]],
+  [['X20', -3.4, -1.0, 0.4, 0], ['X16', 3.0, -0.9, -0.4, 0]],
+  [['X12', 2.7, -0.6, -0.4, 1], ['X11', -2.6, 0.2, 0.3, 1], ['X17', -3.1, -2.4, 0.2, 0]],
+  [['X09', 2.5, 0.2, -0.5, 1], ['X07', -2.9, 0.2, 0.9, 1], ['X08', -2.2, 0.3, 0.6, 1]],
+  [['X19', -2.3, -0.7, 0.3, 0], ['X19', 2.4, -1.4, -0.6, 0], ['X10', 3.0, 0.5, -0.9, 1]],
+  [['X13', 2.6, 0.4, 0, 1], ['X15', -2.5, 0.3, 0.3, 1], ['R05', -3.4, -2.6, 0.5, 0]],
+  [['X14', -2.6, -0.8, 0.3, 0], ['X02', 2.3, 0.1, -0.5, 1], ['X04', 3.0, -0.1, -0.3, 1]],
 ];
-const BAY_A = [-0.46, -1.24, 1.24, 0.46], BAY_R = 20.4, crewCache = {};
+const CRATES = { 1: [[-3.1, 1.4, 1.1, 0.88, 1.9]], 2: [[-2.3, 1.25, 0.5, 1, 1.9]], 5: [[2.7, -0.6, -0.4, 1, 2.2], [-2.6, 0.2, 0.3, 1, 1.9]], 6: [[2.6, 0.2, -0.5, 1, 1.6], [-2.55, 0.25, 0.7, 1, 2]], 7: [[3.0, 0.5, -0.9, 1, 1.4]], 8: [[2.6, 0.4, 0, 1, 2], [-2.5, 0.3, 0.3, 1, 1.5]], 9: [[2.65, 0, -0.4, 1, 2]] };
+const BAY_A = [-0.46, -1.24, 1.24, 0.46, 1.9, -1.9, 2.5, -2.5, 2.97, -2.97], BAY_R = 20.4, crewCache = {};
 Object.assign(Stage.prototype, {
   people() {
     const g = (this.staff = new THREE.Group()); this.group.add(g); this.bays = []; this.men = [];
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < STAFF.length; i++) {
       const M = crewCache['m' + i] || (crewCache['m' + i] = person(i)), mat = crewMat(), bay = new THREE.Group(), a = BAY_A[i]; bay.position.set(Math.sin(a) * BAY_R, 0, Math.cos(a) * BAY_R); bay.rotation.y = a; bay.scale.setScalar(STUD); g.add(bay);
-      const E = crewCache['b' + i] || (crewCache['b' + i] = (() => { const k = new CrewKit(); for (const [id, x, z, r, y] of BAY[i]) k.item(id, () => k.at(x, y, z, 0, r, 0, 1, () => GEAR[id](k))); const crate = (x, z, r, h, w = 1.5) => k.at(x, 0, z, 0, r, 0, 1, () => k.b(w, h - 0.1, 1.1, '#54503f', 'y', 0, h / 2 - 0.05, 0).b(w + 0.08, 0.1, 1.18, 'dk', 'm', 0, h - 0.05, 0).b(w * 0.5, 0.12, 0.05, 'gold', 'y', 0, h * 0.62, 0.56)); if (i === 1) crate(-3.1, 1.4, 1.1, 0.88, 1.9); if (i === 2) crate(-2.3, 1.25, 0.5, 1, 1.9); return { geo: k.build(), spots: k.spots }; })());
+      const E = crewCache['b' + i] || (crewCache['b' + i] = (() => { const k = new CrewKit(); for (const [id, x, z, r, y] of BAY[i]) k.item(id, () => k.at(x, y, z, 0, r, 0, 1, () => GEAR[id](k))); const crate = (x, z, r, h, w = 1.5) => k.at(x, 0, z, 0, r, 0, 1, () => k.b(w, h - 0.1, 1.1, '#54503f', 'y', 0, h / 2 - 0.05, 0).b(w + 0.08, 0.1, 1.18, 'dk', 'm', 0, h - 0.05, 0).b(w * 0.5, 0.12, 0.05, 'gold', 'y', 0, h * 0.62, 0.56)); for (const q of CRATES[i] || []) crate(...q); return { geo: k.build(), spots: k.spots }; })());
       const mesh = new THREE.Mesh(E.geo, mat); mesh.castShadow = mesh.receiveShadow = true; bay.add(mesh); this.bays.push({ g: bay, spots: E.spots, a }); this.men.push(new Mechanic(i, M, mat, g, this));
     }
   },
   // 選んだ道具だけを、その場で回して見せる。小さい道具は台に載せる
   display(i, id) {
     const key = id ? i + id : ''; if (this.dis === key) return; this.dis = key; if (this.case) { this.case.removeFromParent(); this.case = null; } this.bays.forEach((b, k) => { b.g.visible = !(id && k === i); this.men[k].g.visible = !(id && k === i); }); if (!id) return;
-    const E = crewCache['g' + id] || (crewCache['g' + id] = (() => { const small = /^[TD]/.test(id), k = new CrewKit(); k.item('x', () => GEAR[id](k)); const b = k.spots.x, lo = new THREE.Box3().setFromArray(k.P).min.y, q = k.build(); q.translate(-b.c.x * +small, (small ? 2.1 : 0) - (small ? lo : 0), -b.c.z * +small); const c = b.c.clone(); if (small) c.set(0, c.y + 2.1 - lo, 0); return { q, c, r: b.r, small }; })());
+    const E = crewCache['g' + id] || (crewCache['g' + id] = (() => { const small = /^([TD]|X(0|1[01357]|18))/.test(id), k = new CrewKit(); k.item('x', () => GEAR[id](k)); const b = k.spots.x, lo = new THREE.Box3().setFromArray(k.P).min.y, q = k.build(); q.translate(-b.c.x * +small, (small ? 2.1 : 0) - (small ? lo : 0), -b.c.z * +small); const c = b.c.clone(); if (small) c.set(0, c.y + 2.1 - lo, 0); return { q, c, r: b.r, small }; })());
     const G0 = (this.case = new THREE.Group()), M = this.men[i].mesh.material, m = (this.turn = new THREE.Mesh(E.q, M)); m.castShadow = m.receiveShadow = true; G0.add(m); if (E.small) { const p = crewCache.stand || (crewCache.stand = new CrewKit().c(0.75, 0.9, 1.9, 'gy', 'm', 0, 0.95, 0, 0, 0, 0, 28).c(0.95, 0.95, 0.12, 'dk', 'm', 0, 1.94, 0, 0, 0, 0, 28).c(0.98, 0.98, 0.04, 'gold', 'y', 0, 1.86, 0, 0, 0, 0, 28).build()), s = new THREE.Mesh(p, M); s.castShadow = s.receiveShadow = true; G0.add(s); }
     G0.position.copy(this.bays[i].g.position); G0.rotation.y = BAY_A[i]; G0.scale.setScalar(STUD); this.staff.add(G0); m.rotation.y = id[0] === 'T' ? 0.9 : -0.5; this.look = E;
   },
@@ -114,7 +128,7 @@ class Mechanic {
     this.r = seeded(31 + i * 7); this.cur = {}; this.ph = i * 1.7; this.t = i * 2.1; this.a = BAY_A[i]; this.R = this.ring(); this.dir = i % 2 ? 1 : -1; this.v = 0; this.job = null; this.wait = 1 + i * 1.3; this.home = false; this.yaw = this.a + PI; this.place(); for (let k = 0; k < 30; k++) this.pose(0.1);
   }
   // 機体の足にぶつからない輪。大きい機体ほど外を回る
-  ring() { const r = game.show && game.show[0]; if (r && r.reach === undefined) { r.reach = 0; r.group.updateMatrixWorld(true); for (const b of r.bones) { b.getWorldPosition(_v3); if (_v3.y - r.group.position.y < 3) r.reach = Math.max(r.reach, hyp(_v3.x, _v3.z)); } } return clamp(Math.max((r ? r.K.r : 5) + 3.6, r ? r.reach + 1.8 : 0), 8.6, 15.4) + this.i * 0.85; }
+  ring() { const r = game.show && game.show[0]; if (r && r.reach === undefined) { r.reach = 0; r.group.updateMatrixWorld(true); for (const b of r.bones) { b.getWorldPosition(_v3); if (_v3.y - r.group.position.y < 3) r.reach = Math.max(r.reach, hyp(_v3.x, _v3.z)); } } return clamp(Math.max((r ? r.K.r : 5) + 3.6, r ? r.reach + 1.8 : 0), 8.6, 15.4) + [0, 0.85, 1.7, 2.55, 3.4, 0.4, 1.3, 2.1, 3.0, 3.8][this.i]; }
   place() { const y = this.R < LIFT ? this.stage.lift.position.y : 0; this.g.position.set(Math.sin(this.a) * this.R, y, Math.cos(this.a) * this.R); this.g.rotation.y = this.yaw; }
   // 持ち場へ。戻るときは、そこから歩き出す
   stand(on) { if (this.home === on) return; this.home = on; const B = this.stage.bays[this.i]; if (on) { this.g.position.copy(B.g.position); this.yaw = B.a; this.g.rotation.y = this.yaw; this.v = 0; this.job = null; } else { this.a = B.a; this.R = this.ring(); this.yaw = B.a + PI; this.wait = 0.6 + this.i * 0.7; this.place(); } for (let k = 0; k < 20; k++) this.pose(0.1); }
@@ -123,7 +137,7 @@ class Mechanic {
   }
   patrol(dt) {
     if (this.stage.lift.position.y < -14) this.R = this.ring(); if (this.R < this.ring()) this.R = damp(this.R, this.ring(), 1.6, dt); let want = this.yaw, go = 0; const rest = this.job || this.wait > 0;
-    if (rest) { // 機体のほうを向いて点検する
+    if (this.hi > 0) { go = 0; want = Math.atan2(camera.position.x - this.g.position.x, camera.position.z - this.g.position.z); } else if (rest) { // 機体のほうを向いて点検する
       want = this.a + PI; if (this.job) { this.job.t -= dt; if (this.job.t <= 0) { this.job = null; this.goal = this.r(0.5, 1.15); if (this.r() < 0.25) this.dir *= -1; } } else if ((this.wait -= dt) <= 0) this.goal = this.r(0.35, 0.8);
     } else { want = this.a + this.dir * PI / 2; let d = want - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); go = Math.abs(d) < 0.7 ? 1 : 0;
       // 前に人がいたら、少し外によける
@@ -138,10 +152,14 @@ class Mechanic {
     set('legL', -s * 0.52 * w); set('legR', s * 0.52 * w); set('shinL', (0.12 + Math.max(0, c) * 0.85) * w); set('shinR', (0.12 + Math.max(0, -c) * 0.85) * w); set('footL', -(0.12 + Math.max(0, c) * 0.35 - s * 0.3) * w); set('footR', -(0.12 + Math.max(0, -c) * 0.35 + s * 0.3) * w);
     set('armL', s * 0.45 * w, 0, 0.06); set('armR', -s * 0.4 * w, 0, -0.06); set('foreL', -0.18 - 0.25 * w); set('foreR', -0.18 - 0.25 * w); set('handL', 0); set('handR', 0); let crouch = 0;
     // 持っている物に合わせた、ふだんの構え
-    if (i === 0) { set('armL', -0.42, 0, -0.14); set('foreL', -1.25, 0.0, -0.55); set('handL', -0.1); if (st || k === 0) set('head', 0.34, 0.26 + Math.sin(t * 0.7) * 0.05); if (st && Math.sin(t * 0.45) > 0.2) set('head', -0.02, 0.05); }
-    if (i === 2) { set('armR', -0.25 - s * 0.1 * w, 0, -0.04); set('foreR', -0.9); }
+    if (i === 0 || i === 5 || i === 9) { set('armL', -0.42, 0, -0.14); set('foreL', -1.25, 0.0, -0.55); set('handL', -0.1); if (st || k === 0) set('head', 0.34, 0.26 + Math.sin(t * 0.7) * 0.05); if (st && Math.sin(t * 0.45) > 0.2) set('head', -0.02, 0.05); }
+    if (i === 2 || i === 4 || i === 7) { set('armR', -0.25 - s * 0.1 * w, 0, -0.04); set('foreR', -0.9); }
     if (i === 3) { set('armR', -0.18 - s * 0.08 * w, 0, 0.02); set('foreR', -1.05); set('armL', -0.62, 0, -0.24); set('foreL', -0.92, 0, -0.62); }
     if (i === 1 && st) { set('armR', -0.3, 0, -0.04); set('foreR', -0.95 + Math.sin(t) * 0.03); set('armL', 0, 0, 0.1); }
+    if (i === 8) { set('armR', -0.3 - s * 0.08 * w, 0, -0.1); set('foreR', -0.95); set('armL', 0, 0, 0.16); }
+    if (i === 6 && st) { set('armL', -0.5, 0, -0.5); set('foreL', -1.3, 0, -0.7); set('armR', 0, 0, -0.08); }
+    // 呼ばれたら、手を振る
+    if (this.hi > 0) { this.hi -= dt; set('armL', -0.3, 0, 2.5); set('foreL', -0.25, 0, 0.35 + Math.sin(t * 9) * 0.4); set('handL', 0); set('head', -0.12, 0); }
     // 点検：0 見上げる、1 工具を当てる、2 しゃがんで足もとを見る
     if (k >= 0) {
       if (k === 0) { set('head', i === 0 && Math.sin(t * 1.1) > 0.1 ? 0.36 : -0.55, Math.sin(t * 0.8) * 0.4); set('spine', -0.08 + br, Math.sin(t * 0.8) * 0.1); if (i === 3 || i === 1) set('armL', -2.5, 0, 0.3), set('foreL', -0.35 + Math.sin(t * 2) * 0.1); }
@@ -151,6 +169,6 @@ class Mechanic {
     }
     this.cr = damp(this.cr || 0, crouch, 4, dt); const e = 1 - Math.exp(-(w > 0.4 ? 16 : 7) * dt); for (const n in T) { const o = this.B[this.M.ix[n]], q = T[n], r = o.rotation; r.set(lerp(r.x, q[0], e), lerp(r.y, q[1], e), lerp(r.z, q[2], e)); } this.B[this.M.ix.hips].position.y = 2.25 - this.cr + Math.abs(c) * 0.05 * w - 0.04 * w;
     // 火花：溶接と、リベット打ち
-    if (k > 0 && (i === 1 || i === 3 && Math.sin(t * 7) > 0.9) && (this.sp = (this.sp || 0) - dt) < 0 && dt < 0.09) { this.sp = i === 1 && Math.sin(t * 1.7) < -0.3 ? 0.5 : 0.09; const id = i === 1 ? 'T01' : 'T04', S = this.M.spots[id], b = this.M.ix.handR; this.g.updateMatrixWorld(true); _v3.copy(S.c).sub(this.M.B[b].p); _v3.y -= S.r * 0.9; _v3.applyMatrix4(this.B[b].matrixWorld); fx.sparks(_v3, 3, 3.2, C_WELD, 0.9, 0.22); }
+    if (k > 0 && (i === 1 || i === 8 && Math.sin(t * 2.3) > 0.3 || i === 3 && Math.sin(t * 7) > 0.9) && (this.sp = (this.sp || 0) - dt) < 0 && dt < 0.09) { this.sp = i === 1 && Math.sin(t * 1.7) < -0.3 ? 0.5 : 0.09; const id = i === 1 ? 'T01' : i === 8 ? 'X08' : 'T04', S = this.M.spots[id], b = this.M.ix.handR; this.g.updateMatrixWorld(true); _v3.copy(S.c).sub(this.M.B[b].p); _v3.y -= S.r * 0.9; _v3.applyMatrix4(this.B[b].matrixWorld); fx.sparks(_v3, 3, 3.2, C_WELD, 0.9, 0.22); }
   }
 }

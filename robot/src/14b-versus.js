@@ -97,7 +97,7 @@ const versus = {
     if (n && now - V.ko < (V.net ? 0.26 : 0.1)) return; const last = Math.max(...V.fall.filter((v) => v !== undefined)); this.settle(g, L.map((v, t) => (n ? v : V.fall[t] > last - 0.6) ? t : -1).filter((t) => t >= 0));
   },
   // 機体が1台倒れた
-  kill(g, m, o = {}) { const V = g.vs, k = o.src && o.src.owner || o.src; if (k && k.team !== m.team && V.n > 2) bark(k, 'k'); if (k && k.stat && k.team !== m.team) k.stat.ko++; if (V.end === null && V.n > 2) this.tell(g, (t, s) => (s.m === m ? '機体大破' : V.tag[m.no] + ' 撃破')); },
+  kill(g, m, o = {}) { const V = g.vs, k = o.src && o.src.owner || o.src; if (k && k.team !== m.team && V.n > 2) bark(k, 'k'); if (k && k.stat && k.team !== m.team) k.stat.ko++; if (V.end === null && V.n > 2) this.tell(g, (t, s) => (s.m === m ? '機体大破' : (V.tag[m.no] || m.tag || m.name) + ' 撃破')); },
   // 1本の決着。W：勝った組。2つ以上なら引き分けで、どれにも1本入る
   settle(g, W, time, win) {
     const V = g.vs; V.end = W.length === 1 ? W[0] : -1; V.live = false; if (win) V.win = win; else for (const t of W) V.win[t]++; for (const m of V.m) if (time || W.includes(m.team)) m.inv = 99; if (V.net && net.host) net.emit('E', V.round, W, time ? 1 : 0, V.win); g.slow = time ? 0 : 1.2; g.focus = null; if (Math.max(...V.win) >= V.need) audio.stop(1.6);

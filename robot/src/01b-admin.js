@@ -28,25 +28,38 @@ const admin = {
   // クラウドから届いた印を確かめて、この端末でも覚える
   take(h) { const ok = !!h && sha256('ok:' + h) === ADMIN_OK; if (!ok) { if (this.on) this.quit(true); return; } this.on = true; this.mem = h; try { localStorage.setItem(ADMIN_KEY, h); } catch (e) { /* 同上 */ } },
   quit(still) { this.on = false; this.mem = ''; Object.assign(this.ch, { god: false, ammo: false, ult: false, power: 1, speed: 1, time: 1 }); try { localStorage.removeItem(ADMIN_KEY); } catch (e) { /* 同上 */ } if (!still) save.store(); },
-  // 効くのは、1人で遊んでいる戦闘だけ。オンラインと2人対戦では効かない
-  get live() { return this.on && !!game.player && !game.duo && !(game.vs && (game.vs.net || game.vs.two)); },
+  // 1人のとき、CPUとの対戦、2人対戦、オンラインのどれでも効く。who：2人対戦で、だれに効かせるか（0 は両方）
+  who: 1, get live() { return this.on && !!game.player; },
+  mine() { return game.duo ? game.seats.filter((s, i) => !this.who || this.who === i + 1).map((s) => s.m) : [game.player]; },
+  holds(m) { return this.live && (game.duo ? !!m.seat && (!this.who || game.seats[this.who - 1].m === m) : m === game.player); },
+  get far() { return !!(game.vs && game.vs.net); },
   get god() { return this.ch.god && this.live; }, get fast() { return this.live ? this.ch.speed : 1; },
-  get busy() { return this.live && (this.ch.god || this.ch.ammo || this.ch.ult || this.ch.power !== 1 || this.ch.speed !== 1 || this.ch.time !== 1); },
+  get busy() { return this.live && (this.ch.god || this.ch.ammo || this.ch.ult || this.ch.power !== 1 || this.ch.speed !== 1 || this.ch.time !== 1 && !this.far); },
   // 戦闘の1コマごとに呼ぶ。時間の進み方を返す
   tick(dt) {
-    const P = game.player, C = this.ch; if (!P) return dt; if (P.dm0 === undefined) { if (!this.on) return dt; P.dm0 = P.dmgMul; } const v = this.live; P.dmgMul = P.dm0 * (v ? C.power : 1); if (!v || !P.alive) return dt;
-    if (C.ammo) { P.en = P.maxEn; P.heat = false; for (const A of P.arms) { A.n = A.W.ammo; A.dry = false; } if (P.pod) { P.podN = P.podX; P.podT = 0; } } if (C.ult && P.awake <= 0) P.gauge = 100; return game.cine ? dt : dt * C.time;
+    if (this.far) net.lords(); if (!game.player) return dt; const C = this.ch;
+    for (const P of game.duo ? game.seats.map((s) => s.m) : [game.player]) { if (!P) continue; if (P.dm0 === undefined) { if (!this.on) continue; P.dm0 = P.dmgMul; } const v = this.holds(P); P.dmgMul = P.dm0 * (v ? C.power : 1); if (!v || !P.alive) continue; if (C.ammo) { P.en = P.maxEn; P.heat = false; for (const A of P.arms) { A.n = A.W.ammo; A.dry = false; } if (P.pod) { P.podN = P.podX; P.podT = 0; } } if (C.ult && P.awake <= 0) P.gauge = 100; }
+    return !this.live || game.cine || this.far ? dt : dt * C.time;
   },
-  heal() { const P = game.player; if (!this.live || !P.alive) return false; P.hp = P.maxHp; P.bar = P.barMax; P.en = P.maxEn; P.heat = false; return true; },
-  kill() { const P = game.player; if (!this.live || game.over) return -1; let n = 0; for (const e of [...game.ents]) if (e.alive && e.team !== P.team) { e.minHp = 0; e.hp = 0; e.die({ src: P }); n++; } return n; },
+  heal() { if (!this.live) return false; const L = this.mine().filter((P) => P && P.alive); for (const P of L) { P.hp = P.maxHp; P.bar = P.barMax; P.en = P.maxEn; P.heat = false; } return L.length > 0; },
+  // 敵を全部倒す。オンラインでは、相手の端末に署名付きで知らせて、そこで倒れてもらう
+  kill() {
+    const P = this.mine()[0], V = game.vs; if (!this.live || game.over || !P || V && (!V.live || V.end !== null)) return -1; const L = game.ents.filter((e) => e.alive && e.team !== P.team); if (this.far) { if (!seal.can) return -1; const r = V.round; net.herald(true).then(() => { net.emit('X', r); net.smite(P, r); net.pump(true); }); return L.length; }
+    for (const e of L) { e.minHp = 0; e.hp = 0; e.die({ src: P }); } return L.length;
+  },
   // 作戦を成功で終える。対戦では、相手を全部倒して1本取る
   win() { if (!this.live || game.over || game.mission.train || game.mission.survival) return false; if (game.vs) return this.kill() > 0; this.kill(); game.script = game.until = null; game.over = 'win'; game.overT = 2.2; hud.boss(null); hud.note('作戦成功'); audio.play('win'); setTimeout(() => bark(game.player, 'win'), 700); return true; },
   // 機体を呼び出す。v は機体か 'boss'（巨大要塞）、foe は敵か味方か。できないときは理由を返す
   summon(v, foe) {
-    const P = game.player; if (!this.live || game.vs) return '作戦か試し撃ちの戦闘中に使える'; if (!P.alive || game.over) return 'いまは呼べない'; if (game.ents.filter((e) => e.alive).length > 11) return 'これ以上は呼べない。先に敵を倒す';
-    if (v === 'boss') { if (!foe) return '巨大要塞は、敵としてだけ呼べる'; if (game.ents.some((e) => e.kind === 'boss')) return '巨大要塞は、もういる'; game.bossIn(); return ''; }
+    const P = this.live && this.mine()[0]; if (!P) return '戦闘中に使える'; if (this.far) return 'オンラインの対戦では、機体を呼べない'; if (!P.alive || game.over) return 'いまは呼べない'; if (game.ents.filter((e) => e.alive).length > 11) return 'これ以上は呼べない。先に敵を倒す';
+    if (game.vs) return this.join(v, foe, P); if (v === 'boss') { if (!foe) return '巨大要塞は、敵としてだけ呼べる'; if (game.ents.some((e) => e.kind === 'boss')) return '巨大要塞は、もういる'; game.bossIn(); return ''; }
     const own = foe ? game.foe : game.side, sd = vehsOf(own, true).includes(v) ? own : own === 'republic' ? 'empire' : 'republic', q = game.free(P.pos.x, P.pos.z, foe ? 70 : 24, foe ? 110 : 42, game.camYaw + (foe ? 0 : 1.6), 0.9), king = v === 'u15'; if (king) { game.king(foe ? 1 : 0, q); return ''; }
     const m = game.spawn('ace', sd, foe ? 1 : 0, q.x, q.z, { veh: v, kit: MODS[v] ? randKit(v) : undefined, hp: foe ? 1100 : 900 }); m.sub = true; m.dmgMul *= foe ? 0.5 : 1.4; if (!foe) m.tag = '味方の' + m.name; return '';
+  },
+  // 1台の対戦に呼ぶ。敵は、残っているほかの組に入る。次の1本が始まると帰る
+  join(v, foe, P) {
+    const V = game.vs, T = V.m.filter((m) => m.alive && m.team !== P.team).map((m) => m.team); if (v === 'boss') return '巨大要塞は、対戦では呼べない'; if (!V.live || V.end !== null || foe && !T.length) return 'いまは呼べない'; const sd = vehsOf(P.side, true).includes(v) ? P.side : P.side === 'republic' ? 'empire' : 'republic', q = game.free(P.pos.x, P.pos.z, foe ? 60 : 22, foe ? 95 : 40, game.camYaw + (foe ? 0 : 1.6), 0.9);
+    const m = game.spawn('ace', sd, foe ? T[0] : P.team, q.x, q.z, { veh: v, pl: v === 'u15' ? KING : undefined, kit: MODS[v] ? randKit(v) : undefined, hp: 1600 }); m.sub = true; m.dmgMul *= 0.6; m.tag = (foe ? '呼ばれた' : '味方の') + m.name; return '';
   },
   // 記録
   coin(n) { save.money = clamp(Math.round(save.money + n), 0, 9999999); save.store(); return save.money; },
