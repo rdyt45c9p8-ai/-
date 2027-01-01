@@ -30,5 +30,6 @@ Object.assign(ui, {
     for (const b of T.children) b.setAttribute('aria-selected', +b.dataset.st === i); const g = this.stG && GEAR_N[this.stG]; $('stName').textContent = g ? g[0] : P.n; $('stText').textContent = g ? g[1] + '。' : P.d;
     if (!same) { L.dataset.who = i; L.replaceChildren(...P.gear.map((id) => { const b = el('button', 'st-g', GEAR_N[id][0]); b.type = 'button'; b.dataset.gear = id; b.addEventListener('click', () => { this.stG = this.stG === id ? '' : id; audio.sfx('ui'); this.staff(); }); return b; })); L.scrollTop = 0; } else L.scrollTop = y;
     for (const b of L.children) b.setAttribute('aria-pressed', b.dataset.gear === this.stG);
+    const pk = $('stPick'), on = save.mech === i; $('stPerk').textContent = '担当にすると、' + PERK[i] + '。対戦では効かない。'; pk.textContent = on ? 'いまの担当' : 'この人を担当にする'; pk.setAttribute('aria-pressed', on); pk.onclick = () => { save.mech = i; save.store(); audio.sfx('ui'); this.staff(); };
   },
 });

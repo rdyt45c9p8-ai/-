@@ -17,6 +17,8 @@ class Mech {
     this.pos = V3(x, game.stage.h(x, z), z); this.vel = V3(); this.yaw = o.yaw || 0; this.ctrl = {}; this.resetCtrl();
     const L = LEVEL[game.lv], V = (this.vs = o.vs || null); this.dmgMul = V ? V.dmg : this.team === 0 ? (this.player ? 1 : 0.45) : L.dmg; const U = this.player && !V ? save.up : null;
     this.maxHp = Math.round((o.hp || K.hp) * (V ? V.hp : U ? 1 + U.armor * 0.12 : team === 1 ? L.hp : 1) * this.mod.hp); this.hp = this.maxHp; this.barMax = this.bar = this.maxHp * this.mod.barrier; this.maxEn = 100 * (U ? 1 + U.gen * 0.12 : 1) * this.mod.en; this.en = this.maxEn; this.fireMul = (U ? 1 + U.fire * 0.1 : 1) * (this.mod.fire || 1) * (this.ace && VEH[this.veh].fk || 1); this.bladeMul = (U ? 1 + U.blade * 0.12 : 1) * (this.mod.slash || 1);
+    // 担当の整備士の効果。対戦では効かない
+    this.pg = 1; this.pr = 1; if (U) { const k = save.mech; if (k === 0) this.pg = 1.25; else if (k === 1) { this.maxHp = Math.round(this.maxHp * 1.15); this.hp = this.maxHp; this.barMax = this.bar = this.maxHp * this.mod.barrier; } else if (k === 2) { this.pr = 1.25; this.maxEn *= 1.1; this.en = this.maxEn; } else this.dmgMul *= 1.12; }
     this.alive = true; this.state = 'move'; this.t = 0; this.st = 0; this.ground = true; this.inv = 0; this.poise = 0; this.flashV = 0; this.recoil = 0; this.landV = 0; this.jolt = 0; this.gauge = 0; this.awake = 0; this.enWait = 0; this.heat = false; this.fireCd = 0; this.ramCd = 0; this.burnT = 0; this.snare = 0; this.setupArms(); this.aimHold = 0; this.boosting = false; this.guard = false; this.gT = 9; this.combo = 0; this.hitSet = new Set(); this.drones = []; this.wantAlt = 27; this.climbT = 0; this.dashDir = V3();
     this.aim = V3(x, 10, z + 50); this.part = { owner: this, pos: V3(), r: K.r, main: true, alive: true }; this.parts = [this.part]; this.muz = V3(); this.syncPart(); this.ribbon = null; this.stun = 0;
     if (K.fixed) this.ob = game.stage.addOb({ x, z, y: this.pos.y, hw: K.prop ? K.r * 0.82 : 6, hd: K.prop ? K.r * 0.82 : 6, h: K.prop ? Math.min(26, K.h * 0.8) : 10, hp: 1e9, round: true });
@@ -77,7 +79,7 @@ class Mech {
     // 壊れかけは、火花と煙を出し続ける
     if (k < 0.35 && !(this.smokeU > this.t)) { this.smokeU = this.t + 0.16 + k * 0.5; fx.sparks(this.center, 4, 24, C_FIRE, 2.4); fx.dust(this.center, 0.35, '#2a2626'); }
   }
-  gain(v) { if (this.ace && !this.sub && this.awake <= 0) this.gauge = Math.min(100, this.gauge + v * this.mod.gauge); }
+  gain(v) { if (this.ace && !this.sub && this.awake <= 0) this.gauge = Math.min(100, this.gauge + v * this.mod.gauge * (this.pg || 1)); }
   stagger(t, from, push = 0) { if (this.net || this.K.fixed || !this.alive || this.state === 'ult') return; this.poise = 0; this.stun = t; if (this.vs) this.firm = t + 1.5; this.set('stagger'); this.boosting = false; if (from && push) { const a = Math.atan2(this.pos.x - from.x, this.pos.z - from.z); this.vel.x += Math.sin(a) * push; this.vel.z += Math.cos(a) * push; } }
   launch(p, px, pz) { if (this.net || this.K.fixed) return; if (this.kind === 'heavy' || this.K.heavy) return this.stagger(this.K.heavy ? 0.8 : 1.3, null); const l = hyp(px, pz) || 1; this.poise = 0; this.set('fly'); this.ground = false; this.pos.y += 1; this.vel.set((-px / l) * p, 22 + p * 0.12, (-pz / l) * p); }
   overheat() { this.en = 0; this.heat = true; this.boosting = false; this.guard = false; if (this.player) { audio.sfx('overheat'); this.hud.note('オーバーヒート'); } }
@@ -128,7 +130,7 @@ class Mech {
     if (!this.alive || this.gone) return;
     this.boosting = bst;
     // エネルギー回復
-    if (!bst && this.enWait <= 0 && !this.guard) { this.en = Math.min(this.maxEn, this.en + (this.ground || K.fly ? 42 : 6) * M.regen * sp * dt); if (this.heat && this.en > this.maxEn * 0.45) this.heat = false; }
+    if (!bst && this.enWait <= 0 && !this.guard) { this.en = Math.min(this.maxEn, this.en + (this.ground || K.fly ? 42 : 6) * M.regen * (this.pr || 1) * sp * dt); if (this.heat && this.en > this.maxEn * 0.45) this.heat = false; }
     // 移動と衝突
     if (this.net) this.netMove(dt); else if (this.state !== 'drop' && this.state !== 'ult') {
       const vy0 = this.vel.y; this.pos.x += this.vel.x * dt; this.pos.z += this.vel.z * dt; this.pos.y += this.vel.y * dt; const R = hyp(this.pos.x, this.pos.z); if (R > S.R) { this.pos.x *= S.R / R; this.pos.z *= S.R / R; if (this.player) this.hud.edge = 1; }
