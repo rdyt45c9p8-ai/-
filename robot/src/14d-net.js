@@ -1,7 +1,7 @@
 // ───────── オンライン対戦：部屋、席、戦いのそろえ方 ─────────
 // 自分の機体は自分の端末で動かし、ほかの人の機体は届いた位置と「撃った」「斬った」などの合図で動かす。CPU の機体は、部屋を作った人の端末が動かす。
 // 当たったかどうかは、受ける機体を動かしている端末で決める（自分の画面でよけた弾には当たらない）。勝ち負けと時間は、部屋を作った人が決める。
-const NET_V = 11, NOHUD = new Proxy({}, { get: () => () => {} });
+const NET_V = 12, NOHUD = new Proxy({}, { get: () => () => {} });
 const NST = ['move', 'dash', 'lunge', 'slash', 'cannon', 'stagger', 'fly', 'down', 'rise', 'awaken', 'ult', 'drop', 'dead'];
 const NF = { boost: 1, ground: 2, guard: 4, tgt: 8, decoy: 16, rel: 32, hidden: 64, jump: 128 };
 const num = (v, a, b, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? clamp(v, a, b) : d), r1 = (v) => Math.round(v * 10) / 10, r2 = (v) => Math.round(v * 100) / 100;
@@ -64,7 +64,7 @@ const net = {
   emit(...a) { if (this.link) this.out.push({ id: ++this.eid, t: performance.now(), a, z: JSON.stringify(a).length + 8 }); },
   unread(e) { return this.P.some((q) => q && q.ack < e.id); },
   // 部屋の決まり。CPU の機体は、作った人が選んだもの
-  rules() { const C = save.vs, n = this.seat.length > 2 ? this.seat.filter((p) => p < 0).length : 0; return [C.stage, C.need, C.time, C.form, C.lv, C.hc ? 1 : 0, this.seat, Array.from({ length: n }, (_, k) => packOwn(versus.own(k + 1)))]; },
+  rules() { const C = save.vs, n = this.seat.length > 2 ? this.seat.filter((p) => p < 0).length : 0; return [C.stage, C.need, C.time, C.form, C.lv, C.hc ? 1 : 0, this.seat, Array.from({ length: n }, (_, k) => packOwn(versus.own(k + 1))), C.ck ? 1 : 0]; },
   pump(now) {
     const t = performance.now(); if (!this.link || this.phase === 'opening' || !now && t - this.sent < this.link.rate) return; this.sent = t; const V = game.vs, o = { v: NET_V, n: ++this.n, a: this.P.map((q) => (q ? q.got : 0)), f: this.f, k: this.ok ? 1 : 0 }; if (this.host) o.g = this.gen.map((g, i) => (!i || this.P[i] ? g : 0));
     if (!this.playing) { o.i = save.id; o.l = packOwn(versus.own(0)); if (this.host) o.r = this.rules(); } this.out = this.out.filter((e) => !('fcu'.includes(e.a[0]) ? t - e.t > 800 : e.a[0] === 'h' && t - e.t > 4000)); let len = 0; o.e = []; for (const e of this.out) { len += e.z; if (o.e.length && len > 1900) break; o.e.push([e.id, ...e.a]); }
@@ -88,7 +88,7 @@ const net = {
   // 部屋を作った人が決めた、形式、ルール、席
   openRule(r) {
     if (!Array.isArray(r) || typeof r[3] !== 'string' || !Object.hasOwn(FORMS, r[3])) return; const n = FORMS[r[3]].t.length, S = Array.isArray(r[6]) ? r[6].slice(0, n).map((p) => num(p, -1, SEATS - 1, -1) | 0) : []; while (S.length < n) S.push(-1);
-    this.rule = { stage: VS_STAGES.includes(r[0]) ? r[0] : '', need: num(r[1], 1, 3, 2) | 0, time: [0, 60, 90].includes(r[2]) ? r[2] : 90, form: r[3], lv: num(r[4], 0, 2, 1) | 0, hc: r[5] === 1, seat: S, cpu: Array.isArray(r[7]) ? r[7].slice(0, SEATS).map((l) => this.look(l)) : [] };
+    this.rule = { stage: VS_STAGES.includes(r[0]) ? r[0] : '', need: num(r[1], 1, 3, 2) | 0, time: [0, 60, 90].includes(r[2]) ? r[2] : 90, form: r[3], lv: num(r[4], 0, 4, 1) | 0, ck: r[8] === 1 ? 1 : 0, hc: r[5] === 1, seat: S, cpu: Array.isArray(r[7]) ? r[7].slice(0, SEATS).map((l) => this.look(l)) : [] };
   },
   look(l) { if (!Array.isArray(l)) return null; const [side, veh, paint, k, x, pl] = l; if (side !== 'republic' && side !== 'empire' || !vehsOf(side, true).includes(veh) || !Array.isArray(k)) return null; return { side, veh, paint: num(paint, 0, paintsOf(side, veh).length - 1) | 0, kit: fixKit({ o: k[0], a: k[1], s: k[2], b: k[3], w: k.slice(4, 4 + GUNMAX) }), ...openLook(x), pl: crewOk(side, pl) ? pl : crewOf(side)[0] }; },
   // 届いた位置などを相手の機体に入れる

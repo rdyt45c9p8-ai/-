@@ -15,7 +15,7 @@ const fixLook = (q) => { const o = { ...LOOK0, c: {} }; if (!q || typeof q !== '
 const fixMark = (q) => { const o = { ...MARK0 }; if (!q || typeof q !== 'object') return o; o.d = typeof q.d === 'string' && /^[0-9a-f]{36}$/.test(q.d) && /[1-9a-f]/.test(q.d) ? q.d : ''; o.i = q.i === OWN && o.d ? OWN : q.i === OWN ? 0 : whole(q.i, 0, MARKS.length); if (isHex(q.c)) o.c = q.c; if (isHex(q.kc)) o.kc = q.kc; o.k = whole(q.k, 0, BACKS.length - 1); o.n = whole(q.n, -1, 99, -1); o.at = whole(q.at, 0, 2); return o; };
 const fixTune = (q) => [0, 1, 2].map((i) => whole(Array.isArray(q) ? q[i] : 0, -2, 2, 0));
 // 部品の数（その機体の5種＋カタログ）。w は、付けている武器の番号を並べたもの（数は機体ごとに違う）。null はもとの組み合わせ
-const KITN = { o: 11, a: 18, s: 18, b: 12, w: 18 }, GUNMAX = 6;
+const KITN = { o: 21, a: 28, s: 28, b: 22, w: 28 }, GUNMAX = 6;
 const fixKit = (q) => {
   const o = {}; for (const g of 'oasb') o[g] = q && q[g] >= 0 && q[g] < KITN[g] ? q[g] | 0 : 0; const w = q && Array.isArray(q.w) && q.w.length > 0 && q.w.length <= GUNMAX && q.w.every((i) => i >= 0 && i < KITN.w) ? q.w.map((i) => i | 0) : null; o.w = w && new Set(w).size === w.length ? w : null; return o;
 };

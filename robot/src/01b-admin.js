@@ -63,13 +63,13 @@ const admin = {
   // 1台の対戦に呼ぶ。敵は、残っているほかの組に入る。次の1本が始まると帰る
   join(v, foe, P) {
     const V = game.vs, T = V.m.filter((m) => m.alive && m.team !== P.team).map((m) => m.team); if (v === 'boss') return '巨大要塞は、対戦では呼べない'; if (!V.live || V.end !== null || foe && !T.length) return 'いまは呼べない'; const sd = vehsOf(P.side, true).includes(v) ? P.side : P.side === 'republic' ? 'empire' : 'republic', q = game.free(P.pos.x, P.pos.z, foe ? 60 : 22, foe ? 95 : 40, game.camYaw + (foe ? 0 : 1.6), 0.9);
-    const m = game.spawn('ace', sd, foe ? T[0] : P.team, q.x, q.z, { veh: v, pl: v === 'u15' ? KING : undefined, kit: MODS[v] ? randKit(v) : undefined, hp: 1600 }); m.sub = true; m.dmgMul *= 0.6; m.tag = (foe ? '呼ばれた' : '味方の') + m.name; return '';
+    const m = game.spawn('ace', sd, foe ? T[0] : P.team, q.x, q.z, { veh: v, pl: LORDS.includes(v) ? KING : undefined, kit: MODS[v] ? randKit(v) : undefined, hp: 1600 }); m.sub = true; m.dmgMul *= 0.6; m.tag = (foe ? '呼ばれた' : '味方の') + m.name; return '';
   },
   // 記録
   coin(n) { save.money = clamp(Math.round(save.money + n), 0, 9999999); save.store(); return save.money; },
   train() { for (const p in PILOT) if (PILOT[p]) save.train[p] = Array(6).fill(TR_MAX); save.store(); },
   upgrade() { for (const k in save.up) save.up[k] = 5; save.store(); },
   open() { for (const k in save.cleared) save.cleared[k] = CAMP; save.store(); },
-  ride() { save.veh = 'u15'; save.crew[save.side + '-u15'] = KING; save.store(); },
+  ride(v = 'u15') { save.veh = v; save.crew[save.side + '-' + v] = KING; save.store(); },
 };
 admin.load();

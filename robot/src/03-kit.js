@@ -186,8 +186,8 @@ class MechKit {
         a.fromArray(q, i * 3); b.fromArray(q, i * 3 + 3).sub(a); c.fromArray(q, i * 3 + 6).sub(a); b.cross(c).normalize();
         for (let j = 0; j < 3; j++) nn.push(b.x, b.y, b.z);
       }
-      for (let i = 0; i < cnt; i += 3) { const cx = Math.floor(((g.u[i * 2] + g.u[i * 2 + 2] + g.u[i * 2 + 4]) / 3) * 4) + (Math.floor((1 - (g.u[i * 2 + 1] + g.u[i * 2 + 3] + g.u[i * 2 + 5]) / 3) * 4) << 2); PT.push('ghwkOPCR'.includes(part.color) || [3, 6, 9, 10, 11].includes(cx) ? 0 : area[part.color] === undefined || cx === 5 ? 1 : 2); if (area[part.color] !== undefined && !/^gu[nl]_/.test(part.bone)) { a.fromArray(q, i * 3); b.fromArray(q, i * 3 + 3).sub(a); c.fromArray(q, i * 3 + 6).sub(a); area[part.color] += b.cross(c).length(); } }
-      const base = col(pal[part.color] || '#ff00ff'), glow = 'ghwOPCR'.includes(part.color) ? 1 : 0;
+      for (let i = 0; i < cnt; i += 3) { const cx = Math.floor(((g.u[i * 2] + g.u[i * 2 + 2] + g.u[i * 2 + 4]) / 3) * 4) + (Math.floor((1 - (g.u[i * 2 + 1] + g.u[i * 2 + 3] + g.u[i * 2 + 5]) / 3) * 4) << 2); PT.push('ghwkOPCRLN'.includes(part.color) || [3, 6, 9, 10, 11].includes(cx) ? 0 : area[part.color] === undefined || cx === 5 ? 1 : 2); if (area[part.color] !== undefined && !/^gu[nl]_/.test(part.bone)) { a.fromArray(q, i * 3); b.fromArray(q, i * 3 + 3).sub(a); c.fromArray(q, i * 3 + 6).sub(a); area[part.color] += b.cross(c).length(); } }
+      const base = col(pal[part.color] || '#ff00ff'), glow = 'ghwOPCRLN'.includes(part.color) ? 1 : 0;
       const L = per[part.bone] || (per[part.bone] = { p: [], n: [], u: [], c: [], g: [] });
       for (let i = 0; i < cnt; i++) {
         const k = part.m ? i - (i % 3) + [0, 2, 1][i % 3] : i, cc = base, gv = glow || (g.e[k] ? -1 : 0);

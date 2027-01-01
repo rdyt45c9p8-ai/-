@@ -6,7 +6,9 @@ const KIND = {
   flyer: { hp: 230, walk: 40, boost: 70, r: 4.4, h: 12, turn: 3.6, poise: 45, scale: 1, score: 160, fly: true },
   turret: { hp: 720, walk: 0, boost: 0, r: 7, h: 17, turn: 1.1, poise: 1e9, scale: 1, score: 300, fixed: true },
 };
-const LEVEL = [{ name: 'やさしい', dmg: 0.5, hp: 0.85, atk: 0.7 }, { name: 'ふつう', dmg: 0.85, hp: 1, atk: 0.95 }, { name: 'むずかしい', dmg: 1.4, hp: 1.2, atk: 1.35 }];
+const LEVEL = [{ name: 'やさしい', dmg: 0.5, hp: 0.85, atk: 0.7 }, { name: 'ふつう', dmg: 0.85, hp: 1, atk: 0.95 }, { name: 'むずかしい', dmg: 1.4, hp: 1.2, atk: 1.35 },
+  // ここから下は、対戦のCPUだけ
+  { name: 'めっちゃ強い', dmg: 1.8, hp: 1.3, atk: 1.9 }, { name: '最強', dmg: 2.2, hp: 1.6, atk: 2.6 }];
 
 class Mech {
   constructor(kind, side, team, x, z, o = {}) {
@@ -173,7 +175,7 @@ class Mech {
   strike(e, part, Q) {
     // 刃どうしがぶつかったらつばぜり合い
     if (e.state === 'slash' && e.seq && Math.abs(angDiff(e.yaw, this.yaw + PI)) < 1 && e.st < e.seq.hit[1] && (e.player || this.player)) { _v3.addVectors(this.center, e.center).multiplyScalar(0.5); audio.sfx('clash', _v3); fx.hit(_v3, C_WHITE, 2.4); fx.sparks(_v3, 40, 70, C_FIRE, 3); for (const [a, b] of [[this, e], [e, this]]) a.stagger(0.34, b.pos, 52); game.hitstop(0.13); game.shake(0.8); game.pop('激突', _v3, '#ffffff', 1.3); return; }
-    const W = this.mw, base = this.man ? (W ? W.dmg * (W.back && this.sneak ? W.back : 1) : 105 * this.mod.melee) : this.ace ? 135 : this.kind === 'elite' ? 85 : 62, d = base * Q.dmg * this.bladeMul * this.dmgMul * (this.awake > 0 ? 1.35 : 1), r = e.damage(d, { src: this, from: this.pos, type: 'melee', st: (Q.heavy ? 200 : this.ace ? 75 : 45) * (W ? 1 : this.mod.mst), push: Q.push * 0.6 * (this.mod.ram && !W ? 2 : 1), launch: Q.heavy || this.mod.ram && !W && this.combo === 1 ? Math.max(38, Q.push) : 0, part, crit: Q.heavy || !!(W && W.back && this.sneak), pierce: W ? !!W.pm : !!this.mod.pm, mark: W ? 0 : this.mod.mmark }); this.sneak = false; if (r === -1 || r === 0) return; if (W && W.burn && e.ignite) e.ignite(this, W.burn); if (!W) { if (this.mod.vib) this.vibrate(e, d); if (this.mod.arc) this.arcTo(e, part, d); }
+    const W = this.mw, base = this.man ? (W ? W.dmg * (W.back && this.sneak ? W.back : 1) : 105 * this.mod.melee) : this.ace ? 135 : this.kind === 'elite' ? 85 : 62, d = base * Q.dmg * (Q.heavy && !W ? this.mod.fin : 1) * this.bladeMul * this.dmgMul * (this.awake > 0 ? 1.35 : 1), r = e.damage(d, { src: this, from: this.pos, type: 'melee', st: (Q.heavy ? 200 : this.ace ? 75 : 45) * (W ? 1 : this.mod.mst), push: Q.push * 0.6 * (this.mod.ram && !W ? 2 : 1), launch: Q.heavy || this.mod.ram && !W && this.combo === 1 ? Math.max(38, Q.push) : 0, part, crit: Q.heavy || !!(W && W.back && this.sneak), pierce: W ? !!W.pm : !!this.mod.pm, mark: W ? 0 : this.mod.mmark }); this.sneak = false; if (r === -1 || r === 0) return; if (W && W.burn && e.ignite) e.ignite(this, W.burn); if (!W) { if (this.mod.vib) this.vibrate(e, d); if (this.mod.arc) this.arcTo(e, part, d); }
     _v3.lerpVectors(this.center, part.pos, 0.72); fx.hit(_v3, this.beamC, Q.heavy ? 1.8 : 1.2); fx.sparks(_v3, Q.heavy ? 34 : 20, 58, C_FIRE, 3); audio.sfx('slash', _v3); const a = Math.atan2(part.pos.x - this.pos.x, part.pos.z - this.pos.z); void a; if (this.player) { game.hitstop(Q.heavy ? 0.13 : 0.075); game.shake(Q.heavy ? 0.75 : 0.4, this); }
   }
   // ── リミッター解除と必殺技 ──
