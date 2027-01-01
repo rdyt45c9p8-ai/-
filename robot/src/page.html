@@ -220,7 +220,7 @@
     <label>ボタンの高さ<input type="range" id="o-bup" min="0" max="10"><output id="v-bup"></output></label>
     <label>左右を入れ替える（左手で撃つ）<input type="checkbox" id="o-lefty"></label>
     <label id="rumbleRow" hidden>コントローラーの振動<input type="checkbox" id="o-rumble"></label>
-    <button type="button" class="c-row" data-go="gift">贈り物とあなたのID<span id="gfMini"></span></button>
+    <button type="button" class="c-row" data-go="gift">贈り物<span id="gfMini"></span></button>
     <button type="button" class="c-row" data-go="cloud">クラウド保存<span id="ccMini"></span></button>
     <button class="go" data-go="over-back">閉じる</button></div>
 </section>
@@ -243,12 +243,14 @@
 
 <section class="screen panel" id="s-gift">
   <div class="sheet scroll"><h2>贈り物</h2>
-    <div id="gfBox" hidden><p id="gfFrom">管理者からの贈り物が届いた。</p><ul id="gfList"></ul><button type="button" class="go" id="gfTake">受け取る</button></div>
-    <h3>あなたのID</h3><p class="c-code" id="gfId"></p><p class="a-note">管理者から贈り物をもらうときに、このIDを伝える。</p>
-    <div class="c-two"><button type="button" class="c-sub" id="gfCopy">IDをコピー</button></div>
-    <form id="gfF" autocomplete="off"><h3>贈り物のコードを使う</h3><input type="text" class="cmd" id="gfT" aria-label="贈り物のコード" placeholder="リンクかコードを貼り付ける" maxlength="2400" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
-      <div class="c-two"><button type="button" class="go" id="gfPaste">貼り付けて開く</button><button type="submit" class="c-sub">開く</button></div></form>
+    <div id="gfBox" hidden><p id="gfFrom">管理者から贈り物が届いた</p><ul id="gfList"></ul><button type="button" class="go" id="gfTake">受け取る</button></div>
     <p id="gfMsg" role="status"></p>
+    <div class="c-two" id="gfDone" hidden><button type="button" class="go" id="gfSee">格納庫で見る</button><button type="button" class="c-sub" id="gfLobby">ロビーへ</button></div>
+    <div id="gfRest"><p class="a-note">贈り物のリンクをもらったら、そのリンクを開くだけで、ここに中身が出る。</p>
+    <h3>あなたのID</h3><p class="c-code" id="gfId"></p><p class="a-note">管理者にIDを聞かれたら、これを送る。</p>
+    <div class="c-two"><button type="button" class="c-sub" id="gfCopy">IDをコピー</button></div>
+    <form id="gfF" autocomplete="off"><h3>リンクを開けないとき</h3><input type="text" class="cmd" id="gfT" aria-label="贈り物のリンク" placeholder="リンクを貼り付ける" maxlength="2400" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+      <div class="c-two"><button type="button" class="go" id="gfPaste">貼り付けて開く</button><button type="submit" class="c-sub">開く</button></div></form></div>
     <div class="m-btn"><button type="button" data-go="cloud-back">戻る</button></div></div>
 </section>
 

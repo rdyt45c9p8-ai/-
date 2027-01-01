@@ -11,19 +11,22 @@ const seal = {
 };
 const ID_ABC = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ', newId = (n) => { const b = new Uint8Array(n); if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(b); else for (let i = 0; i < n; i++) b[i] = Math.random() * 256; return [...b].map((v) => ID_ABC[v & 31]).join(''); };
 const idShow = (t) => t.replace(/^(.{4})(?=.)/, '$1-'), idOf = (t) => { const c = String(t || '').normalize('NFKC').toUpperCase().replace(/[^0-9A-Z]/g, ''); return /^[2-9A-HJ-NP-Z]{8}$/.test(c) ? c : ''; };
-const SETMAX = 16;
+const SETMAX = 16, ANY = '*', GDAYS = 3;
 // ソブリンと専用パイロットを使えるか。管理者か、もらった人
 const lordV = () => admin.on || save.lord.includes('u15'), lordP = () => admin.on || save.lord.includes('p15');
+const noExt = (q) => q.replace(/[?&]openExternalBrowser=1/, '').replace(/^&/, '?');
 const gift = {
   offer: '',
   // 中身：c コイン、b 1 ソブリン、2 レグルス、4 養成、8 強化、16 作戦、set 組み立てた機体
-  async make(to, g) { const body = b64u(new TextEncoder().encode(JSON.stringify([1, to, newId(10), g.c || 0, g.b || 0, ...(g.set || g.own && g.own.length ? [g.set || 0] : []), ...(g.own && g.own.length ? [g.own] : [])]))), s = await seal.sign('gift:' + body); return s ? body + '.' + s : ''; },
-  link(c) { return (cloud.home ? location.origin + '/' : location.hostname.endsWith('.github.io') ? location.origin + location.pathname : WEB_PAGE) + '#gift=' + c; },
+  // to が ANY のときは、だれでも1人1回、GDAYS 日のあいだ受け取れる
+  async make(to, g) { const any = to === ANY, body = b64u(new TextEncoder().encode(JSON.stringify([1, to, newId(10), g.c || 0, g.b || 0, ...(any ? [g.set || 0, g.own || [], Math.floor(Date.now() / 1000) + GDAYS * 86400] : [...(g.set || g.own && g.own.length ? [g.set || 0] : []), ...(g.own && g.own.length ? [g.own] : [])])]))), s = await seal.sign('gift:' + body); return s ? body + '.' + s : ''; },
+  // openExternalBrowser は、LINEの中ではなく、いつものブラウザで開かせる印。中で開くと、記録が別になる
+  link(c) { return (cloud.home ? location.origin + '/' : location.hostname.endsWith('.github.io') ? location.origin + location.pathname : WEB_PAGE) + '?openExternalBrowser=1#gift=' + c; },
   parse(t) { const m = /([\w-]{20,2000}\.[\w-]{86})/.exec(String(t || '').replace(/\s+/g, '').replace(/^.*#gift=/, '')); return m ? m[1] : ''; },
   // コードを調べる。受け取れないときは err に理由を入れる
   async read(t) {
     const c = this.parse(t); if (!c) return { err: '贈り物のコードではない。リンクかコードを、もう一度コピーして貼り付ける。' }; if (!seal.can) return { err: 'このページでは確かめられない。アドレスが https で始まるページで開く。' }; const [body, s] = c.split('.'); if (!(await seal.ok('gift:' + body, s))) return { err: 'このコードは正しくない。途中で切れているか、書き換えられている。' };
-    let d; try { d = JSON.parse(new TextDecoder().decode(ub64(body))); } catch (e) { return { err: 'このコードは読めない。' }; } if (!Array.isArray(d) || d[0] !== 1) return { err: 'このコードは、新しい版のもの。ページを開き直す。' }; const [, to, no, coin, bits, set, more] = d; if (to !== save.id) return { err: `これは、ID ${idShow(String(to))} の人への贈り物。あなたのIDは ${idShow(save.id)}。` }; if (save.gifts.includes(no)) return { err: 'この贈り物は、もう受け取った。' };
+    let d; try { d = JSON.parse(new TextDecoder().decode(ub64(body))); } catch (e) { return { err: 'このコードは読めない。' }; } if (!Array.isArray(d) || d[0] !== 1) return { err: 'このコードは、新しい版のもの。ページを開き直す。' }; const [, to, no, coin, bits, set, more, end] = d; if (to === ANY) { if (!(end * 1000 > Date.now())) return { err: `この贈り物は、${GDAYS}日の期限が切れた。送った人に、もう一度送ってもらう。` }; } else if (to !== save.id) return { err: `これは、ID ${idShow(String(to))} の人への贈り物。あなたのIDは ${idShow(save.id)}。` }; if (save.gifts.includes(no)) return { err: 'この贈り物は、もう受け取った。' };
     const g = { no, c: clamp(Math.round(+coin) || 0, 0, 9999999), b: bits & 63, set: set ? net.look(set) : null, own: Array.isArray(more) ? more.filter((k) => shop.all().includes(k)).slice(0, 20) : [] }; if (set && !g.set) return { err: 'この機体は、新しい版のもの。ページを開き直す。' }; if (g.set && g.set.veh === 'u15') g.b |= 1; return { g };
   },
   list(g) { return [g.c && `${g.c.toLocaleString('ja-JP')}コイン`, g.set ? `${vehName(g.set.side, g.set.veh)}（部品と色をそろえた機体）` : g.b & 1 && 'ソブリン（管理者の専用機）', g.b & 2 && `${PILOT[KING].name}（専用パイロット）`, g.b & 4 && 'パイロット全員の養成が最大', g.b & 8 && '機体の強化が最大', g.b & 16 && '作戦が全部選べる', g.b & 32 && '機体、部品、整備士を全部', ...g.own.map((k) => shop.name(k) + (shop.kind(k) === 'crew' ? '（整備士）' : ''))].filter(Boolean); },
@@ -33,4 +36,4 @@ const gift = {
   },
 };
 if (!save.id) save.id = newId(8);
-if (/^#gift=/.test(location.hash)) { gift.offer = location.hash; history.replaceState(null, '', location.pathname + location.search); }
+if (/^#gift=/.test(location.hash)) { gift.offer = location.hash; history.replaceState(null, '', location.pathname + noExt(location.search)); }
