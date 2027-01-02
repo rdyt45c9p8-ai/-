@@ -14,8 +14,8 @@ const cells = JSON.parse(readFileSync(join(root, 'blueprints', 'cells.json'), 'u
 for (const k in cells) cells[k].i = 'data:image/webp;base64,' + readFileSync(join(root, 'blueprints', k + '.webp')).toString('base64');
 // 共通アタッチメントの絵（blueprints/shared.cjs で、ゲームの形から作る）。横に10個、縦に 武器、肩、背中、腕、頭
 cells.sha = { W: 1800, H: 520, i: 'data:image/webp;base64,' + readFileSync(join(root, 'blueprints', 'shared.webp')).toString('base64') }; ['w', 's', 'b', 'a', 'o'].forEach((g, y) => { cells.sha[g] = Array.from({ length: 10 }, (_, x) => [x * 180, y * 104, 180, 104]); });
-// ドローンと基地の絵（blueprints/drones.cjs で作る）。横に12個。上の2段が基地16種、下の4段がドローン38種
-{ const at = (n, y) => Array.from({ length: n }, (_, i) => [(i % 12) * 180, (y + ((i / 12) | 0)) * 104, 180, 104]); cells.dro = { W: 2160, H: 624, i: 'data:image/webp;base64,' + readFileSync(join(root, 'blueprints', 'drones.webp')).toString('base64'), s: at(16, 0), e: at(38, 2) }; }
+// ドローンと基地の絵（blueprints/drones.cjs で作る）。横に12個。上の2段が基地17種、下の4段がドローン48種
+{ const at = (n, y) => Array.from({ length: n }, (_, i) => [(i % 12) * 180, (y + ((i / 12) | 0)) * 104, 180, 104]); cells.dro = { W: 2160, H: 624, i: 'data:image/webp;base64,' + readFileSync(join(root, 'blueprints', 'drones.webp')).toString('base64'), s: at(17, 0), e: at(48, 2) }; }
 // 管理者の2機だけの部品の絵（blueprints/lords.cjs で作る）。横に22個（ソブリン、クロノス）、縦に 武器、肩、背中、腕、頭
 cells.lor = { W: 3960, H: 520, i: 'data:image/webp;base64,' + readFileSync(join(root, 'blueprints', 'lords.webp')).toString('base64') }; ['w', 's', 'b', 'a', 'o'].forEach((g, y) => { cells.lor[g] = Array.from({ length: 22 }, (_, x) => [x * 180, y * 104, 180, 104]); });
 // 新しい8機の専用の部品の絵（blueprints/eight.cjs で作る）。横に20個、2段で40個（u19〜u26 の5種ずつ）。上から 武器、肩、背中、腕、頭

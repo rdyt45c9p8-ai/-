@@ -1,4 +1,4 @@
-// ドローン38種と基地16種の小さな絵を、ゲームの形から作る。使い方: node build.mjs && node blueprints/drones.cjs <書き出すPNG>（そのあと webp に直して blueprints/drones.webp に置く）
+// ドローン48種と基地17種の小さな絵を、ゲームの形から作る。使い方: node build.mjs && node blueprints/drones.cjs <書き出すPNG>（そのあと webp に直して blueprints/drones.webp に置く）
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 400, height: 300 } });
@@ -7,9 +7,9 @@ const { chromium } = require('playwright'), fs = require('fs'), path = require('
     const A = ARK, T = A.THREE, W = 180, H = 104, Z = 2, C = document.createElement('canvas'), g = C.getContext('2d'); C.width = W * 12; C.height = H * 6; A.game.manual = true;
     const R = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }), S = new T.Scene(), cam = new T.PerspectiveCamera(20, W / H, 0.5, 400), sun = new T.DirectionalLight(0xfff2dc, 4.4); R.setSize(W * Z, H * Z); R.toneMapping = T.ACESFilmicToneMapping; S.add(new T.HemisphereLight(0xe8eef6, 0x77726c, 3.4), sun);
     const look = [[1.5, -0.5, 0.7], [-0.9, 0.5, 1], [-0.7, 0.4, -1], [1, 0.25, 0.8], [-0.7, 0.35, 1]];
-    for (let q = 0; q < 24 + 38; q++) {
-      const t = 1, d = q > 23, i = d ? q - 24 : q, id = d ? A.DRN[i + 1].id : ''; if (!d && i > 15) continue; k = new A.MechKit(); k.tips = {}; k.mz = {}; k.bone('root', null, 0, 0, 0); for (const n of ['foreL', 'shield', 'podR', 'podL', 'pack', 'head', 'gun_x']) k.bone(n, 'root', 0, 0, 0); k.bone('binderL', 'root', 1.2, 0, -0.4).bone('binderR', 'root', -1.2, 0, -0.4);
-      if (d) A.droneAt(k, 'head', id, 0, 0, 0, {}); else { A.POD[i < 8 ? 'dkB' + (i + 1) : 'nkB' + (i - 7)](k, {}); k.parts = k.parts.filter((e) => e.bone === 'podL'); }
+    for (let q = 0; q < 24 + 48; q++) {
+      const t = 1, d = q > 23, i = d ? q - 24 : q, id = d ? A.DRN[i + 1].id : ''; if (!d && i > 16) continue; k = new A.MechKit(); k.tips = {}; k.mz = {}; k.bone('root', null, 0, 0, 0); for (const n of ['foreL', 'shield', 'podR', 'podL', 'pack', 'head', 'gun_x']) k.bone(n, 'root', 0, 0, 0); k.bone('binderL', 'root', 1.2, 0, -0.4).bone('binderR', 'root', -1.2, 0, -0.4);
+      if (d) A.droneAt(k, 'head', id, 0, 0, 0, {}); else { A.POD[i > 15 ? 'hive' : i < 8 ? 'dkB' + (i + 1) : 'nkB' + (i - 7)](k, {}); k.parts = k.parts.filter((e) => e.bone === 'podL' || e.bone.startsWith('hv')); }
       const m = new T.Mesh(k.build({ ...A.CAT_PAL, ...A.UNIT.u19.pals[0], w: '#8fdcff', g: '#8fdcff', ...(d ? { ...A.DPAL.base, ...A.DPAL[id] } : null) }).geo, new T.MeshStandardMaterial({ vertexColors: true, metalness: 0.25, roughness: 0.6 })); if (t === 3) m.rotation.x = 1.2; m.updateMatrixWorld(true); S.add(m);
       const box = new T.Box3().setFromObject(m), c = box.getCenter(new T.Vector3()), r = box.getSize(new T.Vector3()).length() / 2, up = t === 0; cam.up.set(0, up ? 0 : 1, up ? 1 : 0); cam.position.set(...look[t]).normalize().multiplyScalar(r * 6).add(c); cam.lookAt(c); cam.updateMatrixWorld(); sun.position.copy(cam.position).sub(c).add(new T.Vector3(-r * 3, up ? 0 : r * 4, up ? r * 4 : 0)); sun.target.position.set(0, 0, 0);
       // 頂点から、写す範囲を決める

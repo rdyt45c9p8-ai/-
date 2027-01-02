@@ -297,5 +297,5 @@ const randKit = (v) => {
   const r = (n) => (Math.random() * n) | 0, g = () => (Math.random() < 0.4 ? 5 + r(kitN(v, 'w') - 5) : r(5)), far = (i) => { const W = WPN[wId(v, i)]; return W.k !== 'melee' && W.rng[1] >= 100; }, w = []; if (!MODS[v]) return KIT0;
   // 格闘だけの機体は、もとの剣のまま
   const n = GUN0[v].length, own = VEH[v].cut; for (let k = 0; k < 60 && !own; k++) { w.length = 0; for (let at = 0; at < n; at++) { let i = g(); for (let q = 0; q < 40 && (w.includes(i) || !okAt(v, at, i)); q++) i = g(); w.push(i); } if (w.some(far)) break; }
-  return { o: r(kitN(v, 'o')), a: r(kitN(v, 'a')), s: r(kitN(v, 's')), b: r(kitN(v, 'b')), e: 1 + r(14), w: own ? null : w };
+  return { o: r(kitN(v, 'o')), a: r(kitN(v, 'a')), s: r(kitN(v, 's') - 1), b: r(kitN(v, 'b')), e: 1 + r(14), w: own ? null : w };
 };

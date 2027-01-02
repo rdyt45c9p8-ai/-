@@ -7,11 +7,11 @@ const shop = {
   // 部品の記号。ほかの機体と同じ部品は、同じ記号になる（1回買えばどちらでも使える）
   key(v, g, i) { if (g === 'e') return 'dr' + i; if (!ownAt(g, i)) return 'c' + g + (i - 5); if (i >= 5) return v + g + i; let q = MODS[v][g][i]; if (g === 'o' && q === HEADS[i]) return 'h' + i; while (q && q.src) { [v, g, i] = q.src; q = MODS[v][g][i]; } return i >= 5 ? 'c' + g + (i - 5) : v + g + i; },
   // 機体を買うと、はじめから付いてくる物
-  stock(v, g, i) { if (g === 'e') return !i || i < DR_ADM && i === droneDef(v); return !MODS[v] || (g === 'w' ? GUN0[v].includes(i) : i === 0) || LORDS.includes(v) && ownAt(g, i); },
+  stock(v, g, i) { if (g === 's' && isHive(v, i)) return admin.on; if (g === 'e') return !i || i < DR_ADM && i === droneDef(v); return !MODS[v] || (g === 'w' ? GUN0[v].includes(i) : i === 0) || LORDS.includes(v) && ownAt(g, i); },
   has(k) { if (/^dr/.test(k) && +k.slice(2) >= DR_ADM) return admin.on; return LORDS.includes(k) ? lordV(k) : !!save.own && save.own.includes(k); },
-  got(v, g, i) { return this.stock(v, g, i) || this.has(this.key(v, g, i)); },
+  got(v, g, i) { if (g === 's' && isHive(v, i)) return admin.on; return this.stock(v, g, i) || this.has(this.key(v, g, i)); },
   // 組み合わせのうち、持っていない物の記号
-  lack(v, kit) { if (!MODS[v] || !kit) return []; const L = []; for (const g of PGS) if ((g !== 's' || podsOf(v)) && !this.got(v, g, kit[g] || 0)) L.push(this.key(v, g, kit[g])); for (const i of gunsOf(v, kit)) if (!this.got(v, 'w', i)) L.push(this.key(v, 'w', i)); if (kit.e && !this.got(v, 'e', kit.e)) L.push('dr' + kit.e); return [...new Set(L)]; },
+  lack(v, kit) { if (!MODS[v] || !kit) return []; const L = []; for (const g of PGS) if ((g !== 's' || podsOf(v)) && !this.got(v, g, kit[g] || 0)) L.push(this.key(v, g, kit[g])); for (const i of gunsOf(v, kit)) if (!this.got(v, 'w', i)) L.push(this.key(v, 'w', i)); if (kit.e && !this.got(v, 'e', kit.e)) L.push('dr' + kit.e); if (isHive(v, kit.s)) for (const i of hiveQ(kit)) if (!this.got(v, 'e', i)) L.push('dr' + i); return [...new Set(L)]; },
   kind(k) { return VEH[k] ? 'veh' : /^m\d$/.test(k) ? 'crew' : /^([ch]|dr)/.test(k) ? 'cat' : 'part'; },
   power(k) { return POWER[k] || 0; },
   // 1つの機体だけで使う物は強さ1につき45コイン。どの機体でも使えるカタログの物と整備士は、その2倍
@@ -21,7 +21,7 @@ const shop = {
   // ドローンの基地か
   dock(k) { const m = /^(c|u\d+)s(\d+)$/.exec(k); return !!m && (m[1] === 'c' ? MODS.u0.s[+m[2] + 5] : (MODS[m[1]] || MODS.u0).s[+m[2]] || {}).k === 'drone'; },
   // 正しい記号の一覧。贈り物で届いた物を確かめるときにも使う
-  all() { if (this.L) return this.L; const S = new Set(Object.keys(VEH).filter((v) => !LORDS.includes(v) && VEH_OK.republic.concat(VEH_OK.empire).includes(v))); STAFF.forEach((_, i) => S.add('m' + i)); for (const v in MODS) { if (LORDS.includes(v)) continue; for (const g of [...PGS, 'w']) { const n = g === 'w' ? 5 : MODS[v][g].length; for (let i = 0; i < n; i++) if (!this.stock(v, g, i) && (g !== 's' || podsOf(v))) S.add(this.key(v, g, i)); } } CATW.forEach((_, i) => S.add('cw' + i)); for (let i = 1; i < DR_ADM; i++) S.add('dr' + i); return (this.L = [...S]); },
+  all() { if (this.L) return this.L; const S = new Set(Object.keys(VEH).filter((v) => !LORDS.includes(v) && VEH_OK.republic.concat(VEH_OK.empire).includes(v))); STAFF.forEach((_, i) => S.add('m' + i)); for (const v in MODS) { if (LORDS.includes(v)) continue; for (const g of [...PGS, 'w']) { const n = g === 'w' ? 5 : MODS[v][g].length; for (let i = 0; i < n; i++) if (!this.stock(v, g, i) && (g !== 's' || podsOf(v) && !isHive(v, i))) S.add(this.key(v, g, i)); } } CATW.forEach((_, i) => S.add('cw' + i)); for (let i = 1; i < DR_ADM; i++) S.add('dr' + i); return (this.L = [...S]); },
   give(L) { const A = this.all(); save.own = [...new Set([...(save.own || START), ...L.filter((k) => A.includes(k))])]; },
   // 買う。足りないときは、足りない数を返す
   buy(L) { const c = this.sum(L); if (save.money < c) return c - save.money; save.money -= c; this.give(L); save.store(); return 0; },
@@ -37,7 +37,7 @@ const shop = {
     { const A = this.all(); save.own = save.own ? [...new Set([...START, ...save.own.filter((k) => A.includes(k))])] : this.from(save); } save.see = save.fit = null; for (const s of ['republic', 'empire']) if (!vehsOf(s).includes(save.vehs[s]) || !this.has(save.vehs[s])) save.vehs[s] = 'u0'; if (!this.has('m' + save.mech)) save.mech = 0;
     // 新しい8機の専用の部品が入る前（8.2まで）から機体を持っていた人には、同じ場所に買ってあった部品と、はじめから付いていた武器のかわりを渡す
     const fresh = !save.dv; if (save.dv < 2) { const L = []; for (const v of EIGHT) if (save.own.includes(v)) for (const g of ['w', ...PGS]) EIGHT_WAS[v][g].forEach((k, i) => { if (save.own.includes(k) || g === 'w' && i < 2) L.push(this.key(v, g, i)); }); this.give(L); save.dv = 2; }
-    for (const v in save.kits) { const K = save.kits[v]; if (!MODS[v]) continue; for (const g of PGS) if (K[g] && !this.got(v, g, K[g])) K[g] = 0; if (K.w && gunsOf(v, K).some((i) => !this.got(v, 'w', i))) K.w = null; if (K.e && !this.got(v, 'e', K.e)) K.e = 0; }
+    for (const v in save.kits) { const K = save.kits[v]; if (!MODS[v]) continue; for (const g of PGS) if (K[g] && !this.got(v, g, K[g])) K[g] = 0; if (K.w && gunsOf(v, K).some((i) => !this.got(v, 'w', i))) K.w = null; if (K.e && !this.got(v, 'e', K.e)) K.e = 0; if (K.q && K.q.some((i) => !this.got(v, 'e', i))) K.q = null; }
     // 基地とドローンを分ける前から基地を持っていた人には、リコン・ドローンを付ける
     if (fresh) { if (save.own.some((k) => this.dock(k))) { this.give(['dr1']); for (const v in save.kits) { const K = save.kits[v]; if (isDock(v, K.s) && !droneOf(v, K)) K.e = 1; } } } this.seats();
   },
