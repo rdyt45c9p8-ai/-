@@ -27,14 +27,19 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 /* タイトル */
 #title h1 { position: absolute; left: calc(26px + var(--sl)); top: calc(34px + var(--st)); font-weight: 900; font-size: clamp(46px, 14.6vw, 104px); line-height: 1.02; letter-spacing: -.045em; } #title h1 span { display: block; }
 #title .lead { position: absolute; left: calc(28px + var(--sl)); top: calc(48px + var(--st) + clamp(94px, 29.8vw, 212px)); font-size: 16px; font-weight: 700; }
-#title .big { position: absolute; left: calc(26px + var(--sl)); right: calc(26px + var(--sr)); bottom: calc(110px + var(--sb)); }
+#title .big { position: absolute; left: calc(26px + var(--sl)); right: calc(26px + var(--sr)); bottom: calc(124px + var(--sb)); }
 .titlecell { position: absolute; right: calc(6px + var(--sr)); bottom: calc(6px + var(--sb)); left: calc(6px + var(--sl)); display: grid; grid-template-columns: repeat(3, 1fr); border: 1.5px solid var(--ink); background: var(--sheet); }
 .titlecell div { padding: 7px 12px 8px; border-left: 1.5px solid var(--ink); min-width: 0; } .titlecell div:first-child { border-left: 0; } .titlecell span { display: block; font-size: 12px; color: var(--ink2); line-height: 1.3; } .titlecell b { font-size: 19px; line-height: 1.2; white-space: nowrap; }
 
 /* メニュー */
 #menu { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; padding: calc(6px + var(--st)) calc(6px + var(--sr)) calc(6px + var(--sb)) calc(6px + var(--sl)); }
 #top { display: flex; align-items: center; gap: 8px; padding: 2px 4px 2px 32px; min-height: 48px; border-bottom: 1.5px solid var(--ink); background: var(--paper); margin: 1.5px; }
-.cash { flex: 1; display: flex; align-items: baseline; gap: 9px; } .lab { font-size: 13px; color: var(--ink2); } .cash b { font-size: 27px; line-height: 1; color: var(--gold); letter-spacing: -.01em; }
+.cst { grid-column: 1 / -1; display: flex; align-items: center; gap: 7px; margin: 0; padding: 4px 12px; border-top: 1.5px solid var(--ink); color: var(--ink2); } .titlecell .cst span { display: inline; font-size: 13px; font-weight: 700; color: inherit; } .cst svg, #cloud svg { flex: none; width: 24px; height: 24px; }
+.cst.long { align-items: flex-start; border-top: 0; padding: 0; margin: 8px 0 12px; line-height: 1.55; } .cst.long span { color: var(--ink); } .cst[data-s=ok], #cloud[data-s=ok] { color: var(--green); } .cst[data-s=retry], #cloud[data-s=retry], .cst[data-s=pick], #cloud[data-s=pick], .cst[data-s=full], #cloud[data-s=full] { color: var(--red); }
+#cloud { display: flex; align-items: center; gap: 5px; min-width: 44px; min-height: 44px; padding: 0 6px; justify-content: center; color: var(--ink2); font-size: 13px; font-weight: 700; white-space: nowrap; } @media (max-width: 379px) { #cloud span, .cash .lab { display: none; } .titlecell { grid-template-columns: auto auto 1fr !important; } #top { gap: 2px; } }
+.lab { white-space: nowrap; } .pick { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+.pick h3 { margin: 0 0 4px; font-size: 17px; } .pick .btn { width: 100%; margin-top: 12px; padding-inline: 6px; font-size: 15px; }
+.cash { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 9px; } .lab { font-size: 13px; color: var(--ink2); } .cash b { font-size: 27px; line-height: 1; color: var(--gold); letter-spacing: -.01em; }
 #nav { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1.5px solid var(--ink); margin: 1.5px; background: var(--sheet); } #nav button { min-height: 54px; font-weight: 900; font-size: 16px; border-left: 1.5px solid var(--ink); } #nav button:first-child { border-left: 0; } #nav button[aria-current=page] { background: var(--ink); color: #fff; }
 .view { min-height: 0; margin: 0 1.5px; }
 #hangar { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(120px, 1fr) auto; }

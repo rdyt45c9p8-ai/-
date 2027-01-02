@@ -29,6 +29,7 @@
     }));
   };
   function finish(R) {
+    S.settle(true);   // 戦っている間にクラウドの続きが届いていたら、先に入れかえてから賞金を足す
     const d = S.d, m = mis, rows = [['撃破でかせいだ', R.money]]; let total = R.money, st = [0, 0, 0], isNew = false; d.kills += R.kills;
     if (R.won && m.no) { const c = d.clear[m.no], p = U.clearPay(m); rows.push([c ? 'クリア報酬(2回目から半分)' : 'クリア報酬', p]); total += p; st = [1, R.hpk >= .5 ? 1 : 0, R.time <= m.t ? 1 : 0]; const o = c ? c.st : [0, 0, 0], fresh = st.filter((v, i) => v && !o[i]).length, b = Math.round(m.pay * .05 * fresh / 10) * 10; if (b) { rows.push([`新しい星 ${fresh}つ`, b]); total += b; } d.clear[m.no] = { st: st.map((v, i) => (v || o[i] ? 1 : 0)), t: c && c.t ? Math.min(c.t, Math.round(R.time)) : Math.round(R.time) }; U.fails[m.no] = 0; } else if (m.no) U.fails[m.no] = (U.fails[m.no] || 0) + 1;
     if (m.endless && R.wave > d.best) { d.best = R.wave; isNew = true; } d.money += total; d.earned = (d.earned || 0) + total; S.put(); show('result'); AK.input.reset(); AK.audio.music('hangar'); U.result(m, R, rows, total, st, isNew);
@@ -52,8 +53,10 @@
   }
   r.autoClear = true;
 
-  S.load(); AK.applySet(); S.onload = () => { U.cash(); AK.applySet(); if (mode === 'menu' && !U.busy) { if (!S.d.own[U.sel]) U.sel = S.d.cur; U.go(U.view); } titlecell(); };
-  function titlecell() { const n = Object.keys(S.d.own).length, c = Object.keys(S.d.clear).length; $('titlecell').innerHTML = `<div><span>機体</span><b>${n} / 80</b></div><div><span>作戦</span><b>${c} / 20</b></div><div><span>所持金</span><b>${AK.yen(S.d.money)}</b></div>`; if (n > 1 || c) $('start').textContent = 'つづきから'; }
+  S.hold = () => mode === 'fight' || mode === 'result' || !!U.busy; S.onstate = () => U.saved(); S.onpick = U.pick;
+  S.onload = quiet => { AK.applySet(); if (mode === 'menu' && !quiet) { U.cash(); U.sel = S.d.cur; U.go(U.view); U.toast('クラウドの続きを読みこんだ'); } titlecell(); };
+  S.load(); AK.applySet();
+  function titlecell() { const n = Object.keys(S.d.own).length, c = Object.keys(S.d.clear).length; $('titlecell').innerHTML = `<div><span>機体</span><b>${n} / 80</b></div><div><span>作戦</span><b>${c} / 20</b></div><div><span>所持金</span><b>${AK.yen(S.d.money)}</b></div><p class="cst"></p>`; U.saved(); if (n > 1 || c) $('start').textContent = 'つづきから'; }
   titlecell(); show('title'); size(); stage.show(AK.byId.D16, { owned: true, paint: 'base' }); requestAnimationFrame(frame);
   if (Q.has('debug')) AK.dbg = { get B() { return B; }, stage, r };
 }

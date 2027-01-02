@@ -38,14 +38,19 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 /* タイトル */
 #title h1 { position: absolute; left: calc(26px + var(--sl)); top: calc(34px + var(--st)); font-weight: 900; font-size: clamp(46px, 14.6vw, 104px); line-height: 1.02; letter-spacing: -.045em; } #title h1 span { display: block; }
 #title .lead { position: absolute; left: calc(28px + var(--sl)); top: calc(48px + var(--st) + clamp(94px, 29.8vw, 212px)); font-size: 16px; font-weight: 700; }
-#title .big { position: absolute; left: calc(26px + var(--sl)); right: calc(26px + var(--sr)); bottom: calc(110px + var(--sb)); }
+#title .big { position: absolute; left: calc(26px + var(--sl)); right: calc(26px + var(--sr)); bottom: calc(124px + var(--sb)); }
 .titlecell { position: absolute; right: calc(6px + var(--sr)); bottom: calc(6px + var(--sb)); left: calc(6px + var(--sl)); display: grid; grid-template-columns: repeat(3, 1fr); border: 1.5px solid var(--ink); background: var(--sheet); }
 .titlecell div { padding: 7px 12px 8px; border-left: 1.5px solid var(--ink); min-width: 0; } .titlecell div:first-child { border-left: 0; } .titlecell span { display: block; font-size: 12px; color: var(--ink2); line-height: 1.3; } .titlecell b { font-size: 19px; line-height: 1.2; white-space: nowrap; }
 
 /* メニュー */
 #menu { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; padding: calc(6px + var(--st)) calc(6px + var(--sr)) calc(6px + var(--sb)) calc(6px + var(--sl)); }
 #top { display: flex; align-items: center; gap: 8px; padding: 2px 4px 2px 32px; min-height: 48px; border-bottom: 1.5px solid var(--ink); background: var(--paper); margin: 1.5px; }
-.cash { flex: 1; display: flex; align-items: baseline; gap: 9px; } .lab { font-size: 13px; color: var(--ink2); } .cash b { font-size: 27px; line-height: 1; color: var(--gold); letter-spacing: -.01em; }
+.cst { grid-column: 1 / -1; display: flex; align-items: center; gap: 7px; margin: 0; padding: 4px 12px; border-top: 1.5px solid var(--ink); color: var(--ink2); } .titlecell .cst span { display: inline; font-size: 13px; font-weight: 700; color: inherit; } .cst svg, #cloud svg { flex: none; width: 24px; height: 24px; }
+.cst.long { align-items: flex-start; border-top: 0; padding: 0; margin: 8px 0 12px; line-height: 1.55; } .cst.long span { color: var(--ink); } .cst[data-s=ok], #cloud[data-s=ok] { color: var(--green); } .cst[data-s=retry], #cloud[data-s=retry], .cst[data-s=pick], #cloud[data-s=pick], .cst[data-s=full], #cloud[data-s=full] { color: var(--red); }
+#cloud { display: flex; align-items: center; gap: 5px; min-width: 44px; min-height: 44px; padding: 0 6px; justify-content: center; color: var(--ink2); font-size: 13px; font-weight: 700; white-space: nowrap; } @media (max-width: 379px) { #cloud span, .cash .lab { display: none; } .titlecell { grid-template-columns: auto auto 1fr !important; } #top { gap: 2px; } }
+.lab { white-space: nowrap; } .pick { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+.pick h3 { margin: 0 0 4px; font-size: 17px; } .pick .btn { width: 100%; margin-top: 12px; padding-inline: 6px; font-size: 15px; }
+.cash { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 9px; } .lab { font-size: 13px; color: var(--ink2); } .cash b { font-size: 27px; line-height: 1; color: var(--gold); letter-spacing: -.01em; }
 #nav { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1.5px solid var(--ink); margin: 1.5px; background: var(--sheet); } #nav button { min-height: 54px; font-weight: 900; font-size: 16px; border-left: 1.5px solid var(--ink); } #nav button:first-child { border-left: 0; } #nav button[aria-current=page] { background: var(--ink); color: #fff; }
 .view { min-height: 0; margin: 0 1.5px; }
 #hangar { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(120px, 1fr) auto; }
@@ -126,7 +131,7 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
   <section id="menu" class="screen" hidden>
     <header id="top">
       <div class="cash"><span class="lab">所持金</span><b id="cash">¥0</b></div>
-      <button class="icon" id="gear" aria-label="設定"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button>
+      <button id="cloud" aria-label="セーブデータ"></button><button class="icon" id="gear" aria-label="設定"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button>
     </header>
     <div id="hangar" class="view">
       <div class="block" id="block"></div>
@@ -2626,24 +2631,75 @@ AK.shape = {
 </script>
 <script>
 'use strict';
-/* 進み具合の保存。端末の中(localStorage)と、使える場合は Claude のアカウント(db)の両方 */
+/* 進み具合の保存。いつも端末の中(localStorage)に書き、Claude のページで開いたときはクラウド(db)にも送る。
+   データの中の at が「どの保存か」の目印。sync は、クラウドと同じだと分かっている保存の at */
 {
-  const KEY = 'alkalion-sky-save-1';
+  const KEY = 'alkalion-sky-save-1', SYNC = 'alkalion-sky-sync-1', BAK = 'alkalion-sky-backup-1';
   const fresh = () => ({ v: 1, money: 1000, own: { M01: { up: {}, paint: 'base' } }, cur: 'M01', wing: [null, null], clear: {}, best: 0, kills: 0, earned: 0, set: { sfx: .8, mus: .5, sens: 1, invert: false, auto: true, assist: true, easy: false, hi: true }, tips: 0, at: 0 });
-  const fix = s => { const f = fresh(); if (!s || typeof s !== 'object' || !s.own) return f; const o = { ...f, ...s, set: { ...f.set, ...(s.set || {}) } }; o.own = {}; for (const id of Object.keys(s.own)) if (AK.byId[id] && AK.byId[id].no) { const c = s.own[id] || {}, up = {}; for (const k of Object.keys(AK.UPG)) up[k] = AK.clamp(Math.floor(+((c.up || {})[k]) || 0), 0, AK.UPMAX); o.own[id] = { up, paint: AK.PAINTS.some(p => p.id === c.paint) ? c.paint : 'base' }; } if (!o.own.M01) o.own.M01 = { up: {}, paint: 'base' }; if (!o.own[o.cur]) o.cur = 'M01'; o.wing = [0, 1].map(i => { const w = (o.wing || [])[i]; return w && o.own[w] && w !== o.cur ? w : null; }); if (o.wing[0] && o.wing[0] === o.wing[1]) o.wing[1] = null; o.money = Math.max(0, Math.round(+o.money || 0)); const cl = {}; for (const m of AK.MISSIONS) { const c = (o.clear || {})[m.no]; if (c) cl[m.no] = { st: [0, 1, 2].map(i => (c.st && c.st[i] ? 1 : 0)), t: +c.t || 0 }; } o.clear = cl; o.best = Math.max(0, Math.floor(+o.best || 0)); return o; };
-  const score = s => (s.gen || 0) * 1e9 + Object.keys(s.own).length * 1e6 + Object.keys(s.clear).length * 1e5 + (s.earned || 0) * 1e-3 + (s.at || 0) * 1e-13;
-  const S = AK.save = { d: fresh(), doc: null, onload: null, state: 'local' };
-  let t = 0, busy = false, dirty = false;
-  S.load = () => { try { const j = localStorage.getItem(KEY); if (j) S.d = fix(JSON.parse(j)); } catch (e) { /* 保存領域なし */ } S.cloud(); return S.d; };
-  S.put = () => { S.d.at = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S.d)); } catch (e) { /* 保存領域なし */ } dirty = true; clearTimeout(t); t = setTimeout(push, 1500); };
-  async function push() { if (!S.doc || busy || !dirty) return; busy = true; dirty = false; try { await S.doc.set(JSON.parse(JSON.stringify(S.d))); S.state = 'cloud'; } catch (e) { dirty = true; S.state = 'local'; } busy = false; if (dirty) t = setTimeout(push, 8000); }
-  S.cloud = async () => {
-    try { if (!window.claude || !window.claude.use) return; const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]); if (!db || !user) return; const id = await user.id(); if (!id) return; const doc = db.doc('data/users/' + id + '/alkalion'), snap = await doc.get(); if (snap.metadata && snap.metadata.fromCache && !snap.exists) return; S.doc = doc; S.state = 'cloud';
-      if (snap.exists) { const c = fix(JSON.parse(JSON.stringify(snap.data()))); if (score(c) > score(S.d)) { S.d = c; try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) { /* なし */ } S.onload && S.onload(); } else if (score(S.d) > score(c)) { dirty = true; push(); } } else { dirty = true; push(); } } catch (e) { S.state = 'local'; }
+  const fix = s => { const f = fresh(); if (!s || typeof s !== 'object' || !s.own) return f; const o = { ...f, ...s, set: { ...f.set, ...(s.set || {}) } }; o.own = {}; for (const id of Object.keys(s.own)) if (AK.byId[id] && AK.byId[id].no) { const c = s.own[id] || {}, up = {}; for (const k of Object.keys(AK.UPG)) up[k] = AK.clamp(Math.floor(+((c.up || {})[k]) || 0), 0, AK.UPMAX); o.own[id] = { up, paint: AK.PAINTS.some(p => p.id === c.paint) ? c.paint : 'base' }; } if (!o.own.M01) o.own.M01 = { up: {}, paint: 'base' }; if (!o.own[o.cur]) o.cur = 'M01'; o.wing = [0, 1].map(i => { const w = (o.wing || [])[i]; return w && o.own[w] && w !== o.cur ? w : null; }); if (o.wing[0] && o.wing[0] === o.wing[1]) o.wing[1] = null; o.money = Math.max(0, Math.round(+o.money || 0)); const cl = {}; for (const m of AK.MISSIONS) { const c = (o.clear || {})[m.no]; if (c) cl[m.no] = { st: [0, 1, 2].map(i => (c.st && c.st[i] ? 1 : 0)), t: +c.t || 0 }; } o.clear = cl; o.best = Math.max(0, Math.floor(+o.best || 0)); o.earned = Math.max(0, +o.earned || 0); o.at = Math.max(0, +o.at || 0); return o; };
+  const copy = s => JSON.parse(JSON.stringify(s)), gen = s => s.gen || 0;
+  const isNew = s => !s.earned && Object.keys(s.own).length === 1 && !Object.keys(s.clear).length;
+  const score = s => gen(s) * 1e9 + Object.keys(s.own).length * 1e6 + Object.keys(s.clear).length * 1e5 + s.earned * 1e-3;
+  const read = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, write = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } };
+
+  /* state: local=端末だけ wait=確認中 save=送っている ok=クラウドに保存ずみ retry=つながらない pick=どちらを使うか聞いている deny=書けない full=いっぱい */
+  const S = AK.save = { d: fresh(), state: 'local', last: 0, disk: true, onload: null, onstate: null, onpick: null, hold: () => false };
+  let doc = null, ready = false, remote = null, sync = null, busy = false, t = 0, slow = 0, tries = 0; const sent = new Set();
+  const state = s => { if (S.state !== s || s === 'ok') { S.state = s; S.onstate && S.onstate(); } };
+  const mark = at => { sync = at; write(SYNC, String(at)); };
+  const keep = () => { S.disk = write(KEY, JSON.stringify(S.d)); };
+  const clean = () => S.d.at === sync;
+
+  S.load = () => { try { const j = read(KEY); if (j) S.d = fix(JSON.parse(j)); } catch (e) { /* こわれていたら最初から */ } const y = read(SYNC); sync = y === null ? (S.d.at ? null : 0) : +y; S.disk = write(KEY + '-t', '1'); try { localStorage.removeItem(KEY + '-t'); } catch (e) { /* なし */ } connect(); return S.d; };
+  S.put = () => { S.d.at = Math.max(Date.now(), S.d.at + 1); keep(); if (doc) { if (ready && S.state === 'ok') state('save'); clearTimeout(t); t = setTimeout(push, 700); } else S.onstate && S.onstate(); };
+  S.flush = () => { clearTimeout(t); tries = 0; return push(); };
+
+  /* クラウドへ送る。1回に1つずつ */
+  async function push() {
+    clearTimeout(t); if (!doc || !ready || busy || S.state === 'deny' || S.state === 'full') return;
+    if (remote && remote.at !== sync && remote.at !== S.d.at) return S.settle();
+    if (!S.d.at || clean()) return state('ok');
+    busy = true; const body = copy(S.d); const was = remote; sent.add(body.at); state('save'); slow = setTimeout(() => state('retry'), 10000); let wait = 0;
+    try { await doc.set(body); mark(body.at); if (remote === was) remote = body; S.last = Date.now(); tries = 0; }
+    catch (e) { const c = e && e.code; if (c === 'invalid_argument' || c === 'transform_error') wait = 'deny'; else if (c === 'quota_exceeded') wait = 'full'; else if (c === 'revoked' || c === 'not_granted' || c === 'capability_disabled' || c === 'capability_removed') wait = 'local'; else wait = Math.min(60, 4 * 2 ** tries++) * (800 + Math.random() * 400); }
+    clearTimeout(slow); busy = false;
+    if (typeof wait === 'string') { if (wait === 'local') doc = null; state(wait); } else if (wait) { state('retry'); t = setTimeout(push, wait); } else push();
+  }
+
+  /* クラウドの中身と、この端末の中身をくらべて、どちらを使うか決める */
+  S.settle = quiet => {
+    if (!ready || busy || !remote) return; const c = remote;
+    if (c.at === S.d.at) { mark(c.at); S.last = S.last || c.at; return state('ok'); }
+    if (sync === null) { if (S.d.at > c.at && score(S.d) >= score(c)) mark(c.at); else if (S.d.at < c.at && score(c) >= score(S.d)) mark(S.d.at); }   // 1.0 のデータ
+    if (c.at === sync) return push();
+    if (!quiet && S.hold()) { clearTimeout(t); t = setTimeout(push, 1500); return; }   // 戦闘中は入れかえない。終わってから
+    if (clean() || (isNew(S.d) && gen(S.d) <= gen(c))) return adopt(c, quiet);
+    if (isNew(c) && gen(c) <= gen(S.d)) { mark(c.at); return push(); }
+    if (quiet) return; state('pick'); S.onpick && S.onpick(S.d, c);
   };
+  const adopt = (c, quiet) => { S.d = copy(c); keep(); mark(c.at); S.last = c.at; state('ok'); if (S.onload) S.onload(quiet); };
+  S.pick = cloud => { const c = remote; if (!c) return; write(BAK, JSON.stringify(cloud ? S.d : c)); S.state = 'save'; if (cloud) adopt(c); else { mark(c.at); push(); } };
+  S.backup = () => { try { const j = read(BAK); return j ? fix(JSON.parse(j)) : null; } catch (e) { return null; } };
+  S.swap = () => { const b = S.backup(); if (!b) return false; write(BAK, JSON.stringify(S.d)); b.at = S.d.at; b.gen = Math.max(gen(b), gen(S.d)); S.d = b; S.put(); return true; };
+
+  async function connect() {
+    if (!window.claude || !window.claude.use) return; state('wait'); let w = setTimeout(() => { if (!ready) state('retry'); }, 12000);
+    try {
+      const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]), id = db && user ? await user.id() : null; if (!id) { clearTimeout(w); return state('local'); }
+      doc = db.doc('data/users/' + id + '/alkalion'); let n = 0;
+      const listen = () => doc && doc.onSnapshot(s => {
+        const m = s.metadata || {}; if (m.fromCache || m.hasPendingWrites) return; clearTimeout(w); n = 0; const first = !ready; ready = true;
+        if (!s.exists) { remote = null; if (!busy) { mark(0); push(); } return; }
+        const c = fix(copy(s.data())); if (sent.has(c.at)) { if (c.at < sync) return; if (!busy && c.at > sync) mark(c.at); } remote = c; if (!busy) { if (first && S.state !== 'ok') state('save'); S.settle(); }
+      }, e => { const c = e && e.code; if (c === 'unavailable' || c === 'resource_exhausted') { state('retry'); setTimeout(listen, Math.min(60, 4 * 2 ** n++) * 1000); } else { clearTimeout(w); doc = null; state('local'); } });
+      listen();
+    } catch (e) { clearTimeout(w); doc = null; state('local'); }
+  }
+  document.addEventListener('visibilitychange', () => { if (doc) S.flush(); }); addEventListener('pagehide', () => { if (doc) S.flush(); }); addEventListener('online', () => { if (doc) S.flush(); });
+
   S.code = () => { const s = JSON.stringify(S.d), b = btoa(unescape(encodeURIComponent(s))); let h = 7; for (const c of b) h = (h * 31 + c.charCodeAt(0)) % 99991; return 'AK1-' + h + '-' + b; };
-  S.fromCode = c => { const m = String(c).replace(/\s+/g, '').match(/^AK1-(\d+)-(.+)$/); if (!m) return false; let h = 7; for (const x of m[2]) h = (h * 31 + x.charCodeAt(0)) % 99991; if (h !== +m[1]) return false; try { const g = (S.d.gen || 0) + 1; S.d = fix(JSON.parse(decodeURIComponent(escape(atob(m[2]))))); S.d.gen = Math.max(g, S.d.gen || 0); S.put(); return true; } catch (e) { return false; } };
-  S.reset = () => { const set = S.d.set, g = (S.d.gen || 0) + 1; S.d = fresh(); S.d.set = set; S.d.gen = g; S.put(); };
+  S.fromCode = c => { const m = String(c).replace(/\s+/g, '').match(/^AK1-(\d+)-(.+)$/); if (!m) return false; let h = 7; for (const x of m[2]) h = (h * 31 + x.charCodeAt(0)) % 99991; if (h !== +m[1]) return false; try { const g = gen(S.d) + 1, at = S.d.at; S.d = fix(JSON.parse(decodeURIComponent(escape(atob(m[2]))))); S.d.gen = Math.max(g, gen(S.d)); S.d.at = at; S.put(); return true; } catch (e) { return false; } };
+  S.reset = () => { const set = S.d.set, g = gen(S.d) + 1, at = S.d.at; S.d = fresh(); S.d.set = set; S.d.gen = g; S.d.at = at; S.put(); };
 }
 
 </script>
@@ -2770,8 +2826,33 @@ AK.shape = {
   const tog = (k, f) => { const b = el('button', 'tg'); b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', !!S.d.set[k]); tap(b, () => { S.d.set[k] = !S.d.set[k]; b.setAttribute('aria-checked', S.d.set[k]); S.put(); AK.applySet(); snd('tap'); f && f(); }); return b; };
   const rng = (k, a, z, st) => { const i = el('input'); i.type = 'range'; i.min = a; i.max = z; i.step = st; i.value = S.d.set[k]; i.addEventListener('input', () => { S.d.set[k] = +i.value; AK.applySet(); }); i.addEventListener('change', () => { S.put(); snd('coin'); }); return i; };
   const settings = (b) => { b.append(row('自動射撃', '照準が合うと自動で撃つ', tog('auto')), row('照準アシスト', 'ねらいをゆるく助ける', tog('assist')), row('やさしい', '受けるダメージを減らす', tog('easy')), row('上下を反転', 'スティック下で機首を上げる', tog('invert')), row('操作の感度', '', rng('sens', .6, 1.6, .05)), row('効果音', '', rng('sfx', 0, 1, .05)), row('音楽', '', rng('mus', 0, 1, .05)), row('きれいな画質', '重いときは切る', tog('hi'))); };
-  U.settings = () => U.modal(b => { b.append(el('h2', '', '設定')); settings(b); const c = el('div', 'col'); c.append(btn('データの引きつぎ', '', transfer), btn('とじる', 'primary', U.close)); b.append(c); });
-  function transfer() { U.modal(b => { b.append(el('h2', '', 'データの引きつぎ'), el('p', 'brief', 'この文字をコピーしておくと、ほかの端末でも続きから遊べる。')); const t = el('textarea'); t.value = S.code(); t.setAttribute('aria-label', '引きつぎコード'); t.spellcheck = false; b.append(t); const c = el('div', 'col'); c.append(btn('コピーする', '', async () => { t.focus(); t.select(); let ok = false; try { await navigator.clipboard.writeText(t.value); ok = true; } catch (e) { try { ok = document.execCommand('copy'); } catch (x) { /* 手でコピー */ } } U.toast(ok ? 'コピーした' : '文字を長押しでコピーして'); }), btn('貼りつけたコードで始める', '', () => { if (S.fromCode(t.value)) { U.sel = S.d.cur; U.close(); U.cash(); AK.applySet(); U.go('hangar'); U.toast('データを読みこんだ'); } else U.toast('コードが正しくない。全部コピーできているか確かめて'); })); let armed = false; const z = btn('最初からやり直す', '', () => { if (!armed) { armed = true; z.textContent = '本当に全部消す(もう一度押す)'; z.style.color = 'var(--red)'; return; } S.reset(); U.sel = 'M01'; U.fails = {}; U.close(); U.cash(true); U.go('hangar'); U.toast('最初の状態にもどした'); }); c.append(z, btn('とじる', 'primary', U.close)); b.append(c); }); }
+  U.settings = () => U.modal(b => { b.append(el('h2', '', '設定')); settings(b); const c = el('div', 'col'); c.append(btn('セーブデータ', '', () => U.data()), btn('とじる', 'primary', U.close)); b.append(c); });
+  /* セーブデータ: クラウドに保存できているか */
+  const SI = { cloud: '<path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 11 3.5 3.5 0 0 0 7 18z"/>', dev: '<rect x="7" y="3" width="10" height="18" rx="1.5"/><path d="M11 18h2"/>' };
+  const when = t => { const d = new Date(t), n = new Date(), h = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; return d.toDateString() === n.toDateString() ? h : `${d.getMonth() + 1}月${d.getDate()}日 ${h}`; };
+  const SV = {
+    ok: ['保存ずみ', 'cloud', '<path d="M9.5 13.6l2 2 3.4-3.8"/>', () => (S.last ? `クラウドに保存ずみ(${when(S.last)})。ほかの端末でも、同じアカウントでこのページを開けば続きから遊べる。` : 'クラウドにつながっている。作戦や買い物をすると自動で保存する。')],
+    save: ['保存中', 'cloud', '<path d="M12 16v-4.6M10 13.2l2-2 2 2"/>', () => 'クラウドに送っているところ。'],
+    wait: ['確認中', 'cloud', '<path d="M9.2 14h.1M12 14h.1M14.8 14h.1"/>', () => 'クラウドに続きがあるか確かめているところ。'],
+    retry: ['送信待ち', 'cloud', '<path d="M12 11.2v2.6M12 15.9v.1"/>', () => 'クラウドにつながらない。この端末には保存してあり、つながったら自動で送る。'],
+    pick: ['選んで', 'cloud', '<path d="M12 11.2v2.6M12 15.9v.1"/>', () => 'この端末とクラウドのデータがちがう。どちらで続けるか選ぶ。'],
+    deny: ['端末に保存', 'dev', '', () => 'この開き方ではクラウドに書きこめない。この端末には保存している。'],
+    full: ['端末に保存', 'dev', '', () => 'クラウドの保存場所がいっぱい。この端末には保存している。'],
+    local: ['端末に保存', 'dev', '', () => (window.claude ? 'この端末だけに保存している。Claudeにログインして開くと、クラウドにも保存する。' : 'この端末だけに保存している。Claudeのページで開くと、クラウドにも保存する。')]
+  };
+  const sv = () => { const v = SV[S.state] || SV.local; return S.disk || v[1] === 'cloud' ? v : ['保存できない', 'dev', '<path d="M4 4l16 16"/>', () => 'この開き方では保存できない。引きつぎコードをコピーしておくと、あとで続きから遊べる。']; };
+  const svi = v => `<svg viewBox="0 0 24 24" aria-hidden="true">${SI[v[1]]}${v[2]}</svg>`;
+  U.saved = () => { const v = sv(), c = $('cloud'); c.dataset.s = S.state; c.innerHTML = svi(v) + `<span>${v[0]}</span>`; c.setAttribute('aria-label', `セーブデータ: ${v[0]}`); for (const e of document.querySelectorAll('.cst')) { e.dataset.s = S.state; e.innerHTML = svi(v) + `<span>${e.dataset.long ? v[3]() : v[1] === 'cloud' ? 'クラウド ' + v[0] : 'この' + v[0]}</span>`; } };
+  const sum = d => `<dl class="kv"><dt>機体</dt><dd>${Object.keys(d.own).length} / 80</dd><dt>作戦</dt><dd>${Object.keys(d.clear).length} / 20</dd><dt>所持金</dt><dd>${yen(d.money)}</dd>${d.at ? `<dt>最後の保存</dt><dd>${when(d.at)}</dd>` : ''}</dl>`;
+  U.data = () => U.modal(b => {
+    b.append(el('h2', '', 'セーブデータ')); const p = el('p', 'cst long'); p.dataset.long = 1; b.append(p, el('div', '', sum(S.d))); U.saved(); const c = el('div', 'col');
+    if (['ok', 'save', 'retry'].includes(S.state)) c.append(btn('今すぐ保存する', '', async () => { await S.flush(); U.toast(S.state === 'ok' ? 'クラウドに保存した' : S.state === 'save' ? '送っているところ' : 'まだ送れない。端末には保存してある'); }));
+    c.append(btn('引きつぎコード', '', transfer)); if (S.backup()) c.append(btn('選ばなかったデータに入れかえる', '', () => { const o = S.backup(); U.modal(b => { b.append(el('h2', '', 'このデータに入れかえる?'), el('div', '', sum(o)), el('p', 'brief', '今のデータは消えず、もう一度入れかえるともどせる。')); const c = el('div', 'col'); c.append(btn('入れかえる', 'primary', () => { S.swap(); U.sel = S.d.cur; U.close(); U.cash(); AK.applySet(); U.go('hangar'); U.toast('データを入れかえた'); }), btn('やめる', '', U.data)); b.append(c); }); }));
+    c.append(btn('とじる', 'primary', U.close)); b.append(c);
+  });
+  U.pick = (a, c) => { U.lockModal = true; U.modal(b => { b.append(el('h2', '', 'どちらのデータで続ける?'), el('p', 'brief', 'この端末とクラウドで、別々に進んだデータがある。選ばなかったほうは「セーブデータ」から入れかえられる。')); const two = el('div', 'two pick'); for (const [n, d, cloud] of [['この端末', a, false], ['クラウド', c, true]]) { const x = el('div', '', `<h3>${n}</h3>${sum(d)}`); x.append(btn(`${n}で続ける`, 'primary', () => { U.lockModal = false; U.close(); S.pick(cloud); })); two.append(x); } b.append(two); }); };
+  tap($('cloud'), () => { snd('tap'); U.data(); });
+  function transfer() { U.modal(b => { b.append(el('h2', '', '引きつぎコード'), el('p', 'brief', 'この文字をコピーしておくと、クラウドが使えない端末でも続きから遊べる。')); const t = el('textarea'); t.value = S.code(); t.setAttribute('aria-label', '引きつぎコード'); t.spellcheck = false; b.append(t); const c = el('div', 'col'); c.append(btn('コピーする', '', async () => { t.focus(); t.select(); let ok = false; try { await navigator.clipboard.writeText(t.value); ok = true; } catch (e) { try { ok = document.execCommand('copy'); } catch (x) { /* 手でコピー */ } } U.toast(ok ? 'コピーした' : '文字を長押しでコピーして'); }), btn('貼りつけたコードで始める', '', () => { if (S.fromCode(t.value)) { U.sel = S.d.cur; U.close(); U.cash(); AK.applySet(); U.go('hangar'); U.toast('データを読みこんだ'); } else U.toast('コードが正しくない。全部コピーできているか確かめて'); })); let armed = false; const z = btn('最初からやり直す', '', () => { if (!armed) { armed = true; z.textContent = '本当に全部消す(もう一度押す)'; z.style.color = 'var(--red)'; return; } S.reset(); U.sel = 'M01'; U.fails = {}; U.close(); U.cash(true); U.go('hangar'); U.toast('最初の状態にもどした'); }); c.append(z, btn('とじる', 'primary', U.close)); b.append(c); }); }
   U.pause = (quit, resume) => { U.onclose = resume; U.modal(b => { b.append(el('h2', '', '一時停止')); const r = el('div', 'two'); r.append(btn('作戦をやめる', '', () => { U.onclose = null; U.close(); quit(); })); const g = btn('つづける', 'primary', U.close); g.dataset.focus = 1; r.append(g); b.append(r); const w = el('div'); w.style.marginTop = '14px'; settings(w); b.append(w); }); };
   tap($('gear'), () => { snd('tap'); U.settings(); });
 
@@ -2822,6 +2903,7 @@ AK.shape = {
     }));
   };
   function finish(R) {
+    S.settle(true);   // 戦っている間にクラウドの続きが届いていたら、先に入れかえてから賞金を足す
     const d = S.d, m = mis, rows = [['撃破でかせいだ', R.money]]; let total = R.money, st = [0, 0, 0], isNew = false; d.kills += R.kills;
     if (R.won && m.no) { const c = d.clear[m.no], p = U.clearPay(m); rows.push([c ? 'クリア報酬(2回目から半分)' : 'クリア報酬', p]); total += p; st = [1, R.hpk >= .5 ? 1 : 0, R.time <= m.t ? 1 : 0]; const o = c ? c.st : [0, 0, 0], fresh = st.filter((v, i) => v && !o[i]).length, b = Math.round(m.pay * .05 * fresh / 10) * 10; if (b) { rows.push([`新しい星 ${fresh}つ`, b]); total += b; } d.clear[m.no] = { st: st.map((v, i) => (v || o[i] ? 1 : 0)), t: c && c.t ? Math.min(c.t, Math.round(R.time)) : Math.round(R.time) }; U.fails[m.no] = 0; } else if (m.no) U.fails[m.no] = (U.fails[m.no] || 0) + 1;
     if (m.endless && R.wave > d.best) { d.best = R.wave; isNew = true; } d.money += total; d.earned = (d.earned || 0) + total; S.put(); show('result'); AK.input.reset(); AK.audio.music('hangar'); U.result(m, R, rows, total, st, isNew);
@@ -2845,8 +2927,10 @@ AK.shape = {
   }
   r.autoClear = true;
 
-  S.load(); AK.applySet(); S.onload = () => { U.cash(); AK.applySet(); if (mode === 'menu' && !U.busy) { if (!S.d.own[U.sel]) U.sel = S.d.cur; U.go(U.view); } titlecell(); };
-  function titlecell() { const n = Object.keys(S.d.own).length, c = Object.keys(S.d.clear).length; $('titlecell').innerHTML = `<div><span>機体</span><b>${n} / 80</b></div><div><span>作戦</span><b>${c} / 20</b></div><div><span>所持金</span><b>${AK.yen(S.d.money)}</b></div>`; if (n > 1 || c) $('start').textContent = 'つづきから'; }
+  S.hold = () => mode === 'fight' || mode === 'result' || !!U.busy; S.onstate = () => U.saved(); S.onpick = U.pick;
+  S.onload = quiet => { AK.applySet(); if (mode === 'menu' && !quiet) { U.cash(); U.sel = S.d.cur; U.go(U.view); U.toast('クラウドの続きを読みこんだ'); } titlecell(); };
+  S.load(); AK.applySet();
+  function titlecell() { const n = Object.keys(S.d.own).length, c = Object.keys(S.d.clear).length; $('titlecell').innerHTML = `<div><span>機体</span><b>${n} / 80</b></div><div><span>作戦</span><b>${c} / 20</b></div><div><span>所持金</span><b>${AK.yen(S.d.money)}</b></div><p class="cst"></p>`; U.saved(); if (n > 1 || c) $('start').textContent = 'つづきから'; }
   titlecell(); show('title'); size(); stage.show(AK.byId.D16, { owned: true, paint: 'base' }); requestAnimationFrame(frame);
   if (Q.has('debug')) AK.dbg = { get B() { return B; }, stage, r };
 }
