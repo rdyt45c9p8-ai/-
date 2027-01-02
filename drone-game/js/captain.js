@@ -24,7 +24,7 @@
     }
     /* 発艦 */
     go() {
-      const B = this.B; if (!this.ok) return false; this.u.hp = this.u.max; this.u.ground = false; this.swap(true); this.to('up'); this.cut = false; AK.audio.play('pod'); B.o.ui.say('隊長機 発艦', 'good'); B.later(1.5, () => { if (this.D.ready >= 6) this.D.launch(); }); return true;
+      const B = this.B; if (!this.ok) return false; this.u.hp = this.u.max; this.u.ground = false; this.swap(true); this.to('up'); this.cut = false; AK.audio.play('pod'); B.o.ui.say('隊長機 発艦', 'good'); B.later(1.5, () => this.D.launch()); return true;
     }
     /* 帰艦。もう一度押すと、やめて操縦にもどる */
     home() { if (this.mode === 'fly') { this.to('home'); this.B.o.ui.hint('もう一度押すと、帰艦をやめる'); AK.audio.play('tap'); } }
@@ -55,8 +55,8 @@
         if (d >= 1) { B.fx.spark(D.world(b.set(this.lp.x, .2, this.lp.z), b), 8, 18, '#ffd27a', 1.4); AK.audio.play('tap'); u.hp = u.max; this.swap(false); this.to('deck'); B.o.ui.feed('隊長機 着艦', 0, 'good'); B.o.ui.hint('空母の操縦にもどった'); }
       }
       AK.vtol(u.ud, u.vt, dt);
-      // 隊長機が出ている間は、艦載機が交代でついてくる
-      if (this.on && this.mode === 'fly' && B.state === 'play' && D.ready >= 6 && D.left < 2.5 && this.t > 1) D.launch();
+      // 隊長機が出ている間は、艦載機が全機そろうたびに、また飛び立つ
+      if (this.on && this.mode === 'fly' && B.state === 'play' && this.t > 1 && D.full) D.launch();
     }
     land() {
       const u = this.u, D = this.D, l = D.local(u.pos, new V3()), [x, z] = AK.CAPSPOT; this.path = new THREE.CatmullRomCurve3([l, new V3(x + (l.x - x) * .35, Math.max(TOP + 4, l.y * .6), z + 17), new V3(x, this.rest + TOP + .8, z + 5), new V3(x, this.rest + TOP, z)], false, 'centripetal'); this.dur = clamp(this.path.getLength() / 30, 1.5, 4); this.f0 = this.f; u.turn = this.B.st.turn;
