@@ -21,6 +21,8 @@ const fxAtlas = () => canvasTex(1024, 1024, (g) => {
   cell(13, () => { g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 30, 116, PI * 1.08, PI * 1.92); g.arc(0, 62, 122, PI * 1.86, PI * 1.14, true); g.fill(); });
 }, { linear: true });
 
+// 色は文字（'#2a2626'）でも渡せる。1度作った色は使い回す
+const TONES = new Map(), tone = (c) => { let q = TONES.get(c); if (!q) TONES.set(c, (q = col(c))); return q; };
 const fx = {
   N: 1500, list: [], n: 0,
   init() {
@@ -30,17 +32,17 @@ const fx = {
     this.mat = new THREE.ShaderMaterial({
       uniforms: { map: { value: fxAtlas() } }, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, side: THREE.DoubleSide,
       vertexShader: `attribute vec4 iPos, iDir, iSize, iCol; varying vec2 vUv; varying vec4 vC; varying float vA;
-        void main(){ vec3 c = iPos.xyz; vec3 toCam = normalize(cameraPosition - c); vec3 r, u;
+        void main(){ vec3 c = iPos.xyz; vec3 toCam = cameraPosition - c; toCam /= max(length(toCam), 1e-4); vec3 r, u;
           float mode = iSize.w;
           if (mode > 1.5) { r = vec3(1.,0.,0.); u = vec3(0.,0.,1.); float s = sin(iDir.w), k = cos(iDir.w); vec3 r2 = r*k+u*s; u = u*k-r*s; r = r2; }
-          else if (mode > .5) { r = normalize(iDir.xyz); u = normalize(cross(toCam, r)); }
+          else if (mode > .5) { r = iDir.xyz / max(length(iDir.xyz), 1e-4); u = cross(toCam, r); u /= max(length(u), 1e-4); }
           else { vec3 R = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]), U = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]); float s = sin(iDir.w), k = cos(iDir.w); r = R*k+U*s; u = U*k-R*s; }
           vec3 p = c + r * position.x * iSize.x + u * position.y * iSize.y;
           float cell = floor(iSize.z + .5); vUv = (vec2(mod(cell,4.), 3. - floor(cell/4.)) + .015 + uv*.97) / 4.; vC = iCol; vA = iPos.w;
           gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.);
           if (mode < .5) { float D = distance(cameraPosition, c); vec4 z = projectionMatrix * viewMatrix * vec4(p + toCam * min(iSize.x * .55, D * .5), 1.); if (z.w > .5) gl_Position.z = z.z / z.w * gl_Position.w; vC.a *= mix(1., smoothstep(3., 20., D), step(4., iSize.x)); } }`,
       fragmentShader: `uniform sampler2D map; varying vec2 vUv; varying vec4 vC; varying float vA;
-        void main(){ vec4 t = texture2D(map, vUv); float a = t.a * vC.a; if (a < .004) discard; vec3 c = vC.rgb * t.rgb; gl_FragColor = vec4(c * a, a * (1. - vA));
+        void main(){ vec4 t = texture2D(map, vUv); float a = t.a * vC.a; if (a < .004) discard; vec3 c = vC.rgb * t.rgb; gl_FragColor = vec4(min(c * a, vec3(200.)), a * (1. - vA));
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`,
@@ -55,13 +57,13 @@ const fx = {
   clear() { this.list.length = 0; for (const c of this.ch) c.life = 0; for (const p of this.parts) p.m.removeFromParent(); this.parts.length = 0; this.lightV = 0; },
   // その場限りの1枚
   quad(x, y, z, w, h, cell, r, g, b, a, add = 1, mode = 0, dx = 0, dy = 0, dz = 0, rot = 0) {
-    const i = this.n; if (i >= this.N) return; this.n++;
+    const i = this.n; if (i >= this.N || !Number.isFinite(x + y + z + w + h + r + g + b + a + dx + dy + dz + rot)) return; this.n++; // 数ではない値が1つでもあると、スマホでは画面が黒くなるので、描かない
     const j = i * 4, P = this.aP.array, D = this.aD.array, S = this.aS.array, C = this.aC.array;
     P[j] = x; P[j + 1] = y; P[j + 2] = z; P[j + 3] = add; D[j] = dx; D[j + 1] = dy; D[j + 2] = dz; D[j + 3] = rot; S[j] = w; S[j + 1] = h; S[j + 2] = cell; S[j + 3] = mode; C[j] = r; C[j + 1] = g; C[j + 2] = b; C[j + 3] = a;
   },
   streak(p, d, len, w, c, k = 1, cell = 5, a = 1) { this.quad(p.x, p.y, p.z, len, w, cell, c.r * k, c.g * k, c.b * k, a, 1, 1, d.x, d.y, d.z); },
   // 粒子。s0→s1 大きさ, 色 c→c2, stretch=速度方向に伸ばす
-  add(o) { if (this.list.length > 1150) this.list.splice(0, 60); o.t = 0; o.vx = o.vx || 0; o.vy = o.vy || 0; o.vz = o.vz || 0; o.rot = o.rot ?? rand(TAU); o.a = o.a ?? 1; o.add = o.add ?? 1; o.k = o.k ?? 1; this.list.push(o); return o; },
+  add(o) { if (this.list.length > 1150) this.list.splice(0, 60); o.t = 0; o.vx = o.vx || 0; o.vy = o.vy || 0; o.vz = o.vz || 0; o.rot = o.rot ?? rand(TAU); o.a = o.a ?? 1; o.add = o.add ?? 1; o.k = o.k ?? 1; if (typeof o.c === 'string') o.c = tone(o.c); else if (!o.c) o.c = C_WHITE; if (typeof o.c2 === 'string') o.c2 = tone(o.c2); this.list.push(o); return o; },
   update(dt, stage) {
     const L = this.list; let w = 0;
     for (let i = 0; i < L.length; i++) {

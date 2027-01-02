@@ -172,6 +172,8 @@ function* giantHunt(g) {
   const B = g.giantIn(id); yield 5.8; hud.tip(`${D.part}をすべて壊すと、弱点が出る。弱点が出ている間に撃ちこめ`, 9); g.goalFn = () => (B.exposed ? `弱点を撃て　あと${Math.max(0, Math.ceil(13 - B.st))}秒` : `${D.part}を壊せ　残り${B.weakParts.filter((p) => p.alive).length}`);
   g.bossHelp = () => { g.wave([['grunt', 2], ['flyer', 1]]); }; yield () => !B.alive; g.goalFn = null; for (const e of g.foes()) if (e !== B) e.damage(9999, { pierce: true }); yield 6; g.score += 3000; say(g, 'op', '目標、完全に停止。信じられない……やりました。');
 }
+// ビームと光の玉は、移動要塞と同じ描き方を使う
+for (const k of ['glow', 'beam']) if (!Giant.prototype[k]) Giant.prototype[k] = Boss.prototype[k];
 const GIANT_M = [
   { giant: 'goliath', stage: 'dusk', name: '歩く山', brief: '夕暮れの平原に、建物より高い人型の兵器が現れた。両ひざの駆動部を壊して、胸の炉を撃て。' },
   { giant: 'arachne', stage: 'canyon', name: '谷の主', brief: '峡谷に巣を張った六脚の砲台。背中の砲台を4基すべて壊すと、殻が開く。' },
