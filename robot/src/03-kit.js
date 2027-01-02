@@ -230,7 +230,12 @@ function armorMaterial() {
         float rim = pow(1.0 - clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0), 3.5);
         outgoingLight += uRim * rim * 0.22 + uTint * rim * rim * 1.5;
         #ifdef STYLE
-        if (uFin.w > 0.) { float fr = 1. - max(dot(normalize(vViewPosition), normal), 0.); outgoingLight = mix(outgoingLight, outgoingLight.brg * 1.15 + vec3(.02, 0., .05), smoothstep(.12, .62, fr)) + uFin.w * vec3(.05, .16, .13) * pow(fr, 2.); }
+        if (uFin.w > 0. && uFin.w < 1.5) { float fr = 1. - max(dot(normalize(vViewPosition), normal), 0.); outgoingLight = mix(outgoingLight, outgoingLight.brg * 1.15 + vec3(.02, 0., .05), smoothstep(.12, .62, fr)) + uFin.w * vec3(.05, .16, .13) * pow(fr, 2.); }
+        else if (uFin.w > 1.5) { float fr = 1. - clamp(dot(normalize(vViewPosition), normal), 0., 1.), lum = dot(outgoingLight, vec3(.3, .55, .15));
+          if (uFin.w < 2.5) { float a = vOP.y * .32 + sin(vOP.x * .38 + uSt * .5) * 1.1 + sin(vOP.z * .3 - uSt * .4) * .8 + uSt * .6 + fr * 2.; float k = .5 + .5 * sin(a); vec3 c = mix(vec3(.12, .95, .6), vec3(.55, .25, 1.), k); outgoingLight = mix(outgoingLight, lum * c * 2.1 + c * .07, .3 + .35 * smoothstep(.2, 1., .5 + .5 * sin(a * .5 + 1.))) + c * fr * fr * .22; }
+          else if (uFin.w < 3.5) { float n = texture2D(uGrain, vOP.xy * .05 + vOP.z * .041).b, m = texture2D(uGrain, vOP.zy * .12 + vOP.x * .09).b, e = abs(n * .72 + m * .28 - .5), c = 1. - smoothstep(.002, .011, e); outgoingLight = outgoingLight * vec3(.36, .33, .33) + (vec3(1., .24, .03) * c + vec3(.35, .05, .0) * (1. - smoothstep(.008, .04, e))) * (.8 + .25 * sin(uSt * 2. + vOP.y * .6)); }
+          else if (uFin.w < 4.5) { float n = texture2D(uGrain, vOP.xy * .07 + vOP.z * .05).b, c = 1. - smoothstep(.0, .03, abs(n - .52)); outgoingLight = mix(outgoingLight, lum * vec3(.72, .98, 1.15) + vec3(.05, .1, .14), .62) + vec3(.42, .62, .7) * (fr * fr * .7 + c * .22); }
+          else { vec3 g = vOP * 5.5, c = floor(g); float h = h21(c.xy + c.z * 17.), j = h21(c.zy + c.x * 7. + 4.), d = length(fract(g) - .5), a = pow(.5 + .5 * sin(uSt * (1. + j * 1.6) + h * 40. + fr * 9.), 14.); outgoingLight += step(.72, h) * (1. - smoothstep(.1, .42, d)) * (a * 1.1 + .07) * mix(vec3(1., .86, .6), vec3(.7, .88, 1.), j); } }
         #endif
         outgoingLight *= min(1., 1.25 / max(1e-3, max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b))));
         outgoingLight = mix(outgoingLight, vColor.rgb * uGlow, max(0., vGlow));

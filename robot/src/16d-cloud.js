@@ -29,5 +29,5 @@ Object.assign(ui, {
   },
   cloud() { this.cloudLine(); this.sureUse(false); $('ccMsg').textContent = ''; if (!cloud.url) $('ccOut').href = WEB_PAGE + '#save=' + save.pack(); if (cloud.offer) { $('ccT').value = cloud.offer.replace(/(.{4})(?=.)/g, '$1-'); $('ccMsg').textContent = 'リンクのコードを入れた。「使う」を押すと、その記録に替わる。'; cloud.offer = ''; } },
   // ほかの端末の記録が届いたとき、いまの画面に映す
-  reload() { this.tidy(); this.crown(); if (game.state !== 'menu') return; audio.volumes(); const n = this.cur; if (n === 'title' || n === 'side') { game.menu(game.view); game.cut = true; } if (n === 'title') this.lobby(); if (n === 'side') this.side(); else if (n === 'hangar') this.hangar(); else if (n === 'missions') this.missions(); document.body.dataset.side = save.side; },
+  reload() { this.tidy(); this.crown(); if (game.state !== 'menu') return; audio.volumes(); const n = this.cur; if (n === 'title' || n === 'side') { game.menu(game.view); game.cut = true; } if (n === 'title') this.lobby(); if (n === 'side') this.side(); else if (n === 'hangar') this.hangar(); else if (n === 'alka') this.alka(); else if (n === 'missions') this.missions(); document.body.dataset.side = save.side; },
 });

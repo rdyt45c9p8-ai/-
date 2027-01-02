@@ -2,6 +2,7 @@
 const ringP = (n, f) => { let s = ''; for (let i = 0; i < n; i++) { const [x, y] = f(i); s += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); } return s + 'Z'; };
 const pol = (a, r, x = 50, y = 50) => [x + Math.sin(a) * r, y - Math.cos(a) * r], disk = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${r * 2} 0a${r} ${r} 0 1 0 ${-r * 2} 0Z`;
 // 100×100 の枠に描いた印（重なった所は抜ける）
+const oval = (a, rx, ry) => ringP(44, (i) => { const t = (i * TAU) / 44, x = Math.cos(t) * rx, y = Math.sin(t) * ry; return [50 + x * Math.cos(a) - y * Math.sin(a), 50 + x * Math.sin(a) + y * Math.cos(a)]; });
 const GLYPH = [
   ringP(10, (i) => pol((i * TAU) / 10, i % 2 ? 19 : 48, 50, 53)),
   'M60 2L18 56L45 56L34 98L82 38L55 38Z',
@@ -21,6 +22,12 @@ const GLYPH = [
   'M50 3C23 3 8 21 8 44C8 59 16 67 25 72L27 95L73 95L75 72C84 67 92 59 92 44C92 21 77 3 50 3Z' + disk(31, 46, 11) + disk(69, 46, 11) + 'M50 56L56 68L44 68ZM39 78L44 78L44 95L39 95ZM56 78L61 78L61 95L56 95Z',
   'M50 4L94 92L50 68L6 92Z',
   [0, 1, 2, 3, 4, 5].map((i) => { const [x, y] = pol((i * TAU) / 6, 30); return disk(+x.toFixed(1), +y.toFixed(1), 14.6); }).join('') + disk(50, 50, 12),
+  ringP(6, (i) => pol((i * TAU) / 6, 49)) + ringP(6, (i) => pol((i * TAU) / 6, 40)) + 'M50 18L70 57L50 82L30 57ZM50 36L42 56L50 67L58 56Z',
+  disk(50, 50, 27) + oval(-0.35, 50, 17) + oval(-0.35, 42, 10),
+  'M50 2C66 16 70 36 68 58L82 74L82 88L64 78L36 78L18 88L18 74L32 58C30 36 34 16 50 2Z' + disk(50, 38, 9) + 'M42 82L58 82L50 99Z',
+  [0, 1, 2].map((i) => oval((i * PI) / 3 + PI / 2, 49, 18) + oval((i * PI) / 3 + PI / 2, 44, 13)).join('') + disk(50, 50, 8),
+  disk(50, 14, 12) + disk(50, 14, 5) + 'M45 26L55 26L55 36L72 36L72 45L55 45L55 83C68 81 78 73 81 62L73 64L86 46L96 66L89 63C86 82 70 95 50 98C30 95 14 82 11 63L4 66L14 46L27 64L19 62C22 73 32 81 45 83L45 45L28 45L28 36L45 36Z',
+  'M3 3L17 7L68 62L76 54L82 60L72 72L92 92L86 98L66 78L55 88L49 82L58 73L7 17ZM97 3L83 7L55 37L62 46L93 17ZM38 55L46 64L42 73L51 82L45 88L34 78L14 98L8 92L28 72L18 60L24 54L32 62Z',
 ];
 const PLATE = ['', disk(50, 50, 49), 'M4 4L96 4L96 96L4 96Z', 'M6 4L94 4L94 52C94 76 74 90 50 99C26 90 6 76 6 52Z', ringP(6, (i) => pol((i * TAU) / 6, 50)), 'M50 0L100 50L50 100L0 50Z'];
 const dots = (d) => { const o = []; for (const c of d) { const v = parseInt(c, 16); o.push((v >> 3) & 1, (v >> 2) & 1, (v >> 1) & 1, v & 1); } return o; }, undots = (o) => { let s = ''; for (let i = 0; i < o.length; i += 4) s += ((o[i] << 3) | (o[i + 1] << 2) | (o[i + 2] << 1) | o[i + 3]).toString(16); return s; };
@@ -70,15 +77,18 @@ function markSpots(m) {
 // 装甲の材質に、模様・仕上げ・印を加える。どれも選んでいなければ何もしない
 function dress(mat, model, look, mark) {
   const l = look || LOOK0, m = mark && (mark.i || mark.n >= 0) ? mark : null; if (!l.p && !l.f && !m) return; mat.defines = { ...mat.defines, STYLE: '' }; const u = mat.userData.u, F = FINISH[l.f], S = markSpots(model), z4 = () => new THREE.Vector4(), pal = model.pal;
-  u.uFin = { value: new THREE.Vector4(F[2], F[3], F[4], F[5]) }; u.uMain = { value: col(pal[model.main]) }; u.uPatC = { value: col(l.pc || pal[model.main === 'b' ? 'a' : 'b']) }; u.uPat = { value: new THREE.Vector4(l.p, [0.62, 1, 1.6][l.ps], 24 / S.H, S.lo) }; u.uMark = { value: m ? markTex(m) : null }; u.uMkA = { value: [z4(), z4(), z4(), z4()] }; u.uMkB = { value: [z4(), z4(), z4(), z4()] }; if (!m) return;
+  u.uSt = STYLE_T; u.uFin = { value: new THREE.Vector4(F[2], F[3], F[4], F[5]) }; u.uMain = { value: col(pal[model.main]) }; u.uPatC = { value: col(l.pc || pal[model.main === 'b' ? 'a' : 'b']) }; u.uPat = { value: new THREE.Vector4(l.p, [0.62, 1, 1.6][l.ps], 24 / S.H, S.lo) }; u.uMark = { value: m ? markTex(m) : null }; u.uMkA = { value: [z4(), z4(), z4(), z4()] }; u.uMkB = { value: [z4(), z4(), z4(), z4()] }; if (!m) return;
   // 肩：左に印、右に番号。背中：番号（なければ印）。胸：印。片方しかなければ、それをどこにも貼る
   const E = m.i ? 0 : 1, Q = m.n >= 0 ? 1 : 0, L = []; if (m.at !== 2) L.push([S.side[0], E], [S.side[1], Q]); if (m.at !== 1) L.push([S.back, Q]); if (!m.at) L.push([S.front, E]);
   L.forEach(([p, c], i) => { if (!p) return; u.uMkA.value[i].set(p.u, p.v, p.h, p.d); u.uMkB.value[i].set(p.ax ? 1 : 0, p.sg, c, p.tol); });
 }
+// 動く仕上げの時計
+const STYLE_T = { get value() { return (performance.now() / 1000) % 628.3185; }, set value(v) { void v; } };
 const STYLE_HEAD = `
 #ifdef STYLE
-uniform vec4 uFin, uPat, uMkA[4], uMkB[4]; uniform vec3 uMain, uPatC; uniform sampler2D uMark;
+uniform vec4 uFin, uPat, uMkA[4], uMkB[4]; uniform float uSt; uniform vec3 uMain, uPatC; uniform sampler2D uMark;
 float hexLine(vec2 p) { vec2 s = vec2(1., 1.7320508), a = mod(p, s) - s * .5, b = mod(p - s * .5, s) - s * .5, g = dot(a, a) < dot(b, b) ? a : b; g = abs(g); return .5 - max(dot(g, s * .5), g.x); }
+float h21(vec2 p) { vec3 a = fract(vec3(p.xyx) * .1031); a += dot(a, a.yzx + 33.33); return fract((a.x + a.y) * a.z); }
 float pattern(vec3 p, vec2 q, float w) {
   float t = uPat.x; if (t < 1.5) { float n = textureLod(uGrain, p.xy * .034 + p.z * .021, 0.).b; return smoothstep(.40, .43, n) * (1. - .45 * smoothstep(.60, .63, n)); }
   if (t < 2.5) { vec3 k = floor(p * 1.5) / 1.5; float n = textureLod(uGrain, k.xy * .043 + k.z * .027, 0.).b; return step(.40, n) * (1. - .45 * step(.60, n)); }
@@ -86,7 +96,12 @@ float pattern(vec3 p, vec2 q, float w) {
   if (t < 4.5) { float f = abs(fract((q.x + q.y) * .3) - .5); return 1. - smoothstep(.25 - w * .4, .25 + w * .4, f); }
   if (t < 5.5) return smoothstep(-w, w, p.x);
   if (t < 6.5) return 1. - smoothstep(.12, .80, p.y * uPat.y / 24.);
-  float h = hexLine(q * .62); return 1. - smoothstep(.055, .055 + w * .9 + .01, h);
+  if (t < 7.5) { float h = hexLine(q * .62); return 1. - smoothstep(.055, .055 + w * .9 + .01, h); }
+  if (t < 8.5) { float z = abs(fract(q.x * .3) - .5) * 2., f = abs(fract(q.y * .26 + z * .5) - .5); return 1. - smoothstep(.13 - w * .3, .13 + w * .3, f); }
+  if (t < 9.5) { vec2 g = q * .62, c = floor(g), f = fract(g) - .5; float h = h21(c), a = h < .36 ? abs(f.y) : h < .72 ? abs(f.x) : h < .86 ? min(f.x > 0. ? abs(f.y) : 9., f.y > 0. ? abs(f.x) : 9.) : min(f.x < 0. ? abs(f.y) : 9., f.y < 0. ? abs(f.x) : 9.); if (h > .72) a = min(a, max(0., length(f) - .14)); return 1. - smoothstep(.07, .08 + w * .7, a); }
+  if (t < 10.5) { vec2 g = q * .8, c = floor(g), f = fract(g) - .5 - (vec2(h21(c + 3.), h21(c + 9.)) - .5) * .5; float h = h21(c), r = .05 + .16 * h * h * h; f = abs(f); return step(.28, h) * (1. - smoothstep(r, r + w + .02, h > .86 ? (f.x + f.y) * .55 + sqrt(f.x * f.y) * 1.6 : length(f))); }
+  if (t < 11.5) { vec2 g = q * .6; float y = g.y * 2., r = floor(y); vec2 f = vec2(fract(g.x + .5 * mod(r, 2.)) - .5, (1. - fract(y)) * .5); float d = length(f); return 1. - smoothstep(.045, .055 + w * .8, abs(d - .47)); }
+  float f = abs(fract(q.y * .3 + sin(q.x * .8) * .17) - .5); return 1. - smoothstep(.2 - w * .36, .2 + w * .36, f);
 }
 #endif`;
 const STYLE_COLOR = `

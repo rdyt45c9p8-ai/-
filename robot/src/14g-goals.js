@@ -17,12 +17,13 @@ const goals = {
   add(q) {
     const D = this.list(), T = save.tally, C = save.day.c, out = [];
     for (const [k, v] of Object.entries(q)) { if (!v) continue; if (k === 'wave' || k === 'ms') T[k] = Math.max(T[k] || 0, v); else T[k] = (T[k] || 0) + v; C[k] = (C[k] || 0) + v; }
-    for (const [id, name, k, need, coin] of D) if (!save.day.got.includes(id) && (C[k] || 0) >= need) { save.day.got.push(id); save.money += coin; out.push(`任務「${name}」を達成。${coin}コイン`); }
-    for (const [id, name, k, need, coin] of ACH) if (!save.ach.includes(id) && (k === 'giant' ? save.giants.length : T[k] || 0) >= need) { save.ach.push(id); save.money += coin; out.push(`実績「${name}」を達成。${coin}コイン`); }
+    for (const [id, name, k, need, coin] of D) if (!save.day.got.includes(id) && (C[k] || 0) >= need) { save.day.got.push(id); save.money += coin; alka.add(AL.day); out.push(`任務「${name}」を達成。${coin}コインと${AL.day}アルカ`); }
+    if (!save.day.got.includes('d_all') && D.every(([id]) => save.day.got.includes(id))) { save.day.got.push('d_all'); alka.add(AL.all); out.push(`今日の任務を全部達成。${AL.all}アルカ`); }
+    for (const [id, name, k, need, coin] of ACH) if (!save.ach.includes(id) && (k === 'giant' ? save.giants.length : T[k] || 0) >= need) { save.ach.push(id); save.money += coin; alka.add(AL.ach); out.push(`実績「${name}」を達成。${coin}コインと${AL.ach}アルカ`); }
     save.store(); return out;
   },
   render() {
-    const row = (name, note, now, need, coin, done) => { const d = el('div', 'gl' + (done ? ' done' : '')), bar = el('i'), fill = el('b'); fill.style.width = Math.min(100, (now / need) * 100) + '%'; bar.append(fill); d.append(el('strong', '', name), el('span', '', done ? '達成' : `${Math.min(now, need).toLocaleString('ja-JP')} / ${need.toLocaleString('ja-JP')}　${coin}コイン`), ...(note ? [el('small', '', note)] : []), bar); return d; };
-    const D = this.list(), L = $('goalList'); L.replaceChildren(el('h3', '', '今日の任務'), ...D.map(([id, n, k, need, coin]) => row(n, '', save.day.c[k] || 0, need, coin, save.day.got.includes(id))), el('h3', '', `実績　${save.ach.length} / ${ACH.length}`), ...ACH.map(([id, n, k, need, coin, note]) => row(n, note, k === 'giant' ? save.giants.length : save.tally[k] || 0, need, coin, save.ach.includes(id))));
+    const row = (name, note, now, need, coin, done, al) => { const d = el('div', 'gl' + (done ? ' done' : '')), bar = el('i'), fill = el('b'); fill.style.width = Math.min(100, (now / need) * 100) + '%'; bar.append(fill); d.append(el('strong', '', name), el('span', '', done ? '達成' : `${Math.min(now, need).toLocaleString('ja-JP')} / ${need.toLocaleString('ja-JP')}　${yen(coin)}コイン、${al}アルカ`), ...(note ? [el('small', '', note)] : []), bar); return d; };
+    const D = this.list(), L = $('goalList'); L.replaceChildren(el('h3', '', '今日の任務'), ...D.map(([id, n, k, need, coin]) => row(n, '', save.day.c[k] || 0, need, coin, save.day.got.includes(id), AL.day)), el('p', 'gl-all', save.day.got.includes('d_all') ? `3つとも達成した。おまけの${AL.all}アルカも受け取った` : `3つとも達成すると、おまけで${AL.all}アルカ`), el('h3', '', `実績　${save.ach.length} / ${ACH.length}`), ...ACH.map(([id, n, k, need, coin, note]) => row(n, note, k === 'giant' ? save.giants.length : save.tally[k] || 0, need, coin, save.ach.includes(id), AL.ach)));
   },
 };

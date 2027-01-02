@@ -6,7 +6,7 @@ const CMDS = [
   ['heal', '回復', '/heal', '耐久力を全部戻す'], ['kill', '全滅', '/kill', '敵を全部倒す'], ['win', '勝利', '/win', '作戦を成功で終える'],
   ['enemy', '敵', '/enemy ソブリン', '名前の機体を敵として呼ぶ'], ['ally', '味方', '/ally 5号機', '名前の機体を味方として呼ぶ'],
   ['ride', '乗る', '/ride', 'ソブリンに乗りかえる（/ride クロノス で、クロノス・パラディン）'], ['duel', '決闘', '/duel', 'ソブリンと戦う'],
-  ['coin', 'コイン', '/coin 50000', 'コインを増やす（-で減らす）'], ['train', '養成', '/train', '全員の養成を最大にする'], ['upgrade', '強化', '/upgrade', '機体の強化を最大にする'], ['open', '解放', '/open', '作戦を全部選べるようにする'],
+  ['coin', 'コイン', '/coin 50000', 'コインを増やす（-で減らす）'], ['alka', 'アルカ', '/alka 100', 'アルカを増やす（-で減らす）'], ['train', '養成', '/train', '全員の養成を最大にする'], ['upgrade', '強化', '/upgrade', '機体の強化を最大にする'], ['open', '解放', '/open', '作戦を全部選べるようにする'],
   ['own', '全部', '/own', '機体、部品、整備士を全部持つ'], ['give', '配る', '/give 50000', 'コインを渡すリンクを作る'], ['reset', '普通', '/reset', '戦闘の設定を全部元に戻す'], ['quit', '終了', '/quit', '管理者をやめる'],
 ];
 Object.assign(ui, {
@@ -71,15 +71,15 @@ Object.assign(ui, {
   call(v, foe) { const r = admin.summon(v, foe); audio.sfx(r ? 'no' : 'ok'); pad.toast(r || `${v === 'boss' ? '巨大要塞' : this.callList().find((q) => q[0] === v)[1]}を${foe ? '敵' : '味方'}として呼んだ`); if (!r && v === 'boss' && this.cur === 'admin') this.adminBack(); return r; },
   // ── 記録 ──
   a_rec(L) {
-    const p = el('p', 'a-coin'); p.append('コイン ', el('b', '', save.money.toLocaleString('ja-JP'))); L.append(p); this.aRow(L, ['+10,000', () => this.aDo('coin 10000')], ['+100,000', () => this.aDo('coin 100000')], ['+1,000,000', () => this.aDo('coin 1000000')]);
+    const p = el('p', 'a-coin'); p.append('コイン ', el('b', '', save.money.toLocaleString('ja-JP'))); L.append(p); this.aRow(L, ['+10,000', () => this.aDo('coin 10000')], ['+100,000', () => this.aDo('coin 100000')], ['+1,000,000', () => this.aDo('coin 1000000')]); { const q = el('p', 'a-coin'); q.append('アルカ ', el('b', '', yen(save.alka || 0))); L.append(q); this.aRow(L, ['+50', () => this.aDo('alka 50')], ['+500', () => this.aDo('alka 500')]); }
     const tr = Object.keys(PILOT).filter((q) => PILOT[q]).every((q) => (save.train[q] || []).filter((v) => v >= 5).length === 6), up = Object.values(save.up).every((v) => v >= 5), op = Object.values(save.cleared).every((v) => v >= CAMP); this.aHead(L, 'まとめて進める'); L.append(el('p', 'a-note', 'ここで進めた分は、あとから戻せない。'));
     const G = el('div', 'a-grid'); this.aBtn(G, tr ? '全員の養成は最大' : '全員の養成を最大にする', () => this.aDo('train'), { off: tr }); this.aBtn(G, up ? '機体の強化は最大' : '機体の強化を最大にする', () => this.aDo('upgrade'), { off: up }); this.aBtn(G, op ? '作戦は全部選べる' : '作戦を全部選べるようにする', () => this.aDo('open'), { off: op }); { const q = shop.all().every((k) => shop.has(k)); this.aBtn(G, q ? '機体と部品は全部ある' : '機体、部品、整備士を全部持つ', () => this.aDo('own'), { off: q }); } L.append(G);
     this.aHead(L, '管理者をやめる'); L.append(el('p', 'a-note', '右上の王冠とソブリンが消える。コインや養成はそのまま残る。同じコマンドを打てば、また戻れる。')); this.aRow(L, [this.sure ? 'もう一度押すと、やめる' : '管理者をやめる', () => { if (!this.sure) { this.sure = true; audio.sfx('ui'); this.panel(); return; } this.aDo('quit'); }, { c: this.sure ? 'sure' : '' }]);
   },
   // ── 配る：相手を1人選んで、コインや機体を渡す ──
-  gv: { c: 10000, m: '', b: 0, id: '' }, gl: '',
+  gv: { a: 0, c: 10000, m: '', b: 0, id: '' }, gl: '',
   giveSet() { shop.drop(); const v = save.veh; return packOwn({ side: save.side, veh: v, paint: save.paint, kit: save.kit, look: save.look, tune: save.tune, mark: save.mark, pl: riderOf(save.side, v) }); },
-  async giveMake(id) { const G = this.gv, g = { c: G.c, b: G.b | lordBit(G.m), set: G.m === 'now' ? this.giveSet() : null, own: [G.m, G.p].filter((k) => k && k !== 'now' && !LORDS.includes(k)) }; if (!g.c && !g.b && !g.set && !g.own.length) { audio.sfx('no'); pad.toast('渡す物を選ぶ'); return ''; } const c = await gift.make(id, g); if (!c) { audio.sfx('no'); pad.toast('このページでは作れない。アドレスが https で始まるページで開く'); } return c; },
+  async giveMake(id) { const G = this.gv, g = { c: G.c, a: G.a, b: G.b | lordBit(G.m), set: G.m === 'now' ? this.giveSet() : null, own: [G.m, G.p].filter((k) => k && k !== 'now' && !LORDS.includes(k)) }; if (!g.c && !g.a && !g.b && !g.set && !g.own.length) { audio.sfx('no'); pad.toast('渡す物を選ぶ'); return ''; } const c = await gift.make(id, g); if (!c) { audio.sfx('no'); pad.toast('このページでは作れない。アドレスが https で始まるページで開く'); } return c; },
   // リンクを作って、そのまま共有の画面を出す。one：IDの人だけに渡す
   async giveLink(one) {
     const G = this.gv, id = one ? idOf(G.id) : ANY, lord = G.b & 2 || lordBit(G.m === 'now' ? save.veh : G.m);
@@ -94,13 +94,15 @@ Object.assign(ui, {
   a_give(L) {
     const G = this.gv, redo = () => { this.gl = ''; this.panel(); }, tap = (f) => () => { f(); audio.sfx('ui'); redo(); };
     this.aHead(L, '1　渡す物を押して選ぶ'); const T = el('div', 'a-grid a-pick'); for (const [v, n] of [[10000, 'コイン 1万'], [50000, 'コイン 5万'], [100000, 'コイン 10万'], [1000000, 'コイン 100万']]) this.aBtn(T, n, tap(() => { G.c = G.c === v ? 0 : v; }), { on: G.c === v });
+    this.aBtn(T, 'アルカ 100', tap(() => { G.a = G.a ? 0 : 100; }), { on: G.a === 100 });
     this.aBtn(T, `いまの自分の${vehName(save.side, save.veh)}`, tap(() => { G.m = G.m === 'now' ? '' : 'now'; }), { on: G.m === 'now' }); this.aBtn(T, '機体、部品、整備士を全部', tap(() => { G.b ^= 32; }), { on: !!(G.b & 32) }); L.append(T);
     { const M = this.aFold(L, 'gvMore', 'gvMore', 'ほかの物も選ぶ');
       { const i = el('input', 'cmd a-num'); Object.assign(i, { type: 'text', inputMode: 'numeric', maxLength: 9, value: G.c ? G.c.toLocaleString('ja-JP') : '', placeholder: '好きな数を入れる' }); i.setAttribute('aria-label', '渡すコインの数'); i.addEventListener('change', () => { G.c = clamp(Math.round(+i.value.normalize('NFKC').replace(/[^\d]/g, '')) || 0, 0, 9999999); redo(); }); M.append(el('p', 'a-note', 'コインの数を自分で決める'), i); }
+      { const i = el('input', 'cmd a-num'); Object.assign(i, { type: 'text', inputMode: 'numeric', maxLength: 5, value: G.a ? yen(G.a) : '', placeholder: '好きな数を入れる' }); i.setAttribute('aria-label', '渡すアルカの数'); i.addEventListener('change', () => { G.a = clamp(Math.round(+i.value.normalize('NFKC').replace(/[^\d]/g, '')) || 0, 0, 9999); redo(); }); M.append(el('p', 'a-note', 'アルカの数を自分で決める（9,999まで）'), i); }
       { const r = el('label', '', '機体'), s = el('select'); for (const [v, n] of [['', 'なし'], ['now', `いまの自分の${vehName(save.side, save.veh)}（部品と色ごと）`], ...LORDS.map((v) => [v, vehName('republic', v) + '（専用機）']), ...this.callList().filter(([v]) => !LORDS.includes(v))]) { const o = el('option', '', n); o.value = v; s.append(o); } s.value = G.m; s.addEventListener('change', () => { G.m = s.value; redo(); }); r.append(s); M.append(r); }
       { const r = el('label', '', '整備士'), s = el('select'); for (const [v, n] of [['', 'なし'], ...STAFF.map((q, i) => ['m' + i, q.n])]) { const o = el('option', '', n); o.value = v; s.append(o); } s.value = G.p || ''; s.addEventListener('change', () => { G.p = s.value; redo(); }); r.append(s); M.append(r); }
       for (const [k, t] of [[2, `${PILOT[KING].name}を使えるようにする`], [4, 'パイロット全員の養成を最大にする'], [8, '機体の強化を最大にする'], [16, '作戦を全部選べるようにする']]) { const l = el('label', '', t), i = el('input'); i.type = 'checkbox'; i.checked = !!(G.b & k); i.addEventListener('change', () => { G.b = i.checked ? G.b | k : G.b & ~k; redo(); }); l.append(i); M.append(l); } }
-    const pick = gift.list({ c: G.c, b: G.b | lordBit(G.m), set: G.m === 'now' ? { side: save.side, veh: save.veh } : null, own: [G.m, G.p].filter((k) => k && k !== 'now' && !LORDS.includes(k)) }); L.append(el('p', 'a-sum', pick.length ? '渡す物：' + pick.join('、') : 'まだ何も選んでいない'));
+    const pick = gift.list({ c: G.c, a: G.a, b: G.b | lordBit(G.m), set: G.m === 'now' ? { side: save.side, veh: save.veh } : null, own: [G.m, G.p].filter((k) => k && k !== 'now' && !LORDS.includes(k)) }); L.append(el('p', 'a-sum', pick.length ? '渡す物：' + pick.join('、') : 'まだ何も選んでいない'));
     this.aHead(L, '2　送る'); const off = !pick.length;
     if (net.on) { const B = el('div', 'a-grid'); for (const p of net.others()) { const q = net.P[p]; this.aBtn(B, `部屋の${p + 1}Pにすぐ渡す`, async () => { const c = await this.giveMake(q.id); if (!c) return; net.emit('T', p, c); net.pump(true); pad.toast(`${p + 1}Pに送った`); }, { off: off || !q.id, c: 'gold' }); } L.append(B); }
     const out = (P) => { const o = el('div', 'a-out'); o.id = 'gvOut'; o.append(el('b', '', this.gl.id === ANY ? 'リンクができた。LINEなどで送る' : `${idShow(this.gl.id)} だけが使えるリンクができた`), el('p', 'a-link', this.gl.t)); P.append(o); const r = this.aRow(o, ['リンクをコピー', async () => { this.said(r.firstChild, (await this.copyText(this.gl.t)) ? 'コピーした' : '', 'コピーできなかった。上のリンクを長押しして選ぶ。'); }, { c: 'gold' }], ...(navigator.share ? [['もう一度送る', () => this.giveShare()]] : [])); };
@@ -127,6 +129,7 @@ Object.assign(ui, {
       case 'own': shop.give(shop.all()); shop.settle(); save.store(); this.adNew = true; audio.sfx('ready'); return '機体、部品、整備士を全部持った';
       case 'ride': { const n = plainWord(W.slice(1).join('')), v = n && LORDS.find((q) => q === n || plainWord(vehName('republic', q)).includes(n)); if (n && !v) return bad(`乗りかえられるのは、${LORDS.map((q) => vehName('republic', q)).join('、')}`); admin.ride(v || 'u15'); } this.adNew = true; audio.sfx('reload'); voice.stop(); voice.play('p' + KING, 'sel', { pri: 9 }); return this.fighting() ? `次の出撃から、${vehName(save.side, save.veh)}に乗る` : `${vehName(save.side, save.veh)}に乗った`;
       case 'duel': this.adGo(KINGM, 0); return '';
+      case 'alka': { const n = num(-99999, 99999, null); if (n === null) return bad('増やす数を後ろに書く（例：/alka 100）'); alka.add(Math.round(n)); save.store(); audio.sfx('ok'); return `アルカが ${yen(save.alka)} になった`; }
       case 'coin': { const n = num(-9999999, 9999999, null); if (n === null) return bad('増やす数を後ろに書く（例：/coin 50000）'); audio.sfx('ok'); return `コインが ${admin.coin(n).toLocaleString('ja-JP')} になった`; }
       case 'train': admin.train(); audio.sfx('ok'); return '全員の養成を最大にした'; case 'upgrade': admin.upgrade(); audio.sfx('ok'); return '機体の強化を最大にした'; case 'open': admin.open(); audio.sfx('ok'); return '作戦を全部選べるようにした';
       case 'give': { const only = clamp(Math.round(+String(W[1] || '').replace(/,/g, '')) || 0, 0, 9999999); if (only && !W[2]) { this.gv = { c: only, m: '', b: 0, id: '' }; this.atab = 'give'; this.giveLink(); return ''; } const id = idOf(W[1]), n = clamp(Math.round(+String(W[2] || '').replace(/,/g, '')) || 0, 0, 9999999); if (!id) return bad('コインの数だけを書く（例：/give 50000）。1人だけに渡すときは、前に8文字のIDを書く'); if (!n) return bad('渡すコインの数を後ろに書く（例：/give ABCD-2345 50000）'); this.gv = { c: n, m: '', b: 0, id }; this.atab = 'give'; this.gvOne = true; this.giveLink(true); return ''; }

@@ -10,6 +10,7 @@ const PAD_KEYS = {
   title: [['LB', ''], ['RB', '機体を替える'], ['A', '決定']],
   side: [['A', 'この軍で戦う'], ['B', '戻る']],
   missions: [['LB', ''], ['RB', '章を替える'], ['A', '決定'], ['Y', '格納庫'], ['B', '戻る']],
+  alka: [['LB', ''], ['RB', '項目を替える'], ['A', '決定'], ['B', '戻る']],
   hangar: [['LB', ''], ['RB', '項目を替える'], ['A', '選ぶ'], ['X', '試し撃ち'], ['B', '戻る']],
   help: [['B', '閉じる']],
   settings: [['A', '決定'], ['B', '閉じる']],
@@ -21,7 +22,7 @@ const PAD_KEYS = {
   admin: [['LB', ''], ['RB', '項目を替える'], ['A', '決定'], ['B', '閉じる']],
 };
 // 一覧の箱（中だけがスクロールする）
-const LISTS = '#hList, #mList, #vList, #aList, #stGear';
+const LISTS = '#hList, #mList, #vList, #aList, #stGear, #xList';
 const pad = {
   id: -1, was: [], on: [], mv: { x: 0, y: 0 }, lk: { x: 0, y: 0 }, at: null, scr: null, mem: {}, rep: 0, dir: '',
   init() {
@@ -73,11 +74,11 @@ const pad = {
     for (const i in PAD_PLAY) { const n = PAD_PLAY[i]; if (hit(i)) I.press(n); else if (was[i] && !(I === input ? this : I).on[i]) I.release(n); } if (game.cine) I.tap = {};
   },
   // ── メニュー ──
-  items() { const s = $('s-' + ui.cur); return s ? [...s.querySelectorAll('button, input, select')].filter((e) => !e.disabled && !e.matches('[data-tab], [data-vt], [data-leaf], [data-at], [data-ct], [data-st], [type="color"]') && e.offsetParent !== null) : []; },
+  items() { const s = $('s-' + ui.cur); return s ? [...s.querySelectorAll('button, input, select')].filter((e) => !e.disabled && !e.matches('[data-tab], [data-xt], [data-vt], [data-leaf], [data-at], [data-ct], [data-st], [type="color"]') && e.offsetParent !== null) : []; },
   mark(e, scroll = true) { if (this.at !== e) { if (this.at) this.at.classList.remove('at'); this.at = e; } if (!e) return; e.classList.add('at'); const p = e.closest(LISTS); this.pos = p ? [p.id, [...p.querySelectorAll('button')].indexOf(e)] : null; this.mem[ui.cur] = e; if (scroll) (e.closest('label') || e).scrollIntoView({ block: 'nearest' }); if (e.closest('#hTop') && e.matches('.pl-f')) $('hList').scrollTop = 0; this.hint(); },
   first() {
     const n = ui.cur, I = this.items().filter((e) => !e.hidden), q = (s) => I.find((e) => e.matches(s)), m = this.mem[n];
-    if (n === 'admin') return q('#aList button') || I[0]; if (n === 'cmd') return I[0]; if (n === 'versus') return q('.v-chip.sel') || q('.f-chip.sel') || q('#vList .go') || q('.key') || q('#vList select') || I[0]; if (n === 'staff') return q('#stGear [aria-pressed="true"]') || q('#stGear button'); if (n === 'side') return q('[aria-pressed="true"]'); if (n === 'missions') return q('.m-row.sel') || q('.m-row') || q('[data-go="launch"]'); if (n === 'hangar') return q('.dots') || q('.pl-f.sel') || q('#hList .sel') || q('#hList button'); if (n === 'pause' && this.from !== 'help' && this.from !== 'settings') return q('.go'); if (n === 'settings') return I[0]; return (n !== 'result' && m && I.includes(m) && m) || q('.go') || I[0];
+    if (n === 'admin') return q('#aList button') || I[0]; if (n === 'cmd') return I[0]; if (n === 'versus') return q('.v-chip.sel') || q('.f-chip.sel') || q('#vList .go') || q('.key') || q('#vList select') || I[0]; if (n === 'staff') return q('#stGear [aria-pressed="true"]') || q('#stGear button'); if (n === 'side') return q('[aria-pressed="true"]'); if (n === 'missions') return q('.m-row.sel') || q('.m-row') || q('[data-go="launch"]'); if (n === 'alka') return q('#xList .sel') || q('#xList button') || q('.back'); if (n === 'hangar') return q('.dots') || q('.pl-f.sel') || q('#hList .sel') || q('#hList button'); if (n === 'pause' && this.from !== 'help' && this.from !== 'settings') return q('.go'); if (n === 'settings') return I[0]; return (n !== 'result' && m && I.includes(m) && m) || q('.go') || I[0];
   },
   // 一覧が作り直されたら、同じ番目を指し直す
   fix() { if (this.scr !== ui.cur) { this.from = this.scr; this.scr = ui.cur; this.mark(this.first() || null, ui.cur !== 'result' && ui.cur !== 'help'); return; } if (this.at && this.at.isConnected && this.at.offsetParent) return; const p = this.pos && $(this.pos[0]), L = p ? [...p.querySelectorAll('button')] : []; const e = L[Math.min(L.length - 1, Math.max(0, this.pos ? this.pos[1] : 0))]; this.mark((e && !e.disabled && e) || this.first() || null); },
@@ -116,8 +117,8 @@ const pad = {
     if (admin.on && hit(PB.VIEW)) { ui.admin(); return; } if (n === 'title' && [PB.LB, PB.RB, PB.LT, PB.RT].every((i) => o[i])) { if ((this.quad = (this.quad || 0) + dt) > 0.8) { this.quad = -99; ui.secret(); return; } } else this.quad = 0;
     // ロビーでは、LB か RB を離したときに機体を替える。4つ同時押しの途中では替えない
     if (n === 'title') { const l = o[PB.LB], r = o[PB.RB]; if (l || r) { this.lbT = l && r || o[PB.LT] || o[PB.RT] ? 0 : this.lbT ?? (l ? -1 : 1); } else { const q = this.lbT; this.lbT = null; if (q) { ui.turn(q); this.hint(); } } return; }
-    if (n === 'missions' && hit(PB.Y)) { go('[data-go="hangar"]'); return; } if (!['hangar', 'versus', 'admin', 'missions', 'staff'].includes(n)) return; if ((n === 'hangar' || n === 'versus') && hit(PB.X)) { go('#hTry, #vGo'); return; }
-    const t = hit(PB.RB) ? 1 : hit(PB.LB) ? -1 : 0; if (t && n === 'hangar') { ui.stepTab(t); this.mark(this.first() || null); } else if (t) { const T = [...s.querySelectorAll('[data-tab], [data-vt], [data-at], [data-ct], [data-st]')].filter((b) => !b.hidden), i = T.findIndex((b) => b.getAttribute('aria-selected') === 'true'); T[(i + t + T.length) % T.length].click(); this.mark(this.first() || null); }
+    if (n === 'missions' && hit(PB.Y)) { go('[data-go="hangar"]'); return; } if (!['hangar', 'alka', 'versus', 'admin', 'missions', 'staff'].includes(n)) return; if ((n === 'hangar' || n === 'versus') && hit(PB.X)) { go('#hTry, #vGo'); return; }
+    const t = hit(PB.RB) ? 1 : hit(PB.LB) ? -1 : 0; if (t && n === 'hangar') { ui.stepTab(t); this.mark(this.first() || null); } else if (t) { const T = [...s.querySelectorAll('[data-tab], [data-xt], [data-vt], [data-at], [data-ct], [data-st]')].filter((b) => !b.hidden), i = T.findIndex((b) => b.getAttribute('aria-selected') === 'true'); T[(i + t + T.length) % T.length].click(); this.mark(this.first() || null); }
   },
   // ── 振動。強さは画面の揺れと同じ数字で受け取る ──
   rumble(k, s = game.seat) {

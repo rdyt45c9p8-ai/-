@@ -23,6 +23,7 @@
 </head>
 <body data-side="republic" data-screen="load">
 <canvas id="gl"></canvas>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="alk" viewBox="0 0 40 44"><path fill="#1f4a42" d="M20 0l20 11v22L20 44 0 33V11z"/><path fill="#8fd8c2" d="M20 3L37 12.500 20 9 3 12.500z"/><path fill="#4fa58f" d="M3 12.500L20 9v0L9 31 3 31.500z"/><path fill="#3b8474" d="M37 12.500L20 9l11 22 6 .5z"/><path fill="#c9f2e5" d="M20 9l11 22H9z"/><path fill="#2c6457" d="M3 31.500L9 31h22l6 .5L20 41z"/><path fill="#1f4a42" d="M20 17l5.500 11h-11z"/></symbol></svg>
 
 <div id="play">
   <canvas id="mark"></canvas>
@@ -71,7 +72,7 @@
 
 <section class="screen" id="s-title">
   <header class="logo"><img class="lg-mark" src="data:image/webp;base64,__MARK__" alt=""><div><h1><img src="data:image/webp;base64,__WORD__" alt="ALKALION"></h1><p>銀河戦線<span>アルカリオン</span></p></div></header>
-  <div class="lb-top"><div class="lb-side" role="group" aria-label="自分の軍"><button type="button" data-army="republic">共和国</button><button type="button" data-army="empire">帝国</button></div><p class="lb-coin"><b id="lbCoin">0</b>コイン</p></div>
+  <div class="lb-top"><div class="lb-side" role="group" aria-label="自分の軍"><button type="button" data-army="republic">共和国</button><button type="button" data-army="empire">帝国</button></div><div class="lb-purse"><p class="lb-coin"><b id="lbCoin">0</b>コイン</p><button type="button" class="lb-alka" data-go="alka" aria-label="アルカの交換所"><svg class="alk" aria-hidden="true"><use href="#alk"/></svg><b id="lbAlka">0</b>アルカ</button></div></div>
   <div class="lb-mech"><button type="button" class="lb-ar" data-turn="-1" aria-label="前の機体"></button><div class="lb-name" aria-live="polite"><h2 id="lbName"></h2><p id="lbType"></p><button type="button" id="lbBuy" hidden></button></div><button type="button" class="lb-ar" data-turn="1" aria-label="次の機体"></button></div>
   <div class="lb-dock">
     <button type="button" class="lb-crew" id="lbCrew"><i id="lbFace"></i><span><b id="lbPilot"></b><small id="lbFit"></small></span></button>
@@ -126,6 +127,16 @@
     <div id="hList" class="scroll"></div>
     <div class="h-foot"><div id="hBuy" hidden><button id="hBuyGo" type="button"></button><button id="hBuyNo" type="button">やめる</button></div>
     <button id="hTry" data-go="try">試し撃ち</button></div>
+  </div>
+</section>
+
+<section class="screen" id="s-alka">
+  <button class="back" data-go="alka-back">戻る</button>
+  <div class="h-wrap">
+    <div class="h-head"><h2>交換所</h2><p class="x-have"><svg class="alk" aria-hidden="true"><use href="#alk"/></svg><span id="xHave">0</span>アルカ</p></div>
+    <div class="tabs" role="tablist" id="xTabs"></div>
+    <div id="xList" class="scroll"></div>
+    <button type="button" id="xGo" hidden></button>
   </div>
 </section>
 

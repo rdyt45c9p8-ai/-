@@ -23,7 +23,7 @@ Object.assign(ui, {
   swapIn() { const was = this.lbP; save.store(); this.lobby(); game.spin = game.spinV = 0; game.hoist(); const p = riderOf(save.side, save.veh); if (p !== was) { voice.stop(); voice.play('p' + p, 'sel', { pri: 9 }); } },
   lobby() {
     const S = save.side, V = save.veh, Q = VEH[V], p = (this.lbP = riderOf(S, V)), P = PILOT[p], k = fit(p, Q.cls), c = Math.min(CAMP - 1, save.cleared[S]), done = save.cleared[S] >= CAMP; document.body.dataset.side = S;
-    $('lbCoin').textContent = save.money.toLocaleString('ja-JP'); for (const b of document.querySelectorAll('[data-army]')) b.setAttribute('aria-pressed', b.dataset.army === S);
+    $('lbCoin').textContent = save.money.toLocaleString('ja-JP'); $('lbAlka').textContent = yen(save.alka || 0); for (const b of document.querySelectorAll('[data-army]')) b.setAttribute('aria-pressed', b.dataset.army === S);
     const N = $('lbName'); N.replaceChildren(vehName(S, V)); N.classList.toggle('long', vehName(S, V).length > 8); if (FRESH.includes(V)) N.append(newTag()); $('lbType').textContent = `${Q.type}、武器${armN(V)}つ、強さ${shop.power(V)}`; { const no = !shop.has(V), b = $('lbBuy'); b.hidden = !no; $('s-title').classList.toggle('see', no); if (no) { b.textContent = `${yen(shop.price(V))}コインで買う`; b.classList.toggle('poor', save.money < shop.price(V)); } }
     faceOn($('lbFace'), p, gfx.h < 480 ? 58 : gfx.portrait ? (gfx.h < 760 ? 54 : 82) : 104, 0.94); $('lbPilot').textContent = P.name; $('lbFit').textContent = k > 0 ? 'この機体は得意' : k < 0 ? 'この機体は苦手' : P.trait[0]; $('lbCrew').setAttribute('aria-label', `パイロット ${P.name}。格納庫で替える`);
     $('lbNext').textContent = done ? '20の作戦を全部クリア' : `作戦${c + 1}「${MISSIONS[S][c].name}」`;

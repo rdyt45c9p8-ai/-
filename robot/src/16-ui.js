@@ -14,20 +14,23 @@ const ui = {
     for (const n of ['bgm', 'se', 'voice', 'sens', 'bsize', 'bup']) { const i = $('o-' + n), v = $('v-' + n); i.addEventListener('input', () => { save.opt[n] = +i.value; v.textContent = i.value; audio.volumes(); this.buttons(); save.store(); if (n === 'se') audio.sfx('ui'); }); if (n === 'voice') i.addEventListener('change', () => { voice.stop(); voice.play('p' + riderOf(save.side, save.veh), 'k2', { pri: 9 }); }); }
     for (const n of ['quality', 'level']) { const i = $('o-' + n); i.addEventListener('change', () => { save.opt[n] = n === 'level' ? +i.value : i.value; save.store(); if (n === 'quality') { gfx.level = { high: 3, mid: 2, low: 0 }[i.value] ?? (isTouch ? 2 : 3); gfx.apply(); } }); }
     for (const n of ['invertY', 'shake', 'rumble', 'aim', 'auto', 'lefty']) { const i = $('o-' + n); i.addEventListener('change', () => { save.opt[n] = i.checked; this.buttons(); save.store(); }); }
-    $('btnPause').addEventListener('click', () => this.pause()); this.initVs(); this.initAdmin(); this.initCloud(); this.initGift(); this.ready = true;
+    $('btnPause').addEventListener('click', () => this.pause()); this.initVs(); this.initAdmin(); this.initCloud(); this.initGift(); this.initAlka(); this.ready = true;
   },
   // 指で押すボタンの大きさ、高さ、左右
   buttons() { const O = save.opt, s = document.body.style; s.setProperty('--bs', O.bsize / 10); s.setProperty('--bup', O.bup * 12 + 'px'); document.body.classList.toggle('lefty', !!O.lefty); },
   // 記録の中の、もう使えない値を直し、設定の画面に映す
   tidy() {
     { const C = save.vs; C.side.forEach((sd, i) => { if (!Object.hasOwn(VEH_OK, sd)) C.side[i] = sd = i % 3 ? 'empire' : 'republic'; if (!vehsOf(sd).includes(C.veh[i])) C.veh[i] = sd === 'republic' ? 'u1' : 'u10'; }); if (C.stage && !VS_STAGES.includes(C.stage)) C.stage = ''; if (![1, 2, 3].includes(C.need)) C.need = 2; if (![0, 60, 90].includes(C.time)) C.time = 90; if (!LEVEL[C.lv]) C.lv = 1; if (!Object.hasOwn(FORMS, C.form)) C.form = '1v1'; if (C.pair !== 'ally') C.pair = 'foe'; }
-    shop.tidy(); save.sets = save.sets.map((q) => (q && Object.hasOwn(VEH_OK, q.side) && vehsOf(q.side, true).includes(q.veh) ? q : null));
+    shop.tidy(); alka.tidy(); save.sets = save.sets.map((q) => (q && Object.hasOwn(VEH_OK, q.side) && vehsOf(q.side, true).includes(q.veh) ? q : null));
     const O = save.opt; for (const n of ['bgm', 'se', 'voice', 'sens', 'bsize', 'bup']) { $('o-' + n).value = O[n]; $('v-' + n).textContent = O[n]; } for (const n of ['quality', 'level']) $('o-' + n).value = String(O[n]); for (const n of ['invertY', 'shake', 'rumble', 'aim', 'auto', 'lefty']) $('o-' + n).checked = O[n]; this.buttons();
   },
   screen(n) { if (n !== 'staff' && game.stage && game.stage.tk) game.stage.trickEnd(); for (const s of document.querySelectorAll('.screen')) s.classList.toggle('on', s.id === 's-' + n); this.cur = n; document.body.dataset.screen = n || 'play'; document.body.dataset.side = game.vs ? game.side : save.side; const s = n && $('s-' + n); if (s) { const f = s.querySelector('.scroll'); if (f) f.scrollTop = 0; } },
   go(n) {
     if (save.see && n === 'play') { audio.sfx('no'); pad.toast(`${vehName(save.side, save.veh)}は、まだ持っていない。買うか、持っている機体を選ぶ`); return; } if ((save.see || save.fit) && ['title', 'sortie', 'missions', 'versus', 'staff', 'tutor', 'launch'].includes(n)) { shop.drop(); if (game.view === 'title') game.view = ''; }
+    if (alka.see && n !== 'alka') { alka.see = ''; game.view = ''; }
     switch (n) {
+      case 'alka': if (this.cur !== 'alka') this.alBack = this.cur === 'hangar' ? 'hangar' : 'title'; this.fresh('hangar'); this.alka(); this.screen('alka'); break;
+      case 'alka-back': if (this.alBack === 'hangar') { const t = this.tab0, b = this.back; this.go('hangar'); this.back = b; if (t) this.openTab(t); } else this.go('title'); break;
       case 'title': net.leave(); this.fresh('title'); this.lobby(); this.screen('title'); audio.play('title'); break;
       case 'goals': goals.render(); this.screen('goals'); break;
       case 'staff': if (game.stage.trickEnd) game.stage.trickEnd(); this.stW = false; this.stG = ''; this.st = this.st || 0; this.fresh('staff'); this.staff(); this.screen('staff'); break;
@@ -81,7 +84,7 @@ const ui = {
   resume() { net.menu = false; if (game.duo && game.vs) versus.fixDevs(game); this.screen(null); input.resetAll(); game.last = performance.now(); game.state = 'play'; input.mode(); },
   togglePause() { if (this.cur === 'admin') this.adminBack(); else if (this.cur === 'cmd') this.screen('title'); else if (this.cur === 'pause') this.resume(); else if (game.state === 'play' && !net.menu) this.pause(); },
   result(r) {
-    const S = MISSIONS[save.side], sv = game.mission.survival; $('rHead').textContent = sv ? '戦線、崩壊' : r.win ? '作戦成功' : '作戦失敗'; $('rRank').textContent = sv ? String(r.wave) : r.win ? r.rank : '—'; $('rRankL').textContent = sv ? '到達した波' : '評価'; const T = $('rTable'); T.replaceChildren(); for (const [a, b] of [['時間', `${Math.floor(r.t / 60)}分${String(Math.floor(r.t % 60)).padStart(2, '0')}秒`], ['撃破', r.kills + ' 機'], ['与えたダメージ', r.dealt.toLocaleString('ja-JP')], ['受けたダメージ', r.taken.toLocaleString('ja-JP')], ['獲得したコイン', r.pay.toLocaleString('ja-JP')]]) { const d = el('div'); d.append(el('dt', '', a), el('dd', '', b)); T.append(d); }
+    const S = MISSIONS[save.side], sv = game.mission.survival; $('rHead').textContent = sv ? '戦線、崩壊' : r.win ? '作戦成功' : '作戦失敗'; $('rRank').textContent = sv ? String(r.wave) : r.win ? r.rank : '—'; $('rRankL').textContent = sv ? '到達した波' : '評価'; const T = $('rTable'); T.replaceChildren(); for (const [a, b] of [['時間', `${Math.floor(r.t / 60)}分${String(Math.floor(r.t % 60)).padStart(2, '0')}秒`], ['撃破', r.kills + ' 機'], ['与えたダメージ', r.dealt.toLocaleString('ja-JP')], ['受けたダメージ', r.taken.toLocaleString('ja-JP')], ['獲得したコイン', r.pay.toLocaleString('ja-JP')], ...(r.al > 0 ? [['獲得したアルカ', yen(r.al)]] : [])]) { const d = el('div'); d.append(el('dt', '', a), el('dd', '', b)); T.append(d); }
     const real = !sv && !game.mission.extra && !game.mission.train, last = !real || game.idx >= CAMP - 1, n = $('rNext'); n.hidden = sv || !r.win || last; $('rNote').textContent = r.why ? `${r.why}。${r.pay ? 'コインは手に入った。' : ''}格納庫で機体を強化するか、設定で難しさを変えて再挑戦できる。` : r.win && r.first && last ? `長い戦いが終わった。${SIDE[save.side].name}の20の作戦を、すべてやりとげた。もう一方の陣営から見ると、戦争は違って見える。` : r.win && r.first && game.idx === 4 ? `戦争は終わったはずだった。次の作戦「${S[5].name}」から、新しい物語が始まる。` : r.win && r.first ? `次の作戦「${S[game.idx + 1].name}」に出撃できる。` : r.win ? '' : r.pay ? 'コインは手に入った。格納庫で機体を強化するか、パイロットを養成してから再挑戦できる。' : '難しければ、設定で難しさを変えられる。'; $('rRetry').classList.toggle('go', n.hidden); $('s-result').classList.toggle('lost', !r.win && !sv); if (r.got && r.got.length) $('rNote').textContent += (($('rNote').textContent ? ' ' : '') + r.got.join('。') + '。'); this.screen('result'); audio.play(r.win ? 'win' : 'lose');
   },
 };
