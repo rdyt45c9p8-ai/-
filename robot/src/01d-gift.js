@@ -16,7 +16,7 @@ const SETMAX = 16, ANY = '*', GDAYS = 3;
 const lordV = (v = 'u15') => admin.on || save.lord.includes(v), lordP = () => admin.on || save.lord.includes('p15');
 const noExt = (q) => q.replace(/[?&]openExternalBrowser=1/, '').replace(/^&/, '?');
 // 管理者の専用機と、中身の印。古いリンクが使えなくなるので、前からの番号は変えない
-const LORD_BIT = { u15: 1, u27: 64, u38: 128, u43: 256 }, lordBit = (v) => LORD_BIT[v] || 0;
+const LORD_BIT = { u15: 1, u27: 64, u38: 128, u43: 256, x01: 512, x02: 1024, x03: 2048 }, lordBit = (v) => LORD_BIT[v] || 0;
 const gift = {
   offer: '',
   // 中身：c コイン、b 1 ソブリン、2 レグルス、4 養成、8 強化、16 作戦、32 全部、64・128・256 ほかの専用機（LORD_BIT）、set 組み立てた機体
@@ -29,7 +29,7 @@ const gift = {
   async read(t) {
     const c = this.parse(t); if (!c) return { err: '贈り物のコードではない。リンクかコードを、もう一度コピーして貼り付ける。' }; if (!seal.can) return { err: 'このページでは確かめられない。アドレスが https で始まるページで開く。' }; const [body, s] = c.split('.'); if (!(await seal.ok('gift:' + body, s))) return { err: 'このコードは正しくない。途中で切れているか、書き換えられている。' };
     let d; try { d = JSON.parse(new TextDecoder().decode(ub64(body))); } catch (e) { return { err: 'このコードは読めない。' }; } if (!Array.isArray(d) || d[0] !== 1) return { err: 'このコードは、新しい版のもの。ページを開き直す。' }; const [, to, no, coin, bits, set, more, end, al] = d; if (to === ANY) { if (!(end * 1000 > Date.now())) return { err: `この贈り物は、${GDAYS}日の期限が切れた。送った人に、もう一度送ってもらう。` }; } else if (to !== save.id) return { err: `これは、ID ${idShow(String(to))} の人への贈り物。あなたのIDは ${idShow(save.id)}。` }; if (save.gifts.includes(no)) return { err: 'この贈り物は、もう受け取った。' };
-    const g = { no, c: clamp(Math.round(+coin) || 0, 0, 9999999), a: clamp(Math.round(+al) || 0, 0, 9999), b: bits & 511, set: set ? net.look(set) : null, own: Array.isArray(more) ? more.filter((k) => shop.all().includes(k)).slice(0, 20) : [] }; if (set && !g.set) return { err: 'この機体は、新しい版のもの。ページを開き直す。' }; if (g.set) g.b |= lordBit(g.set.veh); return { g };
+    const g = { no, c: clamp(Math.round(+coin) || 0, 0, 9999999), a: clamp(Math.round(+al) || 0, 0, 9999), b: bits & 4095, set: set ? net.look(set) : null, own: Array.isArray(more) ? more.filter((k) => shop.all().includes(k)).slice(0, 20) : [] }; if (set && !g.set) return { err: 'この機体は、新しい版のもの。ページを開き直す。' }; if (g.set) g.b |= lordBit(g.set.veh); return { g };
   },
   list(g) { return [g.c && `${g.c.toLocaleString('ja-JP')}コイン`, g.a && `${g.a.toLocaleString('ja-JP')}アルカ`, g.set && `${vehName(g.set.side, g.set.veh)}（部品と色をそろえた機体）`, ...LORDS.map((v) => !(g.set && g.set.veh === v) && g.b & lordBit(v) && `${vehName('republic', v)}（管理者の専用機）`), g.b & 2 && `${PILOT[KING].name}（専用パイロット）`, g.b & 4 && 'パイロット全員の養成が最大', g.b & 8 && '機体の強化が最大', g.b & 16 && '作戦が全部選べる', g.b & 32 && '機体、部品、整備士を全部', ...g.own.map((k) => shop.name(k) + (shop.kind(k) === 'crew' ? '（整備士）' : ''))].filter(Boolean); },
   apply(g) {

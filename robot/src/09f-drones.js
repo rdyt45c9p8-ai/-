@@ -2,7 +2,7 @@
 const DC_RED = col('#ff3b26'), _d0 = new THREE.Vector3(), _d1 = new THREE.Vector3();
 Object.assign(FIRE, {
   drone(m, W) {
-    const e = W.dr || droneOf(m.veh, m.kit) || 1, N = W.N || 4, L = m.drones.filter((d) => !d.perm); for (let i = 0; i < L.length - N; i++) L[i].t = 99; mount(m, W.num !== undefined ? 'pod' : m.arm.id); for (let i = 0; i < N; i++) m.addDrone(e, { i, N, T: W.dT || 9, pow: (W.dmg || 28) / 28, mk: W.mk, wait: i * 0.18, p: m.muz.clone() }); audio.sfx('dash', m.center);
+    const e = W.dr || droneOf(m.veh, m.kit) || 1, N = W.N || 4, L = m.drones.filter((d) => !d.perm); for (let i = 0; i < L.length - (W.max ? W.max - N : N); i++) L[i].t = 99; mount(m, W.num !== undefined ? 'pod' : m.arm.id); for (let i = 0; i < N; i++) m.addDrone(e, { i, N, T: W.dT || 9, pow: (W.dmg || 28) / 28, mk: W.mk, wait: e.home ? 0.05 + (i >> 1) * 0.55 + (i % 2) * 0.16 : i * 0.18, p: m.muz.clone() }); audio.sfx('dash', m.center);
     if (W.tag) { pulse(m.center.clone(), 200, 0.8, m.beamC); for (const q of game.ents) if (q.team !== m.team && q.alive && q.pos.distanceTo(m.pos) < 260) q.markU = Math.max(q.markU || 0, game.time + W.tag); }
     if (W.hk) { pulse(m.center.clone(), 120, 0.7, m.beamC); for (const q of game.ents) if (q.team !== m.team && q.alive && q.pos.distanceTo(m.pos) < 130) { if (q.brain) { q.brain.q = null; q.brain.cd = Math.max(q.brain.cd, W.hk); q.brain.deaf = W.hk; } else if (q.player) { q.fireCd = Math.max(q.fireCd, W.hk * 0.6); q.hud.tag('武器が使えない', W.hk * 0.6); } } }
   },
@@ -17,18 +17,28 @@ Object.assign(FIRE, {
 Object.assign(Mech.prototype, {
   addDrone(e, o) { const K = e.id ? e : DRN[e]; if (this.drones.length > (this.pod && this.pod.k === 'hive' ? 23 : 11)) return; this.drones.push({ K, t: 0, cd: 0.5 + o.i * 0.13, v: V3(Math.sin(this.yaw) * 12, 26, Math.cos(this.yaw) * 12), f: V3(Math.sin(this.yaw), 0.25, Math.cos(this.yaw)), in: 1, ph: 0, ...o, c: K.c ? col(K.c) : this.beamC, o: null }); },
   cutDrones(boom) { for (const d of this.drones) { if (!d.o) continue; if (boom) { fx.sparks(d.p, 8, 26, C_FIRE, 2); fx.boom(d.p, 0.3, { nochunk: true }); } d.o.cut(); } this.drones = []; },
+  // 空母の発艦。甲板の左右の滑走路を走り、艦首から飛び立つ
+  deckRun(d, dt) {
+    if (!d.o) { d.o = new Drone3D(d.K.id, d.K.s, d.K.lamp); d.p0 = d.pow; audio.sfx('dash', this.center, 0.8); } d.go = Math.min(1, (d.go || 0) + dt / 1.05); const u = d.go * d.go, sd = d.i % 2 ? -1 : 1, x = sd * lerp(5.6, 2.1, clamp01(u * 1.7)), z = -5 + u * 42, y = 10.3 + Math.max(0, u - 0.66) * 16, c = Math.cos(this.yaw), s = Math.sin(this.yaw);
+    d.p.set(this.pos.x + x * c + z * s, this.pos.y + y, this.pos.z - x * s + z * c); d.f.set(s, u > 0.66 ? 0.28 : 0, c).normalize(); d.v.copy(d.f).multiplyScalar(d.K.v); d.t = 0; d.in = 1; d.ph = 0; fx.streak(_d0.copy(d.p).addScaledVector(d.f, -4.6), d.f, 4 + u * 5, 0.9, d.c, 2.2); if (Math.random() < 0.4) fx.add({ x: d.p.x - s * 4, y: d.p.y - 0.4, z: d.p.z - c * 4, vx: -s * 12, vy: 2, vz: -c * 12, life: 0.55, s0: 1, s1: 4, cell: 2, c: C_DUST, a: 0.4, add: 0 }); d.o.fly(d.p, d.f, dt, true);
+  },
+  // 空母へ帰る艦載機。甲板の上まで飛んで、降りると甲板に戻る
+  landJet(d, dt) {
+    const C = this.center; d.hm = (d.hm || 0) + dt; _d0.set(C.x - Math.sin(this.yaw) * 8, C.y + 4, C.z - Math.cos(this.yaw) * 8); _d1.subVectors(_d0, d.p); const l = _d1.length(); if (l < 9 || d.hm > 7) { fx.sparks(d.p, 4, 12, d.c, 1.4); return true; }
+    _d1.divideScalar(l || 1); d.f.lerp(_d1, 1 - Math.exp(-(2.6 + d.hm * 1.6) * dt)).normalize(); d.v.copy(d.f).multiplyScalar(Math.min(d.K.v, 30 + l * 1.4) + hyp(this.vel.x, this.vel.z) * 0.6); d.p.addScaledVector(d.v, dt); fx.streak(_d1.copy(d.p).addScaledVector(d.f, -4.6), d.f, 3.5, 0.7, d.c, 1.5); d.o.fly(d.p, d.f, dt, true); return false;
+  },
   updateDrones(dt) {
     const L = this.drones, e = this.kit && this.kit.e; if (this.state === 'drop') return;
     // 管理者だけの機は、いつも決まった数が飛んでいる。M01 を付けていれば、4つの部屋の4種が2機ずつまで、基地から順に出る
     const hive = this.man && !!this.pod && this.pod.k === 'hive', Q = hive ? hiveQ(this.kit) : e >= DR_ADM ? [e] : null; if (this.hiveT > 0) this.hiveT -= dt;
     if (Q && this.man && this.alive && (this.drT = (this.drT || 0) - dt) < 0) { const num = (i) => (hive ? Math.min(DRN[i].num || 2, 2) : DRN[i].num); scan: for (let i = 0; i < 9; i++) for (let c = 0; c < Q.length; c++) { const q = Q[c], N = num(q); if (i >= N || L.some((d) => d.perm === q && d.i === i)) continue; if (hive) { const l = (this.hvL = 1 - (this.hvL || 0)); this.addDrone(q, { i, N, T: 1e9, pow: 0.75, perm: q, m: l, wait: HV_GO, p: this.center.clone() }); hiveGo(this.rig, l); this.drT = 0.75; } else { this.addDrone(q, { i, N, T: 1e9, pow: 1, perm: q, wait: 0, p: this.center.clone().add(_d0.set(0, 8, 0)) }); this.drT = 0.28; } break scan; } }
     const lead = L.some((d) => d.K.lead && d.o);
-    for (let i = L.length - 1; i >= 0; i--) { const d = L[i]; if (d.wait > 0) { d.wait -= dt; if (this.podX) d.p.copy(mount(this, 'pod', d.m ?? d.i)); continue; } if (!d.o) { d.o = new Drone3D(d.K.id, d.K.s, d.K.lamp); d.p0 = d.pow; } d.pow = d.p0 * (lead && !d.K.lead ? 1.3 : 1); if (this.hiveT > 0) { d.cd -= dt; if (d.b2 > 0) d.b2 -= dt; } d.t += dt; if (this.flyDrone(d, dt)) { d.o.cut(); L.splice(i, 1); } }
+    for (let i = L.length - 1; i >= 0; i--) { const d = L[i]; if (d.K.home && !d.perm && d.wait <= 0 && (d.go || 0) < 1 && this.alive) { this.deckRun(d, dt); continue; } if (d.wait > 0) { d.wait -= dt; if (this.podX) d.p.copy(mount(this, 'pod', d.m ?? d.i)); continue; } if (!d.o) { d.o = new Drone3D(d.K.id, d.K.s, d.K.lamp); d.p0 = d.pow; } d.pow = d.p0 * (lead && !d.K.lead ? 1.3 : 1); if (this.hiveT > 0) { d.cd -= dt; if (d.b2 > 0) d.b2 -= dt; } d.t += dt; if (this.flyDrone(d, dt)) { d.o.cut(); L.splice(i, 1); } }
   },
   // 1機を動かす。戻って消えるときに true
   flyDrone(d, dt) {
     const K = d.K, T = this.tgt && this.tgt.alive && !(this.tgt.owner && this.tgt.owner.hidden) ? this.tgt : null, C = this.center, home = d.t > d.T, S = game.stage, a = (d.i / d.N) * TAU + d.t * 0.55; d.cd -= dt; if (K.jam && !home) this.ecmT = Math.max(this.ecmT, 0.3);
-    if (K.f === 'box') return this.flyBox(d, dt); if (K.f === 'jet') { this.flyJet(d, dt, T); return false; } if (K.R0) { this.flyRing(d, dt, T); return false; }
+    if (K.f === 'box') return this.flyBox(d, dt); if (K.f === 'jet') { if (K.home && (home || !this.alive)) return this.landJet(d, dt); this.flyJet(d, dt, T); return false; } if (K.R0) { this.flyRing(d, dt, T); return false; }
     if (K.f === 'ram' && !home && d.t > 0.9 + d.i * 0.5 && T) return this.flyRam(d, dt, T);
     const near = K.f === 'guard' || K.f === 'mend' || K.f === 'holy' || K.f === 'ram'; let R = near ? 10 + this.K.r : K.f === 'snipe' ? 38 : K.f === 'bomb' ? 3 : K.f === 'arc' ? 12 : 18;
     if (home) _d0.set(C.x, C.y + 6, C.z); else if (T && !near) { R = K.f === 'bomb' ? 4 : R + T.r; _d0.set(T.pos.x + Math.sin(a) * R, T.pos.y + (K.f === 'bomb' ? 24 : K.f === 'snipe' ? 13 : 7) + Math.sin(d.t * 1.7 + d.i * 2) * (K.f === 'bomb' ? 1 : 3.4), T.pos.z + Math.cos(a) * R); } else _d0.set(C.x + Math.sin(a) * R, C.y + 6 + Math.sin(d.t * 1.5 + d.i * 2) * 1.6, C.z + Math.cos(a) * R);
@@ -123,6 +133,6 @@ Object.assign(Mech.prototype, {
     if (K.rm && T && d.in && q < 120 && q > 24 && (d.b2 = (d.b2 || 0) - dt) < 0 && this.state !== 'ult') { d.b2 = K.rm; this.droneRocket(d, T, d.pow * power(this)); }
     if (K.rail) { if (T && d.in && d.cd <= 0 && q < 135 && q > 14 && this.state !== 'ult' && _d0.subVectors(T.pos, d.p).divideScalar(q).dot(d.f) > 0.95) { d.cd = K.cd; this.droneRail(d, T, _d0.clone(), d.pow * power(this)); } }
     else if (K.bomb) { if (T && d.cd <= 0 && hyp(d.p.x - T.pos.x, d.p.z - T.pos.z) < (K.br || 20) && this.state !== 'ult') { d.cd = K.cd; const n = K.row || 1; for (let i = 0; i < n; i++) this.droneBomb(d, d.pow * power(this), T, (i - (n - 1) / 2) * 9); } } else if (K.ray) { if (T && d.in && q < 100 && q > 12 && this.state !== 'ult') { _d0.subVectors(T.pos, d.p).divideScalar(q); if (_d0.dot(d.f) > 0.94) { beamLine(d.p, T.pos, d.c, 0.4); if (d.cd <= 0) { d.cd = K.cd; T.owner.damage(K.dmg * d.pow * power(this), { src: this, from: d.p, st: K.st, type: 'beam', part: T }); if (Math.random() < 0.5) fx.sparks(T.pos, 3, 30, d.c, 2.4); } } } } else if (T && d.in && d.cd <= 0 && q < (K.far || 105) && q > 14 && this.state !== 'ult') { _d0.subVectors(T.pos, d.p).divideScalar(q); if (_d0.dot(d.f) > 0.93) { d.cd = K.cd; this.droneShot(d, T, d.pow * power(this)); } }
-    fx.streak(_d0.copy(d.p).addScaledVector(d.f, -2.6 * K.s), d.f, 5, 0.9, d.c, 1.8); d.o.fly(d.p, d.f, dt, true);
+    fx.streak(_d0.copy(d.p).addScaledVector(d.f, K.home ? -4.6 : -2.6 * K.s), d.f, 5, 0.9, d.c, 1.8); d.o.fly(d.p, d.f, dt, true);
   },
 });

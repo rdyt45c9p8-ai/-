@@ -258,4 +258,4 @@ const FOE_BUILD = { grunt: buildGrunt, elite: (p, _, r) => buildGrunt(p, true, r
 // 王冠軍は、いままで戦っていない側の形を黒と金に塗って使う
 const foeModel = (kind, side) => { const cr = side === 'crown', rep = cr ? game.side !== 'empire' : side === 'republic', P = FOE_PAL[side]; return getModel(kind, side + (cr && rep ? 'R' : ''), () => FOE_BUILD[kind](P[kind] || { ...P.heavy, crown: null }, false, rep)); };
 const ACE_BUILD = { republic: buildArkaion, empire: buildNox };
-const aceModel = (side, paint = 0, v = 'ace') => getModel('ace', [side, paint, v].join(), () => (VEH[v].build || ACE_BUILD[side])(PAINTS[side][paint] || PAINTS[side][0], side));
+const aceModel = (side, paint = 0, v = 'ace') => getModel('ace', [side, paint, v].join(), () => (VEH[v].build || ACE_BUILD[side])(paintsOf(side, v)[paint] || paintsOf(side, v)[0], side));

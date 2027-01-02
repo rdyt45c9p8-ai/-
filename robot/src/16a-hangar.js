@@ -50,7 +50,7 @@ Object.assign(ui, {
   },
   act(t, f) { const b = el('button', 'h-act', t); b.addEventListener('click', () => f(b)); return b; },
   tint() { for (const b of document.querySelectorAll('#hList [data-hue]')) b.style.setProperty('--c', this.hueOf(b.dataset.hue)); },
-  pal() { const L = paintsOf(save.side, save.veh), p = L[save.paint] || L[0]; return dyed({ w: UNIT[save.veh] ? UNIT[save.veh].pal.w : SIDE[save.side].beam, ...p }, save.look); },
+  pal() { const L = paintsOf(save.side, save.veh), p = L[save.paint] || L[0]; return dyed({ w: UNIT[save.veh] ? UNIT[save.veh].pal.w : VEH[save.veh].w || SIDE[save.side].beam, ...p }, save.look); },
   hueOf(k) { return k === 'mk' ? save.mark.c : k === 'mkc' ? save.mark.kc : this.pal()[k]; },
   // ── 機体・武器・部品・強化 ──
   h_veh(L, V, S) { let cls = ''; vehsOf(S).forEach((k) => { const Q = VEH[k], c = Q.K.king ? 'X' : Q.cls; if (c !== cls) { cls = c; this.sep(L, CLS[cls].join('。')); } const x = el('span', 'h-bar'); ['装甲', '速さ', '火力'].forEach((n, j) => { const r = el('span', '', n), p = el('span', 'pips'); for (let q = 0; q < 5; q++) p.append(el('i', q < Q.bar[j] ? 'on' : '')); r.append(p); x.append(r); }); { const r = el('span', '', '強さ'); r.append(el('b', 'h-num', String(shop.power(k)))); x.append(r); } if (!shop.has(k)) x.append(el('em', 'h-price', yen(shop.price(k)))); this.opt(L, V === k, vehName(S, k), Q.note, () => { save.veh = k; this.look = ''; audio.sfx('reload'); this.refitH(); }, x, ((q) => { if (FRESH.includes(k)) q.append(newTag()); return q; })(this.pic(k, 'f', 0, 54, 72, true, S))).querySelector('b').append(el('i', 'h-type', Q.type)); }); },
