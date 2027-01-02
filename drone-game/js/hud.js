@@ -26,20 +26,21 @@
       const mark = (e, col, label, main) => {
         const s = this.proj(e.pos, cam), d = e.pos.distanceTo(P.pos), m = 34, top = tall ? 150 : 74, bot = tall ? 300 : 40; let x = s.x, y = s.y;
         if (s.b || x < m || x > w - m || y < top || y > h - bot) {
-          if (!main && e.kind === 'air' && d > 700) return; let dx = x - w / 2, dy = y - h / 2; if (s.b) { dx = -dx; dy = -dy; if (Math.abs(dx) < 1 && Math.abs(dy) < 1) dy = 1; } const a = Math.atan2(dy, dx), R = Math.min((w / 2 - 30) / Math.abs(Math.cos(a) + 1e-6), (h / 2 - (tall ? 190 : 62)) / Math.abs(Math.sin(a) + 1e-6)); x = w / 2 + Math.cos(a) * R; y = h / 2 + Math.sin(a) * R - (tall ? 40 : 0);
+          if (!main && (e.kind === 'tgt' || (e.kind === 'air' && d > 700))) return; let dx = x - w / 2, dy = y - h / 2; if (s.b) { dx = -dx; dy = -dy; if (Math.abs(dx) < 1 && Math.abs(dy) < 1) dy = 1; } const a = Math.atan2(dy, dx), R = Math.min((w / 2 - 30) / Math.abs(Math.cos(a) + 1e-6), (h / 2 - (tall ? 190 : 62)) / Math.abs(Math.sin(a) + 1e-6)); x = w / 2 + Math.cos(a) * R; y = h / 2 + Math.sin(a) * R - (tall ? 40 : 0);
           g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); const z = main ? 13 : 8; g.moveTo(z, 0); g.lineTo(-z * .6, z * .7); g.lineTo(-z * .25, 0); g.lineTo(-z * .6, -z * .7); g.closePath(); g.fillStyle = col; g.strokeStyle = 'rgba(10,16,22,.7)'; g.lineWidth = 2.4; g.stroke(); g.fill(); g.restore(); if (main) this.text(Math.round(d) + 'm', x, y + 27, 12, col); return;
         }
         const pr = h / (2 * Math.tan(cam.fov * Math.PI / 360)) / d, z = AK.clamp(e.size * .55 * pr, main ? 15 : 9, 150);
         if (main) {
-          const l = z * .5; this.line(col, 2, k => { for (const a of [-1, 1]) for (const b of [-1, 1]) { k.moveTo(x + a * z, y + b * (z - l)); k.lineTo(x + a * z, y + b * z); k.lineTo(x + a * (z - l), y + b * z); } });
+          const l = z * .5; if (e.kind !== 'ring') this.line(col, 2, k => { for (const a of [-1, 1]) for (const b of [-1, 1]) { k.moveTo(x + a * z, y + b * (z - l)); k.lineTo(x + a * z, y + b * z); k.lineTo(x + a * (z - l), y + b * z); } });
           if (B.lock > 0 && B.lock < 1) this.line('#fff', 1.6, k => k.arc(x, y, z + 10 + (1 - B.lock) * 30, -1.57, -1.57 + B.lock * 6.283)); if (B.lock >= 1) { this.line('#ff5a3c', 1.8, k => { k.moveTo(x, y - z - 9); k.lineTo(x + z + 9, y); k.lineTo(x, y + z + 9); k.lineTo(x - z - 9, y); k.closePath(); }); this.text('LOCK', x + z + 13, y + 4, 12, '#ff8a6a', 'left'); }
           this.text(label, x, y - z - (B.lock >= 1 ? 20 : 15), 13, col); this.text(Math.round(d) + 'm', x, y + z + (B.lock >= 1 ? 25 : 17), 12, '#fff');
         } else { g.fillStyle = col; g.strokeStyle = 'rgba(10,16,22,.6)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y - z - 3); g.lineTo(x - 5, y - z - 11); g.lineTo(x + 5, y - z - 11); g.closePath(); g.stroke(); g.fill(); }
-        if ((main || e.seen > 0 || !e.team) && e.kind !== 'boss') { const bw = AK.clamp(z * 1.7, 34, 84), by = y - z - (main ? 9 : 19) + (main ? 0 : 0); g.fillStyle = 'rgba(10,16,22,.7)'; g.fillRect(x - bw / 2 - 1, by - 1, bw + 2, 6); g.fillStyle = e.team ? '#ff6a45' : '#59d8f0'; g.fillRect(x - bw / 2, by, bw * AK.clamp(e.hp / e.max, 0, 1), 4); }
+        if ((main || e.seen > 0 || !e.team) && e.kind !== 'boss' && e.kind !== 'ring') { const bw = AK.clamp(z * 1.7, 34, 84), by = y - z - (main ? 9 : 19) + (main ? 0 : 0); g.fillStyle = 'rgba(10,16,22,.7)'; g.fillRect(x - bw / 2 - 1, by - 1, bw + 2, 6); g.fillStyle = e.team ? '#ff6a45' : '#59d8f0'; g.fillRect(x - bw / 2, by, bw * AK.clamp(e.hp / e.max, 0, 1), 4); }
       };
       for (const e of B.E) { if (!e.alive || e.hide || e === B.tgt) continue; mark(e, e.ace ? '#ffc24a' : '#ff6a45', e.spec.id); }
+      const goal = B.range && B.range.goal; if (goal) mark(goal, '#ffd24a', `輪 ${B.range.next + 1}`, true);
       for (const a of B.A) { if (a === P || !a.alive) continue; if (a === B.prot) mark(a, '#59e0b0', a.label, true); else { const s = this.proj(a.pos, cam); if (!s.b) { this.text('僚機' + a.wing, s.x, s.y - 20, 11, '#9fe9ff'); } } }
-      if (B.tgt && B.tgt.alive && P.alive) mark(B.tgt, '#ffd24a', B.tgt.spec.id + (B.tgt.ace ? ' エース' : ''), true);
+      if (B.tgt && B.tgt.alive && P.alive) mark(B.tgt, '#ffd24a', (B.tgt.kind === 'tgt' ? B.tgt.spec.name : B.tgt.spec.id) + (B.tgt.ace ? ' エース' : ''), true);
       if (B.boss && B.boss.alive) for (const z of B.boss.parts) { if (z.hp <= 0) continue; const s = this.proj(z.pos, cam); if (s.b) continue; const k = z.hp / z.max; this.line(z.flash > 0 ? '#fff' : '#ffb02e', 2, c => c.arc(s.x, s.y, 9, -1.57, -1.57 + k * 6.283)); }
       // ミサイル接近
       if (B.warn > 0) for (const m of B.mis) if (m.team && m.tgt === P) { const s = this.proj(m.p, cam); let dx = s.x - w / 2, dy = s.y - h / 2; if (s.b) { dx = -dx; dy = -dy; } const a = Math.atan2(dy, dx), R = Math.min(w, h) * .33, x = w / 2 + Math.cos(a) * R, y = h / 2 + Math.sin(a) * R; g.save(); g.translate(x, y); g.rotate(a); g.globalAlpha = .55 + .45 * Math.sin(B.time * 22); g.beginPath(); g.moveTo(15, 0); g.lineTo(-7, 10); g.lineTo(-7, -10); g.closePath(); g.fillStyle = '#ff3b2e'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); g.fill(); g.restore(); }
@@ -48,7 +49,7 @@
       // レーダー
       const R = tall ? 40 : 48, cx = 16 + R, cy = tall ? 138 : 128, k = R / 1100; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.fillStyle = 'rgba(238,241,241,.20)'; g.fill(); this.line('rgba(255,255,255,.85)', 1.2, c => { c.arc(cx, cy, R, 0, 7); }); g.beginPath(); g.moveTo(cx - R, cy); g.lineTo(cx + R, cy); g.moveTo(cx, cy - R); g.lineTo(cx, cy + R); g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = 1; g.stroke();
       const cs = Math.cos(P.yaw), sn = Math.sin(P.yaw), dot = (u, c, r) => { const dx = u.pos.x - P.pos.x, dz = u.pos.z - P.pos.z; let x = (dx * cs - dz * sn) * k, y = (dx * sn + dz * cs) * k; const l = Math.hypot(x, y); if (l > R - 3) { x *= (R - 3) / l; y *= (R - 3) / l; } g.beginPath(); g.arc(cx + x, cy + y, r, 0, 7); g.fillStyle = c; g.fill(); };
-      for (const e of B.E) if (!e.hide) dot(e, e === B.tgt ? '#ffd24a' : '#ff6a45', e.kind === 'boss' ? 5 : e.big ? 3.6 : 2.6); for (const a of B.A) if (a !== P && a.alive) dot(a, a === B.prot ? '#59e0b0' : '#9fe9ff', 2.6); g.beginPath(); g.moveTo(cx, cy - 6); g.lineTo(cx + 4, cy + 4); g.lineTo(cx - 4, cy + 4); g.closePath(); g.fillStyle = '#fff'; g.fill();
+      for (const e of B.E) if (!e.hide) dot(e, e === B.tgt ? '#ffd24a' : '#ff6a45', e.kind === 'boss' ? 5 : e.big ? 3.6 : 2.6); if (goal) dot(goal, '#ffd24a', 4); for (const a of B.A) if (a !== P && a.alive) dot(a, a === B.prot ? '#59e0b0' : '#9fe9ff', 2.6); g.beginPath(); g.moveTo(cx, cy - 6); g.lineTo(cx + 4, cy + 4); g.lineTo(cx - 4, cy + 4); g.closePath(); g.fillStyle = '#fff'; g.fill();
     }
   };
 }

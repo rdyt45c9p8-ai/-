@@ -110,3 +110,8 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 .carr canvas { width: 100%; aspect-ratio: 3/2; display: block; }
 .carr b { display: block; font-size: 16px; line-height: 1.35; }
 .card.admc { grid-column: 1/-1; } .card.admc canvas { width: min(100%, 380px); margin: 0 auto; }
+.row.rng { grid-column: 1/-1; } .row.rng svg { width: 30px; height: 30px; fill: none; stroke: var(--red); stroke-width: 2.4; display: block; margin: 0 auto; } .row.rng svg .in { fill: var(--red); stroke: none; }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border: 1px solid var(--ink2); } .seg button { min-height: 44px; font-weight: 700; color: var(--ink2); padding: 2px 4px; line-height: 1.25; } .seg button + button { border-left: 1px solid var(--line); } .seg button[aria-pressed=true] { background: var(--ink); color: #fff; }
+.seg.maps { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 10px; } .seg.maps button { border: 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); } .seg.maps button:nth-child(3n) { border-right: 0; } .seg.maps button:nth-child(n+4) { border-bottom: 0; }
+#mbox .brief, #hint { text-wrap: balance; } #rbox h2 + .kv { margin-top: 12px; }
+#mbox .brief span { display: inline-block; } #mbox .two .btn { padding-inline: 6px; }

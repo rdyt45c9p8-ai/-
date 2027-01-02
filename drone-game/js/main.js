@@ -18,18 +18,20 @@
   $('start').addEventListener('click', () => { AK.audio.start(); AK.audio.play('open'); show('menu'); U.sel = S.cur(); U.cash(true); U.go('hangar'); AK.audio.music('hangar'); });
 
   /* 出撃 */
+  const RTIP = { tgt: '的はこわしても、すぐにまた出てくる', ring: '光っている輪へ向かって飛ぼう', duel: '撃墜されても、そのまま続けられる' }; let told = false;
   const TIPS = () => AK.input.touch ? ['画面の左側をなぞって機体を動かす', S.d.set.auto ? '黄色いひし形に照準を合わせると自動で撃つ' : '黄色いひし形に照準を合わせて「射撃」', '赤い LOCK が出たら「ミサイル」', '赤い三角は敵のミサイル。「回避」でかわす'] : ['マウスか W A S D で機体を動かす', '黄色いひし形に照準を合わせると撃つ(Space でも撃てる)', '赤い LOCK が出たら E か右クリックでミサイル', '赤い三角は敵のミサイル。C で回避'];
   AK.sortie = m => {
     const d = S.d, id = S.cur(), o = d.own[id]; $('load').hidden = false; AK.audio.start(); AK.audio.music(null);
     requestAnimationFrame(() => requestAnimationFrame(() => {
       if (B) B.dispose(); stage.clear(); stage.key = ''; mis = m; paused = false; cnt = acc = 0; show('fight'); let best = 0; for (const k in d.clear) best = Math.max(best, +k);
-      const ui = { ...U.hooks, ready() { if (m.no === 1 && (d.tips || 0) < 2) { d.tips = (d.tips || 0) + 1; S.put(); TIPS().forEach((t, i) => setTimeout(() => { if (B && mis === m && mode === 'fight') U.hooks.hint(t, 4200); }, 600 + i * 4800)); } } };
-      B = AK.cur = new AK.Battle({ mission: m, spec: AK.byId[id], up: o.up, paint: o.paint, wing: d.wing.filter(w => w && w !== id).map(w => ({ spec: AK.byId[w], up: d.own[w].up, paint: d.own[w].paint })), hi: d.set.hi, renderer: r, auto: d.set.auto, assist: d.set.assist, easy: d.set.easy, best, help: m.no ? Math.min(3, U.fails[m.no] || 0) * .15 : 0, bot: AK.bot || null, ui, onEnd: finish });
+      const ui = { ...U.hooks, ready() { const say = a => a.forEach((t, i) => setTimeout(() => { if (B && mis === m && mode === 'fight') U.hooks.hint(t, 4200); }, 600 + i * 4800)); if (m.range) { const k = m.range.mode; say(k === 'tgt' && !told ? [RTIP[k], ...TIPS()] : [RTIP[k]]); if (k === 'tgt') told = true; } else if (m.no === 1 && (d.tips || 0) < 2) { d.tips = (d.tips || 0) + 1; S.put(); say(TIPS()); } } };
+      B = AK.cur = new AK.Battle({ mission: m, spec: AK.byId[id], up: o.up, paint: o.paint, wing: m.range ? [] : d.wing.filter(w => w && w !== id).map(w => ({ spec: AK.byId[w], up: d.own[w].up, paint: d.own[w].paint })), hi: d.set.hi, renderer: r, auto: d.set.auto, assist: d.set.assist, easy: d.set.easy, best, help: m.no ? Math.min(3, U.fails[m.no] || 0) * .15 : 0, bot: AK.bot || null, ui, onEnd: finish });
       U.fight(B, m); size(); try { r.compile(B.scene, B.cam); } catch (e) { /* 先読みできなくても動く */ } $('load').hidden = true;
     }));
   };
   function finish(R) {
     S.settle(true);   // 戦っている間にクラウドの続きが届いていたら、先に入れかえてから賞金を足す
+    if (mis.range) { const g = B.range.report(), rg = S.d.rg = S.d.rg || {}, k = mis.range.map, rec = g.done && !(rg[k] <= g.time); if (rec) { rg[k] = g.time; S.put(); } show('result'); AK.input.reset(); AK.audio.music('hangar'); U.rangeEnd(mis, g, rec, rg[k]); return; }   // 練習: お金も撃破数も動かさない
     const d = S.d, m = mis, rows = [['撃破でかせいだ', R.money]]; let total = R.money, st = [0, 0, 0], isNew = false; d.kills += R.kills;
     if (R.won && m.no) { const c = d.clear[m.no], p = U.clearPay(m); rows.push([c ? 'クリア報酬(2回目から半分)' : 'クリア報酬', p]); total += p; st = [1, R.hpk >= .5 ? 1 : 0, R.time <= m.t ? 1 : 0]; const o = c ? c.st : [0, 0, 0], fresh = st.filter((v, i) => v && !o[i]).length, b = Math.round(m.pay * .05 * fresh / 10) * 10; if (b) { rows.push([`新しい星 ${fresh}つ`, b]); total += b; } d.clear[m.no] = { st: st.map((v, i) => (v || o[i] ? 1 : 0)), t: c && c.t ? Math.min(c.t, Math.round(R.time)) : Math.round(R.time) }; U.fails[m.no] = 0; } else if (m.no) U.fails[m.no] = (U.fails[m.no] || 0) + 1;
     if (m.endless && R.wave > d.best) { d.best = R.wave; isNew = true; } d.money += total; d.earned = (d.earned || 0) + total; S.put(); show('result'); AK.input.reset(); AK.audio.music('hangar'); U.result(m, R, rows, total, st, isNew);

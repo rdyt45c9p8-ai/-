@@ -29,6 +29,7 @@
     enemy: P({ main: '#6b3d41', sub: '#3d2429', accent: '#ff8a3c', metal: '#2a1d21', glass: '#ff5138', light: '#8f5a58', glow: '#ff6a3a', war: '#7a4a48', hull: '#2b1a1f', dark: '#170e12' }),
     ace: P({ main: '#35303f', sub: '#231f2b', accent: '#f0c14a', metal: '#1c1a22', glass: '#ffb03a', light: '#5b5368', glow: '#ffc24a', war: '#55506a', hull: '#57203a', dark: '#111016' }),
     boss: P({ main: '#54393d', sub: '#33242a', accent: '#ff7436', metal: '#241a1e', glass: '#ff5138', light: '#7c5451', glow: '#ff5a32', war: '#6d4644', hull: '#7d1f26', dark: '#130c10' }),
+    range: P({ main: '#f4f1ea', sub: '#8b959d', accent: '#d8452f', metal: '#4a545c', light: '#ffffff', glow: '#ffd24a', dark: '#2b3238', glass: '#ffd24a' }),
     ground: P({ main: '#7a5548', sub: '#4d3833', accent: '#ffb13c', glass: '#ff5138', glow: '#ff6a3a' }),
   };
   // 購入できる塗装。null は図面どおりの色
@@ -44,7 +45,7 @@
     { id: 'gold', name: 'ゴールド', c: { main: '#c99a35', sub: '#7f5d1f', accent: '#fff2c4', light: '#f1d98a' } },
   ];
   const palOf = (spec, side, paint) => {
-    if (side === 'enemy' || side === 'ace' || side === 'boss' || side === 'ground') return [side, AK.PAL[side]];
+    if (side === 'enemy' || side === 'ace' || side === 'boss' || side === 'ground' || side === 'range') return [side, AK.PAL[side]];
     const key = spec.pal || 'std', p = AK.PAINTS.find(q => q.id === paint);
     return p && p.c ? [key + '/' + paint, { ...AK.PAL[key], ...p.c }] : [key, AK.PAL[key]];
   };
