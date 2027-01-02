@@ -2,6 +2,8 @@
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
 const UPS = { armor: ['装甲', '耐久力が12%ずつ増える'], gen: ['動力炉', 'エネルギーの量が12%ずつ増える'], fire: ['火器', '射撃の威力が10%ずつ増える'], blade: ['格闘', '光の剣と体当たりの威力が12%ずつ増える'] };
 const upCost = (l) => [600, 1200, 2200, 3600, 5500][l];
+// 2足の新しい20機（28〜47号機）
+const BIPED = Array.from({ length: 20 }, (_, i) => 'u' + (28 + i));
 const ui = {
   cur: null, tab: 'veh', sel: 0, chap: 0, look: '',
   init() {
@@ -68,10 +70,11 @@ const ui = {
   pic(v, g, i, w, h, tall, side) {
     if (g === 'f' && !BP[v]) { const b = el('span', 'h-pic th' + (tall ? ' tall' : '')), m = el('i', 'bp'), k = h / 96; m.style.cssText = `width:${72 * k}px;height:${h}px;background-size:${72 * k * TH.n}px ${h}px;background-position:${-72 * k * Math.max(TH.k.indexOf(v + '-' + side), TH.k.indexOf(v))}px 0;background-image:url(${TH.i})`; b.append(m); return b; }
     // 共通アタッチメント（カタログの後ろに並ぶ物）
-    if (LORDS.includes(v) && g !== 'f' && g !== 'e' && ownAt(g, i)) return this.pic('lor', g, (v === 'u27' ? 11 : 0) + (i < 5 ? i : i - CATN[g] + 5), w, h, tall);
+    if ((v === 'u15' || v === 'u27') && g !== 'f' && g !== 'e' && ownAt(g, i)) return this.pic('lor', g, (v === 'u27' ? 11 : 0) + (i < 5 ? i : i - CATN[g] + 5), w, h, tall);
     if (EIGHT.includes(v) && 'wsbao'.includes(g) && i < 5) return this.pic('eig', g, EIGHT.indexOf(v) * 5 + i, w, h, tall);
-    if (g === 's' && isHive(v, i)) return this.pic('dro', 's', 16, w, h, tall); if (g === 'e' && v !== 'dro') return this.pic('dro', 'e', i - 1, w, h, tall); if (v === 'sha' && g === 's' && i >= 10) return this.pic('dro', 's', i - 10, w, h, tall); if (g !== 'f' && v !== 'dro' && v !== 'cat' && v !== 'sha' && v !== 'lor' && v !== 'eig' && i >= 5) return this.pic('cat', g, i - 5, w, h, tall); if (v === 'cat' && i >= BP.cat[g].length) return this.pic('sha', g, i - BP.cat[g].length, w, h, tall);
-    if (!BP[v]) { const q = g === 'o' ? ['u0', 'o', i] : MODS[v][g][i].src; return this.pic(...q, w, h, tall); } const B = BP[v], q = g === 'f' ? B.f : B[g][i], k = Math.min(w / q[2], h / q[3]), box = el('span', 'h-pic' + (tall ? ' tall' : '')), p = el('i', 'bp'); p.style.cssText = `width:${q[2] * k}px;height:${q[3] * k}px;background-size:${B.W * k}px ${B.H * k}px;background-position:${-q[0] * k}px ${-q[1] * k}px;background-image:url(${B.i})`; box.append(p); return box; },
+    if (g === 's' && isHive(v, i)) return this.pic('dro', 's', 16, w, h, tall); if (g === 'e' && v !== 'dro') return this.pic('dro', 'e', i - 1, w, h, tall); if (v === 'sha' && g === 's' && i >= 10) return this.pic('dro', 's', i - 10, w, h, tall); if (g !== 'f' && v !== 'dro' && v !== 'cat' && v !== 'sha' && v !== 'lor' && v !== 'eig' && v !== 'wal' && i >= 5) return this.pic('cat', g, i - 5, w, h, tall); if (v === 'cat' && i >= BP.cat[g].length) return this.pic('sha', g, i - BP.cat[g].length, w, h, tall);
+    if (BIPED.includes(v) && 'wsbao'.includes(g) && i < 5 && !MODS[v][g][i].src && MODS[v][g][i] !== HEADS[i]) return this.pic('wal', g, BIPED.indexOf(v) * (g === 'w' ? 2 : 1) + i, w, h, tall);
+    if (!BP[v]) { const q = MODS[v][g][i].src || ['u0', 'o', i]; return this.pic(...q, w, h, tall); } const B = BP[v], q = g === 'f' ? B.f : B[g][i], k = Math.min(w / q[2], h / q[3]), box = el('span', 'h-pic' + (tall ? ' tall' : '')), p = el('i', 'bp'); p.style.cssText = `width:${q[2] * k}px;height:${q[3] * k}px;background-size:${B.W * k}px ${B.H * k}px;background-position:${-q[0] * k}px ${-q[1] * k}px;background-image:url(${B.i})`; box.append(p); return box; },
   launch(M, i) { const gone = () => M.versus && save.vs.net && !net.live; this.screen('load'); $('ldName').textContent = M.name; $('ldGoal').textContent = M.goal || 'できるだけ長く戦い続ける'; audio.stop(); game.state = 'boot'; input.free(); setTimeout(() => { if (gone()) return this.go('versus'); try { game.start(M, i); this.screen(null); } catch (e) { console.error(e); this.go(M.versus ? 'versus' : 'missions'); } }, 60); },
   // オンラインでは、メニューを開いても対戦は止まらない
   pause() { if (game.state !== 'play' || game.over) return; const on = net.playing; $('pHead').textContent = on ? 'メニュー' : '一時停止'; $('pNote').hidden = !on; const q = (n) => document.querySelector(`#s-pause [data-go="${n}"]`); q('retry').hidden = on; q('quit').textContent = game.vs ? '対戦をやめる' : '作戦をやめる'; if (on) { net.menu = true; pad.still(); input.resetAll(); input.free(); this.screen('pause'); return; } game.state = 'pause'; pad.still(); input.resetAll(); input.mode(); input.free(); audio.thruster(0); this.screen('pause'); },

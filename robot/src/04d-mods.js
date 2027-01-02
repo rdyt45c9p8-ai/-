@@ -271,7 +271,7 @@ const RIVAL = { republic: 'u5', empire: 'u10' };
 // 陣営で選べる機体の順番（中量、軽量、重量、特殊車両）
 const CLS = { M: ['中量機', 'つり合いがよく、扱いやすい'], L: ['軽量機', '速いが、もろい。武器は少ない'], H: ['重量機', '硬くて武器が多いが、遅い'], S: ['特殊車両', 'その車両の武器5種から選ぶ'] };
 // 管理者用の機体。all：true は全部、false はなし、書かなければ使える物だけ
-const LORDS = ['u15', 'u27'], KING = 15, vehsOf = (side, all) => (all === undefined ? LORDS.filter((v) => lordV(v)) : all ? LORDS : []).concat(side === 'republic' ? ['u16', 'u26', 'u1', 'u21', 'u18', 'u0', 'u14', 'u25', 'u19', 'u4', 'u5', 'u2', 'u12', 'u3', 'u13', 'u11'] : ['u17', 'u23', 'u10', 'u8', 'u18', 'u0', 'u14', 'u7', 'u12', 'u20', 'u22', 'u24', 'u6', 'u9', 'u13', 'u11'], 'ace', 'wheel', 'jet', 'spider', 'tank', 'titan');
+const LORDS = ['u15', 'u27', 'u38', 'u43'], KING = 15, vehsOf = (side, all) => (all === undefined ? LORDS.filter((v) => lordV(v)) : all ? LORDS : []).concat(side === 'republic' ? ['u30', 'u40', 'u46', 'u34', 'u39', 'u16', 'u26', 'u1', 'u21', 'u18', 'u0', 'u14', 'u4', 'u5', 'u29', 'u44', 'u35', 'u25', 'u19', 'u2', 'u12', 'u47', 'u3', 'u13', 'u11'] : ['u37', 'u41', 'u17', 'u23', 'u10', 'u8', 'u18', 'u0', 'u14', 'u36', 'u33', 'u7', 'u12', 'u28', 'u31', 'u32', 'u42', 'u45', 'u20', 'u22', 'u24', 'u6', 'u9', 'u13', 'u11'], 'ace', 'wheel', 'jet', 'spider', 'tank', 'titan');
 const paintsOf = (side, v) => (UNIT[v] ? UNIT[v].pals ? [...UNIT[v].pals, ...(PAINTS[side] || [])] : [UNIT[v].name ? { ...UNIT[v].pal, name: UNIT[v].name } : UNIT[v].pal, ...(PAINTS[side] || [])] : PAINTS[side]);
 // 自分で決めた色を、選んだ塗装に重ねる。関節の色は暗い部分にも、目の色は噴射口にも使う
 const dyed = (pal, l) => { const o = { ...pal, ...l.c }; if (l.c.f) o.d = '#' + col(l.c.f).multiplyScalar(0.28).getHexString(); if (l.c.g) o.h = l.c.g; return o; };

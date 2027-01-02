@@ -94,12 +94,12 @@ class Rig {
     const sway = Math.sin(this.phase + PI) * mv * (s.ground && !s.boost ? 1 : 0);
     const air = s.ground && !s.boost ? 0 : 1;
     // 右腕（銃）
-    const rx = lerp(-0.18 + sway * 0.3 + air * 0.1, -1.46 - ap * 0.7 + rec * 0.26, aim), rf = lerp(-1.02 - air * 0.12, -0.14 - rec * 0.35, aim);
-    P.shoulderR = [rx * 0.25, 0, -0.04 - aim * 0.02]; P.armR = [rx * 0.75, lerp(0.12, 0.0, aim), lerp(-0.16 - air * 0.12, -0.05, aim)]; P.foreR = [rf, 0, 0]; P.handR = [0, 0, 0];
+    const am = this.model.o.mr ? 0 : aim, al = this.model.o.ml ? 0 : aimL, rx = lerp(-0.18 + sway * 0.3 + air * 0.1, -1.46 - ap * 0.7 + rec * 0.26, am), rf = lerp(-1.02 - air * 0.12, -0.14 - rec * 0.35, am);
+    P.shoulderR = [rx * 0.25, 0, -0.04 - am * 0.02]; P.armR = [rx * 0.75, lerp(0.12, 0.0, am), lerp(-0.16 - air * 0.12, -0.05, am)]; P.foreR = [rf, 0, 0]; P.handR = [0, 0, 0];
     // 左腕（盾、サブの武器）
     if (s.guard) { P.shoulderL = [-0.35, -0.2, 0.1]; P.armL = [-0.75, -0.95, 0.2]; P.foreL = [-1.25, 0, 0]; P.handL = [0, 0, 0]; P.chest[1] -= 0.25; drop += 0.5; } else {
-      const lx = lerp(-0.12 - sway * 0.32 + air * 0.15, -0.55, aim * 0.6); P.shoulderL = [lx * 0.25, 0, 0.04]; P.armL = [lx * 0.8, -0.18, 0.2 + air * 0.16]; P.foreL = [-0.62 - aim * 0.35, 0, 0]; P.handL = [0, 0, 0];
-      if (aimL > 0.01) { const r = -1.46 - ap * 0.7 + recL * 0.26, to = (p, x, y, z) => { p[0] = lerp(p[0], x, aimL); p[1] = lerp(p[1], y, aimL); p[2] = lerp(p[2], z, aimL); }; to(P.shoulderL, r * 0.25, 0, 0.06); to(P.armL, r * 0.75, 0, 0.05); to(P.foreL, -0.14 - recL * 0.35, 0, 0); }
+      const lx = lerp(-0.12 - sway * 0.32 + air * 0.15, -0.55, am * 0.6); P.shoulderL = [lx * 0.25, 0, 0.04]; P.armL = [lx * 0.8, -0.18, 0.2 + air * 0.16]; P.foreL = [-0.62 - am * 0.35 - (this.model.o.lift || 0), 0, 0]; P.handL = [0, 0, 0];
+      if (al > 0.01) { const r = -1.46 - ap * 0.7 + recL * 0.26, to = (p, x, y, z) => { p[0] = lerp(p[0], x, al); p[1] = lerp(p[1], y, al); p[2] = lerp(p[2], z, al); }; to(P.shoulderL, r * 0.25, 0, 0.06); to(P.armL, r * 0.75, 0, 0.05); to(P.foreL, -0.14 - recL * 0.35, 0, 0); }
       if (s.both) { P.shoulderL = [rx * 0.25, 0, 0.04]; P.armL = [rx * 0.75, 0, 0.12 - aim * 0.07]; P.foreL = [rf, 0, 0]; } // 両腕で撃つ機体
       if (s.claw) { P.shoulderL = [-0.4, 0, 0.05]; P.armL = [-1.1 - ap * 0.7, 0, 0.1]; P.foreL = [-0.1, 0, 0]; } // 左手から電撃を出す
     }
@@ -114,7 +114,12 @@ class Rig {
     if (s.jolt) { P.chest[0] -= s.jolt * 0.35; P.head[0] -= s.jolt * 0.3; }
     for (const b in P) { const c = this.cur[b]; if (!c) continue; const q = P[b], kk = b[0] === 't' || b[0] === 's' && b[1] === 'h' && b[2] === 'i' || b[0] === 'f' && b[2] === 'o' ? Math.max(k, 24) : k; for (let i = 0; i < 3; i++) c[i] = damp(c[i], q[i], kk, dt); this.bone(b).rotation.set(c[0], c[1], c[2]); }
     this.hipY = damp(this.hipY, hy, 16, dt); this.hz = damp(this.hz || 0, hz, 14, dt);
-    const h = this.bone('hips'); h.position.set(0, this.hip0 + this.hipY - this.bd, this.hz); if (this.model.o.post) POST[this.model.o.post](this, dt, s);
+    const h = this.bone('hips'); h.position.set(0, this.hip0 + this.hipY - this.bd, this.hz); if (this.model.o.post) POST[this.model.o.post](this, dt, s); if (this.model.o.mt) this.turrets(ap, aim, aimL, rec, recL, dt);
+  }
+  // 体に固定した砲を、狙いの高さへ向ける。撃つと後ろへ下がる
+  turrets(ap, aim, aimL, rec, recL, dt) {
+    const lean = this.bone('hips').rotation.x + this.bone('waist').rotation.x + this.bone('chest').rotation.x;
+    for (const q of this.model.o.mt) { const b = this.bone(q.n), d = this.model.bones[this.model.idx[q.n]]; b.rotation.x = damp(b.rotation.x, lerp(-q.rest, -ap - lean, q.L ? aimL : aim), 10, dt); b.position.z = d.z - (q.L ? recL : rec) * 0.9; }
   }
   // 持っている武器を見せる。右手のメインと左手のサブは出したままで、両手で使う武器のときだけ、もう一方をしまう。fist は左腕で殴るとき
   hold(id, fist = false) {

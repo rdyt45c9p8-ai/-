@@ -1,5 +1,5 @@
 // ───────── ロビー：最初の画面。自分の機体とパイロットがいて、ここから全部へ行ける ─────────
-const FRESH = ['u19', 'u20', 'u21', 'u22', 'u23', 'u24', 'u25', 'u26', 'u27'];
+const FRESH = BIPED;
 const newTag = () => el('i', 'new', '新しい');
 Object.assign(ui, {
   initLobby() {

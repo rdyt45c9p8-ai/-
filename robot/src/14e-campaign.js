@@ -2,7 +2,7 @@
 const CAMP = 20;
 // 物語とせりふは 14a-story.js、敵や設備の形は 09e-crown.js にある
 const CHAPTERS = { republic: ['首都の戦い', '黒い旗', '昨日の敵', '王の座'], empire: ['月への道', '黒い旗', '昨日の敵', '王の座'] };
-const CROWN_UNITS = ['u0', 'u1', 'u2', 'u3', 'u4', 'u6', 'u7', 'u8', 'u9', 'u11', 'u12', 'u13', 'u14', 'u16', 'u17', 'u18', 'u19', 'u20', 'u21', 'u22', 'u23', 'u24', 'u25', 'u26'];
+const CROWN_UNITS = ['u0', 'u1', 'u2', 'u3', 'u4', 'u6', 'u7', 'u8', 'u9', 'u11', 'u12', 'u13', 'u14', 'u16', 'u17', 'u18', 'u19', 'u20', 'u21', 'u22', 'u23', 'u24', 'u25', 'u26', 'u28', 'u29', 'u30', 'u31', 'u32', 'u33', 'u34', 'u35', 'u36', 'u37', 'u39', 'u40', 'u41', 'u42', 'u44', 'u45', 'u46', 'u47'];
 for (const s of ['republic', 'empire']) { WHO[s].king = KING; CAST[s].king = PILOT[KING].name; }
 // 目標の印と、味方にする物の色
 const GOAL_C = '#7fd8ff', KEEP_C = '#9fd8a8', _rt = [];
