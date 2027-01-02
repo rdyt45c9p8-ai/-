@@ -20,7 +20,7 @@
 
   /* ---- 共通 ---- */
   let shown = 0, cashT = 0;
-  U.cash = (jump) => { const to = S.d.money; cancelAnimationFrame(cashT); if (jump) { shown = to; $('cash').textContent = yen(to); return; } const from = shown, t0 = performance.now(); const f = t => { const k = Math.min(1, (t - t0) / 500); shown = Math.round(from + (to - from) * (1 - (1 - k) ** 3)); $('cash').textContent = yen(shown); if (k < 1) cashT = requestAnimationFrame(f); }; cashT = requestAnimationFrame(f); };
+  U.cash = (jump) => { const to = S.d.money; $('cash').parentNode.classList.toggle('big', to >= 1e7); cancelAnimationFrame(cashT); if (jump) { shown = to; $('cash').textContent = yen(to); return; } $('cash').parentNode.classList.toggle('big', to >= 1e7); const from = shown, t0 = performance.now(); const f = t => { const k = Math.min(1, (t - t0) / 500); shown = Math.round(from + (to - from) * (1 - (1 - k) ** 3)); $('cash').textContent = yen(shown); if (k < 1) cashT = requestAnimationFrame(f); }; cashT = requestAnimationFrame(f); };
   let tt = 0; U.toast = s => { const e = $('toast'); e.textContent = s; e.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => e.classList.remove('on'), 2200); };
   let back = null, openAt = 0;
   U.modal = (build, wide) => { const m = $('modal'), b = $('mbox'); b.className = 'paper' + (wide ? ' wide' : ''); b.replaceChildren(); build(b); if (m.hidden) { back = document.activeElement; openAt = performance.now(); } m.hidden = false; b.scrollTop = 0; const f = b.querySelector('[data-focus]') || b.querySelector('button'); f && f.focus({ preventScroll: true }); };
@@ -60,12 +60,12 @@
   function pickWing(i) { const L = Object.keys(S.d.own).filter(id => id !== S.d.cur && S.d.wing[1 - i] !== id).sort((a, b) => power(b) - power(a)); if (!L.length) return U.toast('連れていける機体がまだない'); U.modal(b => { b.append(el('h2', '', `僚機${i + 1}をえらぶ`)); const c = el('div', 'cards'); c.style.cssText = 'margin:12px 0;border:1.5px solid var(--line);max-height:50vh'; for (const id of L) { const k = el('button', 'card', `<div class="no"><b>${id}</b><span>戦力 ${power(id)}</span></div><canvas></canvas><p>${esc(spec(id).name)}</p>`); art(k.querySelector('canvas'), id, look(id)); tap(k, () => { S.d.wing[i] = id; S.put(); snd('up'); U.close(); hangar(); }); c.append(k); } b.append(c); const r = el('div', 'two'); if (S.d.wing[i]) r.append(btn('はずす', '', () => { S.d.wing[i] = null; S.put(); U.close(); hangar(); })); r.append(btn('やめる', '', U.close)); b.append(r); }); }
   function act(s, o, cur) {
     const A = $('act'); A.replaceChildren();
-    if (!o) { const lack = s.price - S.d.money; if (lack > 0) { A.append(el('div', 'got', `<div><p>あと <b style="color:var(--gold);font-size:18px">${yen(lack)}</b></p><div class="sv"><i style="width:${S.d.money / s.price * 100}%"></i></div></div><b style="font-size:20px">${yen(s.price)}</b>`)); A.firstChild.style.cssText = 'margin:0'; A.append(btn('作戦でかせぐ', '', () => { snd('tap'); U.go('sortie'); })); } else { const b = btn(`買う <b>${yen(s.price)}</b>`, 'primary', () => buy(s)); A.append(b); } return; }
+    if (!o) { const lack = s.price - S.d.money; if (lack > 0) { A.append(el('div', 'got', `<div><p>あと <b style="color:var(--gold);font-size:18px">${yen(lack)}</b></p><div class="sv"><i style="width:${S.d.money / s.price * 100}%"></i></div></div><b style="font-size:20px">${yen(s.price)}</b>`)); A.firstChild.style.cssText = 'margin:0'; A.append(btn('作戦でかせぐ', '', () => { snd('tap'); U.go('sortie'); })); } else { const b = btn(`買う <b>${yen(s.price)}</b>`, 'primary', () => buy(s)); A.append(b); } if (AK.admin.on) A.append(btn('管理者: 無料でもらう', 'adm', () => buy(s, true))); return; }
     if (!cur) A.append(btn('この機体に乗りかえる', 'primary', () => { ride(s.id); })); else A.append(btn('出撃する作戦をえらぶ', 'primary', () => { snd('tap'); U.go('sortie'); }));
   }
   function ride(id) { const old = S.d.cur; S.d.cur = id; S.d.wing = S.d.wing.map(w => (w === id ? null : w)); if (!S.d.wing[0] && !S.d.wing[1] && old !== id) S.d.wing[0] = old; S.put(); snd('up'); U.toast(`${id} に乗りかえた`); hangar(); }
-  function buy(s) {
-    if (own(s.id) || S.d.money < s.price) return snd('no'); S.d.money -= s.price; S.d.own[s.id] = { up: {}, paint: 'base' }; S.put(); U.cash(); snd('buy'); const A = $('act'); A.replaceChildren(btn('塗装中', '', () => {})); A.firstChild.disabled = true; U.busy = true;
+  function buy(s, free) {
+    if (own(s.id) || (!free && S.d.money < s.price)) return snd('no'); if (free) { if (!AK.admin.give(s.id)) return snd('no'); } else { S.d.money -= s.price; S.d.own[s.id] = { up: {}, paint: 'base' }; S.put(); } U.cash(); snd('buy'); const A = $('act'); A.replaceChildren(btn('塗装中', '', () => {})); A.firstChild.disabled = true; U.busy = true;
     AK.stage.reveal(() => { U.busy = false; if (U.view !== 'hangar' || U.sel !== s.id) return; hangar(); const st = $('stamp'); st.className = 'on'; snd('open'); setTimeout(() => { st.className = 'off'; }, 1700); });
   }
   const shift = d => { if (U.busy) return; const ids = AK.LIST.map(s => s.id), L = own(U.sel) && U.from !== 'shop' ? ids.filter(own) : ids, i = L.indexOf(U.sel); U.sel = L[(i + d + L.length) % L.length]; snd('tap'); hangar(); };
@@ -85,12 +85,12 @@
   }
 
   /* ---- 作戦 ---- */
-  const open = n => n === 1 || !!S.d.clear[n - 1], last = () => { let n = 1; while (n < 20 && S.d.clear[n]) n++; return n; };
+  const open = n => n === 1 || AK.adm('open') || !!S.d.clear[n - 1], last = () => { let n = 1; while (n < 20 && S.d.clear[n]) n++; return n; };
   U.last = last;
   function sortie() {
     const G = $('list'); G.replaceChildren(); const now = last();
     for (const m of AK.MISSIONS) { const c = S.d.clear[m.no], ok = open(m.no), r = el('button', 'row' + (m.no === now && !c ? ' now' : ''), `<b>${m.no}</b><div><strong>${ok ? esc(m.name) : '作戦' + (m.no - 1) + 'を成功させると開く'}</strong>${ok ? `<small><span class="tag">${m.kind}</span>${AK.MAPS[m.map].name}</small>` : ''}</div><div class="rt">${ok ? stars(c ? c.st : [0, 0, 0]) + `<br>戦力 ${m.rec}` : ''}</div>`); r.disabled = !ok; tap(r, () => { snd('tap'); brief(m); }); G.append(r); }
-    const e = AK.ENDLESS, ok = !!S.d.clear[3], r = el('button', 'row', `<b>∞</b><div><strong>${ok ? e.name : '作戦3を成功させると開く'}</strong>${ok ? `<small><span class="tag">${e.kind}</span>最高 第${S.d.best}波</small>` : ''}</div><div class="rt"></div>`); r.disabled = !ok; r.style.gridColumn = '1/-1'; tap(r, () => { snd('tap'); brief(e); }); if (ok) G.prepend(r); else G.append(r);
+    const e = AK.ENDLESS, ok = !!S.d.clear[3] || AK.adm('open'), r = el('button', 'row', `<b>∞</b><div><strong>${ok ? e.name : '作戦3を成功させると開く'}</strong>${ok ? `<small><span class="tag">${e.kind}</span>最高 第${S.d.best}波</small>` : ''}</div><div class="rt"></div>`); r.disabled = !ok; r.style.gridColumn = '1/-1'; tap(r, () => { snd('tap'); brief(e); }); if (ok) G.prepend(r); else G.append(r);
     const n = G.querySelector('.now'); if (n) n.scrollIntoView({ block: 'center' });
   }
   function brief(m) {
@@ -117,10 +117,24 @@
 
   /* ---- 設定・一時停止 ---- */
   const row = (n, note, c) => { const r = el('div', 'set', `<div>${n}${note ? `<small>${note}</small>` : ''}</div>`); r.append(c); c.setAttribute('aria-label', n); return r; };
-  const tog = (k, f) => { const b = el('button', 'tg'); b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', !!S.d.set[k]); tap(b, () => { S.d.set[k] = !S.d.set[k]; b.setAttribute('aria-checked', S.d.set[k]); S.put(); AK.applySet(); snd('tap'); f && f(); }); return b; };
+  const sw = (get, put) => { const b = el('button', 'tg'); b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', !!get()); tap(b, () => { put(!get()); b.setAttribute('aria-checked', !!get()); snd('tap'); }); return b; };
+  const tog = k => sw(() => S.d.set[k], v => { S.d.set[k] = v; S.put(); AK.applySet(); });
   const rng = (k, a, z, st) => { const i = el('input'); i.type = 'range'; i.min = a; i.max = z; i.step = st; i.value = S.d.set[k]; i.addEventListener('input', () => { S.d.set[k] = +i.value; AK.applySet(); }); i.addEventListener('change', () => { S.put(); snd('coin'); }); return i; };
   const settings = (b) => { b.append(row('自動射撃', '照準が合うと自動で撃つ', tog('auto')), row('照準アシスト', 'ねらいをゆるく助ける', tog('assist')), row('やさしい', '受けるダメージを減らす', tog('easy')), row('上下を反転', 'スティック下で機首を上げる', tog('invert')), row('操作の感度', '', rng('sens', .6, 1.6, .05)), row('効果音', '', rng('sfx', 0, 1, .05)), row('音楽', '', rng('mus', 0, 1, .05)), row('きれいな画質', '重いときは切る', tog('hi'))); };
-  U.settings = () => U.modal(b => { b.append(el('h2', '', '設定')); settings(b); const c = el('div', 'col'); c.append(btn('セーブデータ', '', () => U.data()), btn('とじる', 'primary', U.close)); b.append(c); });
+  U.settings = () => U.modal(b => { b.append(el('h2', '', '設定')); if (AK.admin.on) { const a = btn('管理者メニュー', 'adm', U.admin); b.append(a); } settings(b); const c = el('div', 'col'); c.append(btn('セーブデータ', '', () => U.data()), btn('とじる', 'primary', U.close)); b.append(c); });
+  /* 管理者メニュー: 持ち主にだけ出る */
+  const ADM = [['god', '無敵', '自分と味方がダメージを受けない'], ['ammo', '弾切れなし', 'ミサイル・必殺・加速がすぐもどる'], ['one', '一撃', '敵もボスも1発で倒す']];
+  const admRows = (b, open) => { for (const [k, n, t] of open ? [...ADM, ['open', '全作戦を開く', 'クリアしていない作戦にも出撃できる']] : ADM) b.append(row(n, t, sw(() => AK.adm(k), v => AK.admin.set(k, v)))); };
+  const redraw = () => { U.cash(); if (!U.busy && !$('menu').hidden) U.go(U.view); };
+  U.admin = () => { if (AK.admin.on) U.modal(b => {
+    const A = AK.admin, done = (t, k) => { snd(k || 'up'); redraw(); U.toast(t); U.admin(); }, c = el('div', 'col'), g = el('div', 'three');
+    b.append(el('h2', '', '管理者メニュー'), el('p', 'brief', 'このメニューは、ページの持ち主だけに出る。')); admRows(b, true);
+    for (const n of [10, 100, 1000]) g.append(btn(`+${n}万`, '', () => { A.money(n * 1e4); done(`${yen(n * 1e4)} を足した`, 'coin'); })); b.append(el('h3', '', 'お金を足す'), g, el('h3', '', '機体'));
+    const n = AK.LIST.length - Object.keys(S.d.own).length, full = Object.values(S.d.own).every(o => Object.keys(AK.UPG).every(k => (o.up[k] || 0) >= AK.UPMAX)), a = btn(n ? `残りの${n}機を全部もらう` : '80機そろっている', '', () => { A.all(); done('80機そろった', 'buy'); }), m = btn(full ? '強化は全部最大' : '持っている機体の強化を最大にする', '', () => { A.max(); done('強化を最大にした'); }); a.disabled = !n; m.disabled = full; c.append(a, m);
+    const p = A.before(); if (p) c.append(btn('管理者を使う前のデータにもどす', '', () => U.modal(b => { b.append(el('h2', '', '管理者を使う前にもどす?'), el('div', '', sum(p)), el('p', 'brief', '管理者の効果も全部切れる。今のデータは「セーブデータ」の「1つ前のデータ」に残る。')); const c = el('div', 'col'); c.append(btn('もどす', 'primary', () => { AK.admin.undo(); U.sel = S.d.cur; U.close(); AK.applySet(); redraw(); U.toast('管理者を使う前にもどした'); }), btn('やめる', '', U.admin)); b.append(c); })));
+    c.append(btn('とじる', 'primary', U.close)); b.append(c);
+  }); };
+  AK.admin.onchange = () => U.saved();
   /* セーブデータ: クラウドに保存できているか */
   const SI = { cloud: '<path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 11 3.5 3.5 0 0 0 7 18z"/>', dev: '<rect x="7" y="3" width="10" height="18" rx="1.5"/><path d="M11 18h2"/>' };
   const when = t => { const d = new Date(t), n = new Date(), h = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; return d.toDateString() === n.toDateString() ? h : `${d.getMonth() + 1}月${d.getDate()}日 ${h}`; };
@@ -136,18 +150,18 @@
   };
   const sv = () => { const v = SV[S.state] || SV.local; return S.disk || v[1] === 'cloud' ? v : ['保存できない', 'dev', '<path d="M4 4l16 16"/>', () => 'この開き方では保存できない。引きつぎコードをコピーしておくと、あとで続きから遊べる。']; };
   const svi = v => `<svg viewBox="0 0 24 24" aria-hidden="true">${SI[v[1]]}${v[2]}</svg>`;
-  U.saved = () => { const v = sv(), c = $('cloud'); c.dataset.s = S.state; c.innerHTML = svi(v) + `<span>${v[0]}</span>`; c.setAttribute('aria-label', `セーブデータ: ${v[0]}`); for (const e of document.querySelectorAll('.cst')) { e.dataset.s = S.state; e.innerHTML = svi(v) + `<span>${e.dataset.long ? v[3]() : v[1] === 'cloud' ? 'クラウド ' + v[0] : 'この' + v[0]}</span>`; } };
+  U.saved = () => { const v = sv(), c = $('cloud'); c.dataset.s = S.state; c.innerHTML = svi(v) + `<span>${v[0]}</span>`; c.setAttribute('aria-label', `セーブデータ: ${v[0]}`); for (const e of document.querySelectorAll('.cst')) { e.dataset.s = S.state; e.innerHTML = svi(v) + `<span>${e.dataset.long ? v[3]() : v[1] === 'cloud' ? 'クラウド ' + v[0] : 'この' + v[0]}</span>` + (AK.admin.on && !e.dataset.long ? '<b class="adt">管理者</b>' : ''); } };
   const sum = d => `<dl class="kv"><dt>機体</dt><dd>${Object.keys(d.own).length} / 80</dd><dt>作戦</dt><dd>${Object.keys(d.clear).length} / 20</dd><dt>所持金</dt><dd>${yen(d.money)}</dd>${d.at ? `<dt>最後の保存</dt><dd>${when(d.at)}</dd>` : ''}</dl>`;
   U.data = () => U.modal(b => {
     b.append(el('h2', '', 'セーブデータ')); const p = el('p', 'cst long'); p.dataset.long = 1; b.append(p, el('div', '', sum(S.d))); U.saved(); const c = el('div', 'col');
     if (['ok', 'save', 'retry'].includes(S.state)) c.append(btn('今すぐ保存する', '', async () => { await S.flush(); U.toast(S.state === 'ok' ? 'クラウドに保存した' : S.state === 'save' ? '送っているところ' : 'まだ送れない。端末には保存してある'); }));
-    c.append(btn('引きつぎコード', '', transfer)); if (S.backup()) c.append(btn('選ばなかったデータに入れかえる', '', () => { const o = S.backup(); U.modal(b => { b.append(el('h2', '', 'このデータに入れかえる?'), el('div', '', sum(o)), el('p', 'brief', '今のデータは消えず、もう一度入れかえるともどせる。')); const c = el('div', 'col'); c.append(btn('入れかえる', 'primary', () => { S.swap(); U.sel = S.d.cur; U.close(); U.cash(); AK.applySet(); U.go('hangar'); U.toast('データを入れかえた'); }), btn('やめる', '', U.data)); b.append(c); }); }));
+    c.append(btn('引きつぎコード', '', transfer)); if (S.backup()) c.append(btn('1つ前のデータに入れかえる', '', () => { const o = S.backup(); U.modal(b => { b.append(el('h2', '', 'このデータに入れかえる?'), el('div', '', sum(o)), el('p', 'brief', '今のデータは消えず、もう一度入れかえるともどせる。')); const c = el('div', 'col'); c.append(btn('入れかえる', 'primary', () => { S.swap(); U.sel = S.d.cur; U.close(); U.cash(); AK.applySet(); U.go('hangar'); U.toast('データを入れかえた'); }), btn('やめる', '', U.data)); b.append(c); }); }));
     c.append(btn('とじる', 'primary', U.close)); b.append(c);
   });
   U.pick = (a, c) => { U.lockModal = true; U.modal(b => { b.append(el('h2', '', 'どちらのデータで続ける?'), el('p', 'brief', 'この端末とクラウドで、別々に進んだデータがある。選ばなかったほうは「セーブデータ」から入れかえられる。')); const two = el('div', 'two pick'); for (const [n, d, cloud] of [['この端末', a, false], ['クラウド', c, true]]) { const x = el('div', '', `<h3>${n}</h3>${sum(d)}`); x.append(btn(`${n}で続ける`, 'primary', () => { U.lockModal = false; U.close(); S.pick(cloud); })); two.append(x); } b.append(two); }); };
   tap($('cloud'), () => { snd('tap'); U.data(); });
   function transfer() { U.modal(b => { b.append(el('h2', '', '引きつぎコード'), el('p', 'brief', 'この文字をコピーしておくと、クラウドが使えない端末でも続きから遊べる。')); const t = el('textarea'); t.value = S.code(); t.setAttribute('aria-label', '引きつぎコード'); t.spellcheck = false; b.append(t); const c = el('div', 'col'); c.append(btn('コピーする', '', async () => { t.focus(); t.select(); let ok = false; try { await navigator.clipboard.writeText(t.value); ok = true; } catch (e) { try { ok = document.execCommand('copy'); } catch (x) { /* 手でコピー */ } } U.toast(ok ? 'コピーした' : '文字を長押しでコピーして'); }), btn('貼りつけたコードで始める', '', () => { if (S.fromCode(t.value)) { U.sel = S.d.cur; U.close(); U.cash(); AK.applySet(); U.go('hangar'); U.toast('データを読みこんだ'); } else U.toast('コードが正しくない。全部コピーできているか確かめて'); })); let armed = false; const z = btn('最初からやり直す', '', () => { if (!armed) { armed = true; z.textContent = '本当に全部消す(もう一度押す)'; z.style.color = 'var(--red)'; return; } S.reset(); U.sel = 'M01'; U.fails = {}; U.close(); U.cash(true); U.go('hangar'); U.toast('最初の状態にもどした'); }); c.append(z, btn('とじる', 'primary', U.close)); b.append(c); }); }
-  U.pause = (quit, resume) => { U.onclose = resume; U.modal(b => { b.append(el('h2', '', '一時停止')); const r = el('div', 'two'); r.append(btn('作戦をやめる', '', () => { U.onclose = null; U.close(); quit(); })); const g = btn('つづける', 'primary', U.close); g.dataset.focus = 1; r.append(g); b.append(r); const w = el('div'); w.style.marginTop = '14px'; settings(w); b.append(w); }); };
+  U.pause = (quit, resume, B) => { U.onclose = resume; U.modal(b => { b.append(el('h2', '', '一時停止')); const r = el('div', 'two'); r.append(btn('作戦をやめる', '', () => { U.onclose = null; U.close(); quit(); })); const g = btn('つづける', 'primary', U.close); g.dataset.focus = 1; r.append(g); b.append(r); const w = el('div'); w.style.marginTop = '14px'; settings(w); if (AK.admin.on) { const a = el('div', 'admb'); a.append(el('h3', '', '管理者')); admRows(a); if (B && !B.m.endless) { const w = btn('この作戦をクリアにする', '', () => { U.close(); B.win(); }); w.disabled = B.state !== 'play'; a.append(w); } b.append(a); } b.append(w); }); };
   tap($('gear'), () => { snd('tap'); U.settings(); });
 
   /* ---- 戦闘中の表示 ---- */

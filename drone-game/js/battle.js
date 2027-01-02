@@ -1,4 +1,5 @@
 'use strict';
+AK.adm = AK.adm || (() => false);   // 管理者の効果。admin.js が決める
 /* 空中戦の本体 */
 {
   const K = 6, V3 = THREE.Vector3, Q4 = THREE.Quaternion, { clamp, damp, rand, pick } = AK;
@@ -109,17 +110,18 @@
     /* ---- ダメージ ---- */
     damage(u, d, src, p, o = {}) {
       if (!u.alive || this.state === 'end' && u === this.P) return; if (u === this.P) {
-        if (this.ev > 0 || (this.spcOn > 0 && this.o.spec.spc === 'shd') || this.state !== 'play') return; d *= (this.o.easy ? .6 : 1) * ({ H: .58, L: .5 }[u.spec.cls] || 1); this.hurt = Math.min(1, this.hurt + .25 + d / u.max * 2); this.shake = Math.min(1.4, this.shake + .25 + d / u.max * 3); this.calm = 0; AK.audio.play('hurt'); this.took = (this.took || 0) + d;
+        if (this.ev > 0 || (this.spcOn > 0 && this.o.spec.spc === 'shd') || this.state !== 'play' || AK.adm('god')) return; d *= (this.o.easy ? .6 : 1) * ({ H: .58, L: .5 }[u.spec.cls] || 1); this.hurt = Math.min(1, this.hurt + .25 + d / u.max * 2); this.shake = Math.min(1.4, this.shake + .25 + d / u.max * 3); this.calm = 0; AK.audio.play('hurt'); this.took = (this.took || 0) + d;
         if (navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) try { navigator.vibrate(18); } catch (e) { /* 非対応 */ }
-      } else if (!u.team) d *= u.kind === 'prot' ? .5 : .55;
+      } else if (!u.team) { if (AK.adm('god')) return; d *= u.kind === 'prot' ? .5 : .55; }
       if (u.team && src === this.P) { if (this.spcOn > 0 && this.o.spec.spc === 'ste') d *= 2; if (this.spcOn > 0 && this.o.spec.spc === 'rad') d *= 1.6; this.spc = Math.min(1, this.spc + d / (this.P.atk * 300)); }
       if (u.kind === 'boss') { d *= u.parts.some(q => q.hp > 0) ? .6 : 1.5; }
+      if (u.team && src === this.P && AK.adm('one')) d = Math.max(d, u.hp + 1);
       u.hp -= d; u.flash = Math.min(1, u.flash + (o.big ? .8 : .3)); u.seen = 3;
       if (u.team && src === this.P) { this.num(p || u.pos, d, o.big); this.hm = .14; AK.audio.play('hit'); if (!u.tgt || Math.random() < .2) u.tgt = this.P; }
       if (u.hp <= 0) this.kill(u, src);
     }
     num(p, d, big) { const l = this.pop[this.pop.length - 1]; if (l && !l.big && !big && l.t < .12 && l.p.distanceTo(p) < 30) { l.v += d; return; } this.pop.push({ p: p.clone(), v: d, t: 0, big, dx: rand(-14, 14) }); if (this.pop.length > 24) this.pop.shift(); }
-    hitPart(b, q, d, p) { q.hp -= d * 1.15; q.flash = .5; this.num(p, d, false); this.hm = .14; AK.audio.play('hit'); this.spc = Math.min(1, this.spc + d / (this.P.atk * 300)); b.hp = Math.max(1, b.hp - d * .3); if (q.hp <= 0) { this.fx.boom(q.pos, 13, { ring: 1 }); AK.audio.play('boom', 1.5); this.shake += .35; this.gain(this.unitPay * .55, q.pos); this.o.ui.feed('砲塔を破壊', this.unitPay * .55); if (b.parts.every(z => z.hp <= 0)) { b.stun = 5; this.o.ui.say('装甲が開いた! 今だ', 'good'); } } }
+    hitPart(b, q, d, p) { if (AK.adm('one')) d = Math.max(d, q.hp); q.hp -= d * 1.15; q.flash = .5; this.num(p, d, false); this.hm = .14; AK.audio.play('hit'); this.spc = Math.min(1, this.spc + d / (this.P.atk * 300)); b.hp = Math.max(1, b.hp - d * .3); if (q.hp <= 0) { this.fx.boom(q.pos, 13, { ring: 1 }); AK.audio.play('boom', 1.5); this.shake += .35; this.gain(this.unitPay * .55, q.pos); this.o.ui.feed('砲塔を破壊', this.unitPay * .55); if (b.parts.every(z => z.hp <= 0)) { b.stun = 5; this.o.ui.say('装甲が開いた! 今だ', 'good'); } } }
     gain(n, p) { n = Math.round(n * (1 + Math.min(this.combo, 10) * .05)); this.money += n; this.o.ui.money(this.money); const k = clamp(Math.round(2 + Math.log2(1 + n / 60)), 3, 10); for (let i = 0; i < k; i++) this.coins.push({ p: p.clone(), v: new V3(rand(-1, 1), rand(-.2, 1), rand(-1, 1)).multiplyScalar(rand(20, 52)), t: 0 }); return n; }
     kill(u, src) {
       if (!u.alive) return; u.hp = 0; const s = u.size;
@@ -268,6 +270,7 @@
       if (!this.tgt || !this.tgt.alive || this.tgt.hide) { this.tgt = L[0] ? L[0].e : null; this.lock = 0; } else if (this.tl <= 0 && L[0] && L[0].e !== this.tgt) { const c = L.find(q => q.e === this.tgt); if (!c || (L[0].a < .35 && c.a > L[0].a + .3)) { this.tgt = L[0].e; this.lock = 0; this.tl = .6; } }
       if (this.tgt) { const c = L.find(q => q.e === this.tgt), ok = c && c.a < .5 && c.d < 1050, p = this.lock; this.lock = clamp(this.lock + (ok ? dt / .7 : -dt / .4), 0, 1); if (p < 1 && this.lock >= 1) AK.audio.play('lock'); } else this.lead = null;
       // 武器
+      if (AK.adm('ammo')) { this.sec = this.secMax; this.boost = 1; if (this.spcOn <= 0) this.spc = 1; }
       this.firePri(dt); if (this.sec < this.secMax) { this.secT += dt * (over ? 1.6 : 1); if (this.secT >= this.secCd) { this.secT = 0; this.sec++; } } if (I.take('sec')) this.fireSec(); this.spc = this.spcOn > 0 ? 0 : Math.min(1, this.spc + dt / (AK.SPC[s.spc].cd * 1.5)); if (I.take('spc')) this.fireSpc();
       if (s.tur && this.E.length) { this.turT -= dt; if (this.turT <= 0) { this.turT = .5 / s.tur; const T = L.filter(q => q.d < 720); if (T.length) { const t = pick(T.slice(0, 3)).e, gs = P.sh.guns, p = gs.length ? P.at(pick(gs), new V3()) : P.pos.clone(); v1.copy(t.vel).multiplyScalar(p.distanceTo(t.pos) / 560).add(t.pos).sub(p).normalize(); v1.x += rand(-.02, .02); v1.y += rand(-.02, .02); this.shoot(p, v1, { spd: 560, dmg: P.atk * .62, team: 0, src: P, len: 9, w: .7, hex: '#bfe9ff', r: 3.2 }); } } }
       if (this.spcOn > 0) { this.spcOn -= dt; if (s.spc === 'ste') P.ali = damp(P.ali, .34, 6, dt); if (s.spc === 'beam' && this.sb) { const a = P.sh.guns.length ? v1.copy(P.dir).multiplyScalar(P.h.z * .9).add(P.pos).clone() : P.pos.clone(); this.sb.set(a, a.clone().addScaledVector(P.dir, 1400)); this.shake = Math.max(this.shake, .22); this.sbT -= dt; if (this.sbT <= 0) { this.sbT = .1; this.ray(a, P.dir.clone(), 1400, 16, P.atk * 5.2); } } if (this.spcOn <= 0) { this.sb = null; } } else P.ali = damp(P.ali, 1, 6, dt);

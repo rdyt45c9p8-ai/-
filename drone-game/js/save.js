@@ -67,5 +67,7 @@
 
   S.code = () => { const s = JSON.stringify(S.d), b = btoa(unescape(encodeURIComponent(s))); let h = 7; for (const c of b) h = (h * 31 + c.charCodeAt(0)) % 99991; return 'AK1-' + h + '-' + b; };
   S.fromCode = c => { const m = String(c).replace(/\s+/g, '').match(/^AK1-(\d+)-(.+)$/); if (!m) return false; let h = 7; for (const x of m[2]) h = (h * 31 + x.charCodeAt(0)) % 99991; if (h !== +m[1]) return false; try { const g = gen(S.d) + 1, at = S.d.at; S.d = fix(JSON.parse(decodeURIComponent(escape(atob(m[2]))))); S.d.gen = Math.max(g, gen(S.d)); S.d.at = at; S.put(); return true; } catch (e) { return false; } };
+  /* 進み具合だけを入れかえる(設定はそのまま)。今のデータは「1つ前のデータ」に残す */
+  S.replace = p => { const d = S.d; write(BAK, JSON.stringify(d)); S.d = fix({ ...copy(p), set: d.set, tips: d.tips, at: d.at }); S.d.gen = gen(d) + 1; S.put(); return true; };
   S.reset = () => { const set = S.d.set, g = gen(S.d) + 1, at = S.d.at; S.d = fresh(); S.d.set = set; S.d.gen = g; S.d.at = at; S.put(); };
 }

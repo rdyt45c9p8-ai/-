@@ -35,7 +35,7 @@
     if (m.endless && R.wave > d.best) { d.best = R.wave; isNew = true; } d.money += total; d.earned = (d.earned || 0) + total; S.put(); show('result'); AK.input.reset(); AK.audio.music('hangar'); U.result(m, R, rows, total, st, isNew);
   }
   const quit = () => { const R = { won: false, why: '作戦を中止した', kills: B.kills, money: B.money, time: B.mt || 0, hpk: 0, wave: Math.max(1, B.wave + 1) }; B.state = 'end'; B.fin = true; AK.audio.engine(false); finish(R); if (mis.no) U.fails[mis.no] = Math.max(0, U.fails[mis.no] - 1); };
-  const pause = () => { if (mode !== 'fight' || paused || !B || B.state === 'end') return; paused = true; AK.input.reset(); AK.input.on = false; AK.audio.engine(false); U.pause(() => { paused = false; quit(); }, () => { paused = false; AK.input.reset(); AK.input.on = true; last = performance.now(); }); };
+  const pause = () => { if (mode !== 'fight' || paused || !B || B.state === 'end') return; paused = true; AK.input.reset(); AK.input.on = false; AK.audio.engine(false); U.pause(() => { paused = false; quit(); }, () => { paused = false; AK.input.reset(); AK.input.on = true; last = performance.now(); }, B); };
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
   gl.addEventListener('webglcontextlost', e => { e.preventDefault(); if (mode === 'fight') pause(); }); gl.addEventListener('webglcontextrestored', () => { stage.key = ''; if (mode === 'menu') U.go(U.view); });
   AK.input.stickEl = $('stick'); AK.input.knobEl = $('stick').firstElementChild; AK.input.bind($('pad'), [...document.querySelectorAll('#fight [data-act]')]);
