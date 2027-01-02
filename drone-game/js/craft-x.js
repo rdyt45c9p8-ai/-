@@ -1,5 +1,5 @@
 'use strict';
-/* 管理者用の空母 X01 と、その艦載機 X02。80機の図面には入らない、持ち主だけの機体。
+/* 管理者用の空母 X01 と、その艦載機 X02、隊長機 X03。80機の図面には入らない、持ち主だけの機体。
    空母は絵(C-UAV FLAGSHIP // GIGA-CARRIER)に合わせた形。前方 = -Z、左舷 = -X、甲板の上面 = y 0 */
 {
   const M = AK.BUILD, PI = Math.PI;
@@ -28,6 +28,8 @@
   };
 
   M.X01 = b => {
+    // 隊長機が垂直に離着陸する黄色い丸
+    { const [x, z] = [4.8, 11.5]; for (let i = 0; i < 28; i++) { const p = i / 28 * PI * 2, q = (i + 1.05) / 28 * PI * 2, r = 1.95, w = 1.72; quad(b, [x + Math.cos(p) * r, .06, z + Math.sin(p) * r], [x + Math.cos(q) * r, .06, z + Math.sin(q) * r], [x + Math.cos(q) * w, .06, z + Math.sin(q) * w], [x + Math.cos(p) * w, .06, z + Math.sin(p) * w], 'glass'); } line(b, x - .5, z, x + .5, z, .12, 'glass', .06); line(b, x, z - .5, x, z + .5, .12, 'glass', .06); }
     /* ---- 飛行甲板 ---- 艦首は細く、左舷と右舷に張り出しがつく */
     const deck = [[-2.1, -22], [2.1, -22], [3.1, -20.9], [4.7, -6.8], [7.6, -4.6], [8, -3.2], [8.2, 15.4], [6.6, 19.4], [5.6, 21], [-6.2, 21], [-7.4, 19], [-9, 15], [-9, 1], [-8.4, -.6], [-4.9, -4.4], [-3.1, -20.9]];
     const inset = (k, e) => deck.map(([x, z]) => [x * k, z * k + e]);
@@ -158,15 +160,56 @@
     });
   };
 
+  /* 隊長機 X03。空母から垂直に飛び立つ、ずんぐりしたステルス機。操縦席の中で青い目が光る。
+     動く部品の順番: 0 ファン / 1 ファンのふた / 2 噴射口 / 3,4 背中の空気口 / 5,6 腹の扉 */
+  M.X03 = b => {
+    const PIX = (at, L, rl) => { for (const [u, v, w, h] of L) quad(b, at(u, v), at(u + w, v), at(u + w, v + h), at(u, v + h), rl); };
+    // 機首から尾まで。横のふちがとがった断面
+    b.loft([[-9, .06, .03, .03, -.16], [-8.4, .8, .26, .26, -.13], [-7.2, 1.75, .56, .52, -.07], [-5.7, 2.5, .84, .76, 0], [-4.2, 2.9, 1, .92, .05], [-2.4, 3.1, 1.1, 1, .08], [0, 3.2, 1.1, 1, .08], [3, 3, .9, .86, .08], [5.6, 2.4, .72, .66, .06], [6.7, 2.05, .56, .56, .02]], 'main', { seg: 16, n: 1.75 });
+    // 操縦席: 青緑のガラスと、中で光る目
+    b.canopy(0, .6, -5.2, 1.7, 1.12, 4, { glass: 'glass', frame: 1 }); b.sym(() => b.ball(.46, .44, 1.1, -5.3, 'glow', 16));
+    // 機首の下のセンサー
+    b.loft([[-7.5, .2, .06, .1], [-7.1, .7, .1, .32], [-6.5, .84, .1, .36], [-5.9, .4, .06, .1]].map(q => [...q, -.5]), 'glass', { prof: 'hex', a: .5 });
+    // 背中のふくらみ。中にリフトファン
+    b.loft([[-3.7, 1.5, .3, .1], [-3, 2.3, .5, .1], [-.5, 2.3, .48, .1], [1.8, 1.8, .36, .1], [4.8, .8, .1, .1]].map(q => [...q, .84]), 'main', { prof: 'oct', c: .3 });
+    b.rev([[1.06, 0], [1.06, .07], [.92, .07], [.92, .01], [.001, .01]], 0, 1.33, -1.9, 'metal', 22, false, i => (i > 2 ? 'dark' : undefined));
+    b.spin(0, 1.37, -1.9, 'y', 0, () => { for (let i = 0; i < 10; i++) b.at(0, 0, 0, () => b.box(.16, .03, .68, 0, 0, .54, 'light', 0), 0, i * PI / 5); b.cylY(.2, .08, 0, .01, 0, 'metal', 10); });
+    b.spin(0, 1.42, -.84, 'x', 0, () => { b.box(2.3, .1, 2.5, 0, .03, -1.2, 'main', .25); b.box(2.12, .05, 2.32, 0, -.04, -1.2, 'light', .3); b.cylY(.86, .05, 0, -.08, -1.16, 'dark', 20); for (let i = 0; i < 8; i++) b.at(0, -.115, -1.16, () => b.box(.11, .02, .62, 0, 0, .48, 'light', 0), 0, i * PI / 4); b.cylY(.19, .07, 0, -.13, -1.16, 'metal', 10); });
+    // 下を向く噴射口。先はぎざぎざ
+    b.cyl(1.04, 1.02, .5, 0, 0, 6.5, 'sub', 16); b.ball(.9, 0, 0, 6.75, 'metal', 14);
+    b.spin(0, 0, 6.75, 'x', 0, () => { b.cyl(.96, 1, .7, 0, 0, .35, 'metal', 16); b.cyl(1, .8, .85, 0, 0, 1.1, 'dark', 16); b.cyl(.68, .68, .06, 0, 0, 1.5, 'glow', 16); for (let i = 0; i < 12; i++) b.at(0, 0, 0, () => b.box(.3, .07, .42, 0, .79, 1.64, 'metal', 0, .3), 0, 0, i * PI / 6); });
+    b.eng.push([...b.pt(0, 0, 8.35), .84, 0, 0, 1]);
+    b.sym(s => {
+      // 横の空気取り入れ口からつづく胴
+      b.loft([[-3.8, 1.25, .72, .72, -.08, 2.02], [-3, 1.5, .9, .9, -.06, 1.96], [0, 1.7, .9, .9, -.02, 1.9], [3.2, 1.6, .74, .8, 0, 1.7], [6.3, .9, .4, .5, .04, 1.3]], 'main', { prof: 'oct', c: .3 }); b.box(1.04, 1.12, .16, 2.04, -.08, -3.78, 'dark', .2); b.loft([[-4.9, .06, .04, .04], [-3.9, .6, .42, .42], [-2.6, .8, .5, .5]].map(q => [...q, -.02, 1.34]), 'main', { seg: 10, n: 2 });
+      // 主翼・尾翼
+      b.wing([[1.9, .36, -1.9, 7.4, .6], [2.8, .36, -.7, 6, .46], [6.3, .16, 2.8, 1.8, .1]], 'main', { bend: 1, te: 'hull', tip: 'sub', tipF: .03 }); b.box(.12, .1, .5, 6.34, .16, 3.4, 'war', 0); b.tip(6.3, .16, 4.4); b.wing([[1.1, .08, 5, 3.9, .24], [4.7, -.02, 7.4, 1.6, .07]], 'main', { te: 'hull' });
+      b.wing([[1.72, .7, 3.1, 3.5, .3], [3.3, 3.9, 5.7, 1.5, .12]], 'sub', { tip: 'hull', tipF: .05, te: 'hull' }); b.box(.1, .1, .4, 3.32, 3.92, 6.3, 'war', 0);
+      // 尾翼の外側: ドット模様と、隊長のしるしの星
+      const F = (o, z, y) => [1.72 + (y - .7) / 3.2 * 1.58 + o * (.2 - (y - .7) * .024), y, z], at = (u, v) => { const y = .95 + v * 2.7, k = (y - .7) / 3.2, c = 3.5 - 2 * k; return F(1, 3.1 + 2.6 * k + c * (.14 + u * .74), y); };
+      PIX(at, [[.04, .04, .16, .07], [.2, .11, .12, .07], [.66, .02, .2, .08], [.78, .1, .14, .06], [.06, .2, .1, .06], [.86, .24, .1, .08], [.06, .74, .2, .07], [.26, .81, .16, .06], [.7, .72, .22, .07], [.56, .88, .26, .06]], 'light'); star(b, (x, y, k = 0) => F(1 + k * .1, 5.95 + x, 2.32 + y), .62, 'hull', 'light');
+      // 背中の空気口の扉(外へ開く)と腹の扉(下へ開く)
+      b.box(.62, .05, 1.1, .36, 1.3, .55, 'dark', 0); b.spin(.74, 1.34, .55, 'z', 0, () => b.box(.72, .07, 1.3, -.37 * s, .03, 0, 'metal', .1)); b.spin(.98, -.5, 6.4, 'z', 0, () => b.box(.92, .07, 1.7, -.47 * s, -.03, 0, 'sub', .1));
+      // 編隊灯・点検口・目じるし
+      b.box(.06, .1, .66, 2.72, .2, -2.3, 'accent', 0); b.box(.06, .1, .66, 2.74, .2, -1.4, 'accent', 0); b.box(.06, .08, .5, .72, .24, -7, 'accent', 0); quad(b, [2.68, -.46, -2.9], [2.71, -.46, -2.3], [2.71, -.02, -2.3], [2.68, -.02, -2.9], 'hull');
+      b.guns.push(b.pt(1.7, .5, -4));
+    });
+    b.ant(0, 1.05, 3.2, .5, .6);
+  };
+  /* 隊長機の垂直離陸のかたち。k: 0 = ふつうに飛ぶ / 1 = 噴射口が真下、ふたが開く */
+  AK.vtol = (ud, k, dt = 0) => { const S = ud.spins, e = k * k * (3 - 2 * k), side = s => (s.r.parent.position.x < 0 ? -1 : 1); S[0].r.rotation.y += dt * 42 * k; S[1].r.rotation.x = e * 1.36; S[2].r.rotation.x = e * PI / 2; for (const i of [3, 4]) S[i].r.rotation.z = side(S[i]) * -e * 1.5; for (const i of [5, 6]) S[i].r.rotation.z = side(S[i]) * e * 1.35; };
+
   /* ---- 甲板での置き場所 ---- [x, z]。右舷6・左舷2・艦尾4 */
   AK.SPOTS = [[6.95, -1.9], [-7.85, 1.9], [4.6, -1.9], [-2, 15.4], [6.95, 1.7], [-7.85, 5.4], [4.6, 1.7], [1, 15.4], [6.95, 5.2], [-2, 19], [4.6, 5.2], [1, 19]];
   AK.JETK = .47;    // 甲板の上での艦載機の大きさ(飛んでいるときを1として)
+  AK.CAPSPOT = [4.8, 11.5];    // 隊長機が垂直に離着陸する、黄色い丸の真ん中
   const SWEEP = .84; // 翼をいっぱいにたたんだ角度
   AK.sweep = (spins, k) => { for (const s of spins) s.r.rotation.y = (s.side || (s.side = s.r.parent.position.x < 0 ? 1 : -1)) * SWEEP * k; };
   /* 格納庫や小さな絵で、甲板に艦載機をならべる */
   AK.dressDeck = (g, o) => {
     const sh = g.userData.sh, j = AK.makeCraft('X02', { side: o.side, edges: false }), js = j.userData.sh, f = AK.JETK; AK.sweep(j.userData.spins, 1); j.userData.line.uniforms.uW.value = .9; const jb = j.userData.body, jl = j.userData.line; j.userData = {};
     for (const [x, z] of AK.SPOTS) { const c = j.clone(); c.scale.setScalar(f); c.position.set(x * sh.k, (.06 - sh.cy) * sh.k + js.dim[1] / 2 * f, (z - sh.cz) * sh.k); g.add(c); }
-    const set = g.userData.set; g.userData.set = (k, v) => { set(k, v); if (k === 'uReveal') v = v > 0 ? 99 : -99; jb.uniforms[k].value = v; if (k === 'uAlpha') jl.uniforms.uAlpha.value = v; }; g.userData.jets = [jb, jl];
+    const cap = AK.makeCraft('X03', { side: o.side, edges: false }), cs = cap.userData.sh, cb = cap.userData.body, cl = cap.userData.line; cl.uniforms.uW.value = .9; cap.userData = {}; cap.scale.setScalar(f); cap.position.set(AK.CAPSPOT[0] * sh.k, (.06 - sh.cy) * sh.k + cs.dim[1] / 2 * f, (AK.CAPSPOT[1] - sh.cz) * sh.k); cap.visible = o.deck !== 2; g.add(cap);   // 格納庫では、隊長機は横を飛んでいる
+    const set = g.userData.set; g.userData.set = (k, v) => { set(k, v); if (k === 'uReveal') v = v > 0 ? 99 : -99; jb.uniforms[k].value = cb.uniforms[k].value = v; if (k === 'uAlpha') jl.uniforms.uAlpha.value = cl.uniforms.uAlpha.value = v; }; g.userData.jets = [jb, jl, cb, cl];
   };
 }

@@ -4,7 +4,7 @@
   const I = AK.input = { x: 0, y: 0, fire: false, boost: false, tap: {}, touch: matchMedia('(pointer: coarse)').matches, on: false, sens: 1, invert: false, stickEl: null, knobEl: null };
   const keys = {}, btn = {}; let stick = null, mouse = null, mfire = false;
   const game = { KeyW: 1, KeyA: 1, KeyS: 1, KeyD: 1, ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1, Space: 1, Tab: 1 };
-  const map = { KeyE: 'sec', KeyQ: 'spc', KeyC: 'evade', KeyR: 'next', Tab: 'next', Escape: 'pause', KeyP: 'pause' };
+  const map = { KeyE: 'sec', KeyQ: 'spc', KeyC: 'evade', KeyR: 'next', KeyF: 'alt', Tab: 'next', Escape: 'pause', KeyP: 'pause' };
   addEventListener('keydown', e => { if (!I.on) return; if (game[e.code] || map[e.code]) e.preventDefault(); if (e.repeat) return; keys[e.code] = 1; mouse = e.code.startsWith('Arrow') || 'WASD'.includes(e.code.slice(3)) ? null : mouse; if (map[e.code]) I.tap[map[e.code]] = 1; });
   addEventListener('keyup', e => { keys[e.code] = 0; });
   addEventListener('blur', () => { for (const k in keys) keys[k] = 0; mfire = false; stick = null; for (const k in btn) btn[k] = 0; });

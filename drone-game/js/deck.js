@@ -8,7 +8,7 @@
   const strip = z => -5.9 + (z - 20) * -.045;   // 左舷の着艦帯の真ん中
   AK.Deck = class {
     constructor(B) {
-      const P = B.P, sh = P.sh; this.B = B; this.k = sh.k; this.cy = sh.cy; this.cz = sh.cz; this.m = sh.k * P.scale; this.gate = 0; this.wave = 0; this.J = [];
+      const P = this.C = B.P, sh = P.sh; this.B = B; this.k = sh.k; this.cy = sh.cy; this.cz = sh.cz; this.m = sh.k * P.scale; this.gate = 0; this.wave = 0; this.J = [];
       AK.SPOTS.forEach((s, i) => {
         const u = new AK.Unit(B, { id: 'X02', team: 0, pos: P.pos.clone(), hp: 1, atk: P.atk * .3, spd: Math.max(150, P.baseSpd * 1.9), turn: 1.55 }); u.full = u.scale; u.slotNo = i; u.ud.line.uniforms.uW.value = .9;
         const j = { u, st: 'park', x: s[0], z: s[1], t: 0, yaw: 0, ready: true, sw: 1, lp: new V3(s[0], 0, s[1]) }; u.ground = true; this.J.push(j); this.size(j, HOT); this.place(j, j.lp, 0, 0, 0);
@@ -17,9 +17,9 @@
     }
     size(j, f) { const u = j.u; j.f = f; u.scale = u.full * f; u.g.scale.setScalar(u.scale); }
     /* 空母から見た位置 ⇔ 世界の位置 */
-    world(l, out) { return this.B.P.at(out.set(l.x * this.k, (l.y - this.cy) * this.k, (l.z - this.cz) * this.k), out); }
-    local(w, out) { const P = this.B.P; out.copy(w).sub(P.pos).applyQuaternion(q.copy(P.q).invert()).divideScalar(P.scale * this.k); out.y += this.cy; out.z += this.cz; return out; }
-    place(j, l, yaw, pitch, roll) { const u = j.u; j.lp.copy(l); this.world(l, c); u.pos.copy(c); E.set(pitch, yaw, roll); u.q.copy(this.B.P.q).multiply(q.setFromEuler(E)); u.dir.set(0, 0, -1).applyQuaternion(u.q); u.vel.copy(this.B.P.vel); }
+    world(l, out) { return this.C.at(out.set(l.x * this.k, (l.y - this.cy) * this.k, (l.z - this.cz) * this.k), out); }
+    local(w, out) { const P = this.C; out.copy(w).sub(P.pos).applyQuaternion(q.copy(P.q).invert()).divideScalar(P.scale * this.k); out.y += this.cy; out.z += this.cz; return out; }
+    place(j, l, yaw, pitch, roll) { const u = j.u; j.lp.copy(l); this.world(l, c); u.pos.copy(c); E.set(pitch, yaw, roll); u.q.copy(this.C.q).multiply(q.setFromEuler(E)); u.dir.set(0, 0, -1).applyQuaternion(u.q); u.vel.copy(this.C.vel); }
     go(j, st, pts, dur) { j.st = st; j.t = 0; j.dur = dur; j.path = new THREE.CatmullRomCurve3(pts.map(p => new V3(p[0], p[1], p[2])), false, 'centripetal'); j.len = j.path.getLength(); }
     get ready() { return this.J.filter(j => j.st === 'park' && j.ready).length; }
     get left() { let n = 0; for (const j of this.J) if (j.st === 'fly') n = Math.max(n, AIR - j.t); return n; }
@@ -36,10 +36,10 @@
       if (l.z < 44) pts.push([(l.x < 0 ? -1 : 1) * Math.max(26, Math.abs(l.x)), Math.max(l.y, 13), Math.max(l.z, 12) + 14]); if (l.z < 70) pts.push([strip(20) - .8, 9.5, 52]);
       pts.push([strip(20) - .3, 3.2, 32], [strip(19), r, 19], [strip(13), r, 13]); if (end < 12) pts.push([strip(end), r, end]);
       this.go(j, 'land', pts, 0); j.dur = clamp(j.len / 27, 1.6, 5.5); j.f0 = j.f; j.hook = 0;
-      E.setFromQuaternion(q.copy(this.B.P.q).invert().multiply(u.q)); j.yaw = E.y; j.pitch = E.x; j.roll = E.z;
+      E.setFromQuaternion(q.copy(this.C.q).invert().multiply(u.q)); j.yaw = E.y; j.pitch = E.x; j.roll = E.z;
     }
     update(dt) {
-      const B = this.B, P = B.P, intro = B.state === 'intro'; this.gate -= dt;
+      const B = this.B, P = this.C, intro = B.state === 'intro'; this.gate -= dt;
       for (const j of this.J) {
         const u = j.u; j.t += dt; u.ground = false; u.boostK = 0; let sw = 1;
         if (j.st === 'park') { u.ground = true; face(j, 0, 5, dt); this.place(j, j.lp, j.yaw, 0, 0); if (!j.ready && j.t > 1.2) j.ready = true; }
@@ -74,7 +74,8 @@
         const d = u.pos.distanceTo(u.tgt.pos); if (j.ms && j.t > 1.6 + (2 - j.ms) * 6 && d < 950 && d > 120 && a.subVectors(u.tgt.pos, u.pos).angleTo(u.dir) < .8) { j.ms--; B.missile(u.pos, a.copy(u.dir).add(b.set(0, -.12, 0)), { tgt: u.tgt, dmg: P.atk * 2.4 * B.st.sec, team: 0, src: u, spd: u.spd + 70, turn: 3.2 }); }
         u.boostK = .25; return .3 + clamp((u.spd - 150) / 200, 0, .3);
       }
-      u.tgt = null; const w = B.time * .55 + i * Math.PI * 2 / 6, R = 150 + (i % 3) * 26; a.copy(P.pos).addScaledVector(P.vel, .6).add(b.set(Math.cos(w) * R, 78 + (i % 4) * 16, Math.sin(w) * R)); const d = a.distanceTo(u.pos); u.steer(a, 2.6); u.spd = AK.damp(u.spd, clamp(P.spd + d * .7, 110, 320), 2.5, dt); B.ground(u); u.fly(dt); return .35;
+      u.tgt = null; if (B.cap && B.cap.on) { const n = i % 6, r = 1 + (n >> 1); a.set((n % 2 ? 1 : -1) * r * 27, -3 - r * 2, 20 + r * 20).applyQuaternion(P.q).add(P.pos); const d = a.distanceTo(u.pos); a.addScaledVector(P.dir, 80); u.steer(a, 2.8); u.spd = AK.damp(u.spd, clamp(P.spd + (d - 12) * .9, 90, 430), 3, dt); u.boostK = P.boostK; B.ground(u); u.fly(dt); return .3 + P.boostK * .6; }   // 隊長機のうしろにならぶ
+      const w = B.time * .55 + i * Math.PI * 2 / 6, R = 150 + (i % 3) * 26; a.copy(P.pos).addScaledVector(P.vel, .6).add(b.set(Math.cos(w) * R, 78 + (i % 4) * 16, Math.sin(w) * R)); const d = a.distanceTo(u.pos); u.steer(a, 2.6); u.spd = AK.damp(u.spd, clamp(P.spd + d * .7, 110, 320), 2.5, dt); B.ground(u); u.fly(dt); return .35;
     }
     draw(dt, cam) { for (const j of this.J) if (j.u.g.visible) j.u.draw(dt, cam); }
     dispose() { for (const j of this.J) j.u.remove(); }

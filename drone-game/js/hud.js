@@ -32,14 +32,14 @@
         const pr = h / (2 * Math.tan(cam.fov * Math.PI / 360)) / d, z = AK.clamp(e.size * .55 * pr, main ? 15 : 9, 150);
         if (main) {
           const l = z * .5; if (e.kind !== 'ring') this.line(col, 2, k => { for (const a of [-1, 1]) for (const b of [-1, 1]) { k.moveTo(x + a * z, y + b * (z - l)); k.lineTo(x + a * z, y + b * z); k.lineTo(x + a * (z - l), y + b * z); } });
-          if (B.lock > 0 && B.lock < 1) this.line('#fff', 1.6, k => k.arc(x, y, z + 10 + (1 - B.lock) * 30, -1.57, -1.57 + B.lock * 6.283)); if (B.lock >= 1) { this.line('#ff5a3c', 1.8, k => { k.moveTo(x, y - z - 9); k.lineTo(x + z + 9, y); k.lineTo(x, y + z + 9); k.lineTo(x - z - 9, y); k.closePath(); }); this.text('LOCK', x + z + 13, y + 4, 12, '#ff8a6a', 'left'); }
+          if (e === B.tgt && B.lock > 0 && B.lock < 1) this.line('#fff', 1.6, k => k.arc(x, y, z + 10 + (1 - B.lock) * 30, -1.57, -1.57 + B.lock * 6.283)); if (e === B.tgt && B.lock >= 1) { this.line('#ff5a3c', 1.8, k => { k.moveTo(x, y - z - 9); k.lineTo(x + z + 9, y); k.lineTo(x, y + z + 9); k.lineTo(x - z - 9, y); k.closePath(); }); this.text('LOCK', x + z + 13, y + 4, 12, '#ff8a6a', 'left'); }
           this.text(label, x, y - z - (B.lock >= 1 ? 20 : 15), 13, col); this.text(Math.round(d) + 'm', x, y + z + (B.lock >= 1 ? 25 : 17), 12, '#fff');
         } else { g.fillStyle = col; g.strokeStyle = 'rgba(10,16,22,.6)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y - z - 3); g.lineTo(x - 5, y - z - 11); g.lineTo(x + 5, y - z - 11); g.closePath(); g.stroke(); g.fill(); }
         if ((main || e.seen > 0 || !e.team) && e.kind !== 'boss' && e.kind !== 'ring') { const bw = AK.clamp(z * 1.7, 34, 84), by = y - z - (main ? 9 : 19) + (main ? 0 : 0); g.fillStyle = 'rgba(10,16,22,.7)'; g.fillRect(x - bw / 2 - 1, by - 1, bw + 2, 6); g.fillStyle = e.team ? '#ff6a45' : '#59d8f0'; g.fillRect(x - bw / 2, by, bw * AK.clamp(e.hp / e.max, 0, 1), 4); }
       };
       for (const e of B.E) { if (!e.alive || e.hide || e === B.tgt) continue; mark(e, e.ace ? '#ffc24a' : '#ff6a45', e.spec.id); }
       const goal = B.range && B.range.goal; if (goal) mark(goal, '#ffd24a', `輪 ${B.range.next + 1}`, true);
-      for (const a of B.A) { if (a === P || !a.alive) continue; if (a === B.prot) mark(a, '#59e0b0', a.label, true); else { const s = this.proj(a.pos, cam); if (!s.b) { this.text('僚機' + a.wing, s.x, s.y - 20, 11, '#9fe9ff'); } } }
+      for (const a of B.A) { if (a === P || !a.alive) continue; if (a === B.prot) mark(a, '#59e0b0', a.label, true); else if (B.cap && a === B.cap.C) { const d = a.pos.distanceTo(P.pos); if (d > 160) mark({ pos: a.pos, size: a.size * .4, kind: 'ring', team: 0 }, '#9fe9ff', '空母', true); } else { const s = this.proj(a.pos, cam); if (!s.b) { this.text('僚機' + a.wing, s.x, s.y - 20, 11, '#9fe9ff'); } } }
       if (B.tgt && B.tgt.alive && P.alive) mark(B.tgt, '#ffd24a', (B.tgt.kind === 'tgt' ? B.tgt.spec.name : B.tgt.spec.id) + (B.tgt.ace ? ' エース' : ''), true);
       if (B.boss && B.boss.alive) for (const z of B.boss.parts) { if (z.hp <= 0) continue; const s = this.proj(z.pos, cam); if (s.b) continue; const k = z.hp / z.max; this.line(z.flash > 0 ? '#fff' : '#ffb02e', 2, c => c.arc(s.x, s.y, 9, -1.57, -1.57 + k * 6.283)); }
       // ミサイル接近

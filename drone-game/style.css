@@ -115,3 +115,5 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 .seg.maps { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 10px; } .seg.maps button { border: 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); } .seg.maps button:nth-child(3n) { border-right: 0; } .seg.maps button:nth-child(n+4) { border-bottom: 0; }
 #mbox .brief, #hint { text-wrap: balance; } #rbox h2 + .kv { margin-top: 12px; }
 #mbox .brief span { display: inline-block; } #mbox .two .btn { padding-inline: 6px; }
+.b-alt { --s: 56px; right: 88px; bottom: 150px; } .b-alt span { white-space: nowrap; }
+@media (max-aspect-ratio: 1/1) { #fight.cap #hint { bottom: calc(232px + var(--sb)); } }

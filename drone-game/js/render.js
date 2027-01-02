@@ -24,7 +24,8 @@
     dark: P({ main: '#5d676f', sub: '#454e56', accent: '#7b868f' }),
     navy: P({ main: '#8a949d', sub: '#5f6a74', accent: '#d0813a', hull: '#9c3835' }),
     jet: P({ main: '#7c8389', sub: '#5b6268', accent: '#d8d65a', metal: '#2c3034', light: '#d5d9db', glow: '#62bcff', war: '#e0473a', hull: '#3b4046', dark: '#1d2125', glass: '#555d64' }),
-    carrier: P({ main: '#6f767d', sub: '#4b5259', accent: '#c4603c', metal: '#2e3338', light: '#cfd4d6', glow: '#6fd0ff', war: '#4b5157', hull: '#363c42', dark: '#1c2024' }),
+    lead: P({ main: '#575b5f', sub: '#4b4843', accent: '#a9d8b8', metal: '#3b3733', light: '#d6d9d9', glow: '#55eef5', war: '#ff4a3a', hull: '#3f4346', dark: '#17191c', glass: '#1d4a55' }),
+    carrier: P({ main: '#6f767d', sub: '#4b5259', accent: '#c4603c', metal: '#2e3338', light: '#cfd4d6', glow: '#6fd0ff', war: '#4b5157', hull: '#363c42', dark: '#1c2024', glass: '#f0bd3c' }),
     // 敵の色: 黒ずんだ赤
     enemy: P({ main: '#6b3d41', sub: '#3d2429', accent: '#ff8a3c', metal: '#2a1d21', glass: '#ff5138', light: '#8f5a58', glow: '#ff6a3a', war: '#7a4a48', hull: '#2b1a1f', dark: '#170e12' }),
     ace: P({ main: '#35303f', sub: '#231f2b', accent: '#f0c14a', metal: '#1c1a22', glass: '#ffb03a', light: '#5b5368', glow: '#ffc24a', war: '#55506a', hull: '#57203a', dark: '#111016' }),

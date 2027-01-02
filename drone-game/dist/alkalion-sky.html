@@ -126,6 +126,8 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 .seg.maps { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 10px; } .seg.maps button { border: 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); } .seg.maps button:nth-child(3n) { border-right: 0; } .seg.maps button:nth-child(n+4) { border-bottom: 0; }
 #mbox .brief, #hint { text-wrap: balance; } #rbox h2 + .kv { margin-top: 12px; }
 #mbox .brief span { display: inline-block; } #mbox .two .btn { padding-inline: 6px; }
+.b-alt { --s: 56px; right: 88px; bottom: 150px; } .b-alt span { white-space: nowrap; }
+@media (max-aspect-ratio: 1/1) { #fight.cap #hint { bottom: calc(232px + var(--sb)); } }
 </style>
 </head>
 <body>
@@ -170,6 +172,7 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
       <button class="fb b-evade" data-act="evade"><svg viewBox="0 0 24 24"><path d="M5 13a7 7 0 1 0 3-6"/><path d="M8 3v4h4"/></svg><span>回避</span></button>
       <button class="fb b-boost" data-act="boost"><svg viewBox="0 0 24 24"><path d="M6 13l6-6 6 6M6 19l6-6 6 6"/></svg><span>加速</span></button>
       <button class="fb b-next" data-act="next"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/></svg><span>標的</span></button>
+      <button class="fb b-alt" data-act="alt" hidden><svg viewBox="0 0 24 24"><path d="M4 15h16l-3 4H7z"/><path id="altp" d="M12 3v8M8.5 7.5L12 11l3.5-3.5"/></svg><span id="altl">帰艦</span></button>
       <button class="fb b-fire" data-act="fire" hidden><svg viewBox="0 0 24 24"><path d="M6 20V9l2-4 2 4v11zM14 20V9l2-4 2 4v11z"/></svg><span>射撃</span></button>
     </div>
     <div id="keys"></div>
@@ -1359,7 +1362,7 @@ AK.shape = {
 </script>
 <script>
 'use strict';
-/* 管理者用の空母 X01 と、その艦載機 X02。80機の図面には入らない、持ち主だけの機体。
+/* 管理者用の空母 X01 と、その艦載機 X02、隊長機 X03。80機の図面には入らない、持ち主だけの機体。
    空母は絵(C-UAV FLAGSHIP // GIGA-CARRIER)に合わせた形。前方 = -Z、左舷 = -X、甲板の上面 = y 0 */
 {
   const M = AK.BUILD, PI = Math.PI;
@@ -1388,6 +1391,8 @@ AK.shape = {
   };
 
   M.X01 = b => {
+    // 隊長機が垂直に離着陸する黄色い丸
+    { const [x, z] = [4.8, 11.5]; for (let i = 0; i < 28; i++) { const p = i / 28 * PI * 2, q = (i + 1.05) / 28 * PI * 2, r = 1.95, w = 1.72; quad(b, [x + Math.cos(p) * r, .06, z + Math.sin(p) * r], [x + Math.cos(q) * r, .06, z + Math.sin(q) * r], [x + Math.cos(q) * w, .06, z + Math.sin(q) * w], [x + Math.cos(p) * w, .06, z + Math.sin(p) * w], 'glass'); } line(b, x - .5, z, x + .5, z, .12, 'glass', .06); line(b, x, z - .5, x, z + .5, .12, 'glass', .06); }
     /* ---- 飛行甲板 ---- 艦首は細く、左舷と右舷に張り出しがつく */
     const deck = [[-2.1, -22], [2.1, -22], [3.1, -20.9], [4.7, -6.8], [7.6, -4.6], [8, -3.2], [8.2, 15.4], [6.6, 19.4], [5.6, 21], [-6.2, 21], [-7.4, 19], [-9, 15], [-9, 1], [-8.4, -.6], [-4.9, -4.4], [-3.1, -20.9]];
     const inset = (k, e) => deck.map(([x, z]) => [x * k, z * k + e]);
@@ -1518,16 +1523,57 @@ AK.shape = {
     });
   };
 
+  /* 隊長機 X03。空母から垂直に飛び立つ、ずんぐりしたステルス機。操縦席の中で青い目が光る。
+     動く部品の順番: 0 ファン / 1 ファンのふた / 2 噴射口 / 3,4 背中の空気口 / 5,6 腹の扉 */
+  M.X03 = b => {
+    const PIX = (at, L, rl) => { for (const [u, v, w, h] of L) quad(b, at(u, v), at(u + w, v), at(u + w, v + h), at(u, v + h), rl); };
+    // 機首から尾まで。横のふちがとがった断面
+    b.loft([[-9, .06, .03, .03, -.16], [-8.4, .8, .26, .26, -.13], [-7.2, 1.75, .56, .52, -.07], [-5.7, 2.5, .84, .76, 0], [-4.2, 2.9, 1, .92, .05], [-2.4, 3.1, 1.1, 1, .08], [0, 3.2, 1.1, 1, .08], [3, 3, .9, .86, .08], [5.6, 2.4, .72, .66, .06], [6.7, 2.05, .56, .56, .02]], 'main', { seg: 16, n: 1.75 });
+    // 操縦席: 青緑のガラスと、中で光る目
+    b.canopy(0, .6, -5.2, 1.7, 1.12, 4, { glass: 'glass', frame: 1 }); b.sym(() => b.ball(.46, .44, 1.1, -5.3, 'glow', 16));
+    // 機首の下のセンサー
+    b.loft([[-7.5, .2, .06, .1], [-7.1, .7, .1, .32], [-6.5, .84, .1, .36], [-5.9, .4, .06, .1]].map(q => [...q, -.5]), 'glass', { prof: 'hex', a: .5 });
+    // 背中のふくらみ。中にリフトファン
+    b.loft([[-3.7, 1.5, .3, .1], [-3, 2.3, .5, .1], [-.5, 2.3, .48, .1], [1.8, 1.8, .36, .1], [4.8, .8, .1, .1]].map(q => [...q, .84]), 'main', { prof: 'oct', c: .3 });
+    b.rev([[1.06, 0], [1.06, .07], [.92, .07], [.92, .01], [.001, .01]], 0, 1.33, -1.9, 'metal', 22, false, i => (i > 2 ? 'dark' : undefined));
+    b.spin(0, 1.37, -1.9, 'y', 0, () => { for (let i = 0; i < 10; i++) b.at(0, 0, 0, () => b.box(.16, .03, .68, 0, 0, .54, 'light', 0), 0, i * PI / 5); b.cylY(.2, .08, 0, .01, 0, 'metal', 10); });
+    b.spin(0, 1.42, -.84, 'x', 0, () => { b.box(2.3, .1, 2.5, 0, .03, -1.2, 'main', .25); b.box(2.12, .05, 2.32, 0, -.04, -1.2, 'light', .3); b.cylY(.86, .05, 0, -.08, -1.16, 'dark', 20); for (let i = 0; i < 8; i++) b.at(0, -.115, -1.16, () => b.box(.11, .02, .62, 0, 0, .48, 'light', 0), 0, i * PI / 4); b.cylY(.19, .07, 0, -.13, -1.16, 'metal', 10); });
+    // 下を向く噴射口。先はぎざぎざ
+    b.cyl(1.04, 1.02, .5, 0, 0, 6.5, 'sub', 16); b.ball(.9, 0, 0, 6.75, 'metal', 14);
+    b.spin(0, 0, 6.75, 'x', 0, () => { b.cyl(.96, 1, .7, 0, 0, .35, 'metal', 16); b.cyl(1, .8, .85, 0, 0, 1.1, 'dark', 16); b.cyl(.68, .68, .06, 0, 0, 1.5, 'glow', 16); for (let i = 0; i < 12; i++) b.at(0, 0, 0, () => b.box(.3, .07, .42, 0, .79, 1.64, 'metal', 0, .3), 0, 0, i * PI / 6); });
+    b.eng.push([...b.pt(0, 0, 8.35), .84, 0, 0, 1]);
+    b.sym(s => {
+      // 横の空気取り入れ口からつづく胴
+      b.loft([[-3.8, 1.25, .72, .72, -.08, 2.02], [-3, 1.5, .9, .9, -.06, 1.96], [0, 1.7, .9, .9, -.02, 1.9], [3.2, 1.6, .74, .8, 0, 1.7], [6.3, .9, .4, .5, .04, 1.3]], 'main', { prof: 'oct', c: .3 }); b.box(1.04, 1.12, .16, 2.04, -.08, -3.78, 'dark', .2); b.loft([[-4.9, .06, .04, .04], [-3.9, .6, .42, .42], [-2.6, .8, .5, .5]].map(q => [...q, -.02, 1.34]), 'main', { seg: 10, n: 2 });
+      // 主翼・尾翼
+      b.wing([[1.9, .36, -1.9, 7.4, .6], [2.8, .36, -.7, 6, .46], [6.3, .16, 2.8, 1.8, .1]], 'main', { bend: 1, te: 'hull', tip: 'sub', tipF: .03 }); b.box(.12, .1, .5, 6.34, .16, 3.4, 'war', 0); b.tip(6.3, .16, 4.4); b.wing([[1.1, .08, 5, 3.9, .24], [4.7, -.02, 7.4, 1.6, .07]], 'main', { te: 'hull' });
+      b.wing([[1.72, .7, 3.1, 3.5, .3], [3.3, 3.9, 5.7, 1.5, .12]], 'sub', { tip: 'hull', tipF: .05, te: 'hull' }); b.box(.1, .1, .4, 3.32, 3.92, 6.3, 'war', 0);
+      // 尾翼の外側: ドット模様と、隊長のしるしの星
+      const F = (o, z, y) => [1.72 + (y - .7) / 3.2 * 1.58 + o * (.2 - (y - .7) * .024), y, z], at = (u, v) => { const y = .95 + v * 2.7, k = (y - .7) / 3.2, c = 3.5 - 2 * k; return F(1, 3.1 + 2.6 * k + c * (.14 + u * .74), y); };
+      PIX(at, [[.04, .04, .16, .07], [.2, .11, .12, .07], [.66, .02, .2, .08], [.78, .1, .14, .06], [.06, .2, .1, .06], [.86, .24, .1, .08], [.06, .74, .2, .07], [.26, .81, .16, .06], [.7, .72, .22, .07], [.56, .88, .26, .06]], 'light'); star(b, (x, y, k = 0) => F(1 + k * .1, 5.95 + x, 2.32 + y), .62, 'hull', 'light');
+      // 背中の空気口の扉(外へ開く)と腹の扉(下へ開く)
+      b.box(.62, .05, 1.1, .36, 1.3, .55, 'dark', 0); b.spin(.74, 1.34, .55, 'z', 0, () => b.box(.72, .07, 1.3, -.37 * s, .03, 0, 'metal', .1)); b.spin(.98, -.5, 6.4, 'z', 0, () => b.box(.92, .07, 1.7, -.47 * s, -.03, 0, 'sub', .1));
+      // 編隊灯・点検口・目じるし
+      b.box(.06, .1, .66, 2.72, .2, -2.3, 'accent', 0); b.box(.06, .1, .66, 2.74, .2, -1.4, 'accent', 0); b.box(.06, .08, .5, .72, .24, -7, 'accent', 0); quad(b, [2.68, -.46, -2.9], [2.71, -.46, -2.3], [2.71, -.02, -2.3], [2.68, -.02, -2.9], 'hull');
+      b.guns.push(b.pt(1.7, .5, -4));
+    });
+    b.ant(0, 1.05, 3.2, .5, .6);
+  };
+  /* 隊長機の垂直離陸のかたち。k: 0 = ふつうに飛ぶ / 1 = 噴射口が真下、ふたが開く */
+  AK.vtol = (ud, k, dt = 0) => { const S = ud.spins, e = k * k * (3 - 2 * k), side = s => (s.r.parent.position.x < 0 ? -1 : 1); S[0].r.rotation.y += dt * 42 * k; S[1].r.rotation.x = e * 1.36; S[2].r.rotation.x = e * PI / 2; for (const i of [3, 4]) S[i].r.rotation.z = side(S[i]) * -e * 1.5; for (const i of [5, 6]) S[i].r.rotation.z = side(S[i]) * e * 1.35; };
+
   /* ---- 甲板での置き場所 ---- [x, z]。右舷6・左舷2・艦尾4 */
   AK.SPOTS = [[6.95, -1.9], [-7.85, 1.9], [4.6, -1.9], [-2, 15.4], [6.95, 1.7], [-7.85, 5.4], [4.6, 1.7], [1, 15.4], [6.95, 5.2], [-2, 19], [4.6, 5.2], [1, 19]];
   AK.JETK = .47;    // 甲板の上での艦載機の大きさ(飛んでいるときを1として)
+  AK.CAPSPOT = [4.8, 11.5];    // 隊長機が垂直に離着陸する、黄色い丸の真ん中
   const SWEEP = .84; // 翼をいっぱいにたたんだ角度
   AK.sweep = (spins, k) => { for (const s of spins) s.r.rotation.y = (s.side || (s.side = s.r.parent.position.x < 0 ? 1 : -1)) * SWEEP * k; };
   /* 格納庫や小さな絵で、甲板に艦載機をならべる */
   AK.dressDeck = (g, o) => {
     const sh = g.userData.sh, j = AK.makeCraft('X02', { side: o.side, edges: false }), js = j.userData.sh, f = AK.JETK; AK.sweep(j.userData.spins, 1); j.userData.line.uniforms.uW.value = .9; const jb = j.userData.body, jl = j.userData.line; j.userData = {};
     for (const [x, z] of AK.SPOTS) { const c = j.clone(); c.scale.setScalar(f); c.position.set(x * sh.k, (.06 - sh.cy) * sh.k + js.dim[1] / 2 * f, (z - sh.cz) * sh.k); g.add(c); }
-    const set = g.userData.set; g.userData.set = (k, v) => { set(k, v); if (k === 'uReveal') v = v > 0 ? 99 : -99; jb.uniforms[k].value = v; if (k === 'uAlpha') jl.uniforms.uAlpha.value = v; }; g.userData.jets = [jb, jl];
+    const cap = AK.makeCraft('X03', { side: o.side, edges: false }), cs = cap.userData.sh, cb = cap.userData.body, cl = cap.userData.line; cl.uniforms.uW.value = .9; cap.userData = {}; cap.scale.setScalar(f); cap.position.set(AK.CAPSPOT[0] * sh.k, (.06 - sh.cy) * sh.k + cs.dim[1] / 2 * f, (AK.CAPSPOT[1] - sh.cz) * sh.k); cap.visible = o.deck !== 2; g.add(cap);   // 格納庫では、隊長機は横を飛んでいる
+    const set = g.userData.set; g.userData.set = (k, v) => { set(k, v); if (k === 'uReveal') v = v > 0 ? 99 : -99; jb.uniforms[k].value = cb.uniforms[k].value = v; if (k === 'uAlpha') jl.uniforms.uAlpha.value = cl.uniforms.uAlpha.value = v; }; g.userData.jets = [jb, jl, cb, cl];
   };
 }
 
@@ -1559,7 +1605,8 @@ AK.shape = {
     dark: P({ main: '#5d676f', sub: '#454e56', accent: '#7b868f' }),
     navy: P({ main: '#8a949d', sub: '#5f6a74', accent: '#d0813a', hull: '#9c3835' }),
     jet: P({ main: '#7c8389', sub: '#5b6268', accent: '#d8d65a', metal: '#2c3034', light: '#d5d9db', glow: '#62bcff', war: '#e0473a', hull: '#3b4046', dark: '#1d2125', glass: '#555d64' }),
-    carrier: P({ main: '#6f767d', sub: '#4b5259', accent: '#c4603c', metal: '#2e3338', light: '#cfd4d6', glow: '#6fd0ff', war: '#4b5157', hull: '#363c42', dark: '#1c2024' }),
+    lead: P({ main: '#575b5f', sub: '#4b4843', accent: '#a9d8b8', metal: '#3b3733', light: '#d6d9d9', glow: '#55eef5', war: '#ff4a3a', hull: '#3f4346', dark: '#17191c', glass: '#1d4a55' }),
+    carrier: P({ main: '#6f767d', sub: '#4b5259', accent: '#c4603c', metal: '#2e3338', light: '#cfd4d6', glow: '#6fd0ff', war: '#4b5157', hull: '#363c42', dark: '#1c2024', glass: '#f0bd3c' }),
     // 敵の色: 黒ずんだ赤
     enemy: P({ main: '#6b3d41', sub: '#3d2429', accent: '#ff8a3c', metal: '#2a1d21', glass: '#ff5138', light: '#8f5a58', glow: '#ff6a3a', war: '#7a4a48', hull: '#2b1a1f', dark: '#170e12' }),
     ace: P({ main: '#35303f', sub: '#231f2b', accent: '#f0c14a', metal: '#1c1a22', glass: '#ffb03a', light: '#5b5368', glow: '#ffc24a', war: '#55506a', hull: '#57203a', dark: '#111016' }),
@@ -1850,7 +1897,7 @@ AK.shape = {
     bmb: { name: '爆弾', dmg: 20, cd: 5, note: '敵に向かってすべり落ち、広い範囲を吹き飛ばす' },
     swm: { name: '子機ドローン', dmg: 10, cd: 6, note: '小さな子機が自分で敵をさがす' },
     emp: { name: 'EMPパルス', dmg: 8, cd: 7, note: 'まわりの敵をしびれさせ、ミサイルを消す' },
-    jet: { name: '艦載機', dmg: 1, cd: 1, note: '甲板から飛び立ち、上空で20秒戦って空母にもどる' },
+    jet: { name: '艦載機', dmg: 1, cd: 1, note: '隊長機に乗りかえて、艦載機といっしょに飛び立つ' },
     vls: { name: '垂直ミサイル', dmg: 7.5, cd: 5.5, note: '何機もまとめてねらう' },
   };
   // 必殺
@@ -1963,9 +2010,10 @@ AK.shape = {
   /* 管理者用の機体。80機にもショップの値段にも入らない。持ち主だけが使える(save.js の S.cur と admin.js) */
   AK.EXTRA = [
     { no: n + 1, id: 'X01', name: '旗艦ギガキャリア', role: '空母', pri: 'rail', sec: 'jet', secN: 6, spc: 'beam', size: 21, pod: 'hangar', pal: 'carrier', tur: 9, adm: true, ship: true, cls: 'X', lv: 10, price: 0,
-      desc: '持ち主だけが乗れる、空飛ぶ巨大空母。艦首の4門と全身の砲塔で戦い、甲板から艦載機を飛ばす。',
+      desc: '持ち主だけが乗れる、空飛ぶ巨大空母。艦首の4門と全身の砲塔で戦い、「艦載機」を押すと隊長機に乗りかえて飛び立つ。',
       hp: 14000, spd: 78, turn: .72, atk: 150, k: [12, .85, .55, 2.8], bow: 4 },
     { no: 0, id: 'X02', name: '艦載機', role: '艦載', pri: 'vul', sec: 'msl', secN: 2, spc: 'over', size: 3.4, pod: 'std', pal: 'jet', tur: 0, adm: true, cls: 'X', lv: 10, price: 0, desc: '空母の甲板から飛び立つ無人戦闘機。', hp: 900, spd: 150, turn: 1.5, atk: 45, k: [1, 1.6, 1.2, 1] },
+    { no: 0, id: 'X03', name: '隊長機', role: '隊長', pri: 'gat', sec: 'msl', secN: 4, spc: 'ste', size: 3.3, pod: 'std', pal: 'lead', tur: 0, adm: true, cls: 'X', lv: 10, price: 0, desc: '空母の甲板から垂直に飛び立ち、艦載機をひきいて戦うステルス機。', hp: 5200, spd: 148, turn: 1.5, atk: 130, k: [1, 1.6, 1.2, 1] },
   ];
   AK.byId = Object.fromEntries([...AK.LIST, ...AK.EXTRA].map(s => [s.id, s]));
   AK.CLS = { M: '中型機', D: '戦闘機', H: '重戦略機', L: '大型機', X: '管理者用' };
@@ -2376,7 +2424,7 @@ AK.shape = {
   const I = AK.input = { x: 0, y: 0, fire: false, boost: false, tap: {}, touch: matchMedia('(pointer: coarse)').matches, on: false, sens: 1, invert: false, stickEl: null, knobEl: null };
   const keys = {}, btn = {}; let stick = null, mouse = null, mfire = false;
   const game = { KeyW: 1, KeyA: 1, KeyS: 1, KeyD: 1, ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1, Space: 1, Tab: 1 };
-  const map = { KeyE: 'sec', KeyQ: 'spc', KeyC: 'evade', KeyR: 'next', Tab: 'next', Escape: 'pause', KeyP: 'pause' };
+  const map = { KeyE: 'sec', KeyQ: 'spc', KeyC: 'evade', KeyR: 'next', KeyF: 'alt', Tab: 'next', Escape: 'pause', KeyP: 'pause' };
   addEventListener('keydown', e => { if (!I.on) return; if (game[e.code] || map[e.code]) e.preventDefault(); if (e.repeat) return; keys[e.code] = 1; mouse = e.code.startsWith('Arrow') || 'WASD'.includes(e.code.slice(3)) ? null : mouse; if (map[e.code]) I.tap[map[e.code]] = 1; });
   addEventListener('keyup', e => { keys[e.code] = 0; });
   addEventListener('blur', () => { for (const k in keys) keys[k] = 0; mfire = false; stick = null; for (const k in btn) btn[k] = 0; });
@@ -2406,7 +2454,7 @@ AK.adm = AK.adm || (() => false);   // 管理者の効果。admin.js が決め�
 /* 空中戦の本体 */
 {
   const K = 6, V3 = THREE.Vector3, Q4 = THREE.Quaternion, { clamp, damp, rand, pick } = AK;
-  const FWD = new V3(0, 0, -1), UP = new V3(0, 1, 0), v1 = new V3(), v2 = new V3(), v3 = new V3(), v4 = new V3(), q1 = new Q4(), q2 = new Q4(), eul = new THREE.Euler(0, 0, 0, 'YXZ');
+  const FWD = new V3(0, 0, -1), UP = new V3(0, 1, 0), RIGHT = new V3(1, 0, 0), v1 = new V3(), v2 = new V3(), v3 = new V3(), v4 = new V3(), q1 = new Q4(), q2 = new Q4(), eul = new THREE.Euler(0, 0, 0, 'YXZ');
   const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
   AK.Unit = null;
   const WT = { M: 1, D: 1.5, H: 3.2, L: 3.8, G: 1.2 };
@@ -2441,7 +2489,7 @@ AK.adm = AK.adm || (() => false);   // 管理者の効果。admin.js が決め�
       const far = this.pos.distanceTo(cam); u.line.uniforms.uW.value = clamp((this.o.player ? 1.35 : 2.2) * 130 / Math.max(far, 1) * (this.size / 20), .5, this.o.player ? 1.5 : 2.2); u.edge.visible = far < 60 + this.size * 8;
       if (this.ali < .99 || u.a) { u.a = this.ali < .99; u.set('uAlpha', this.ali); if (u.glow) u.glow.visible = this.ali > .5; u.edge.visible = u.edge.visible && this.ali > .9; }
       if (this.stun > 0 && Math.random() < .3) B.fx.spark(v1.copy(this.pos).add(v2.set(rand(-1, 1), rand(-1, 1), rand(-1, 1)).multiplyScalar(this.size * .3)), 2, 14, '#8fe8ff', 1.4);
-      if (far < 1500 && this.ali > .4 && !this.ground) { const n = far < 600 ? 99 : 2; let i = 0; for (const e of this.sh.eng) { if (i++ >= n) break; this.at(e.p, v1); q1.copy(this.q).multiply(e.q); const f = (e.main ? 1 + this.boostK * 1.7 : .55) * (1 + Math.sin(B.time * 50 + i * 2) * .1) * (this.stun > 0 ? .3 : 1); B.fx.flame(v1, q1, e.r * this.scale * (.72 + this.boostK * .2), e.r * this.scale * (e.main ? 5.2 : 2.6) * f, this.team ? (this.pal === 'ace' ? '#ffb02e' : '#ff6a30') : '#4fb9ff'); } }
+      if (far < 1500 && this.ali > .4 && !this.ground) { const n = far < 600 ? 99 : 2; let i = 0; for (const e of this.sh.eng) { if (i++ >= n) break; this.at(e.p, v1); q1.copy(this.q).multiply(e.q); const f = (e.main ? 1 + this.boostK * 1.7 : .55) * (1 + Math.sin(B.time * 50 + i * 2) * .1) * (this.stun > 0 ? .3 : 1); if (this.vt > .02) { const k = this.vt * this.vt * (3 - 2 * this.vt) * Math.PI / 2, sh = this.sh; v2.set(0, 0, 1.6 * sh.k).applyAxisAngle(RIGHT, k); v2.y += -sh.cy * sh.k; v2.z += (6.75 - sh.cz) * sh.k; this.at(v2, v1); q1.copy(this.q).multiply(q2.setFromAxisAngle(RIGHT, k)).multiply(e.q); B.fx.flame(v1, q1, e.r * this.scale * 1.15, e.r * this.scale * 3.6 * f, '#ff7a1e'); B.fx.flame(v1, q1, e.r * this.scale * .75, e.r * this.scale * 5 * f, '#8a6dff'); } else B.fx.flame(v1, q1, e.r * this.scale * (.72 + this.boostK * .2), e.r * this.scale * (e.main ? 5.2 : 2.6) * f, this.team ? (this.pal === 'ace' ? '#ffb02e' : '#ff6a30') : '#4fb9ff'); } }
       if (this.rib) { const k = this.o.player ? clamp(Math.abs(this.rx) * 1.1 + Math.abs(this.ry) * .8 - .35 + this.boostK * .7, 0, 1) : this.ground !== undefined ? clamp(this.scale / this.full * 2 - 1.2, 0, .5) : .7; for (const [t, r] of this.rib) B.fx.feed(r, this.at(t, v1), this.ali > .5 ? k : 0, dt); }
       const hpk = this.hp / this.max; if (hpk < .45 && this.ali > .5) { this.smk -= dt; if (this.smk < 0) { this.smk = .05 + hpk * .16; B.fx.smoke(v1.copy(this.pos).addScaledVector(this.dir, -this.size * .2), this.size * (.09 + (.45 - hpk) * .2), .9, .2); if (hpk < .22) B.fx.spark(v1, 1, 8, '#ff9c3a', this.size * .07); } }
     }
@@ -2472,7 +2520,7 @@ AK.adm = AK.adm || (() => false);   // 管理者の効果。admin.js が決め�
       (o.wing || []).forEach((w, i) => { const s = AK.statsOf(w.spec, w.up), u = new Unit(this, { id: w.spec.id, team: 0, paint: w.paint, pos: v1.copy(this.start).add(v2.set(i ? 46 : -46, 8, 44)).clone(), hp: s.hp * 1.2, atk: s.atk * .42, spd: Math.max(s.spd * 1.12, st.spd * 1.04), turn: s.turn * 1.15 }); u.wing = i + 1; u.slot = new V3(i ? 1 : -1, .1, .9); this.A.push(u); });
       // 守る相手
       if (this.m.protect) { const p = this.m.protect, mv = p.move, g = this.world.groundH(0, 0), u = this.prot = new Unit(this, { id: p.id, team: 0, kind: 'prot', scale: mv ? 1.7 : 2.6, pos: mv ? new V3(0, Math.max(this.world.height(0, 300), this.world.floor) + 250, 350) : new V3(0, 0, 0), hp: 620 * this.lv, atk: 1, spd: mv ? 42 : 0, turn: .3 }); if (!mv) u.pos.y = g + u.h.y; u.label = p.name; this.A.push(u); }
-      if (o.spec.sec === 'jet') this.deck = new AK.Deck(this);
+      if (o.spec.sec === 'jet') { this.deck = new AK.Deck(this); this.cap = new AK.Captain(this); }
       if (this.m.range) this.range = new AK.Range(this);
       // 出撃演出のポッド
       this.pod = AK.makePod(o.spec, { side: 'own', paint: o.paint }); this.pod.scale.setScalar(P.size * .9); S.add(this.pod); P.g.visible = !!o.spec.ship; for (const a of this.A) if (a.wing) a.g.visible = false;
@@ -2517,9 +2565,9 @@ AK.adm = AK.adm || (() => false);   // 管理者の効果。admin.js が決め�
     /* ---- ダメージ ---- */
     damage(u, d, src, p, o = {}) {
       if (!u.alive || this.state === 'end' && u === this.P) return; if (u === this.P) {
-        if (this.ev > 0 || (this.spcOn > 0 && this.o.spec.spc === 'shd') || this.state !== 'play' || AK.adm('god') || (this.range && this.range.safe > 0)) return; d *= (this.o.easy ? .6 : 1) * ({ H: .58, L: .5, X: .4 }[u.spec.cls] || 1); this.hurt = Math.min(1, this.hurt + .25 + d / u.max * 2); this.shake = Math.min(1.4, this.shake + .25 + d / u.max * 3); this.calm = 0; AK.audio.play('hurt'); this.took = (this.took || 0) + d;
+        if (this.ev > 0 || (this.spcOn > 0 && this.o.spec.spc === 'shd') || this.state !== 'play' || AK.adm('god') || (this.range && this.range.safe > 0) || (this.cap && this.cap.busy)) return; d *= (this.o.easy ? .6 : 1) * ({ H: .58, L: .5, X: .4 }[u.spec.cls] || 1); this.hurt = Math.min(1, this.hurt + .25 + d / u.max * 2); this.shake = Math.min(1.4, this.shake + .25 + d / u.max * 3); this.calm = 0; AK.audio.play('hurt'); this.took = (this.took || 0) + d;
         if (navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) try { navigator.vibrate(18); } catch (e) { /* 非対応 */ }
-      } else if (!u.team) { if (AK.adm('god')) return; d *= u.kind === 'prot' ? .5 : .55; }
+      } else if (!u.team) { const c = this.cap && u === this.cap.C; if (AK.adm('god') || (c && this.range)) return; d *= u.kind === 'prot' ? .5 : c ? .2 : .55; }
       if (u.team && src === this.P) { if (this.spcOn > 0 && this.o.spec.spc === 'ste') d *= 2; if (this.spcOn > 0 && this.o.spec.spc === 'rad') d *= 1.6; this.spc = Math.min(1, this.spc + d / (this.P.atk * 300)); }
       if (u.kind === 'boss') { d *= u.parts.some(q => q.hp > 0) ? .6 : 1.5; }
       if (u.team && src === this.P && AK.adm('one')) d = Math.max(d, u.hp + 1);
@@ -2531,11 +2579,11 @@ AK.adm = AK.adm || (() => false);   // 管理者の効果。admin.js が決め�
     hitPart(b, q, d, p) { if (AK.adm('one')) d = Math.max(d, q.hp); q.hp -= d * 1.15; q.flash = .5; this.num(p, d, false); this.hm = .14; AK.audio.play('hit'); this.spc = Math.min(1, this.spc + d / (this.P.atk * 300)); b.hp = Math.max(1, b.hp - d * .3); if (q.hp <= 0) { this.fx.boom(q.pos, 13, { ring: 1 }); AK.audio.play('boom', 1.5); this.shake += .35; this.gain(this.unitPay * .55, q.pos); this.o.ui.feed('砲塔を破壊', this.unitPay * .55); if (b.parts.every(z => z.hp <= 0)) { b.stun = 5; this.o.ui.say('装甲が開いた! 今だ', 'good'); } } }
     gain(n, p) { if (this.range) return 0; n = Math.round(n * (1 + Math.min(this.combo, 10) * .05)); this.money += n; this.o.ui.money(this.money); const k = clamp(Math.round(2 + Math.log2(1 + n / 60)), 3, 10); for (let i = 0; i < k; i++) this.coins.push({ p: p.clone(), v: new V3(rand(-1, 1), rand(-.2, 1), rand(-1, 1)).multiplyScalar(rand(20, 52)), t: 0 }); return n; }
     kill(u, src) {
-      if (!u.alive) return; u.hp = 0; const s = u.size;
+      if (!u.alive) return; if (this.cap && u === this.cap.u) return this.cap.lost(); u.hp = 0; const s = u.size;
       if (u === this.P) { u.alive = false; u.g.visible = false; if (u.rib) u.rib.forEach(r => this.fx.free(r[1])); this.fx.boom(u.pos, 16, { ring: 1 }); AK.audio.play('big'); this.lose('撃墜された'); return; }
       if (u.kind === 'boss') { u.dying = 2.6; u.alive = false; this.bossDie = u; this.slow = .35; AK.audio.play('big'); this.tele.length = 0; this.bul = this.bul.filter(b => !b.team); this.mis = this.mis.filter(b => !b.team); }
       else { this.fx.boom(u.pos, clamp(s * .42, 7, 30), { ring: s > 26 }); AK.audio.play(s > 40 ? 'big' : 'boom', s / 20); if (s > 30) this.shake += .5; u.remove(); }
-      if (!u.team) { if (u === this.prot) { this.lose(u.label + 'が落とされた'); } else { this.o.ui.feed(`僚機${u.wing} 離脱`, 0, 'bad'); } return; }
+      if (!u.team) { if (u === this.prot) { this.lose(u.label + 'が落とされた'); } else if (this.cap && u === this.cap.C) { this.lose('空母が落とされた'); } else { this.o.ui.feed(`僚機${u.wing} 離脱`, 0, 'bad'); } return; }
       this.E = this.E.filter(e => e !== u); if (this.tgt === u) { this.tgt = null; this.lock = 0; } this.kills++; this.stats[u.spec.id] = (this.stats[u.spec.id] || 0) + 1; this.ct = 6; this.combo++; this.best = Math.max(this.best, this.combo); const g = this.gain(u.pay, u.pos); this.o.ui.feed(u.kind === 'tgt' ? `${u.spec.name}に命中` : `${u.spec.id} 撃破`, g); if (this.combo > 1) this.o.ui.combo(this.combo); this.spc = Math.min(1, this.spc + .07);
       if (Math.random() < .2 && u.kind !== 'boss' && !this.range) this.coins.push({ p: u.pos.clone(), v: new V3(0, 20, 0), t: 0, heal: 1 });
     }
@@ -2565,7 +2613,7 @@ AK.adm = AK.adm || (() => false);   // 管理者の効果。admin.js が決め�
     ray(p, d, L, pad, dmg, one) { let any = false; for (const u of this.E.slice()) { v1.subVectors(u.pos, p); const t = clamp(v1.dot(d), 0, L); v2.copy(p).addScaledVector(d, t); if (u.parts) { let h = false; for (const q of u.parts) if (q.hp > 0) { v3.subVectors(q.pos, p); const tt = clamp(v3.dot(d), 0, L); v3.copy(p).addScaledVector(d, tt); if (v3.distanceTo(q.pos) < 10 + pad) { this.hitPart(u, q, dmg, q.pos); h = true; break; } } if (h) continue; } let ok = false; for (let k = -2; k <= 2 && !ok; k++) ok = u.hit(v3.copy(p).addScaledVector(d, clamp(t + k * u.rad * .22, 0, L)), pad); if (ok) { any = true; this.damage(u, dmg, this.P, v2.copy(p).addScaledVector(d, t), { big: one }); this.fx.spark(v2, one ? 12 : 3, 50, '#9ff2ff', 1.8); } } return any; }
     targets() { const P = this.P; return this.E.filter(e => e.alive && (!e.hide || (this.spcOn > 0 && this.o.spec.spc === 'rad'))).map(e => { const d = e.pos.distanceTo(P.pos); v1.subVectors(e.pos, P.pos); return { e, d, a: v1.angleTo(P.dir) }; }).filter(q => q.d < 1500).sort((a, b) => a.a * 700 + a.d - (b.a * 700 + b.d)); }
     fireSec() {
-      const P = this.P, s = this.o.spec, kind = s.sec, n = s.secN; if (this.sec < 1 && kind !== 'jet') { AK.audio.play('no'); return; } if (kind === 'jet') { if (this.sec < 1 || !this.deck.launch()) { AK.audio.play('no'); this.o.ui.hint('艦載機は全機出ている。もどるまで待とう'); } return; } const L = this.targets(), dmg = this.secItem * P.atk; if (kind !== 'emp' && kind !== 'rkt' && !L.length) { AK.audio.play('no'); this.o.ui.hint('ねらえる敵がいません'); return; }
+      const P = this.P, s = this.o.spec, kind = s.sec, n = s.secN; if (this.sec < 1 && kind !== 'jet') { AK.audio.play('no'); return; } if (kind === 'jet') { if (!this.cap.go()) { AK.audio.play('no'); this.o.ui.hint(`隊長機はあと${Math.ceil(this.cap.wait)}秒で直る`); } return; } const L = this.targets(), dmg = this.secItem * P.atk; if (kind !== 'emp' && kind !== 'rkt' && !L.length) { AK.audio.play('no'); this.o.ui.hint('ねらえる敵がいません'); return; }
       this.sec--; const T = L.filter(q => q.a < 1.1); const t0 = this.tgt || (L[0] && L[0].e); AK.audio.play(kind === 'bmb' ? 'bomb' : kind === 'emp' ? 'emp' : 'msl');
       const side = i => { const k = (i % 2 ? 1 : -1) * (.35 + .25 * Math.floor(i / 2) % 1); return v1.set(k * P.h.x * 1.1, -P.h.y * .6, 0).applyQuaternion(P.q).add(P.pos).clone(); };
       if (kind === 'msl') for (let i = 0; i < n; i++) this.later(i * .07, () => this.missile(side(i), v2.copy(P.dir).add(v3.set(rand(-.14, .14), -.12, rand(-.14, .14))), { tgt: this.lock >= 1 || !T.length ? (i < 2 || !T[i >> 1] ? t0 : T[i % Math.min(T.length, 4)].e) : (T[i % T.length].e), dmg, team: 0, src: P, spd: P.spd + 90, turn: 3.1 }));
@@ -2678,7 +2726,7 @@ AK.adm = AK.adm || (() => false);   // 管理者の効果。admin.js が決め�
       if (this.tgt) { const c = L.find(q => q.e === this.tgt), ok = c && c.a < .5 && c.d < 1050, p = this.lock; this.lock = clamp(this.lock + (ok ? dt / .7 : -dt / .4), 0, 1); if (p < 1 && this.lock >= 1) AK.audio.play('lock'); } else this.lead = null;
       // 武器
       if (this.range || AK.adm('ammo')) { this.sec = this.secMax; this.boost = 1; if (this.spcOn <= 0) this.spc = 1; }
-      this.firePri(dt); if (this.sec < this.secMax) { this.secT += dt * (over ? 1.6 : 1); if (this.secT >= this.secCd) { this.secT = 0; this.sec++; } } if (this.deck) { const D = this.deck; this.sec = Math.floor(D.ready / 6); this.secT = this.secCd * (D.out ? 1 - D.left / AK.AIRTIME : 1); } if (I.take('sec')) this.fireSec(); this.spc = this.spcOn > 0 ? 0 : Math.min(1, this.spc + dt / (AK.SPC[s.spc].cd * 1.5)); if (I.take('spc')) this.fireSpc();
+      this.firePri(dt); if (this.sec < this.secMax) { this.secT += dt * (over ? 1.6 : 1); if (this.secT >= this.secCd) { this.secT = 0; this.sec++; } } if (this.deck) { const D = this.deck, K = this.cap; if (!K.on) { this.sec = K.ok ? 1 : 0; this.secT = this.secCd * (1 - Math.max(0, K.wait) / 20); } if (I.take('alt')) { if (K.on) return K.home(); if (!D.launch()) { AK.audio.play('no'); this.o.ui.hint('艦載機がもどるまで待とう'); } } } if (I.take('sec')) this.fireSec(); this.spc = this.spcOn > 0 ? 0 : Math.min(1, this.spc + dt / (AK.SPC[s.spc].cd * 1.5)); if (I.take('spc')) this.fireSpc();
       if (s.tur && this.E.length) { this.turT -= dt; if (this.turT <= 0) { this.turT = .5 / s.tur; const T = L.filter(q => q.d < 720); if (T.length) { const t = pick(T.slice(0, 3)).e, gs = P.sh.guns, p = gs.length ? P.at(pick(gs), new V3()) : P.pos.clone(); v1.copy(t.vel).multiplyScalar(p.distanceTo(t.pos) / 560).add(t.pos).sub(p).normalize(); v1.x += rand(-.02, .02); v1.y += rand(-.02, .02); this.shoot(p, v1, { spd: 560, dmg: P.atk * .62, team: 0, src: P, len: 9, w: .7, hex: '#bfe9ff', r: 3.2 }); } } }
       if (this.spcOn > 0) { this.spcOn -= dt; if (s.spc === 'ste') P.ali = damp(P.ali, .34, 6, dt); if (s.spc === 'beam' && this.sb) { const a = P.sh.guns.length ? v1.copy(P.dir).multiplyScalar(P.h.z * .9).add(P.pos).clone() : P.pos.clone(); this.sb.set(a, a.clone().addScaledVector(P.dir, 1400)); this.shake = Math.max(this.shake, .22); this.sbT -= dt; if (this.sbT <= 0) { this.sbT = .1; this.ray(a, P.dir.clone(), 1400, 16, P.atk * 5.2); } } if (this.spcOn <= 0) { this.sb = null; } } else P.ali = damp(P.ali, 1, 6, dt);
       if (this.heal > 0) { this.heal -= dt; for (const a of this.A) if (a.alive) a.hp = Math.min(a.max, a.hp + a.max * .1125 * dt); if (Math.random() < .5) this.fx.add(P.pos.x + rand(-9, 9), P.pos.y, P.pos.z + rand(-9, 9), 0, 22, 0, .7, 2.4, 1, .4, 1, .6, .9, 1, 0); }
@@ -2692,22 +2740,22 @@ AK.adm = AK.adm || (() => false);   // 管理者の効果。admin.js が決め�
     /* ---- 進行 ---- */
     win() { if (this.state !== 'play') return; this.state = 'end'; this.won = true; this.et = 0; this.slow = .5; AK.audio.play('win'); AK.audio.music(null); this.o.ui.say(this.range ? 'ゴール' : '作戦成功', 'win'); this.bul = this.bul.filter(b => !b.team); this.mis = this.mis.filter(b => !b.team); }
     lose(why) { if (this.state === 'end') return; this.state = 'end'; this.won = false; this.why = why; this.et = 0; this.slow = .45; AK.audio.play('lose'); AK.audio.music(null); AK.audio.engine(false); this.o.ui.say(why, 'warn'); }
-    finish() { if (this.fin) return; this.fin = true; AK.audio.engine(false); this.o.onEnd({ won: !!this.won, why: this.why, kills: this.kills, money: this.money, best: this.best, time: this.mt || 0, hpk: Math.max(0, this.P.hp / this.P.max), wave: this.wave + 1, stats: this.stats }); }
+    finish() { if (this.fin) return; this.fin = true; const me = this.cap ? this.cap.C : this.P; AK.audio.engine(false); this.o.onEnd({ won: !!this.won, why: this.why, kills: this.kills, money: this.money, best: this.best, time: this.mt || 0, hpk: Math.max(0, me.hp / me.max), wave: this.wave + 1, stats: this.stats }); }
     update(rdt) {
       const dt = rdt * this.slow; this.slow = Math.min(1, this.slow + rdt * (this.state === 'end' ? .25 : .5)); this.time += dt; AK.U.uTime.value = this.time; this.fx.begin(); const P = this.P;
       if (this.q) { const r = this.q.filter(q => q[0] <= this.time); this.q = this.q.filter(q => q[0] > this.time); if (P.alive) for (const q of r) q[1](); }
-      if (this.state === 'intro') { this.intro(dt); if (this.deck) this.deck.update(dt); }
+      if (this.state === 'intro') { this.intro(dt); if (this.deck) { this.deck.update(dt); this.cap.update(dt); } }
       else {
         if (this.state === 'play') { this.mt = (this.mt || 0) + dt; this.ct -= dt; if (this.ct <= 0) this.combo = 0; }
-        if (P.alive) { if (this.state === 'play') this.player(dt); else { P.ix = P.iy = 0; P.pitch = damp(P.pitch, .18, 1, dt); P.boostK = damp(P.boostK, 1, 2, dt); P.spd = this.st.spd * (1 + P.boostK); this.ground(P, 30); P.fly(dt); P.ali = damp(P.ali, 1, 6, dt); this.shield.visible = false; } }
-        for (const u of this.A.slice()) { if (u === P || !u.alive) continue; if (u === this.prot) { if (u.spd) { const a = Math.atan2(u.pos.z, u.pos.x) + .4; u.steer(v3.set(Math.cos(a) * 520, Math.max(this.world.height(u.pos.x, u.pos.z), this.world.floor) + 220, Math.sin(a) * 520), 1); this.ground(u, 80); u.fly(dt); } } else this.wingAI(u, dt); }
+        if (P.alive && !(this.cap && this.cap.busy)) { if (this.state === 'play') this.player(dt); else { P.ix = P.iy = 0; P.pitch = damp(P.pitch, .18, 1, dt); P.boostK = damp(P.boostK, 1, 2, dt); P.spd = this.st.spd * (1 + P.boostK); this.ground(P, 30); P.fly(dt); P.ali = damp(P.ali, 1, 6, dt); this.shield.visible = false; } }
+        for (const u of this.A.slice()) { if (u === this.P || !u.alive || (this.cap && u === this.cap.u)) continue; if (this.cap && u === this.cap.C) this.cap.sail(dt); else if (u === this.prot) { if (u.spd) { const a = Math.atan2(u.pos.z, u.pos.x) + .4; u.steer(v3.set(Math.cos(a) * 520, Math.max(this.world.height(u.pos.x, u.pos.z), this.world.floor) + 220, Math.sin(a) * 520), 1); this.ground(u, 80); u.fly(dt); } } else this.wingAI(u, dt); }
         for (const u of this.E.slice()) { if (!u.alive) continue; if (u.kind === 'boss') this.bossAI(u, dt); else if (u.kind === 'air') this.airAI(u, dt); else if (u.kind === 'tgt') this.range.target(u, dt); else this.groundAI(u, dt); u.seen = (u.seen || 0) - dt; }
-        if (this.deck) this.deck.update(dt); this.beams(dt); this.projectiles(dt); this.coinsUp(dt);
+        if (this.deck) { this.deck.update(dt); this.cap.update(dt); } this.beams(dt); this.projectiles(dt); this.coinsUp(dt);
         if (this.bossDie) { const b = this.bossDie; b.dying -= dt; b.pos.y -= dt * 22; b.roll += dt * .12; b.pitch -= dt * .06; b.orient(); if (Math.random() < dt * 9) { this.fx.boom(v1.set(rand(-1, 1) * b.h.x, rand(-1, 1) * b.h.y, rand(-1, 1) * b.h.z).applyQuaternion(b.q).add(b.pos), rand(10, 22)); AK.audio.play('boom', 1.5); } if (b.dying <= 0) { this.fx.boom(b.pos, 60, { ring: 1 }); this.fx.boom(v1.copy(b.pos).addScaledVector(b.dir, b.h.z * .6), 40); this.fx.boom(v1.copy(b.pos).addScaledVector(b.dir, -b.h.z * .6), 40, { ring: 1 }); AK.audio.play('big'); this.shake = 1.4; b.remove(); this.bossDie = null; this.boss = null; this.bossDone = true; this.o.ui.boss(null); for (const e of this.E.slice()) this.kill(e, P); } }
         if (this.range) this.range.update(dt); else if (this.state === 'play' && !this.bossDie) { if (!this.E.length) { this.gap = (this.gap ?? .6) - dt; if (this.gap <= 0) { this.gap = 1.8; if (this.bossDone) this.win(); else this.nextWave(); } } }
         if (this.state === 'end') { this.et += rdt; if (this.et > (this.won ? 2.6 : 2.4)) this.finish(); }
       }
-      if (P.alive && P.g.visible) P.draw(dt, this.cam.position); if (this.deck) this.deck.draw(dt, this.cam.position); for (const u of this.A) if (u !== P && u.alive && u.g.visible) u.draw(dt, this.cam.position); for (const u of this.E) if (u.alive) u.draw(dt, this.cam.position); if (this.bossDie) this.bossDie.draw(dt, this.cam.position);
+      const me = this.P; if (me.alive && me.g.visible) me.draw(dt, this.cam.position); if (this.deck) { this.deck.draw(dt, this.cam.position); this.cap.draw(dt, this.cam.position); } for (const u of this.A) if (u !== me && u.alive && u.g.visible) u.draw(dt, this.cam.position); for (const u of this.E) if (u.alive) u.draw(dt, this.cam.position); if (this.bossDie) this.bossDie.draw(dt, this.cam.position);
       this.camera(rdt, dt); this.world.update(dt, this.cam.position); this.fx.update(dt, this.cam.position, this.renderer.domElement.height);
       this.hurt = Math.max(0, this.hurt - rdt * 1.4); this.shake = Math.max(0, this.shake - rdt * 2.4); this.hm = Math.max(0, (this.hm || 0) - rdt); for (let i = this.pop.length - 1; i >= 0; i--) if ((this.pop[i].t += rdt) > .8) this.pop.splice(i, 1);
     }
@@ -2725,6 +2773,7 @@ AK.adm = AK.adm || (() => false);   // 管理者の効果。admin.js が決め�
     camera(rdt) {
       const P = this.P, c = this.cam, tall = this.asp < 1, s = P.size; this.cp = this.cp || new V3(); this.cl = this.cl || new V3();
       if (this.state === 'intro') { const t = this.it, a = P.yaw + 2.5 - clamp(t / 2.9, 0, 1) ** 2 * 2.5, d = s * (tall ? 3 : 2.3) + 10; v1.set(Math.sin(a) * d, s * .5 + 5 - t, Math.cos(a) * d).add(P.pos); const k = clamp((t - 2.1) / .8, 0, 1); this.follow(v2, v3); v1.lerp(v2, k * k * (3 - 2 * k)); this.cp.copy(v1); this.cl.copy(P.pos).lerp(v3, k * k * k); c.position.copy(this.cp); c.up.copy(UP); c.lookAt(this.cl); this.setFov(tall ? 72 : 52); return; }
+      if (this.cap && this.cap.camera(c, this.asp)) return; if (this.cap && this.cap.cut) { this.cap.cut = false; this.follow(v2, v3); this.cp.copy(v2); this.cl.copy(v3); }
       if (P.alive) { if (this.won && this.state === 'end') { const a = P.yaw + .6 + this.et * .45, d = s * 2.2 + 12; v2.set(Math.sin(a) * d, s * .35 + 4, Math.cos(a) * d).add(P.pos); v3.copy(P.pos); this.cp.lerp(v2, 1 - Math.exp(-rdt * 3)); this.cl.lerp(v3, 1 - Math.exp(-rdt * 5)); } else { this.follow(v2, v3); this.cp.lerp(v2, 1 - Math.exp(-rdt * 11)); const e = this.cp.distanceTo(v2); if (e > 60) this.cp.copy(v2); this.cl.copy(v3); } } else this.cp.y += rdt * 8;
       c.position.copy(this.cp); if (this.shake > 0) { const k = this.shake * s * .035; c.position.x += rand(-k, k); c.position.y += rand(-k, k); } const g = Math.max(this.world.height(c.position.x, c.position.z), this.world.floor) + 4; if (c.position.y < g) c.position.y = g; v1.set(1, 0, 0).applyQuaternion(P.q); c.up.set(0, 1, 0).addScaledVector(v1.setY(0), this.ev > 0 ? 0 : Math.sin(P.roll) * -.16).normalize(); c.lookAt(this.cl); this.setFov((tall ? 74 : 60) + P.boostK * 11);
     }
@@ -2732,7 +2781,7 @@ AK.adm = AK.adm || (() => false);   // 管理者の効果。admin.js が決め�
     setFov(f) { if (Math.abs(this.cam.fov - f) > .05) { this.cam.fov = damp(this.cam.fov, f, 6, .016); this.cam.updateProjectionMatrix(); } }
     resize() { const e = this.renderer.domElement, w = e.clientWidth || 1, h = e.clientHeight || 1; this.asp = w / h; this.cam.aspect = this.asp; this.cam.updateProjectionMatrix(); AK.U.uPx.value.set(2 / w, 2 / h); }
     render() { const u = AK.U, c = this.cam; u.uKey.value.set(0, 0, 1).applyQuaternion(c.quaternion).multiplyScalar(.55).addScaledVector(u.uSun.value, .35); u.uKey.value.y += .75; u.uKey.value.normalize(); this.renderer.render(this.scene, this.cam); }
-    dispose() { AK.audio.engine(false); if (this.range) this.range.dispose(); if (this.deck) this.deck.dispose(); for (const u of [...this.E, ...this.A]) if (u.alive) u.remove(); this.world.dispose(); this.fx.g.dispose(); this.fx.rg.dispose(); this.fx.bm.dispose(); this.fx.fm.dispose(); this.mm.dispose(); this.dm.dispose(); this.mGeo.dispose(); this.dGeo.dispose(); this.pod.userData.body.dispose(); }
+    dispose() { AK.audio.engine(false); if (this.range) this.range.dispose(); if (this.deck) { this.deck.dispose(); this.cap.dispose(); } for (const u of [...this.E, ...this.A]) if (u.alive) u.remove(); this.world.dispose(); this.fx.g.dispose(); this.fx.rg.dispose(); this.fx.bm.dispose(); this.fx.fm.dispose(); this.mm.dispose(); this.dm.dispose(); this.mGeo.dispose(); this.dGeo.dispose(); this.pod.userData.body.dispose(); }
   };
 }
 
@@ -2748,7 +2797,7 @@ AK.adm = AK.adm || (() => false);   // 管理者の効果。admin.js が決め�
   const strip = z => -5.9 + (z - 20) * -.045;   // 左舷の着艦帯の真ん中
   AK.Deck = class {
     constructor(B) {
-      const P = B.P, sh = P.sh; this.B = B; this.k = sh.k; this.cy = sh.cy; this.cz = sh.cz; this.m = sh.k * P.scale; this.gate = 0; this.wave = 0; this.J = [];
+      const P = this.C = B.P, sh = P.sh; this.B = B; this.k = sh.k; this.cy = sh.cy; this.cz = sh.cz; this.m = sh.k * P.scale; this.gate = 0; this.wave = 0; this.J = [];
       AK.SPOTS.forEach((s, i) => {
         const u = new AK.Unit(B, { id: 'X02', team: 0, pos: P.pos.clone(), hp: 1, atk: P.atk * .3, spd: Math.max(150, P.baseSpd * 1.9), turn: 1.55 }); u.full = u.scale; u.slotNo = i; u.ud.line.uniforms.uW.value = .9;
         const j = { u, st: 'park', x: s[0], z: s[1], t: 0, yaw: 0, ready: true, sw: 1, lp: new V3(s[0], 0, s[1]) }; u.ground = true; this.J.push(j); this.size(j, HOT); this.place(j, j.lp, 0, 0, 0);
@@ -2757,9 +2806,9 @@ AK.adm = AK.adm || (() => false);   // 管理者の効果。admin.js が決め�
     }
     size(j, f) { const u = j.u; j.f = f; u.scale = u.full * f; u.g.scale.setScalar(u.scale); }
     /* 空母から見た位置 ⇔ 世界の位置 */
-    world(l, out) { return this.B.P.at(out.set(l.x * this.k, (l.y - this.cy) * this.k, (l.z - this.cz) * this.k), out); }
-    local(w, out) { const P = this.B.P; out.copy(w).sub(P.pos).applyQuaternion(q.copy(P.q).invert()).divideScalar(P.scale * this.k); out.y += this.cy; out.z += this.cz; return out; }
-    place(j, l, yaw, pitch, roll) { const u = j.u; j.lp.copy(l); this.world(l, c); u.pos.copy(c); E.set(pitch, yaw, roll); u.q.copy(this.B.P.q).multiply(q.setFromEuler(E)); u.dir.set(0, 0, -1).applyQuaternion(u.q); u.vel.copy(this.B.P.vel); }
+    world(l, out) { return this.C.at(out.set(l.x * this.k, (l.y - this.cy) * this.k, (l.z - this.cz) * this.k), out); }
+    local(w, out) { const P = this.C; out.copy(w).sub(P.pos).applyQuaternion(q.copy(P.q).invert()).divideScalar(P.scale * this.k); out.y += this.cy; out.z += this.cz; return out; }
+    place(j, l, yaw, pitch, roll) { const u = j.u; j.lp.copy(l); this.world(l, c); u.pos.copy(c); E.set(pitch, yaw, roll); u.q.copy(this.C.q).multiply(q.setFromEuler(E)); u.dir.set(0, 0, -1).applyQuaternion(u.q); u.vel.copy(this.C.vel); }
     go(j, st, pts, dur) { j.st = st; j.t = 0; j.dur = dur; j.path = new THREE.CatmullRomCurve3(pts.map(p => new V3(p[0], p[1], p[2])), false, 'centripetal'); j.len = j.path.getLength(); }
     get ready() { return this.J.filter(j => j.st === 'park' && j.ready).length; }
     get left() { let n = 0; for (const j of this.J) if (j.st === 'fly') n = Math.max(n, AIR - j.t); return n; }
@@ -2776,10 +2825,10 @@ AK.adm = AK.adm || (() => false);   // 管理者の効果。admin.js が決め�
       if (l.z < 44) pts.push([(l.x < 0 ? -1 : 1) * Math.max(26, Math.abs(l.x)), Math.max(l.y, 13), Math.max(l.z, 12) + 14]); if (l.z < 70) pts.push([strip(20) - .8, 9.5, 52]);
       pts.push([strip(20) - .3, 3.2, 32], [strip(19), r, 19], [strip(13), r, 13]); if (end < 12) pts.push([strip(end), r, end]);
       this.go(j, 'land', pts, 0); j.dur = clamp(j.len / 27, 1.6, 5.5); j.f0 = j.f; j.hook = 0;
-      E.setFromQuaternion(q.copy(this.B.P.q).invert().multiply(u.q)); j.yaw = E.y; j.pitch = E.x; j.roll = E.z;
+      E.setFromQuaternion(q.copy(this.C.q).invert().multiply(u.q)); j.yaw = E.y; j.pitch = E.x; j.roll = E.z;
     }
     update(dt) {
-      const B = this.B, P = B.P, intro = B.state === 'intro'; this.gate -= dt;
+      const B = this.B, P = this.C, intro = B.state === 'intro'; this.gate -= dt;
       for (const j of this.J) {
         const u = j.u; j.t += dt; u.ground = false; u.boostK = 0; let sw = 1;
         if (j.st === 'park') { u.ground = true; face(j, 0, 5, dt); this.place(j, j.lp, j.yaw, 0, 0); if (!j.ready && j.t > 1.2) j.ready = true; }
@@ -2814,10 +2863,91 @@ AK.adm = AK.adm || (() => false);   // 管理者の効果。admin.js が決め�
         const d = u.pos.distanceTo(u.tgt.pos); if (j.ms && j.t > 1.6 + (2 - j.ms) * 6 && d < 950 && d > 120 && a.subVectors(u.tgt.pos, u.pos).angleTo(u.dir) < .8) { j.ms--; B.missile(u.pos, a.copy(u.dir).add(b.set(0, -.12, 0)), { tgt: u.tgt, dmg: P.atk * 2.4 * B.st.sec, team: 0, src: u, spd: u.spd + 70, turn: 3.2 }); }
         u.boostK = .25; return .3 + clamp((u.spd - 150) / 200, 0, .3);
       }
-      u.tgt = null; const w = B.time * .55 + i * Math.PI * 2 / 6, R = 150 + (i % 3) * 26; a.copy(P.pos).addScaledVector(P.vel, .6).add(b.set(Math.cos(w) * R, 78 + (i % 4) * 16, Math.sin(w) * R)); const d = a.distanceTo(u.pos); u.steer(a, 2.6); u.spd = AK.damp(u.spd, clamp(P.spd + d * .7, 110, 320), 2.5, dt); B.ground(u); u.fly(dt); return .35;
+      u.tgt = null; if (B.cap && B.cap.on) { const n = i % 6, r = 1 + (n >> 1); a.set((n % 2 ? 1 : -1) * r * 27, -3 - r * 2, 20 + r * 20).applyQuaternion(P.q).add(P.pos); const d = a.distanceTo(u.pos); a.addScaledVector(P.dir, 80); u.steer(a, 2.8); u.spd = AK.damp(u.spd, clamp(P.spd + (d - 12) * .9, 90, 430), 3, dt); u.boostK = P.boostK; B.ground(u); u.fly(dt); return .3 + P.boostK * .6; }   // 隊長機のうしろにならぶ
+      const w = B.time * .55 + i * Math.PI * 2 / 6, R = 150 + (i % 3) * 26; a.copy(P.pos).addScaledVector(P.vel, .6).add(b.set(Math.cos(w) * R, 78 + (i % 4) * 16, Math.sin(w) * R)); const d = a.distanceTo(u.pos); u.steer(a, 2.6); u.spd = AK.damp(u.spd, clamp(P.spd + d * .7, 110, 320), 2.5, dt); B.ground(u); u.fly(dt); return .35;
     }
     draw(dt, cam) { for (const j of this.J) if (j.u.g.visible) j.u.draw(dt, cam); }
     dispose() { for (const j of this.J) j.u.remove(); }
+  };
+}
+
+</script>
+<script>
+'use strict';
+/* 隊長機 X03。空母で「艦載機」を押すと、操縦が空母から隊長機へ移る。
+   甲板の黄色い丸から垂直に離陸 → 自分で操縦して戦う → 「帰艦」で空母へもどって垂直に着艦 → 空母の操縦へ。
+   その間、空母は自動で飛んで砲塔で撃つ。隊長機が落ちても負けにはならず、空母の操縦にもどる */
+{
+  const V3 = THREE.Vector3, { clamp, rand, damp } = AK, E = new THREE.Euler(0, 0, 0, 'YXZ'), q = new THREE.Quaternion(), a = new V3(), b = new V3(), turn = (x, y) => Math.atan2(Math.sin(x - y), Math.cos(x - y)), ez = k => k * k * (3 - 2 * k);
+  const KEEP = ['P', 'st', 'sec', 'secMax', 'secT', 'secCd', 'secItem', 'spc', 'spcOn', 'boost', 'bl', 'ev', 'evCd', 'fcd', 'turT', 'heal', 'calm'], HOT = AK.JETK, TOP = 8, REBUILD = 20;
+  AK.Captain = class {
+    constructor(B) {
+      const C = this.C = B.P, s = AK.byId.X03, st = AK.statsOf(s, B.o.up), S = AK.SEC[s.sec]; this.B = B; this.D = B.deck;
+      const u = this.u = new AK.Unit(B, { id: 'X03', team: 0, player: true, pos: C.pos.clone(), hp: st.hp, atk: st.atk, spd: st.spd, turn: st.turn }); u.full = u.scale; u.vt = 0; this.size(HOT);
+      this.rest = u.sh.dim[1] / 2 * u.full * HOT / this.D.m + .06; this.lp = new V3(AK.CAPSPOT[0], this.rest, AK.CAPSPOT[1]); this.on = false; this.busy = false; this.mode = 'deck'; this.t = 0; this.wait = 0; this.tur = 0; this.told = 0;
+      this.box = { P: u, st, sec: 2, secMax: 2, secT: 0, secCd: S.cd * st.secCd, secItem: S.dmg * (1.2 + .42 * Math.pow(s.secN, .8)) / s.secN * st.sec, spc: .6, spcOn: 0, boost: 1, bl: false, ev: 0, evCd: 0, fcd: 0, turT: 0, heal: 0, calm: 9, spec: s }; this.to('deck'); this.place(0, 0, 0);
+    }
+    size(f) { this.f = f; const u = this.u; u.scale = u.full * f; u.g.scale.setScalar(u.scale); }
+    place(y, p, r) { this.D.place(this, a.copy(this.lp), y, p, r); }
+    to(m) { this.mode = m; this.t = 0; this.busy = m === 'up' || m === 'home' || m === 'down'; }
+    get ok() { return this.mode === 'deck' && this.wait <= 0; }
+
+    /* 操縦の入れかえ。武器・必殺・加速などは、機体ごとに別々に覚えておく */
+    swap(on) {
+      const B = this.B, old = B.P, k = { spec: B.o.spec }; for (const n of KEEP) k[n] = B[n]; if (k.spcOn > 0) k.spcOn = 0; old.evr = 0; old.ali = 1; B.sb = null; B.shield.visible = false; const n = this.box; this.box = k; for (const i of KEEP) B[i] = n[i]; B.o.spec = n.spec; this.on = on;
+      B.tgt = null; B.lock = 0; B.lead = null; B.aimOk = false; B.warn = 0; B.A = B.A.filter(x => x !== this.u); if (on) B.A.push(this.u); else for (const e of B.E) if (e.tgt === this.u) e.tgt = this.C; if (B.range) B.range.prev.copy(B.P.pos); AK.input.tap = {};
+    }
+    /* 発艦 */
+    go() {
+      const B = this.B; if (!this.ok) return false; this.u.hp = this.u.max; this.u.ground = false; this.swap(true); this.to('up'); this.cut = false; AK.audio.play('pod'); B.o.ui.say('隊長機 発艦', 'good'); B.later(1.5, () => { if (this.D.ready >= 6) this.D.launch(); }); return true;
+    }
+    /* 帰艦。もう一度押すと、やめて操縦にもどる */
+    home() { if (this.mode === 'fly') { this.to('home'); this.B.o.ui.hint('もう一度押すと、帰艦をやめる'); AK.audio.play('tap'); } }
+    free() { const u = this.u; u.turn = this.B.st.turn; u.ix = u.iy = 0; this.to('fly'); this.B.calm = 9; AK.input.tap = {}; }
+    lost() {
+      const B = this.B, u = this.u; B.fx.boom(u.pos, 16, { ring: 1 }); AK.audio.play('big'); this.swap(false); this.to('deck'); this.wait = REBUILD; u.g.visible = false; if (u.rib) for (const r of u.rib) B.fx.feed(r[1], u.pos, 0, .1); u.vt = 0; this.size(HOT); this.lp.set(AK.CAPSPOT[0], this.rest, AK.CAPSPOT[1]);
+      B.o.ui.say('隊長機が落とされた', 'warn'); B.o.ui.hint(`隊長機は${REBUILD}秒で直る`);
+    }
+    /* 床をはう煙 */
+    wash(n) { const B = this.B; if (Math.random() > n) return; const w = Math.random() * 6.283, l = b.set(AK.CAPSPOT[0] + Math.cos(w) * 1.5, .22, AK.CAPSPOT[1] + .7 + Math.sin(w) * 1.5), p = this.D.world(l, b); B.fx.add(p.x, p.y, p.z, this.C.vel.x + Math.cos(w) * 34, 2, this.C.vel.z + Math.sin(w) * 34, .8, 1.2, 5.5, .9, .9, .89, .34, 0, .6); }
+
+    update(dt) {
+      const B = this.B, u = this.u, D = this.D; this.t += dt; if (this.wait > 0 && (this.wait -= dt) <= 0) { u.hp = u.max; B.o.ui.feed('隊長機 準備よし', 0, 'good'); AK.audio.play('up'); }
+      if (this.mode === 'deck') { u.vt = Math.max(0, u.vt - dt * 1.4); u.ground = u.vt < .05; u.boostK = 0; this.place(0, 0, 0); u.g.visible = this.wait <= 0 && this.C.alive; u.ud.set('uReveal', B.state === 'intro' && B.it < 1.5 ? -99 : 99); }
+      else if (this.mode === 'up') {
+        // 0.8秒でふたが開く → まっすぐ上へ → 前へ
+        const t = this.t; u.vt = clamp(t / .8, 0, 1); u.boostK = clamp((t - .3) * .8, 0, .8); const k = clamp((t - .75) / 1.65, 0, 1); this.lp.y = this.rest + Math.pow(k, 1.9) * TOP; this.size(HOT + k * .2); this.place(0, k * .05, Math.sin(t * 7) * .02 * k); if (k < .55) this.wash(.9); if (k > .02 && !this.lift) { this.lift = 1; AK.audio.play('big'); B.shake += .25; B.fx.spark(D.world(b.set(this.lp.x, .2, this.lp.z + 1.4), b), 16, 26, '#ffb45a', 1.6); }
+        if (k >= 1) { this.lift = 0; u.yaw = Math.atan2(-u.dir.x, -u.dir.z); u.pitch = Math.asin(clamp(u.dir.y, -1, 1)); u.roll = 0; u.rx = u.ry = 0; u.spd = this.C.spd; this.free(); if (!this.told) { this.told = 1; B.o.ui.hint('「帰艦」で空母へもどる', 4200); } }
+      } else if (this.mode === 'fly') { u.vt = Math.max(0, u.vt - dt * 1.25); if (this.f < 1) this.size(Math.min(1, this.f + dt * .4)); }
+      else if (this.mode === 'home') {
+        if (AK.input.take('alt')) { this.free(); return; } AK.input.tap = {}; u.vt = Math.max(0, u.vt - dt * 2);
+        const l = D.local(u.pos, a), x = AK.CAPSPOT[0], s = l.x < 0 ? -1 : 1; if (l.z < 32 && Math.abs(l.x) < 24 && Math.abs(l.y) < 22) b.set(s * 40, Math.max(l.y, 14), l.z + 30); else if (l.z < 38) b.set(s * Math.max(30, Math.min(Math.abs(l.x), 60)), 16, 64); else b.set(x, 13, 44);
+        const near = l.z > 36 && l.z < 120 && Math.abs(l.x - x) < 40 && l.y > 2 && l.y < 50, p = D.world(b, b), d = p.distanceTo(u.pos); u.steer(p, 3.2); u.turn = 2.6; u.spd = damp(u.spd, clamp(this.C.spd + 50 + d * .6, 170, 430), 3, dt); u.boostK = damp(u.boostK, .6, 4, dt); B.ground(u); u.fly(dt); if (near || this.t > 12) this.land();
+      } else if (this.mode === 'down') {
+        const k = clamp(this.t / this.dur, 0, 1), e = 1 - Math.pow(1 - k, 2), d = clamp((this.t - this.dur) / 1.5, 0, 1), s = Math.min(1, dt * (2.5 + k * 8)); AK.input.tap = {};
+        if (d <= 0) { this.path.getPointAt(e, a); this.path.getTangentAt(clamp(e, 0, .99), b); this.yaw += turn(k > .55 ? 0 : Math.atan2(-b.x, -b.z), this.yaw) * s; this.pitch += ((k > .5 ? .1 : Math.asin(clamp(b.y, -1, 1)) * .4) - this.pitch) * s; this.roll += turn(0, this.roll) * s; } else { a.set(AK.CAPSPOT[0], this.rest + TOP * (1 - ez(d)), AK.CAPSPOT[1]); this.yaw += turn(0, this.yaw) * s; this.pitch += -this.pitch * s; this.roll += -this.roll * s; }
+        this.lp.copy(a); this.size(AK.lerp(this.f0, HOT, clamp(e * .6 + d * .4, 0, 1))); u.vt = clamp((k - .35) / .45, 0, 1); u.boostK = .3; this.place(this.yaw, this.pitch, this.roll); if (d > .4) this.wash(.9);
+        if (d >= 1) { B.fx.spark(D.world(b.set(this.lp.x, .2, this.lp.z), b), 8, 18, '#ffd27a', 1.4); AK.audio.play('tap'); u.hp = u.max; this.swap(false); this.to('deck'); B.o.ui.feed('隊長機 着艦', 0, 'good'); B.o.ui.hint('空母の操縦にもどった'); }
+      }
+      AK.vtol(u.ud, u.vt, dt);
+      // 隊長機が出ている間は、艦載機が交代でついてくる
+      if (this.on && this.mode === 'fly' && B.state === 'play' && D.ready >= 6 && D.left < 2.5 && this.t > 1) D.launch();
+    }
+    land() {
+      const u = this.u, D = this.D, l = D.local(u.pos, new V3()), [x, z] = AK.CAPSPOT; this.path = new THREE.CatmullRomCurve3([l, new V3(x + (l.x - x) * .35, Math.max(TOP + 4, l.y * .6), z + 17), new V3(x, this.rest + TOP + .8, z + 5), new V3(x, this.rest + TOP, z)], false, 'centripetal'); this.dur = clamp(this.path.getLength() / 30, 1.5, 4); this.f0 = this.f; u.turn = this.B.st.turn;
+      E.setFromQuaternion(q.copy(this.C.q).invert().multiply(u.q)); this.yaw = E.y; this.pitch = E.x; this.roll = E.z; this.to('down');
+    }
+    /* 空母の自動操縦: 戦場の真ん中のまわりをゆっくり回り、砲塔で近い敵を撃つ */
+    sail(dt) {
+      const B = this.B, C = this.C, st = this.box.st; C.boostK = damp(C.boostK, 0, 2, dt); C.spd = damp(C.spd, st.spd * .85, 1.5, dt);
+      if (this.busy && this.mode !== 'home') { C.ix = 0; C.iy = clamp(C.pitch * 1.5, -.4, .4); } else { const w = Math.atan2(C.pos.z, C.pos.x) + .5, h = Math.max(B.world.height(C.pos.x, C.pos.z), B.world.floor); C.steer(a.set(Math.cos(w) * 620, clamp(C.pos.y, h + 170, h + 420), Math.sin(w) * 620), 1); C.ix = clamp(C.ix, -.6, .6); C.iy = clamp(C.iy, -.4, .4); } B.ground(C, 70); C.fly(dt);
+      if (B.state !== 'play') return; this.tur -= dt; if (this.tur > 0) return; this.tur = .5 / C.spec.tur; const L = B.E.filter(e => e.alive && !e.hide && e.pos.distanceTo(C.pos) < 760).sort((x, y) => x.pos.distanceToSquared(C.pos) - y.pos.distanceToSquared(C.pos)); if (!L.length) return;
+      const t = L[Math.floor(Math.random() * Math.min(3, L.length))], gs = C.sh.guns, p = C.at(gs[Math.floor(Math.random() * gs.length)], new V3()), d = b.copy(t.vel).multiplyScalar(p.distanceTo(t.pos) / 560).add(t.pos).sub(p).normalize(); d.x += rand(-.02, .02); d.y += rand(-.02, .02); B.shoot(p, d, { spd: 560, dmg: C.atk * .5, team: 0, src: C, len: 9, w: .7, hex: '#bfe9ff', r: 3.2 });
+    }
+    /* 離陸のはじめは、甲板の左前から見る */
+    camera(c, asp) { if (this.mode !== 'up' || this.t > 1.75) return false; const k = this.t / 1.75; c.position.copy(this.D.world(b.set(3.1 - k * .1, 2.1 + k * .7, 7.1 - k * .5), b)); c.up.set(0, 1, 0); c.lookAt(this.D.world(b.set(this.lp.x, this.lp.y * .85 + .5, this.lp.z + .3), b)); this.B.setFov(asp < 1 ? 72 : 52); this.cut = true; return true; }
+    draw(dt, cam) { if (!this.on && this.u.g.visible) this.u.draw(dt, cam); }
+    dispose() { if (!this.on) this.u.remove(); }
   };
 }
 
@@ -2949,14 +3079,14 @@ AK.adm = AK.adm || (() => false);   // 管理者の効果。admin.js が決め�
         const pr = h / (2 * Math.tan(cam.fov * Math.PI / 360)) / d, z = AK.clamp(e.size * .55 * pr, main ? 15 : 9, 150);
         if (main) {
           const l = z * .5; if (e.kind !== 'ring') this.line(col, 2, k => { for (const a of [-1, 1]) for (const b of [-1, 1]) { k.moveTo(x + a * z, y + b * (z - l)); k.lineTo(x + a * z, y + b * z); k.lineTo(x + a * (z - l), y + b * z); } });
-          if (B.lock > 0 && B.lock < 1) this.line('#fff', 1.6, k => k.arc(x, y, z + 10 + (1 - B.lock) * 30, -1.57, -1.57 + B.lock * 6.283)); if (B.lock >= 1) { this.line('#ff5a3c', 1.8, k => { k.moveTo(x, y - z - 9); k.lineTo(x + z + 9, y); k.lineTo(x, y + z + 9); k.lineTo(x - z - 9, y); k.closePath(); }); this.text('LOCK', x + z + 13, y + 4, 12, '#ff8a6a', 'left'); }
+          if (e === B.tgt && B.lock > 0 && B.lock < 1) this.line('#fff', 1.6, k => k.arc(x, y, z + 10 + (1 - B.lock) * 30, -1.57, -1.57 + B.lock * 6.283)); if (e === B.tgt && B.lock >= 1) { this.line('#ff5a3c', 1.8, k => { k.moveTo(x, y - z - 9); k.lineTo(x + z + 9, y); k.lineTo(x, y + z + 9); k.lineTo(x - z - 9, y); k.closePath(); }); this.text('LOCK', x + z + 13, y + 4, 12, '#ff8a6a', 'left'); }
           this.text(label, x, y - z - (B.lock >= 1 ? 20 : 15), 13, col); this.text(Math.round(d) + 'm', x, y + z + (B.lock >= 1 ? 25 : 17), 12, '#fff');
         } else { g.fillStyle = col; g.strokeStyle = 'rgba(10,16,22,.6)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y - z - 3); g.lineTo(x - 5, y - z - 11); g.lineTo(x + 5, y - z - 11); g.closePath(); g.stroke(); g.fill(); }
         if ((main || e.seen > 0 || !e.team) && e.kind !== 'boss' && e.kind !== 'ring') { const bw = AK.clamp(z * 1.7, 34, 84), by = y - z - (main ? 9 : 19) + (main ? 0 : 0); g.fillStyle = 'rgba(10,16,22,.7)'; g.fillRect(x - bw / 2 - 1, by - 1, bw + 2, 6); g.fillStyle = e.team ? '#ff6a45' : '#59d8f0'; g.fillRect(x - bw / 2, by, bw * AK.clamp(e.hp / e.max, 0, 1), 4); }
       };
       for (const e of B.E) { if (!e.alive || e.hide || e === B.tgt) continue; mark(e, e.ace ? '#ffc24a' : '#ff6a45', e.spec.id); }
       const goal = B.range && B.range.goal; if (goal) mark(goal, '#ffd24a', `輪 ${B.range.next + 1}`, true);
-      for (const a of B.A) { if (a === P || !a.alive) continue; if (a === B.prot) mark(a, '#59e0b0', a.label, true); else { const s = this.proj(a.pos, cam); if (!s.b) { this.text('僚機' + a.wing, s.x, s.y - 20, 11, '#9fe9ff'); } } }
+      for (const a of B.A) { if (a === P || !a.alive) continue; if (a === B.prot) mark(a, '#59e0b0', a.label, true); else if (B.cap && a === B.cap.C) { const d = a.pos.distanceTo(P.pos); if (d > 160) mark({ pos: a.pos, size: a.size * .4, kind: 'ring', team: 0 }, '#9fe9ff', '空母', true); } else { const s = this.proj(a.pos, cam); if (!s.b) { this.text('僚機' + a.wing, s.x, s.y - 20, 11, '#9fe9ff'); } } }
       if (B.tgt && B.tgt.alive && P.alive) mark(B.tgt, '#ffd24a', (B.tgt.kind === 'tgt' ? B.tgt.spec.name : B.tgt.spec.id) + (B.tgt.ace ? ' エース' : ''), true);
       if (B.boss && B.boss.alive) for (const z of B.boss.parts) { if (z.hp <= 0) continue; const s = this.proj(z.pos, cam); if (s.b) continue; const k = z.hp / z.max; this.line(z.flash > 0 ? '#fff' : '#ffb02e', 2, c => c.arc(s.x, s.y, 9, -1.57, -1.57 + k * 6.283)); }
       // ミサイル接近
@@ -2987,9 +3117,9 @@ AK.adm = AK.adm || (() => false);   // 管理者の効果。admin.js が決め�
     clear() { for (const o of [this.craft, this.pod, this.sh1, this.sh2, this.dim]) if (o) this.scene.remove(o); if (this.craft) { this.craft.userData.body.dispose(); this.craft.userData.line.dispose(); (this.craft.userData.jets || []).forEach(m => m.dispose()); } this.craft = null; }
     show(spec, o = {}) {
       const key = [spec.id, o.paint, o.owned ? 1 : 0].join(); if (key === this.key && !o.force) return; const same = this.spec === spec; this.key = key; this.spec = spec; this.o = o; this.clear(); AK.studioLight();
-      const c = this.craft = AK.makeCraft(spec.id, { side: 'own', paint: o.paint, edges: true, deck: true }), sh = this.shape = c.userData.sh, L = sh.size; this.L = L; c.userData.line.uniforms.uW.value = spec.ship ? 1.15 : 2.1; c.userData.edge.material.uniforms.uA.value = .5;
+      const c = this.craft = AK.makeCraft(spec.id, { side: 'own', paint: o.paint, edges: true, deck: 2 }), sh = this.shape = c.userData.sh, L = sh.size; this.L = L; c.userData.line.uniforms.uW.value = spec.ship ? 1.15 : 2.1; c.userData.edge.material.uniforms.uA.value = .5;
       const y = this.y = L * .16 + sh.dim[1] / 2; c.position.y = y; this.scene.add(c); this.rev = o.owned ? 99 : -99; c.userData.set('uReveal', this.rev); this.rv = null;
-      const pod = this.pod = spec.ship ? AK.makeCraft('X02', { side: 'own', edges: true }) : AK.makePod(spec, { side: 'own', paint: o.paint }), ps = spec.ship ? L * .075 : L * .34; pod.scale.setScalar(ps); pod.userData.set('uReveal', o.owned ? 99 : -99); pod.position.set(-L * .36, pod.userData.sh.dim[1] * ps / 2, -L * .56); pod.rotation.y = this.yaw0 + .05; if (spec.ship) { AK.sweep(pod.userData.spins, .25); pod.position.set(-L * .34, L * .46, -L * .3); pod.rotation.set(.12, this.yaw0 + .25, .2, 'YXZ'); } pod.userData.line.uniforms.uW.value = spec.ship ? .8 : 1.8; this.scene.add(pod);
+      const pod = this.pod = spec.ship ? AK.makeCraft('X03', { side: 'own', edges: true }) : AK.makePod(spec, { side: 'own', paint: o.paint }), ps = spec.ship ? L * .075 : L * .34; pod.scale.setScalar(ps); pod.userData.set('uReveal', o.owned ? 99 : -99); pod.position.set(-L * .36, pod.userData.sh.dim[1] * ps / 2, -L * .56); pod.rotation.y = this.yaw0 + .05; if (spec.ship) { pod.position.set(-L * .34, L * .46, -L * .3); pod.rotation.set(.12, this.yaw0 + .25, .2, 'YXZ'); } pod.userData.line.uniforms.uW.value = spec.ship ? .8 : 1.8; this.scene.add(pod);
       this.sh1 = AK.makeShadow(c, '#ccd5da', .002); this.sh2 = AK.makeShadow(pod, '#ccd5da', .001); this.scene.add(this.sh1, this.sh2); this.sh2.visible = !spec.ship;
       this.floor.scale.setScalar(L * 9); this.floor.material.uniforms.uS.value = L * .25; this.floor.position.y = -.002;
       // 寸法線
@@ -3323,12 +3453,12 @@ AK.adm = AK.adm || (() => false);   // 管理者の効果。admin.js が決め�
   const B1 = { spc: document.querySelector('.b-spc'), sec: document.querySelector('.b-sec'), ev: document.querySelector('.b-evade'), bo: document.querySelector('.b-boost') }; let ht = 0, old = {};
   const set = (k, v, f) => { if (old[k] !== v) { old[k] = v; f(v); } };
   let fm = 0, fs = 0;
-  U.fight = (B, m) => { old = {}; fm = fs = 0; H.fcash.textContent = '¥0'; H.feed.replaceChildren(); H.combo.className = ''; H.say.className = ''; H.hint.className = ''; H.boss.hidden = true; H.pm.hidden = !m.protect; H.fcash.hidden = !!m.range; if (m.protect) H.pmn.textContent = m.protect.name; H.obj.textContent = ''; H.secl.textContent = { msl: 'ミサイル', rkt: 'ロケット', bmb: '爆弾', swm: '子機', emp: 'EMP', vls: 'ミサイル', jet: '艦載機' }[B.o.spec.sec]; document.querySelector('.b-fire').hidden = S.d.set.auto; const K = [['W A S D', '動かす'], ['Space', '撃つ'], ['E', H.secl.textContent], ['Q', '必殺'], ['C', '回避'], ['Shift', '加速']]; $('keys').innerHTML = K.map(k => `<div><b>${k[0]}</b>${k[1]}</div>`).join(''); };
+  U.fight = (B, m) => { old = {}; fm = fs = 0; H.fcash.textContent = '¥0'; H.feed.replaceChildren(); H.combo.className = ''; H.say.className = ''; H.hint.className = ''; H.boss.hidden = true; H.pm.hidden = !m.protect; H.fcash.hidden = !!m.range; if (m.protect) H.pmn.textContent = m.protect.name; H.obj.textContent = ''; H.secl.textContent = { msl: 'ミサイル', rkt: 'ロケット', bmb: '爆弾', swm: '子機', emp: 'EMP', vls: 'ミサイル', jet: '艦載機' }[B.o.spec.sec]; document.querySelector('.b-fire').hidden = S.d.set.auto; document.querySelector('.b-alt').hidden = !B.cap; $('fight').classList.toggle('cap', !!B.cap); const K = [['W A S D', '動かす'], ['Space', '撃つ'], ['E', H.secl.textContent], ['Q', '必殺'], ['C', '回避'], ['Shift', '加速'], ...(B.cap ? [['F', '帰艦']] : [])]; $('keys').innerHTML = K.map(k => `<div><b>${k[0]}</b>${k[1]}</div>`).join(''); };
   U.hooks = { boss(n) { H.boss.hidden = !n; if (n) H.bossn.textContent = n; }, say(t, k) { const e = H.say; e.textContent = t; e.className = ''; void e.offsetWidth; e.className = 'on ' + (k || ''); }, hint(t, ms = 2600) { H.hint.textContent = t; H.hint.className = 'on'; clearTimeout(ht); ht = setTimeout(() => { H.hint.className = ''; }, ms); }, money(n) { fm = n; }, feed(t, a, c) { const d = el('div', c || '', esc(t) + (a ? `<b>+${yen(a)}</b>` : '')); H.feed.prepend(d); while (H.feed.children.length > 4) H.feed.lastChild.remove(); setTimeout(() => d.remove(), 2600); }, combo(n) { H.combo.innerHTML = `<b>${n}</b> 連続撃破`; H.combo.className = 'on'; }, ready() { } };
   U.tick = (B) => {
     const P = B.P, hp = Math.max(0, P.hp / P.max), ring = (e, v) => e.style.setProperty('--k', v); set('hp', Math.ceil(P.hp), v => { H.hpn.textContent = v; H.hpb.style.transform = `scaleX(${hp})`; H.hpb.closest('.hp').classList.toggle('low', hp < .3); }); set('bo', Math.round(B.boost * 50) / 50, v => { H.bsb.style.transform = `scaleX(${v})`; }); if (fs < fm) { fs = Math.min(fm, fs + Math.max(1, (fm - fs) * .16)); set('fm', Math.round(fs), v => { H.fcash.textContent = yen(v); }); }
     set('sec', B.sec, v => { H.secn.textContent = v; B1.sec.classList.toggle('wait', v < 1); }); set('sk', B.sec >= B.secMax ? 1 : Math.round(B.secT / B.secCd * 40) / 40, v => ring(B1.sec, v)); set('lk', B.lock >= 1 && B.sec > 0, v => B1.sec.classList.toggle('lock', v)); const sp = B.spcOn > 0 ? B.spcOn / AK.SPC[B.o.spec.spc].t : B.spc; set('sp', Math.round(sp * 50) / 50, v => ring(B1.spc, v)); set('sf', B.spc >= 1 || B.spcOn > 0, v => { B1.spc.classList.toggle('full', v); B1.spc.classList.toggle('wait', !v); }); set('ev', Math.round((1 - AK.clamp(B.evCd / 2.4, 0, 1)) * 30) / 30, v => { ring(B1.ev, v); B1.ev.classList.toggle('wait', v < 1); }); set('cb', B.combo > 1, v => { if (!v) H.combo.className = ''; });
-    if (B.deck) set('dk', Math.ceil(B.deck.left), v => { H.secl.textContent = v > 0 ? `あと${v}秒` : B.deck.ready >= 6 ? '艦載機' : '着艦中'; });
+    if (B.cap) { const K = B.cap, D = B.deck; set('dk', K.on ? 'ミサイル' : K.wait > 0 ? `あと${Math.ceil(K.wait)}秒` : '艦載機', v => { H.secl.textContent = v; }); set('al', K.on ? (K.mode === 'home' ? 'やめる' : '帰艦') : D.left > 0 ? `${Math.ceil(D.left)}秒` : D.ready >= 6 ? '無人機' : '着艦中', v => { $('altl').textContent = v; }); set('ao', K.on, v => $('altp').setAttribute('d', v ? 'M12 3v8M8.5 7.5L12 11l3.5-3.5' : 'M12 11V3M8.5 6.5L12 3l3.5 3.5')); set('aw', K.on ? K.mode === 'up' || K.mode === 'down' : D.ready < 6, v => document.querySelector('.b-alt').classList.toggle('wait', v)); }
     const n = B.E.length, m = B.m; set('ob', B.state === 'intro' ? '' : B.range ? B.range.label() : `${m.endless ? `第${B.wave + 1}波` : B.boss || B.bossDie ? 'ボス' : `第${Math.min(B.wave + 1, m.waves.length)}波 / ${m.waves.length}${m.boss ? '+ボス' : ''}`} 残り<b> ${n}</b>`, v => { H.obj.innerHTML = v; }); if (B.boss) set('bs', Math.round(B.boss.hp / B.boss.max * 200), v => { H.bossb.style.transform = `scaleX(${v / 200})`; }); if (B.prot) set('pr', Math.round(B.prot.hp / B.prot.max * 100), v => { H.pmb.style.transform = `scaleX(${Math.max(0, v / 100)})`; });
   };
 }
