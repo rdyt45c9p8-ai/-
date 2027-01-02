@@ -16,6 +16,7 @@ AK.ROLE = { main: 0, sub: 1, accent: 2, metal: 3, glass: 4, light: 5, glow: 6, w
       this.pos = []; this.rol = [];
       this.glow = [];
       this.spins = [];
+      this.ink = { pos: [], rol: [], glow: this.glow };   // 船体に描く文字や線。輪郭線をつけない
       this.eng = []; this.guns = []; this.tips = [];
       this.stack = [];
       this.m = new THREE.Matrix4();
@@ -47,7 +48,7 @@ AK.ROLE = { main: 0, sub: 1, accent: 2, metal: 3, glass: 4, light: 5, glow: 6, w
     }
 
     /* ---- 三角形の登録(閉立体) ---- */
-    emit(tris, rl) {
+    emit(tris, rl, flip) {
       const out = [], rr = [];
       let vol = 0;
       for (let i = 0; i < tris.length; i++) {
@@ -63,7 +64,7 @@ AK.ROLE = { main: 0, sub: 1, accent: 2, metal: 3, glass: 4, light: 5, glow: 6, w
       const tgt = this.spinTarget || this;
       for (let i = 0; i < out.length; i++) {
         let [a, b, c] = out[i];
-        if (vol < 0) [b, c] = [c, b];
+        if (vol < 0 !== !!flip) [b, c] = [c, b];
         if (rr[i] === R.glow) tgt.glow.push(...a, ...b, ...c);
         else { tgt.pos.push(...a, ...b, ...c); tgt.rol.push(rr[i]); }
       }
@@ -306,6 +307,7 @@ AK.ROLE = { main: 0, sub: 1, accent: 2, metal: 3, glass: 4, light: 5, glow: 6, w
     lamp(x, y, z, w = .3, h = .08, d = .1) { return this.box(w, h, d, x, y, z, 'glow', 0); }
     gear(x, y, z, h = .8) { this.box(.1, h, .12, x, y - h / 2, z, 'metal', 0); this.at(x, y - h, z, () => this.cyl(.24, .24, .16, 0, 0, 0, 'dark', 8), 0, PI / 2); return this; }
 
+    mark(fn) { const t = this.spinTarget; this.spinTarget = this.ink; fn(this); this.spinTarget = t; return this; }
     /* 回転する部品。axis: 'z' プロペラ / 'y' ローター */
     spin(x, y, z, axis, speed, fn) {
       const sub = { pos: [], rol: [], glow: [], pivot: this.pt(x, y, z), axis, speed };

@@ -5,6 +5,7 @@ AK.adm = AK.adm || (() => false);   // 管理者の効果。admin.js が決め�
   const K = 6, V3 = THREE.Vector3, Q4 = THREE.Quaternion, { clamp, damp, rand, pick } = AK;
   const FWD = new V3(0, 0, -1), UP = new V3(0, 1, 0), v1 = new V3(), v2 = new V3(), v3 = new V3(), v4 = new V3(), q1 = new Q4(), q2 = new Q4(), eul = new THREE.Euler(0, 0, 0, 'YXZ');
   const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
+  AK.Unit = null;
   const WT = { M: 1, D: 1.5, H: 3.2, L: 3.8, G: 1.2 };
 
   /* ---- 飛ぶもの・立っているもの全部 ---- */
@@ -28,7 +29,7 @@ AK.adm = AK.adm || (() => false);   // 管理者の効果。admin.js が決め�
       const t = this.turn * (this.stun > 0 ? .15 : 1);
       this.rx = damp(this.rx || 0, this.ix, 7, dt); this.ry = damp(this.ry || 0, this.iy, 7, dt);
       this.yaw -= this.rx * t * dt; this.pitch = clamp(this.pitch - this.ry * t * .82 * dt, -1.25, 1.25);
-      const big = clamp(this.size / 34, 0, 1); this.roll = damp(this.roll, -this.rx * (1.15 - big * .6) + (this.evr || 0), 9, dt); this.orient();
+      const big = clamp(this.size / 34, 0, 1); this.roll = damp(this.roll, -this.rx * (this.spec.ship ? .26 : 1.15 - big * .6) + (this.evr || 0), 9, dt); this.orient();
       this.vel.copy(this.dir).multiplyScalar(this.spd); this.pos.addScaledVector(this.vel, dt);
     }
     steer(p, k = 2.6) { v1.subVectors(p, this.pos); const y = Math.atan2(-v1.x, -v1.z), pt = Math.atan2(v1.y, Math.hypot(v1.x, v1.z)); const dy = angDiff(y, this.yaw); this.ix = clamp(-dy * k, -1, 1); this.iy = clamp(-(pt - this.pitch) * k, -1, 1); return Math.hypot(dy * Math.cos(this.pitch), pt - this.pitch); }
@@ -37,13 +38,14 @@ AK.adm = AK.adm || (() => false);   // 管理者の効果。admin.js が決め�
       const far = this.pos.distanceTo(cam); u.line.uniforms.uW.value = clamp((this.o.player ? 1.35 : 2.2) * 130 / Math.max(far, 1) * (this.size / 20), .5, this.o.player ? 1.5 : 2.2); u.edge.visible = far < 60 + this.size * 8;
       if (this.ali < .99 || u.a) { u.a = this.ali < .99; u.set('uAlpha', this.ali); if (u.glow) u.glow.visible = this.ali > .5; u.edge.visible = u.edge.visible && this.ali > .9; }
       if (this.stun > 0 && Math.random() < .3) B.fx.spark(v1.copy(this.pos).add(v2.set(rand(-1, 1), rand(-1, 1), rand(-1, 1)).multiplyScalar(this.size * .3)), 2, 14, '#8fe8ff', 1.4);
-      if (far < 1500 && this.ali > .4) { const n = far < 600 ? 99 : 2; let i = 0; for (const e of this.sh.eng) { if (i++ >= n) break; this.at(e.p, v1); q1.copy(this.q).multiply(e.q); const f = (e.main ? 1 + this.boostK * 1.7 : .55) * (1 + Math.sin(B.time * 50 + i * 2) * .1) * (this.stun > 0 ? .3 : 1); B.fx.flame(v1, q1, e.r * this.scale * (.72 + this.boostK * .2), e.r * this.scale * (e.main ? 5.2 : 2.6) * f, this.team ? (this.pal === 'ace' ? '#ffb02e' : '#ff6a30') : '#4fb9ff'); } }
-      if (this.rib) { const k = this.o.player ? clamp(Math.abs(this.rx) * 1.1 + Math.abs(this.ry) * .8 - .35 + this.boostK * .7, 0, 1) : .7; for (const [t, r] of this.rib) B.fx.feed(r, this.at(t, v1), this.ali > .5 ? k : 0, dt); }
+      if (far < 1500 && this.ali > .4 && !this.ground) { const n = far < 600 ? 99 : 2; let i = 0; for (const e of this.sh.eng) { if (i++ >= n) break; this.at(e.p, v1); q1.copy(this.q).multiply(e.q); const f = (e.main ? 1 + this.boostK * 1.7 : .55) * (1 + Math.sin(B.time * 50 + i * 2) * .1) * (this.stun > 0 ? .3 : 1); B.fx.flame(v1, q1, e.r * this.scale * (.72 + this.boostK * .2), e.r * this.scale * (e.main ? 5.2 : 2.6) * f, this.team ? (this.pal === 'ace' ? '#ffb02e' : '#ff6a30') : '#4fb9ff'); } }
+      if (this.rib) { const k = this.o.player ? clamp(Math.abs(this.rx) * 1.1 + Math.abs(this.ry) * .8 - .35 + this.boostK * .7, 0, 1) : this.ground !== undefined ? clamp(this.scale / this.full * 2 - 1.2, 0, .5) : .7; for (const [t, r] of this.rib) B.fx.feed(r, this.at(t, v1), this.ali > .5 ? k : 0, dt); }
       const hpk = this.hp / this.max; if (hpk < .45 && this.ali > .5) { this.smk -= dt; if (this.smk < 0) { this.smk = .05 + hpk * .16; B.fx.smoke(v1.copy(this.pos).addScaledVector(this.dir, -this.size * .2), this.size * (.09 + (.45 - hpk) * .2), .9, .2); if (hpk < .22) B.fx.spark(v1, 1, 8, '#ff9c3a', this.size * .07); } }
     }
     remove() { this.B.scene.remove(this.g); this.ud.body.dispose(); this.ud.line.dispose(); this.ud.edge.material.dispose(); if (this.rib) for (const r of this.rib) this.B.fx.free(r[1]); this.alive = false; }
   }
 
+  AK.Unit = Unit;
   AK.Battle = class {
     constructor(o) {
       Object.assign(this, { o, m: o.mission, hi: o.hi, renderer: o.renderer, time: 0, state: 'intro', it: 0, slow: 1, kills: 0, money: 0, combo: 0, ct: 0, best: 0, hurt: 0, shake: 0, wave: -1, stats: {}, log: [] });
@@ -67,8 +69,9 @@ AK.adm = AK.adm || (() => false);   // 管理者の効果。admin.js が決め�
       (o.wing || []).forEach((w, i) => { const s = AK.statsOf(w.spec, w.up), u = new Unit(this, { id: w.spec.id, team: 0, paint: w.paint, pos: v1.copy(this.start).add(v2.set(i ? 46 : -46, 8, 44)).clone(), hp: s.hp * 1.2, atk: s.atk * .42, spd: Math.max(s.spd * 1.12, st.spd * 1.04), turn: s.turn * 1.15 }); u.wing = i + 1; u.slot = new V3(i ? 1 : -1, .1, .9); this.A.push(u); });
       // 守る相手
       if (this.m.protect) { const p = this.m.protect, mv = p.move, g = this.world.groundH(0, 0), u = this.prot = new Unit(this, { id: p.id, team: 0, kind: 'prot', scale: mv ? 1.7 : 2.6, pos: mv ? new V3(0, Math.max(this.world.height(0, 300), this.world.floor) + 250, 350) : new V3(0, 0, 0), hp: 620 * this.lv, atk: 1, spd: mv ? 42 : 0, turn: .3 }); if (!mv) u.pos.y = g + u.h.y; u.label = p.name; this.A.push(u); }
+      if (o.spec.sec === 'jet') this.deck = new AK.Deck(this);
       // 出撃演出のポッド
-      this.pod = AK.makePod(o.spec, { side: 'own', paint: o.paint }); this.pod.scale.setScalar(P.size * .9); S.add(this.pod); P.g.visible = false; for (const a of this.A) if (a.wing) a.g.visible = false;
+      this.pod = AK.makePod(o.spec, { side: 'own', paint: o.paint }); this.pod.scale.setScalar(P.size * .9); S.add(this.pod); P.g.visible = !!o.spec.ship; for (const a of this.A) if (a.wing) a.g.visible = false;
       AK.input.reset(); AK.audio.play('pod'); this.resize();
     }
     weight(id, f) { const s = AK.byId[id]; return (WT[s.cls] || 1) * (f.includes('e') ? 2.2 : 1) * (f.includes('s') ? 1.5 : 1) * (f.includes('n') ? .75 : 1); }
@@ -110,7 +113,7 @@ AK.adm = AK.adm || (() => false);   // 管理者の効果。admin.js が決め�
     /* ---- ダメージ ---- */
     damage(u, d, src, p, o = {}) {
       if (!u.alive || this.state === 'end' && u === this.P) return; if (u === this.P) {
-        if (this.ev > 0 || (this.spcOn > 0 && this.o.spec.spc === 'shd') || this.state !== 'play' || AK.adm('god')) return; d *= (this.o.easy ? .6 : 1) * ({ H: .58, L: .5 }[u.spec.cls] || 1); this.hurt = Math.min(1, this.hurt + .25 + d / u.max * 2); this.shake = Math.min(1.4, this.shake + .25 + d / u.max * 3); this.calm = 0; AK.audio.play('hurt'); this.took = (this.took || 0) + d;
+        if (this.ev > 0 || (this.spcOn > 0 && this.o.spec.spc === 'shd') || this.state !== 'play' || AK.adm('god')) return; d *= (this.o.easy ? .6 : 1) * ({ H: .58, L: .5, X: .4 }[u.spec.cls] || 1); this.hurt = Math.min(1, this.hurt + .25 + d / u.max * 2); this.shake = Math.min(1.4, this.shake + .25 + d / u.max * 3); this.calm = 0; AK.audio.play('hurt'); this.took = (this.took || 0) + d;
         if (navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) try { navigator.vibrate(18); } catch (e) { /* 非対応 */ }
       } else if (!u.team) { if (AK.adm('god')) return; d *= u.kind === 'prot' ? .5 : .55; }
       if (u.team && src === this.P) { if (this.spcOn > 0 && this.o.spec.spc === 'ste') d *= 2; if (this.spcOn > 0 && this.o.spec.spc === 'rad') d *= 1.6; this.spc = Math.min(1, this.spc + d / (this.P.atk * 300)); }
@@ -145,7 +148,7 @@ AK.adm = AK.adm || (() => false);   // 管理者の効果。admin.js が決め�
     firePri(dt) {
       const P = this.P, W = AK.PRI[this.o.spec.pri], over = this.spcOn > 0 && this.o.spec.spc === 'over' ? 1.8 : 1; this.fcd -= dt; this.muz = Math.max(0, (this.muz || 0) - dt * 9);
       const dir = this.aimAt(P.pos, this.o.assist ? .15 : .07).clone(), want = AK.input.fire || (this.o.auto && this.aimOk); if (!want || this.fcd > 0) return;
-      this.fcd = 1 / (W.rate * over); const gs = P.sh.guns, n = Math.max(1, gs.length), two = gs.length > 1 && (W.beam || W.splash), dmg = W.dmg * P.atk;
+      this.fcd = 1 / (W.rate * over); const gs = P.sh.guns, n = Math.max(1, this.o.spec.bow || gs.length), two = gs.length > 1 && (W.beam || W.splash), dmg = W.dmg * P.atk;
       const muz = k => { if (!gs.length) return v1.copy(P.pos).addScaledVector(P.dir, P.h.z); return P.at(gs[k % n], v1); };
       for (let i = 0; i < (two ? 2 : 1); i++) {
         const m = muz(P.gun++).clone(), dd = dmg / (two ? 2 : 1); let d = dir; if (this.aimOk && this.lead) d = v2.subVectors(this.lead, m).normalize(); else d = v2.copy(P.dir).multiplyScalar(700).add(P.pos).sub(m).normalize(); d = d.clone(); d.x += rand(-1, 1) * W.spread; d.y += rand(-1, 1) * W.spread; d.z += rand(-1, 1) * W.spread; d.normalize();
@@ -158,7 +161,7 @@ AK.adm = AK.adm || (() => false);   // 管理者の効果。admin.js が決め�
     ray(p, d, L, pad, dmg, one) { for (const u of this.E.slice()) { v1.subVectors(u.pos, p); const t = clamp(v1.dot(d), 0, L); v2.copy(p).addScaledVector(d, t); if (u.parts) { let h = false; for (const q of u.parts) if (q.hp > 0) { v3.subVectors(q.pos, p); const tt = clamp(v3.dot(d), 0, L); v3.copy(p).addScaledVector(d, tt); if (v3.distanceTo(q.pos) < 10 + pad) { this.hitPart(u, q, dmg, q.pos); h = true; break; } } if (h) continue; } let ok = false; for (let k = -2; k <= 2 && !ok; k++) ok = u.hit(v3.copy(p).addScaledVector(d, clamp(t + k * u.rad * .22, 0, L)), pad); if (ok) { this.damage(u, dmg, this.P, v2.copy(p).addScaledVector(d, t), { big: one }); this.fx.spark(v2, one ? 12 : 3, 50, '#9ff2ff', 1.8); } } }
     targets() { const P = this.P; return this.E.filter(e => e.alive && (!e.hide || (this.spcOn > 0 && this.o.spec.spc === 'rad'))).map(e => { const d = e.pos.distanceTo(P.pos); v1.subVectors(e.pos, P.pos); return { e, d, a: v1.angleTo(P.dir) }; }).filter(q => q.d < 1500).sort((a, b) => a.a * 700 + a.d - (b.a * 700 + b.d)); }
     fireSec() {
-      const P = this.P, s = this.o.spec, kind = s.sec, n = s.secN; if (this.sec < 1) { AK.audio.play('no'); return; } const L = this.targets(), dmg = this.secItem * P.atk; if (kind !== 'emp' && kind !== 'rkt' && !L.length) { AK.audio.play('no'); this.o.ui.hint('ねらえる敵がいません'); return; }
+      const P = this.P, s = this.o.spec, kind = s.sec, n = s.secN; if (this.sec < 1 && kind !== 'jet') { AK.audio.play('no'); return; } if (kind === 'jet') { if (this.sec < 1 || !this.deck.launch()) { AK.audio.play('no'); this.o.ui.hint('艦載機は全機出ている。もどるまで待とう'); } return; } const L = this.targets(), dmg = this.secItem * P.atk; if (kind !== 'emp' && kind !== 'rkt' && !L.length) { AK.audio.play('no'); this.o.ui.hint('ねらえる敵がいません'); return; }
       this.sec--; const T = L.filter(q => q.a < 1.1); const t0 = this.tgt || (L[0] && L[0].e); AK.audio.play(kind === 'bmb' ? 'bomb' : kind === 'emp' ? 'emp' : 'msl');
       const side = i => { const k = (i % 2 ? 1 : -1) * (.35 + .25 * Math.floor(i / 2) % 1); return v1.set(k * P.h.x * 1.1, -P.h.y * .6, 0).applyQuaternion(P.q).add(P.pos).clone(); };
       if (kind === 'msl') for (let i = 0; i < n; i++) this.later(i * .07, () => this.missile(side(i), v2.copy(P.dir).add(v3.set(rand(-.14, .14), -.12, rand(-.14, .14))), { tgt: this.lock >= 1 || !T.length ? (i < 2 || !T[i >> 1] ? t0 : T[i % Math.min(T.length, 4)].e) : (T[i % T.length].e), dmg, team: 0, src: P, spd: P.spd + 90, turn: 3.1 }));
@@ -257,7 +260,7 @@ AK.adm = AK.adm || (() => false);   // 管理者の効果。admin.js が決め�
       if (this.o.assist && this.tgt && this.tgt.alive && this.lead) { const k = 1 - clamp(Math.hypot(ix, iy) * 1.5, 0, 1); v1.subVectors(this.lead, P.pos); const a = v1.angleTo(P.dir); if (a < .42 && k > 0) { const y = Math.atan2(-v1.x, -v1.z), p = Math.atan2(v1.y, Math.hypot(v1.x, v1.z)); ix += clamp(-angDiff(y, P.yaw) * 2.6, -.55, .55) * k; iy += clamp(-(p - P.pitch) * 2.6, -.55, .55) * k; } }
       const wb = I.boost && this.boost > .02 && !this.bl; if (I.boost && this.boost <= .02) this.bl = true; if (!I.boost || this.boost > .35) this.bl = false; this.boost = clamp(this.boost + (wb ? -dt / 4.5 : dt / 6), 0, 1); P.boostK = damp(P.boostK, wb ? 1 : over ? .5 : 0, 5, dt); P.spd = st.spd * (1 + P.boostK * .95) * (over ? 1.15 : 1);
       if (I.take('evade') && this.evCd <= 0) { this.ev = .75; this.evCd = 2.4; this.evd = ix < -.12 ? -1 : ix > .12 ? 1 : (Math.random() < .5 ? -1 : 1); AK.audio.play('evade'); for (const m of this.mis) if (m.team && m.tgt === P && m.p.distanceTo(P.pos) < 420) { m.tgt = null; m.t = Math.min(m.t, 1.2); } }
-      if (this.ev > 0) { this.ev -= dt; const t = 1 - Math.max(0, this.ev) / .75; P.evr = -this.evd * Math.PI * 2 * (1 - (1 - t) * (1 - t)); v1.set(1, 0, 0).applyAxisAngle(UP, P.yaw); P.pos.addScaledVector(v1, this.evd * 92 * (1 - t) * dt * 1.6); if (this.ev <= 0) { P.evr = 0; P.roll -= 0; P.rollFix = 1; } } this.evCd -= dt;
+      if (this.ev > 0) { this.ev -= dt; const t = 1 - Math.max(0, this.ev) / .75; P.evr = this.o.spec.ship ? -this.evd * .3 * Math.sin(t * Math.PI) : -this.evd * Math.PI * 2 * (1 - (1 - t) * (1 - t)); v1.set(1, 0, 0).applyAxisAngle(UP, P.yaw); P.pos.addScaledVector(v1, this.evd * 92 * (1 - t) * dt * 1.6); if (this.ev <= 0) { P.evr = 0; P.roll -= 0; P.rollFix = 1; } } this.evCd -= dt;
       P.ix = clamp(ix, -1, 1); P.iy = clamp(iy, -1, 1);
       const r = Math.hypot(P.pos.x, P.pos.z); if (r > AK.MAPR) { const o = (r - AK.MAPR) / 500; P.steer(v3.set(0, P.pos.y, 0), 1.6); if (o > .02) this.o.ui.hint('作戦区域の外です。自動で戻ります'); } if (P.pos.y > 1150) P.iy = Math.max(P.iy, .4);
       if (this.ev > 0) { const keep = P.roll; P.fly(dt); P.roll = P.evr - P.rx; void keep; P.orient(); } else { if (P.rollFix) { P.roll = ((P.roll + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; P.rollFix = 0; } P.fly(dt); }
@@ -271,7 +274,7 @@ AK.adm = AK.adm || (() => false);   // 管理者の効果。admin.js が決め�
       if (this.tgt) { const c = L.find(q => q.e === this.tgt), ok = c && c.a < .5 && c.d < 1050, p = this.lock; this.lock = clamp(this.lock + (ok ? dt / .7 : -dt / .4), 0, 1); if (p < 1 && this.lock >= 1) AK.audio.play('lock'); } else this.lead = null;
       // 武器
       if (AK.adm('ammo')) { this.sec = this.secMax; this.boost = 1; if (this.spcOn <= 0) this.spc = 1; }
-      this.firePri(dt); if (this.sec < this.secMax) { this.secT += dt * (over ? 1.6 : 1); if (this.secT >= this.secCd) { this.secT = 0; this.sec++; } } if (I.take('sec')) this.fireSec(); this.spc = this.spcOn > 0 ? 0 : Math.min(1, this.spc + dt / (AK.SPC[s.spc].cd * 1.5)); if (I.take('spc')) this.fireSpc();
+      this.firePri(dt); if (this.sec < this.secMax) { this.secT += dt * (over ? 1.6 : 1); if (this.secT >= this.secCd) { this.secT = 0; this.sec++; } } if (this.deck) { const D = this.deck; this.sec = Math.floor(D.ready / 6); this.secT = this.secCd * (D.out ? 1 - D.left / AK.AIRTIME : 1); } if (I.take('sec')) this.fireSec(); this.spc = this.spcOn > 0 ? 0 : Math.min(1, this.spc + dt / (AK.SPC[s.spc].cd * 1.5)); if (I.take('spc')) this.fireSpc();
       if (s.tur && this.E.length) { this.turT -= dt; if (this.turT <= 0) { this.turT = .5 / s.tur; const T = L.filter(q => q.d < 720); if (T.length) { const t = pick(T.slice(0, 3)).e, gs = P.sh.guns, p = gs.length ? P.at(pick(gs), new V3()) : P.pos.clone(); v1.copy(t.vel).multiplyScalar(p.distanceTo(t.pos) / 560).add(t.pos).sub(p).normalize(); v1.x += rand(-.02, .02); v1.y += rand(-.02, .02); this.shoot(p, v1, { spd: 560, dmg: P.atk * .62, team: 0, src: P, len: 9, w: .7, hex: '#bfe9ff', r: 3.2 }); } } }
       if (this.spcOn > 0) { this.spcOn -= dt; if (s.spc === 'ste') P.ali = damp(P.ali, .34, 6, dt); if (s.spc === 'beam' && this.sb) { const a = P.sh.guns.length ? v1.copy(P.dir).multiplyScalar(P.h.z * .9).add(P.pos).clone() : P.pos.clone(); this.sb.set(a, a.clone().addScaledVector(P.dir, 1400)); this.shake = Math.max(this.shake, .22); this.sbT -= dt; if (this.sbT <= 0) { this.sbT = .1; this.ray(a, P.dir.clone(), 1400, 16, P.atk * 5.2); } } if (this.spcOn <= 0) { this.sb = null; } } else P.ali = damp(P.ali, 1, 6, dt);
       if (this.heal > 0) { this.heal -= dt; for (const a of this.A) if (a.alive) a.hp = Math.min(a.max, a.hp + a.max * .1125 * dt); if (Math.random() < .5) this.fx.add(P.pos.x + rand(-9, 9), P.pos.y, P.pos.z + rand(-9, 9), 0, 22, 0, .7, 2.4, 1, .4, 1, .6, .9, 1, 0); }
@@ -289,25 +292,27 @@ AK.adm = AK.adm || (() => false);   // 管理者の効果。admin.js が決め�
     update(rdt) {
       const dt = rdt * this.slow; this.slow = Math.min(1, this.slow + rdt * (this.state === 'end' ? .25 : .5)); this.time += dt; AK.U.uTime.value = this.time; this.fx.begin(); const P = this.P;
       if (this.q) { const r = this.q.filter(q => q[0] <= this.time); this.q = this.q.filter(q => q[0] > this.time); if (P.alive) for (const q of r) q[1](); }
-      if (this.state === 'intro') this.intro(dt);
+      if (this.state === 'intro') { this.intro(dt); if (this.deck) this.deck.update(dt); }
       else {
         if (this.state === 'play') { this.mt = (this.mt || 0) + dt; this.ct -= dt; if (this.ct <= 0) this.combo = 0; }
         if (P.alive) { if (this.state === 'play') this.player(dt); else { P.ix = P.iy = 0; P.pitch = damp(P.pitch, .18, 1, dt); P.boostK = damp(P.boostK, 1, 2, dt); P.spd = this.st.spd * (1 + P.boostK); this.ground(P, 30); P.fly(dt); P.ali = damp(P.ali, 1, 6, dt); this.shield.visible = false; } }
         for (const u of this.A.slice()) { if (u === P || !u.alive) continue; if (u === this.prot) { if (u.spd) { const a = Math.atan2(u.pos.z, u.pos.x) + .4; u.steer(v3.set(Math.cos(a) * 520, Math.max(this.world.height(u.pos.x, u.pos.z), this.world.floor) + 220, Math.sin(a) * 520), 1); this.ground(u, 80); u.fly(dt); } } else this.wingAI(u, dt); }
         for (const u of this.E.slice()) { if (!u.alive) continue; if (u.kind === 'boss') this.bossAI(u, dt); else if (u.kind === 'air') this.airAI(u, dt); else this.groundAI(u, dt); u.seen = (u.seen || 0) - dt; }
-        this.beams(dt); this.projectiles(dt); this.coinsUp(dt);
+        if (this.deck) this.deck.update(dt); this.beams(dt); this.projectiles(dt); this.coinsUp(dt);
         if (this.bossDie) { const b = this.bossDie; b.dying -= dt; b.pos.y -= dt * 22; b.roll += dt * .12; b.pitch -= dt * .06; b.orient(); if (Math.random() < dt * 9) { this.fx.boom(v1.set(rand(-1, 1) * b.h.x, rand(-1, 1) * b.h.y, rand(-1, 1) * b.h.z).applyQuaternion(b.q).add(b.pos), rand(10, 22)); AK.audio.play('boom', 1.5); } if (b.dying <= 0) { this.fx.boom(b.pos, 60, { ring: 1 }); this.fx.boom(v1.copy(b.pos).addScaledVector(b.dir, b.h.z * .6), 40); this.fx.boom(v1.copy(b.pos).addScaledVector(b.dir, -b.h.z * .6), 40, { ring: 1 }); AK.audio.play('big'); this.shake = 1.4; b.remove(); this.bossDie = null; this.boss = null; this.bossDone = true; this.o.ui.boss(null); for (const e of this.E.slice()) this.kill(e, P); } }
         if (this.state === 'play' && !this.bossDie) { if (!this.E.length) { this.gap = (this.gap ?? .6) - dt; if (this.gap <= 0) { this.gap = 1.8; if (this.bossDone) this.win(); else this.nextWave(); } } }
         if (this.state === 'end') { this.et += rdt; if (this.et > (this.won ? 2.6 : 2.4)) this.finish(); }
       }
-      if (P.alive && P.g.visible) P.draw(dt, this.cam.position); for (const u of this.A) if (u !== P && u.alive && u.g.visible) u.draw(dt, this.cam.position); for (const u of this.E) if (u.alive) u.draw(dt, this.cam.position); if (this.bossDie) this.bossDie.draw(dt, this.cam.position);
+      if (P.alive && P.g.visible) P.draw(dt, this.cam.position); if (this.deck) this.deck.draw(dt, this.cam.position); for (const u of this.A) if (u !== P && u.alive && u.g.visible) u.draw(dt, this.cam.position); for (const u of this.E) if (u.alive) u.draw(dt, this.cam.position); if (this.bossDie) this.bossDie.draw(dt, this.cam.position);
       this.camera(rdt, dt); this.world.update(dt, this.cam.position); this.fx.update(dt, this.cam.position, this.renderer.domElement.height);
       this.hurt = Math.max(0, this.hurt - rdt * 1.4); this.shake = Math.max(0, this.shake - rdt * 2.4); this.hm = Math.max(0, (this.hm || 0) - rdt); for (let i = this.pop.length - 1; i >= 0; i--) if ((this.pop[i].t += rdt) > .8) this.pop.splice(i, 1);
     }
     /* ポッドが割れて機体が出てくる */
     intro(dt) {
       const P = this.P, t = this.it += dt, open = 1.25, end = 2.9; P.spd = this.st.spd * .55; P.ix = P.iy = 0; P.fly(dt);
-      if (t < open) { const k = t / open; this.pod.position.copy(P.pos).add(v1.set(0, (1 - k) * (1 - k) * 120, 0)); this.pod.rotation.set(-.2 + k * .2, P.yaw, (1 - k) * 2.2); q1.copy(this.pod.quaternion); this.fx.flame(v1.set(0, 0, .5).multiplyScalar(this.pod.scale.x).applyQuaternion(q1).add(this.pod.position), q1, P.size * .16, P.size * 1.1, '#ffb45a'); if (Math.random() < .6) this.fx.smoke(v1, P.size * .16, .8, .88); }
+      if (this.o.spec.ship) { // 空母: 設計図の線から、艦首の方へ色がついていく
+        if (!this.ship0) { this.ship0 = 1; this.pod.visible = false; AK.audio.play('open'); this.fx.ring(P.pos, P.size * 2.4, '#62eaf8', 1); } P.ud.set('uReveal', t < 1.9 ? AK.lerp(-P.sh.dim[2] * .55, P.sh.dim[2] * .55, clamp((t - .35) / 1.4, 0, 1)) : 99); P.boostK = clamp((t - 1.7) * 1.2, 0, 1); for (const a of this.A) if (a.wing) a.g.visible = t > 1.5;
+      } else if (t < open) { const k = t / open; this.pod.position.copy(P.pos).add(v1.set(0, (1 - k) * (1 - k) * 120, 0)); this.pod.rotation.set(-.2 + k * .2, P.yaw, (1 - k) * 2.2); q1.copy(this.pod.quaternion); this.fx.flame(v1.set(0, 0, .5).multiplyScalar(this.pod.scale.x).applyQuaternion(q1).add(this.pod.position), q1, P.size * .16, P.size * 1.1, '#ffb45a'); if (Math.random() < .6) this.fx.smoke(v1, P.size * .16, .8, .88); }
       else { if (this.pod.visible) { this.pod.visible = false; AK.audio.play('open'); this.fx.ring(P.pos, P.size * 5, '#ffffff', .6); this.fx.ring(P.pos, P.size * 3, '#62eaf8', .8); this.fx.spark(P.pos, 30, 60, '#ffffff', 2); for (let i = 0; i < 10; i++) this.fx.smoke(v1.copy(P.pos).add(v2.set(rand(-1, 1), rand(-1, 1), rand(-1, 1)).multiplyScalar(P.size * .4)), P.size * .2, 1, .92); P.g.visible = true; for (const a of this.A) if (a.wing) a.g.visible = true; } const k = clamp((t - open) / .5, 0, 1), s = 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2); P.g.scale.setScalar(P.scale * Math.max(.05, s)); P.ud.set('uReveal', k < 1 || t < open + 1 ? AK.lerp(-P.sh.dim[2] * .6, P.sh.dim[2] * .6, clamp((t - open - .1) / .8, 0, 1)) : 99); P.boostK = clamp((t - open - .7) * 1.4, 0, 1); }
       for (const a of this.A) if (a.wing) { v3.copy(a.slot).multiplyScalar(26 + P.size * .8 + a.size * .5).applyQuaternion(P.q).add(P.pos); a.pos.copy(v3); a.yaw = P.yaw; a.orient(); a.spd = P.spd; }
       if (this.prot && this.prot.spd) this.prot.fly(dt * .5);
@@ -323,6 +328,6 @@ AK.adm = AK.adm || (() => false);   // 管理者の効果。admin.js が決め�
     setFov(f) { if (Math.abs(this.cam.fov - f) > .05) { this.cam.fov = damp(this.cam.fov, f, 6, .016); this.cam.updateProjectionMatrix(); } }
     resize() { const e = this.renderer.domElement, w = e.clientWidth || 1, h = e.clientHeight || 1; this.asp = w / h; this.cam.aspect = this.asp; this.cam.updateProjectionMatrix(); AK.U.uPx.value.set(2 / w, 2 / h); }
     render() { const u = AK.U, c = this.cam; u.uKey.value.set(0, 0, 1).applyQuaternion(c.quaternion).multiplyScalar(.55).addScaledVector(u.uSun.value, .35); u.uKey.value.y += .75; u.uKey.value.normalize(); this.renderer.render(this.scene, this.cam); }
-    dispose() { AK.audio.engine(false); for (const u of [...this.E, ...this.A]) if (u.alive) u.remove(); this.world.dispose(); this.fx.g.dispose(); this.fx.rg.dispose(); this.fx.bm.dispose(); this.fx.fm.dispose(); this.mm.dispose(); this.dm.dispose(); this.mGeo.dispose(); this.dGeo.dispose(); this.pod.userData.body.dispose(); }
+    dispose() { AK.audio.engine(false); if (this.deck) this.deck.dispose(); for (const u of [...this.E, ...this.A]) if (u.alive) u.remove(); this.world.dispose(); this.fx.g.dispose(); this.fx.rg.dispose(); this.fx.bm.dispose(); this.fx.fm.dispose(); this.mm.dispose(); this.dm.dispose(); this.mGeo.dispose(); this.dGeo.dispose(); this.pod.userData.body.dispose(); }
   };
 }

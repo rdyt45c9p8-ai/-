@@ -23,6 +23,8 @@
     D22: P({ main: '#8d98a2', sub: '#626d77', glass: '#2c5f6b' }),
     dark: P({ main: '#5d676f', sub: '#454e56', accent: '#7b868f' }),
     navy: P({ main: '#8a949d', sub: '#5f6a74', accent: '#d0813a', hull: '#9c3835' }),
+    jet: P({ main: '#7c8389', sub: '#5b6268', accent: '#d8d65a', metal: '#2c3034', light: '#d5d9db', glow: '#62bcff', war: '#e0473a', hull: '#3b4046', dark: '#1d2125', glass: '#555d64' }),
+    carrier: P({ main: '#6f767d', sub: '#4b5259', accent: '#c4603c', metal: '#2e3338', light: '#cfd4d6', glow: '#6fd0ff', war: '#4b5157', hull: '#363c42', dark: '#1c2024' }),
     // 敵の色: 黒ずんだ赤
     enemy: P({ main: '#6b3d41', sub: '#3d2429', accent: '#ff8a3c', metal: '#2a1d21', glass: '#ff5138', light: '#8f5a58', glow: '#ff6a3a', war: '#7a4a48', hull: '#2b1a1f', dark: '#170e12' }),
     ace: P({ main: '#35303f', sub: '#231f2b', accent: '#f0c14a', metal: '#1c1a22', glass: '#ffb03a', light: '#5b5368', glow: '#ffc24a', war: '#55506a', hull: '#57203a', dark: '#111016' }),
@@ -146,13 +148,13 @@
   const panelRoles = new Set([R.main, R.sub, R.light, R.hull, R.accent]);
   const geoCache = new Map(), colCache = new Map();
 
-  function toGeo(pos, rol) {
+  function toGeo(pos, rol, flat) {
     const n = pos.length / 9, P2 = new Float32Array(pos), N = new Float32Array(pos.length), A = new Float32Array(pos.length / 3);
     const sm = new Map(), key = i => `${Math.round(P2[i] * 400)},${Math.round(P2[i + 1] * 400)},${Math.round(P2[i + 2] * 400)}`;
     for (let t = 0; t < n; t++) {
       const i = t * 9, ax = P2[i + 3] - P2[i], ay = P2[i + 4] - P2[i + 1], az = P2[i + 5] - P2[i + 2], bx = P2[i + 6] - P2[i], by = P2[i + 7] - P2[i + 1], bz = P2[i + 8] - P2[i + 2];
       let x = ay * bz - az * by, y = az * bx - ax * bz, z = ax * by - ay * bx; const l = Math.hypot(x, y, z) || 1; x /= l; y /= l; z /= l;
-      for (let k = 0; k < 3; k++) { N[i + k * 3] = x; N[i + k * 3 + 1] = y; N[i + k * 3 + 2] = z; A[t * 3 + k] = panelRoles.has(rol[t]) ? 1 : 0; const q = key(i + k * 3); let s = sm.get(q); if (!s) sm.set(q, s = []); if (!s.some(w => w[0] * x + w[1] * y + w[2] * z > .98)) s.push([x, y, z]); }
+      for (let k = 0; k < 3; k++) { N[i + k * 3] = x; N[i + k * 3 + 1] = y; N[i + k * 3 + 2] = z; A[t * 3 + k] = !flat && panelRoles.has(rol[t]) ? 1 : 0; const q = key(i + k * 3); let s = sm.get(q); if (!s) sm.set(q, s = []); if (!s.some(w => w[0] * x + w[1] * y + w[2] * z > .98)) s.push([x, y, z]); }
     }
     const S = new Float32Array(pos.length);
     for (let i = 0; i < pos.length; i += 3) { const s = sm.get(key(i)); let x = 0, y = 0, z = 0; for (const w of s) { x += w[0]; y += w[1]; z += w[2]; } const l = Math.hypot(x, y, z) || 1; S[i] = x / l; S[i + 1] = y / l; S[i + 2] = z / l; }
@@ -176,7 +178,7 @@
     const k = size / Math.max(hi[0] - lo[0], hi[2] - lo[2]), cy = (lo[1] + hi[1]) / 2, cz = (lo[2] + hi[2]) / 2;
     const fix = (p, c = true) => { for (let i = 0; i < p.length; i += 3) { p[i] *= k; p[i + 1] = (p[i + 1] - (c ? cy : 0)) * k; p[i + 2] = (p[i + 2] - (c ? cz : 0)) * k; } return p; };
     const out = {
-      id, size, k, tris: b.rol.length, rol: b.rol, body: toGeo(fix(b.pos), b.rol), glow: null, edges: null,
+      id, size, k, cy, cz, ink: b.ink.rol.length ? { geo: toGeo(fix(b.ink.pos), b.ink.rol, true), rol: b.ink.rol } : null, tris: b.rol.length, rol: b.rol, body: toGeo(fix(b.pos), b.rol), glow: null, edges: null,
       dim: [(hi[0] - lo[0]) * k, (hi[1] - lo[1]) * k, (hi[2] - lo[2]) * k],
       eng: b.eng.map(e => ({ p: new THREE.Vector3(e[0] * k, (e[1] - cy) * k, (e[2] - cz) * k), r: e[3] * k, q: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(e[4], e[5], e[6])), main: e[6] > .6 })),
       guns: b.guns.map(e => new THREE.Vector3(e[0] * k, (e[1] - cy) * k, (e[2] - cz) * k)),
@@ -191,7 +193,7 @@
   function bodyGeo(shape, key, pal, part, rol) {
     const ck = shape.id + '|' + part + '|' + key;
     if (colCache.has(ck)) return colCache.get(ck);
-    const src = part === 'b' ? shape.body : shape.spins[part].geo, g = new THREE.BufferGeometry();
+    const src = part === 'b' ? shape.body : part === 'i' ? shape.ink.geo : shape.spins[part].geo, g = new THREE.BufferGeometry();
     for (const a of ['position', 'normal', 'aSm', 'aPan']) g.setAttribute(a, src.getAttribute(a));
     g.setAttribute('color', colors(rol, pal)); g.boundingSphere = src.boundingSphere || (src.computeBoundingSphere(), src.boundingSphere);
     colCache.set(ck, g); return g;
@@ -203,13 +205,14 @@
      side: 'own' | 'enemy' | 'ace' | 'boss'、edges: 稜線を描くか */
   AK.makeCraft = function (id, o = {}) {
     const spec = AK.byId[id], sh = shapeOf(id, AK.BUILD[id], spec.size), [key, pal] = palOf(spec, o.side, o.paint), m = materials();
-    return build(sh, key, pal, m, o);
+    const g = build(sh, key, pal, m, o); if (spec.ship && o.deck) AK.dressDeck(g, o); return g;
   };
   function build(sh, key, pal, m, o) {
     const g = new THREE.Group(), body = m.body(), line = m.line();
     if (o.panK) body.uniforms.uPanK.value = o.panK;
     const mb = new THREE.Mesh(bodyGeo(sh, key, pal, 'b', sh.rol), body); g.add(mb);
     let ml = null; if (o.outline !== false) { ml = new THREE.Mesh(mb.geometry, line); ml.renderOrder = -1; g.add(ml); }
+    if (sh.ink) g.add(new THREE.Mesh(bodyGeo(sh, key, pal, 'i', sh.ink.rol), body));
     let gl = null; if (sh.glow) { gl = new THREE.Mesh(sh.glow, glowMat(pal.glow)); g.add(gl); }
     let ed = null;
     if (o.edges) { if (!sh.edges) sh.edges = new THREE.EdgesGeometry(sh.body, 24); ed = new THREE.LineSegments(sh.edges, m.edge()); g.add(ed); }
@@ -261,8 +264,8 @@
     const W = o.w ?? 264, H = o.h ?? 176;
     if (!tr) { const c = document.createElement('canvas'); tr = { r: new THREE.WebGLRenderer({ canvas: c, antialias: true, alpha: true, preserveDrawingBuffer: true }), s: new THREE.Scene(), c: new THREE.PerspectiveCamera(20, 1.5, .1, 100) }; tr.r.outputColorSpace = THREE.LinearSRGBColorSpace; tr.r.setPixelRatio(1); }
     const { r, s, c } = tr; r.setSize(W, H, false); c.aspect = W / H; c.updateProjectionMatrix();
-    const g = AK.makeCraft(id, { edges: true, ...o }), sh = g.userData.sh; g.userData.set('uReveal', o.blueprint ? -99 : 99);
-    g.userData.line.uniforms.uW.value = 1.6; if (g.userData.edge) g.userData.edge.material.uniforms.uA.value = .5;
+    const g = AK.makeCraft(id, { edges: true, deck: true, ...o }), sh = g.userData.sh; g.userData.set('uReveal', o.blueprint ? -99 : 99);
+    g.userData.line.uniforms.uW.value = AK.byId[id].ship ? 1.1 : 1.6; if (g.userData.edge) g.userData.edge.material.uniforms.uA.value = .5;
     s.add(g); g.rotation.y = -.96 + Math.PI; AK.fitCamera(c, g, sh, new THREE.Vector3(0, .52, 1), W / H, 1.07);
     const keep = [U.uFog.value.x, U.uFog.value.y, U.uPx.value.x, U.uPx.value.y, U.uSun.value.clone(), U.uKeyC.value.clone(), U.uFilU.value.clone(), U.uFilD.value.clone(), U.uKey.value.clone()];
     AK.studioLight(); U.uPx.value.set(2 / W, 2 / H); r.setClearColor(0, 0); r.render(s, c);

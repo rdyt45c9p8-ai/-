@@ -16,6 +16,7 @@
     bmb: { name: '爆弾', dmg: 20, cd: 5, note: '敵に向かってすべり落ち、広い範囲を吹き飛ばす' },
     swm: { name: '子機ドローン', dmg: 10, cd: 6, note: '小さな子機が自分で敵をさがす' },
     emp: { name: 'EMPパルス', dmg: 8, cd: 7, note: 'まわりの敵をしびれさせ、ミサイルを消す' },
+    jet: { name: '艦載機', dmg: 1, cd: 1, note: '甲板から飛び立ち、上空で20秒戦って空母にもどる' },
     vls: { name: '垂直ミサイル', dmg: 7.5, cd: 5.5, note: '何機もまとめてねらう' },
   };
   // 必殺
@@ -125,8 +126,15 @@
       price: Math.round(raw / unit) * unit,
       hp: Math.round(120 * lv * k[0]), spd: 92 * k[1], turn: 1.25 * Math.pow(k[2], .9), atk: 7 * (1 + i * .085) * k[3], k };
   });
-  AK.byId = Object.fromEntries(AK.LIST.map(s => [s.id, s]));
-  AK.CLS = { M: '中型機', D: '戦闘機', H: '重戦略機', L: '大型機' };
+  /* 管理者用の機体。80機にもショップの値段にも入らない。持ち主だけが使える(save.js の S.cur と admin.js) */
+  AK.EXTRA = [
+    { no: n + 1, id: 'X01', name: '旗艦ギガキャリア', role: '空母', pri: 'rail', sec: 'jet', secN: 6, spc: 'beam', size: 21, pod: 'hangar', pal: 'carrier', tur: 9, adm: true, ship: true, cls: 'X', lv: 10, price: 0,
+      desc: '持ち主だけが乗れる、空飛ぶ巨大空母。艦首の4門と全身の砲塔で戦い、甲板から艦載機を飛ばす。',
+      hp: 14000, spd: 78, turn: .72, atk: 150, k: [12, .85, .55, 2.8], bow: 4 },
+    { no: 0, id: 'X02', name: '艦載機', role: '艦載', pri: 'vul', sec: 'msl', secN: 2, spc: 'over', size: 3.4, pod: 'std', pal: 'jet', tur: 0, adm: true, cls: 'X', lv: 10, price: 0, desc: '空母の甲板から飛び立つ無人戦闘機。', hp: 900, spd: 150, turn: 1.5, atk: 45, k: [1, 1.6, 1.2, 1] },
+  ];
+  AK.byId = Object.fromEntries([...AK.LIST, ...AK.EXTRA].map(s => [s.id, s]));
+  AK.CLS = { M: '中型機', D: '戦闘機', H: '重戦略機', L: '大型機', X: '管理者用' };
   AK.UPG = { hp: { name: '装甲', note: '耐久が増える' }, atk: { name: '主武装', note: '攻撃力が上がる' }, sec: { name: '副武装', note: 'ミサイルなどが強く、早く撃てる' }, spd: { name: 'エンジン', note: '速さと曲がりやすさが上がる' } };
   AK.UPMAX = 10;
   AK.upCost = (spec, lv) => { const b = Math.max(900, spec.price * .05) * (1 + lv * .55); const u = b < 1e4 ? 100 : b < 1e5 ? 500 : 1000; return Math.round(b / u) * u; };

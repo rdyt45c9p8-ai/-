@@ -15,6 +15,7 @@
   A.money = act(n => { S.d.money = Math.min(MAXMONEY, S.d.money + n); });
   A.give = act(id => { if (!S.d.own[id]) S.d.own[id] = { up: {}, paint: 'base' }; });
   A.all = act(() => { for (const s of AK.LIST) if (!S.d.own[s.id]) S.d.own[s.id] = { up: {}, paint: 'base' }; });
+  A.carrier = act(() => { if (!S.d.own.X01) S.d.own.X01 = { up: {}, paint: 'base' }; if (S.d.cur !== 'X01') { S.d.home = S.d.cur; S.d.cur = 'X01'; } });
   A.max = act(() => { for (const id in S.d.own) for (const k of Object.keys(AK.UPG)) S.d.own[id].up[k] = AK.UPMAX; });
   A.before = () => (on && S.d.pre ? S.d.pre : null);
   A.undo = () => on && !!S.d.pre && S.replace(S.d.pre);

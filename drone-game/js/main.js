@@ -15,16 +15,16 @@
   /* 画面の切りかえ */
   const show = m => { mode = m; $('title').hidden = m !== 'title'; $('menu').hidden = m !== 'menu'; $('fight').hidden = m !== 'fight'; $('result').hidden = m !== 'result'; app.classList.toggle('fight', m === 'fight' || m === 'result'); app.classList.toggle('touch', AK.input.touch); AK.input.on = m === 'fight'; if (m !== 'menu') app.classList.remove('flat'); };
   AK.toMenu = (v, silent) => { if (B) { B.dispose(); B = null; r.renderLists.dispose(); } hud.clear(); AK.studioLight(); stage.key = ''; show('menu'); size(); U.cash(); U.go(v); if (!silent) AK.audio.music('hangar'); };
-  $('start').addEventListener('click', () => { AK.audio.start(); AK.audio.play('open'); show('menu'); U.sel = S.d.cur; U.cash(true); U.go('hangar'); AK.audio.music('hangar'); });
+  $('start').addEventListener('click', () => { AK.audio.start(); AK.audio.play('open'); show('menu'); U.sel = S.cur(); U.cash(true); U.go('hangar'); AK.audio.music('hangar'); });
 
   /* 出撃 */
   const TIPS = () => AK.input.touch ? ['画面の左側をなぞって機体を動かす', S.d.set.auto ? '黄色いひし形に照準を合わせると自動で撃つ' : '黄色いひし形に照準を合わせて「射撃」', '赤い LOCK が出たら「ミサイル」', '赤い三角は敵のミサイル。「回避」でかわす'] : ['マウスか W A S D で機体を動かす', '黄色いひし形に照準を合わせると撃つ(Space でも撃てる)', '赤い LOCK が出たら E か右クリックでミサイル', '赤い三角は敵のミサイル。C で回避'];
   AK.sortie = m => {
-    const d = S.d, id = d.cur, o = d.own[id]; $('load').hidden = false; AK.audio.start(); AK.audio.music(null);
+    const d = S.d, id = S.cur(), o = d.own[id]; $('load').hidden = false; AK.audio.start(); AK.audio.music(null);
     requestAnimationFrame(() => requestAnimationFrame(() => {
       if (B) B.dispose(); stage.clear(); stage.key = ''; mis = m; paused = false; cnt = acc = 0; show('fight'); let best = 0; for (const k in d.clear) best = Math.max(best, +k);
       const ui = { ...U.hooks, ready() { if (m.no === 1 && (d.tips || 0) < 2) { d.tips = (d.tips || 0) + 1; S.put(); TIPS().forEach((t, i) => setTimeout(() => { if (B && mis === m && mode === 'fight') U.hooks.hint(t, 4200); }, 600 + i * 4800)); } } };
-      B = AK.cur = new AK.Battle({ mission: m, spec: AK.byId[id], up: o.up, paint: o.paint, wing: d.wing.filter(Boolean).map(w => ({ spec: AK.byId[w], up: d.own[w].up, paint: d.own[w].paint })), hi: d.set.hi, renderer: r, auto: d.set.auto, assist: d.set.assist, easy: d.set.easy, best, help: m.no ? Math.min(3, U.fails[m.no] || 0) * .15 : 0, bot: AK.bot || null, ui, onEnd: finish });
+      B = AK.cur = new AK.Battle({ mission: m, spec: AK.byId[id], up: o.up, paint: o.paint, wing: d.wing.filter(w => w && w !== id).map(w => ({ spec: AK.byId[w], up: d.own[w].up, paint: d.own[w].paint })), hi: d.set.hi, renderer: r, auto: d.set.auto, assist: d.set.assist, easy: d.set.easy, best, help: m.no ? Math.min(3, U.fails[m.no] || 0) * .15 : 0, bot: AK.bot || null, ui, onEnd: finish });
       U.fight(B, m); size(); try { r.compile(B.scene, B.cam); } catch (e) { /* 先読みできなくても動く */ } $('load').hidden = true;
     }));
   };
@@ -54,9 +54,9 @@
   r.autoClear = true;
 
   S.hold = () => mode === 'fight' || mode === 'result' || !!U.busy; S.onstate = () => U.saved(); S.onpick = U.pick;
-  S.onload = quiet => { AK.applySet(); if (mode === 'menu' && !quiet) { U.cash(); U.sel = S.d.cur; U.go(U.view); U.toast('クラウドの続きを読みこんだ'); } titlecell(); };
+  S.onload = quiet => { AK.applySet(); if (mode === 'menu' && !quiet) { U.cash(); U.sel = S.cur(); U.go(U.view); U.toast('クラウドの続きを読みこんだ'); } titlecell(); };
   S.load(); AK.applySet();
-  function titlecell() { const n = Object.keys(S.d.own).length, c = Object.keys(S.d.clear).length; $('titlecell').innerHTML = `<div><span>機体</span><b>${n} / 80</b></div><div><span>作戦</span><b>${c} / 20</b></div><div><span>所持金</span><b>${AK.yen(S.d.money)}</b></div><p class="cst"></p>`; U.saved(); if (n > 1 || c) $('start').textContent = 'つづきから'; }
+  function titlecell() { const n = S.count(S.d), c = Object.keys(S.d.clear).length; $('titlecell').innerHTML = `<div><span>機体</span><b>${n} / 80</b></div><div><span>作戦</span><b>${c} / 20</b></div><div><span>所持金</span><b>${AK.yen(S.d.money)}</b></div><p class="cst"></p>`; U.saved(); if (n > 1 || c) $('start').textContent = 'つづきから'; }
   titlecell(); show('title'); size(); stage.show(AK.byId.D16, { owned: true, paint: 'base' }); requestAnimationFrame(frame);
   if (Q.has('debug')) AK.dbg = { get B() { return B; }, stage, r };
 }
