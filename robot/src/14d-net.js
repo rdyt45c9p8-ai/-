@@ -1,7 +1,7 @@
 // ───────── オンライン対戦：部屋、席、戦いのそろえ方 ─────────
 // 自分の機体は自分の端末で動かし、ほかの人の機体は届いた位置と「撃った」「斬った」などの合図で動かす。CPU の機体は、部屋を作った人の端末が動かす。
 // 当たったかどうかは、受ける機体を動かしている端末で決める（自分の画面でよけた弾には当たらない）。勝ち負けと時間は、部屋を作った人が決める。
-const NET_V = 15, NOHUD = new Proxy({}, { get: () => () => {} });
+const NET_V = 16, NOHUD = new Proxy({}, { get: () => () => {} });
 const NST = ['move', 'dash', 'lunge', 'slash', 'cannon', 'stagger', 'fly', 'down', 'rise', 'awaken', 'ult', 'drop', 'dead'];
 const NF = { boost: 1, ground: 2, guard: 4, tgt: 8, decoy: 16, rel: 32, hidden: 64, jump: 128 };
 const num = (v, a, b, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? clamp(v, a, b) : d), r1 = (v) => Math.round(v * 10) / 10, r2 = (v) => Math.round(v * 100) / 100;

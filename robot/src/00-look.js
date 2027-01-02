@@ -16,7 +16,7 @@ const fixMark = (q) => { const o = { ...MARK0 }; if (!q || typeof q !== 'object'
 const fixTune = (q) => [0, 1, 2].map((i) => whole(Array.isArray(q) ? q[i] : 0, -2, 2, 0));
 // 部品の数（その機体の5種＋カタログ）。w は、付けている武器の番号を並べたもの（数は機体ごとに違う）。null はもとの組み合わせ
 // CATN はどの機体にも並ぶ部品の数。その後ろに、管理者の2機だけが自分の部品を足す（KITN はいちばん多い機体の数）
-const CATN = { o: 21, a: 28, s: 44, b: 22, w: 28 }, KITN = { o: 26, a: 33, s: 49, b: 28, w: 33, e: 25 }, GUNMAX = 6;
+const CATN = { o: 21, a: 28, s: 44, b: 22, w: 28 }, KITN = { o: 26, a: 33, s: 49, b: 28, w: 33, e: 39 }, GUNMAX = 6;
 const ownAt = (g, i) => i < 5 || i >= CATN[g], kitN = (v, g) => (!MODS[v] ? 5 : g === 'w' ? CATN.w + MODS[v].w.length - 5 : MODS[v][g].length);
 const fixKit = (q, v) => {
   const o = {}; for (const g of 'oasbe') o[g] = q && q[g] >= 0 && q[g] < (MODS[v] && g !== 'e' ? kitN(v, g) : KITN[g]) ? q[g] | 0 : 0; const w = q && Array.isArray(q.w) && q.w.length > 0 && q.w.length <= GUNMAX && q.w.every((i) => i >= 0 && i < (MODS[v] ? kitN(v, 'w') : KITN.w)) ? q.w.map((i) => i | 0) : null; o.w = w && new Set(w).size === w.length ? w : null; return o;
